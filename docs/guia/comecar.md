@@ -70,7 +70,7 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 Diga ao agente: "ligue a extensão <nome>". Ele acrescenta `extensoes.<nome>` no `.harness/config.json`, roda `tools/ah metodo instalar` (que instala as skills dela, quando ela tem), faz o commit indicado e roda `tools/ah doctor`.
 
-As extensões são wiki, orquestracao, ambiente, migracao e prova. O que cada uma resolve e o comando dela estão no `docs/agents/metodo.md`, seção "Extensões opcionais". Se a extensão não existe na sua versão do harness, o `tools/ah doctor` diz que ela não carregou; a referência de cada uma está em `.harness/nucleo/docs/referencia/comandos.md`.
+As extensões são wiki, orquestracao, ambiente, migracao, prova e identidade. A identidade, para projeto com interface, pede também o repositório de identidade visual do grupo: diga "quero uma identidade visual para este projeto", e o agente segue o passo "Identidade visual (opcional)" da instalação, que cria o repositório e liga a extensão; depois, a skill `identidade` cuida de trocar a marca, lançar versão e conferir as cores. O que cada uma resolve e o comando dela estão no `docs/agents/metodo.md`, seção "Extensões opcionais". Se a extensão não existe na sua versão do harness, o `tools/ah doctor` diz que ela não carregou; a referência de cada uma está em `.harness/nucleo/docs/referencia/comandos.md`.
 
 ## 5. Quando algo falha
 

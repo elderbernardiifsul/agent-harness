@@ -32,7 +32,8 @@ test('o README tem a seção para o agente logo depois do primeiro parágrafo, c
     assert.ok(i > ultimo, `"${marco}" falta ou está fora de ordem`);
     ultimo = i;
   }
-  for (let n = 1; n <= 7; n++) assert.match(secao, new RegExp(`^${n}\\. \\*\\*`, 'm'), `falta o passo ${n}`);
+  for (let n = 1; n <= 8; n++) assert.match(secao, new RegExp(`^${n}\\. \\*\\*`, 'm'), `falta o passo ${n}`);
+  assert.doesNotMatch(secao, /^9\. /m, 'são oito passos');
 });
 
 const passo = (secao, n) => secao.slice(secao.indexOf(`\n${n}. `), secao.indexOf(`\n${n + 1}. `) < 0 ? undefined : secao.indexOf(`\n${n + 1}. `));
@@ -54,6 +55,22 @@ test('os passos 1 e 2: gh repo create só com o gh autenticado; identidade do gi
   assert.match(passo(secao, 1), /gh repo create[^.]*gh auth status|gh auth status[^.]*gh repo create|autenticado/);
   assert.match(passo(secao, 2), /git config user\.name/);
   assert.match(passo(secao, 2), /user\.email/);
+});
+
+test('o passo 6 é a identidade visual, opcional, depois de ligar o método; 7 confere e 8 trata a falha', () => {
+  const { secao } = secaoDoReadme();
+  assert.match(passo(secao, 5), /^\n5\. \*\*Ligar o método\.\*\*/);
+  const passo6 = passo(secao, 6);
+  assert.match(passo6, /^\n6\. \*\*Identidade visual \(opcional\)\.\*\*/);
+  let ultimo = -1;
+  for (const marco of ['--template elderbernardiifsul/agent-harness-identidade', 'v0.1.0', 'tools/ah metodo instalar', 'tools/ah identidade instalar']) {
+    const i = passo6.indexOf(marco, ultimo + 1);
+    assert.ok(i > ultimo, `"${marco}" falta no passo 6 ou está fora de ordem`);
+    ultimo = i;
+  }
+  assert.match(passo6, /"sim"/);
+  assert.match(passo(secao, 7), /^\n7\. \*\*Conferir\.\*\*[^]*tools\/ah doctor/);
+  assert.match(passo(secao, 8), /^\n8\. \*\*Quando algo falha\.\*\*/);
 });
 
 test('o passo 4 usa uma opção que o init tem', () => {
@@ -115,7 +132,8 @@ test('nenhum caminho pessoal no README nem na skill', () => {
 
 test('a skill preparar-projeto aponta para a seção do README e não repete os passos', () => {
   const skill = ler('nucleo/extensoes/metodo/skills/preparar-projeto/SKILL.md');
-  assert.match(skill, /^---\nname: preparar-projeto\ndescription: [^\n]*prepare meu projeto[^\n]*\n---\n/);
+  assert.match(skill, /^---\nname: preparar-projeto\ndescription: [^\n]*prepare meu projeto[^\n]*identidade visual[^\n]*\n---\n/);
+  assert.ok(skill.includes('Identidade visual (opcional)'), 'o corpo aponta para o passo da identidade no README');
   assert.ok(skill.includes(TITULO));
   assert.doesNotMatch(skill, /metodo instalar/);
   assert.doesNotMatch(skill, /provisório/i);

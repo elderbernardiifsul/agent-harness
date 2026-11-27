@@ -45,14 +45,16 @@
         "wiki-ingerir": "wiki-ingerir",
         "wiki-consultar": "wiki-consultar",
         "wiki-conferir": "wiki-conferir",
-        "reuniao-ingerir": "reuniao-ingerir"
+        "reuniao-ingerir": "reuniao-ingerir",
+        "identidade": "identidade"
       },
       "extensoes": {
         "orquestrar": "orquestracao",
         "wiki-ingerir": "wiki",
         "wiki-consultar": "wiki",
         "wiki-conferir": "wiki",
-        "reuniao-ingerir": "wiki"
+        "reuniao-ingerir": "wiki",
+        "identidade": "identidade"
       }
     }
   }

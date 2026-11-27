@@ -28,8 +28,12 @@ Esta seção é para o agente de código que recebeu o endereço deste repositó
    Com `codex` na lista, avise o aluno: no sandbox padrão do Codex (`workspace-write`), o Node não consegue iniciar o git (`EPERM`), e todo `tools/ah` falha; ele deve abrir o Codex com um sandbox que permita isso ou aprovar cada comando `tools/ah` fora do sandbox. Se você é o Codex, o mesmo vale para o `init` do passo 4.
 
    Antes de rodar, avise o aluno de que o `tools/ah metodo instalar` baixa duas coleções de skills de terceiros (Superpowers e as skills do Matt Pocock), cada uma num commit fixado em `nucleo/extensoes/metodo/colecoes.json`, e as copia para o projeto com a licença, e que, com o projeto ligado a um repositório no GitHub, cria nele os rótulos de triagem que faltam; peça o "sim". Depois, rode `tools/ah metodo instalar` e faça, na `dev`, o commit que ele indica (ele já leva o `.harness/config.json`).
-6. **Conferir.** `tools/ah doctor`. Relate ao aluno o que ficou instalado, cada aviso e o que fazer com ele.
-7. **Quando algo falha.** Toda recusa do harness traz o motivo e uma linha `Faça:` com o próximo passo: siga-a e repita o passo. Sem `Faça:`, ou quando a mesma recusa volta, pare e relate ao aluno o comando, a saída e o que você tentou.
+6. **Identidade visual (opcional).** Pergunte ao aluno se o projeto tem interface (tela, página, aplicativo). Sem interface, pule para o passo 7. Com interface, pergunte se o grupo já tem um repositório de identidade visual (tokens, marca e as ferramentas que os levam à aplicação).
+   - **Sem repositório.** Com o "sim" do aluno, crie o do grupo numa pasta irmã do projeto, `<projeto>-identidade`. Com o `gh` autenticado: `gh repo create <dono>/<projeto>-identidade --template elderbernardiifsul/agent-harness-identidade --private --clone`, que não copia as tags do modelo (se o clone vier vazio, espere alguns segundos e rode `git pull` nele). Sem o `gh`: `git clone https://github.com/elderbernardiifsul/agent-harness-identidade <projeto>-identidade` e, nele, apague as tags do modelo (`git tag -l | xargs git tag -d`) e o remoto (`git remote remove origin`), e o repositório fica local até o grupo ter um.
+   - **No repositório de identidade.** O nome do projeto em `identidade.config.json` e, se o aluno quiser já, a cor principal (senão fica a do modelo, para trocar depois pela skill `identidade`); `npm run gerar`, `npm test`, o commit e a primeira tag do grupo, `v0.1.0` (as versões do grupo começam do zero, como diz o `docs/trocar-a-identidade.md` de lá). Com remoto, envie o commit e a tag (`git push origin HEAD v0.1.0`).
+   - **No projeto.** Em `.harness/config.json`, no objeto `extensoes`, acrescente `"identidade": { "origem": "<URL do repositório de identidade>" }`, mantendo as outras. Use a URL; o caminho da pasta só vale nesta máquina (o `doctor` dos colegas avisa), e serve só enquanto o repositório não tem remoto. Repositório privado: o git desta máquina precisa ter acesso a ele (com o `gh`, `gh auth setup-git`). Rode `tools/ah metodo instalar`, que traz a skill `identidade`, e faça o commit que ele indica. O `tools/ah identidade instalar` executa o instalador baixado da tag: mostre ao aluno a origem e a versão e peça o "sim". Depois, `tools/ah identidade instalar --versao v0.1.0` e, na `dev`, o commit que ele indica.
+7. **Conferir.** `tools/ah doctor`. Relate ao aluno o que ficou instalado, cada aviso e o que fazer com ele.
+8. **Quando algo falha.** Toda recusa do harness traz o motivo e uma linha `Faça:` com o próximo passo: siga-a e repita o passo. Sem `Faça:`, ou quando a mesma recusa volta, pare e relate ao aluno o comando, a saída e o que você tentou.
 
 Para reparar uma instalação que já existe, rode `tools/ah doctor` na pasta do projeto e siga o "Faça" de cada item que não estiver ok.
 
@@ -43,10 +47,11 @@ As regras do harness valem nos projetos que o instalam. O desenvolvimento deste 
 
 ## Situação
 
-Versão 0.3.0. A `dev` tem o estado mais recente; `stage` e `main` recebem a `dev` quando o autor publica.
+Versão 0.4.0. A `dev` tem o estado mais recente; `stage` e `main` recebem a `dev` quando o autor publica.
 
 - **Núcleo (projeto 1 do desenho): fechado.** As fatias 0 a 5 estão entregues, e as pendências delas foram tratadas ([registro do fechamento](docs/superpowers/plans/2026-11-26-fechamento-do-nucleo.md)).
 - **Método e conhecimento (projeto 2): entregue.** São nove extensões (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova` e `orquestracao`, descritas na seção "Extensões" de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)) e seis skills do harness (`preparar-projeto`, `orquestrar`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir`). As coleções de terceiros vêm com versão fixada: Superpowers 7.0.2 e as skills do Matt Pocock 1.3.2. Para instalar, veja "Instalar num projeto (instruções para o agente)", acima; para trabalhar com o método depois, o guia [Como começar](docs/guia/comecar.md).
+- **Identidade visual (projeto 3): a parte do harness entrou na 0.4.0.** A extensão `identidade` (`versoes`, `instalar`, `conferir` e `cores`, e dois itens do `doctor`) liga o projeto ao repositório de identidade do grupo, criado do modelo [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade); a skill `identidade` diz o que precisa ser verdade em cada caso (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores); a preparação ganhou o passo 6, "Identidade visual (opcional)".
 
 Limites conhecidos:
 
@@ -57,6 +62,7 @@ Limites conhecidos:
 - P7: os marcadores do núcleo nos tickets não conferem o `authorAssociation` de quem comentou: um terceiro pode forjar um marcador bem formado e bloquear uma retomada ([registro das fatias 3 e 4](docs/superpowers/plans/2026-11-26-metodo-fatias-3-e-4-registro.md)).
 - Só o Claude Code tem adaptador de ganchos. No Codex e no OpenCode, as travas não valem, e a sessão é informada em `AH_SESSAO`; o roteiro para escrever o adaptador está em [`docs/agentes/`](docs/agentes/README.md).
 - O texto de `docs/agents/metodo.md` (o que o projeto recebe) espera a revisão do autor.
+- Identidade: o modelo não estava acessível no endereço que o passo 6 usa (27/11), e a publicação dele espera a ordem do autor; o passo 6 e a skill `identidade` ainda não têm ensaio com agente real; os testes não usam rede, então o `gh repo create --template` e a origem privada não foram exercitados.
 - As travas leem o texto do comando: são aviso cedo para enganos do agente, não caixa de areia. A barreira de verdade é a proteção de ramo no servidor, que o `init` aplica (seção "Limites" de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)).
 - O repositório não tem CI. A verificação é local (`npm run verifica`, seção "Desenvolvimento") e só roda no Linux: Windows e macOS não foram executados.
 
@@ -118,6 +124,7 @@ O guia de estudo traz uma lista de experimentos para o laboratório.
 - [`docs/agentes/`](docs/agentes/README.md): roteiro para escrever o adaptador de outro agente.
 - [`docs/extensoes/`](docs/extensoes/como-estender.md): guia de criação e referência da interface de extensão.
 - [`docs/aula/`](docs/aula/): levantamento, material de apoio e apresentação da aula.
+- [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade): o modelo do repositório de identidade visual que a extensão `identidade` leva ao projeto; as regras dele, no `AGENTS.md` de lá.
 
 ## Desenvolvimento
 

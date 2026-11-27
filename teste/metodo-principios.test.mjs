@@ -104,7 +104,7 @@ test('as skills das extensões só aparecem como "quando a extensão estiver lig
     }
   }
   const opcionais = secao(texto, '## Extensões opcionais');
-  for (const ext of ['wiki', 'orquestracao', 'ambiente', 'migracao', 'prova']) assert.match(opcionais, new RegExp(`\\b${ext}\\b`), `Extensões opcionais sem ${ext}`);
+  for (const ext of ['wiki', 'orquestracao', 'ambiente', 'migracao', 'prova', 'identidade']) assert.match(opcionais, new RegExp(`\\b${ext}\\b`), `Extensões opcionais sem ${ext}`);
 });
 
 test('o metodo.md diz quando guardar e devolver os registros', () => {

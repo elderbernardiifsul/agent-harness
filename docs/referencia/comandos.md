@@ -950,8 +950,9 @@ Uma extensão acrescenta comandos, travas, verificações do `doctor`, reações
 | `migracao` | Reserva do número de migração entre frentes | "migracao" |
 | `prova` | Prova por árvore: grava a árvore testada para não repetir o teste ponta a ponta | "prova" |
 | `orquestracao` | Candidatos para a orquestração: o que está livre para começar | "orquestracao" |
+| `identidade` | Liga o projeto ao repositório de identidade visual do grupo: leva uma versão (tag) dos tokens e da marca à aplicação e confere as cores escritas à mão | "identidade" |
 
-A preparação do projeto (README, "Instalar num projeto", passo 5) liga `metodo`, `registros` e `modelo`; as outras se ligam em `extensoes`, no `.harness/config.json`, quando o projeto precisar delas.
+A preparação do projeto (README, "Instalar num projeto", passo 5) liga `metodo`, `registros` e `modelo`, e o passo 6, quando o projeto tem interface, liga a `identidade`; as outras se ligam em `extensoes`, no `.harness/config.json`, quando o projeto precisar delas.
 
 **Configuração.** Uma extensão só carrega quando a chave dela existe em `extensoes`, no `.harness/config.json` (padrão: `{}`, nenhuma ligada):
 
@@ -1037,7 +1038,7 @@ ah metodo atualizar [--colecao <nome>] [--para <tag|commit>] [--simular] [--forc
 
 Comando da extensão `metodo`, que acompanha o harness e só existe com ela ligada em `extensoes`, com a lista dos agentes que o projeto usa: `"metodo": {"agentes": ["claude-code", "codex"]}` (valem `claude-code`, `codex` e `opencode`). Sem `agentes`, ou com agente desconhecido, a extensão não carrega: `ah metodo` sai como `comando desconhecido`, com o aviso `a extensão metodo não carregou (configuração recusada: …)`, e o `doctor` mostra a falha no item `Extensão metodo`. Não exige sessão.
 
-O `instalar` copia para o projeto as skills das coleções fixadas em `.harness/nucleo/extensoes/metodo/colecoes.json` (origem git, commit e lista de skills de cada uma) e as skills do próprio harness, de `.harness/nucleo/extensoes/metodo/skills/` (`preparar-projeto`, sempre; `orquestrar` com a extensão `orquestracao`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir` com a `wiki`: uma skill ligada a uma extensão só entra com ela ligada). Passos:
+O `instalar` copia para o projeto as skills das coleções fixadas em `.harness/nucleo/extensoes/metodo/colecoes.json` (origem git, commit e lista de skills de cada uma) e as skills do próprio harness, de `.harness/nucleo/extensoes/metodo/skills/` (`preparar-projeto`, sempre; `orquestrar` com a extensão `orquestracao`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir` com a `wiki`, `identidade` com a `identidade`: uma skill ligada a uma extensão só entra com ela ligada). Passos:
 
 1. **Busca.** Cada coleção é buscada no commit fixado numa pasta de cache da máquina (`AH_CACHE`), nunca no projeto; um clone raso por coleção, reaproveitado enquanto o commit não muda. O git roda sem pedir senha no terminal. Uma origem inacessível recusa antes de qualquer escrita.
 2. **Cópia.** Cada skill da lista vai para a pasta de cada agente (`claude-code` → `.claude/skills/`; `codex` e `opencode` → `.agents/skills/`), com a licença da coleção (`LICENSE`) e com o bit de execução dos scripts. A pasta da skill é recriada inteira quando difere da origem no conteúdo ou no bit de execução (um script que perdeu o bit é recopiado); skill que saiu da lista (ou de extensão desligada, ou de agente retirado) é apagada quando está igual à trava, e mantida, com aviso, quando tem mudança à mão.
@@ -1524,3 +1525,85 @@ Fora:
 #15 Cupom no checkout: bloqueada
 #14 Frete por região: "A decidir" num comentário de carla
 ```
+
+## identidade
+
+```
+ah identidade versoes
+ah identidade instalar [--versao vN.N.N] [--forcar]
+ah identidade conferir
+ah identidade cores [pasta]
+```
+
+Comandos da extensão `identidade`, que acompanha o harness, desligada por padrão. Sem um lugar só para a identidade visual, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. A extensão liga o projeto ao repositório de identidade do grupo, criado do modelo [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade) (tokens, marca e as ferramentas que os levam à aplicação), e leva à aplicação uma versão dele por vez: uma tag `vN.N.N`. O que precisa ser verdade em cada caso (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores) está na skill `identidade`. Não exige sessão.
+
+**Configuração:**
+
+```json
+"extensoes": { "identidade": { "origem": "https://github.com/ana-souza/loja-identidade.git", "versao": "v0.1.0", "destino": "identidade" } }
+```
+
+| Campo | Padrão | Conteúdo |
+|---|---|---|
+| `origem` | (obrigatória) | a URL do repositório de identidade, ou o caminho dele; caminho relativo vale a partir do checkout principal. Prefira a URL: o caminho local só vale na máquina de quem o gravou, e o `doctor` dos colegas avisa |
+| `versao` | nenhum | a tag instalada, no formato `vN.N.N`; quem grava é o `instalar` |
+| `destino` | `identidade` | a pasta da aplicação onde a identidade fica; relativa, sem `..`, fora de `.git`, `.harness`, `tools`, `.claude`, `.agents` e `.opencode` |
+
+- **A origem.** Caminho local: usado direto, sem cópia. URL: um clone completo próprio na pasta de cache (`AH_CACHE`, ou a de cache da plataforma, com `agent-harness/identidade/<16 primeiros hex do sha256 da origem>`), com `git fetch --tags --force --prune` a cada uso: tag nova ou movida na origem aparece, e o `conferir` acusa a movida. O git roda sem pedir senha no terminal: origem privada precisa de acesso já configurado na máquina.
+- **Código baixado.** O `instalar` e o `conferir` executam o `ferramentas/instalar.mjs` **da tag pedida** (extraído com `git show <tag>:ferramentas/instalar.mjs` para uma pasta temporária), e o `cores`, o `ferramentas/conferir-cores.mjs` da versão instalada. Rodá-los é executar código da origem; a skill `identidade` pede o "sim" do aluno uma vez por origem. O `versoes` e o `doctor` não executam nada da origem.
+- **Onde age.** `instalar`, `conferir` e `cores` agem no topo do git da pasta da chamada: numa frente, no worktree dela, e a mudança chega à `dev` pelo merge da frente; no checkout principal, na raiz. A configuração lida e gravada é a do `.harness/config.json` desse topo. O `doctor` confere o checkout principal.
+- **`versoes`.** Lista as tags `vN.N.N` da origem, da mais nova para a mais velha (ordem de versão), e marca `(instalada)` a da trava `identidade.trava.json`.
+- **`instalar`.** Sem `--versao`, usa a `versao` da configuração; sem nenhuma das duas, recusa e lista as tags. Roda o instalador com a versão, a origem e o destino (e `--forcar`, que sobrescreve arquivo da identidade mudado à mão). Só com código 0 grava a versão no `.harness/config.json`: muda só `extensoes.identidade.versao`, com as outras chaves preservadas e indentação de 2 espaços, num temporário trocado pelo original. Termina com os comandos do commit no ramo base, como o `init`.
+- **`conferir`.** Roda o instalador com `--conferir` na versão da trava. Código 0 com a pasta igual à versão travada; recusa (código 1) com o que mudou, e também quando a configuração pede outra versão.
+- **`cores [pasta]`.** Roda o conferidor de cores da versão instalada (sem trava, da `versao` da configuração) sobre o projeto ou sobre a pasta dada (relativa à pasta da chamada, dentro do projeto), com `--ignorar <destino>`. Código 0 sem cor escrita à mão; 1 com `arquivo:linha` de cada achado e o `Faça:`. Uma linha com o comentário `cor-permitida: <motivo>`, com o motivo começando por letra ou número, passa. O que conta como cor está no topo da ferramenta, no repositório de identidade.
+- **Windows.** Não ensaiado no Windows.
+
+| Recusa | Faça |
+|---|---|
+| `a origem da identidade não existe nesta máquina ou não é um repositório git: <pasta>` | confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade) |
+| `git clone …: <erro do git>` / `git -C … fetch …: <erro do git>` | confira a conexão e "origem" em identidade, no .harness/config.json |
+| `a pasta de cache da identidade existe mas não é um clone (sem .git): <pasta>` | apague a pasta e rode de novo (o clone é refeito) |
+| `a origem da identidade ainda não tem nenhuma tag de versão (vN.N.N)` | crie a primeira tag (v0.1.0) no repositório de identidade e rode de novo |
+| `falta dizer qual versão da identidade instalar (nem --versao nem "versao" na configuração)` | rode tools/ah identidade instalar --versao <a mais nova>; versões disponíveis: … |
+| `a versão <v> não existe na origem da identidade (versões: …)` | tools/ah identidade versoes |
+| `não consegui ler .harness/config.json para gravar a versão: …` / `não tenho permissão para gravar .harness/config.json, …` | corrija .harness/config.json (JSON válido, com extensoes.identidade, e com permissão de escrita) e rode de novo |
+| `configuração da identidade inválida em <arquivo>: <motivo>` | corrija extensoes.identidade no .harness/config.json desta pasta |
+| a recusa do instalador por arquivo mudado à mão (`a aplicação mudou desde a <v>; …`) | leve a mudança para os tokens do modelo de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao <v> |
+| outra recusa do instalador (a mensagem dele, numa linha) | corrija o que a mensagem acima aponta e rode de novo |
+| `a identidade <v> foi instalada, mas a configuração não foi atualizada (…)` | corrija a permissão de .harness/config.json e rode tools/ah identidade instalar --versao <v> de novo |
+| `não há identidade.trava.json legível: a identidade ainda não foi instalada` | rode tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes) |
+| `a versão travada <v> não existe mais na origem da identidade` | tools/ah identidade versoes e instale uma que exista |
+| `identidade fora da versão travada (<v>); …` (do `conferir`) | restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do modelo de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever) |
+| `a configuração pede <v1>, mas a trava está em <v2>` | rode tools/ah identidade instalar para igualar à configuração |
+| `não sei de qual versão da identidade usar o conferidor de cores: …` | tools/ah identidade instalar --versao <vN.N.N> |
+| `a pasta <pasta> fica fora do projeto` / `a pasta <pasta> não existe no projeto` | dê uma pasta do projeto, como tools/ah identidade cores src, ou nenhuma para conferir o projeto todo |
+| `a versão <v> da identidade não tem o conferidor de cores (ferramentas/conferir-cores.mjs); …` | instale uma versão mais nova e rode de novo |
+| `o conferidor de cores falhou (…)` | rode de novo; se persistir, a versão da identidade tem o conferidor com defeito: instale uma mais nova |
+| `Opção desconhecida: …` / `Argumento a mais: …` / `--versao precisa de uma tag vN.N.N, …` / `Falta o subcomando.` / `Subcomando desconhecido: …` | use ah identidade versoes \| instalar [--versao vN.N.N] [--forcar] \| conferir \| cores [pasta] |
+
+```
+$ tools/ah identidade versoes
+v0.2.0
+v0.1.0
+$ tools/ah identidade instalar --versao v0.1.0
+identidade v0.1.0 instalada em identidade/ (3 arquivos, commit bd3f89e39e06); trava em identidade.trava.json
+Falta levar a identidade v0.1.0 para o ramo base dev:
+  git add -- identidade identidade.trava.json .harness/config.json
+  git commit -m "chore(identidade): instalar v0.1.0"
+Depois rode: tools/ah doctor
+$ tools/ah identidade conferir
+identidade em dia: v0.1.0 (3 arquivos em identidade/)
+$ tools/ah identidade cores
+1 cor(es) escrita(s) à mão:
+src/carrinho.css:12: color: rgb(170, 187, 204);
+Faça: troque pela variável do token (var(--…)), ou marque a linha com o comentário cor-permitida: <motivo> se a cor é de propósito.
+```
+
+### Conferências do `doctor`
+
+Com a extensão ligada, o `ah doctor` acrescenta dois itens (`<item> (identidade)`), só com leitura local: sem rede e sem executar nada da origem.
+
+| Item | Aviso ou falha | Faça |
+|---|---|---|
+| `Identidade igual à trava (identidade)` | aviso quando nada foi instalado (`a identidade ainda não foi instalada`); falha com a trava `identidade.trava.json` ilegível, com o destino da trava que não é uma pasta relativa dentro do projeto, e com a pasta diferente da trava: o sha256 de cada arquivo é comparado (vale também o arquivo com CRLF trocado por LF), e cada problema sai como `alterado à mão`, `falta`, `não veio da identidade` ou, numa chave da trava absoluta ou com `..`, `ilegível`, sem ler o arquivo; `.DS_Store` e `Thumbs.db` não contam. Aviso quando a configuração pede outra versão que a da trava | nada instalado: `tools/ah identidade instalar --versao <tag>`; pasta diferente: `tools/ah identidade conferir` para ver o que mudou; trava ilegível ou com destino fora: `git checkout -- identidade.trava.json`; outra versão: `tools/ah identidade instalar --versao <a da configuração>` |
+| `Origem da identidade (identidade)` | aviso quando a `origem` é um caminho que não existe nesta máquina ou não é um repositório git; URL não é conferida (sem rede) | confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade) |
