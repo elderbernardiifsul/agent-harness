@@ -10,7 +10,7 @@ const TEMPO_DO_GIT_MS = 300000;
 const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 // Origem remota: URL com esquema (`https://`, `file://`) ou a forma `usuario@host:caminho`.
-const ehRemota = o => o.includes('://') || /^[\w.-]+@[\w.-]+:/.test(o);
+export const ehRemota = o => o.includes('://') || /^[\w.-]+@[\w.-]+:/.test(o);
 
 // Pasta de cache da identidade: AH_CACHE (relativo vira absoluto) + identidade; senão a pasta de cache da
 // plataforma + agent-harness/identidade. Variável vazia vale como ausente.
@@ -33,7 +33,7 @@ function git(ctx, args, proximo) {
 
 // Pasta que é a raiz de um repositório git: comum, worktree ou submódulo (.git é arquivo) ou nu. Uma subpasta de
 // um repositório não vale, porque o git sobe pelos pais: compara-se o topo (ou a pasta do git, no nu) com a pasta.
-function ehRepositorio(dir, env) {
+export function ehRepositorio(dir, env) {
   if (!fs.existsSync(dir)) return false;
   const e = { ...(env ?? process.env), LC_ALL: 'C' };
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], { stdio: ['ignore', 'pipe', 'ignore'], env: e }).toString().trim();

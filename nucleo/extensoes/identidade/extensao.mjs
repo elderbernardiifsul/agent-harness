@@ -6,6 +6,7 @@ import path from 'node:path';
 import { resolverOrigem, tags, ehVersao, alvoDe } from './origem.mjs';
 import { instalar, conferir } from './instalar.mjs';
 import { cores } from './cores.mjs';
+import { verificacoes } from './doctor.mjs';
 
 const USO = 'ah identidade versoes | instalar [--versao vN.N.N] [--forcar] | conferir | cores [pasta]';
 const TRAVA = 'identidade.trava.json';
@@ -59,6 +60,7 @@ export default {
   versaoDaInterface: 1,
   descricao: 'liga o projeto ao repositório de identidade visual do grupo',
   validarConfig,
+  verificacoes,
 
   comandos: {
     identidade: {
