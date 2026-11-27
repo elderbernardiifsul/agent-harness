@@ -1,0 +1,98 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { criarIdentidadeFalsa } from './apoio/identidade-falsa.mjs';
+import { resolverOrigem, dirDoCacheDaIdentidade, tags, extrairFerramenta } from '../nucleo/extensoes/identidade/origem.mjs';
+
+// ctx mínimo: git real (como o ctx.git do núcleo) e a configuração da identidade.
+function ctxDe({ raiz, cwd = raiz, origem, cache }) {
+  return {
+    raiz, cwd, env: { ...process.env, AH_CACHE: cache },
+    config: { origem },
+    git: (args, opcoes = {}) => {
+      const r = spawnSync('git', args, { encoding: 'utf8', env: opcoes.env ?? process.env, cwd: raiz });
+      return { codigo: r.status ?? 1, saida: r.stdout ?? '', erro: r.stderr ?? '' };
+    },
+    ErroDeUso: class extends Error {},
+  };
+}
+
+const temp = t => {
+  const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-id-origem-')));
+  t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  return d;
+};
+
+test('dirDoCacheDaIdentidade: AH_CACHE e regra de plataforma', () => {
+  assert.equal(dirDoCacheDaIdentidade({ AH_CACHE: 'rel/c' }, 'linux', '/casa'), path.resolve('rel/c', 'identidade'));
+  assert.equal(dirDoCacheDaIdentidade({ XDG_CACHE_HOME: '/x' }, 'linux', '/casa'), path.join('/x', 'agent-harness', 'identidade'));
+  assert.equal(dirDoCacheDaIdentidade({}, 'linux', '/casa'), path.join('/casa', '.cache', 'agent-harness', 'identidade'));
+  assert.equal(dirDoCacheDaIdentidade({}, 'darwin', '/casa'), path.join('/casa', 'Library', 'Caches', 'agent-harness', 'identidade'));
+  assert.equal(dirDoCacheDaIdentidade({ LOCALAPPDATA: 'C:\\L' }, 'win32', 'C:\\u'), path.join('C:\\L', 'agent-harness', 'identidade'));
+  assert.equal(dirDoCacheDaIdentidade({ AH_CACHE: '' }, 'linux', '/casa'), path.join('/casa', '.cache', 'agent-harness', 'identidade'));
+});
+
+test('origem local relativa é resolvida pela raiz, mesmo com cwd noutro lugar', t => {
+  const id = criarIdentidadeFalsa();
+  t.after(() => id.limpar());
+  const raiz = temp(t);
+  const rel = path.relative(raiz, id.dir);
+  const outro = temp(t);
+  const r = resolverOrigem(ctxDe({ raiz, cwd: outro, origem: rel, cache: temp(t) }));
+  assert.deepEqual(r, { dir: id.dir, local: true });
+});
+
+test('origem remota: clona no cache, não clona de novo e traz tag nova e tag movida', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.1.0'] });
+  t.after(() => id.limpar());
+  const cache = temp(t);
+  const ctx = ctxDe({ raiz: temp(t), origem: id.url, cache });
+  const r1 = resolverOrigem(ctx);
+  const esperado = path.join(cache, 'identidade', crypto.createHash('sha256').update(id.url).digest('hex').slice(0, 16));
+  assert.deepEqual(r1, { dir: esperado, local: false });
+  assert.deepEqual(tags(r1.dir), ['v0.1.0']);
+  fs.writeFileSync(path.join(r1.dir, 'marca-do-clone'), 'x');
+  id.novaTag('v0.2.0');
+  const r2 = resolverOrigem(ctx);
+  assert.equal(r2.dir, r1.dir);
+  assert.ok(fs.existsSync(path.join(r1.dir, 'marca-do-clone')), 'não clonou de novo');
+  assert.deepEqual(tags(r2.dir), ['v0.2.0', 'v0.1.0']);
+  const antes = extrairFerramenta(r2.dir, 'v0.1.0', 'dist/identidade.css');
+  id.moverTag('v0.1.0');
+  resolverOrigem(ctx);
+  const depois = extrairFerramenta(r2.dir, 'v0.1.0', 'dist/identidade.css');
+  assert.notEqual(fs.readFileSync(antes, 'utf8'), fs.readFileSync(depois, 'utf8'));
+  assert.match(fs.readFileSync(depois, 'utf8'), /movida/);
+});
+
+test('origem remota inacessível recusa com Próximo passo', t => {
+  const ctx = ctxDe({ raiz: temp(t), origem: `file://${temp(t)}/nao-existe.git`, cache: temp(t) });
+  assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso && /Próximo passo:/.test(e.message));
+});
+
+test('origem local inexistente recusa com Próximo passo', t => {
+  const ctx = ctxDe({ raiz: temp(t), origem: '../nao-existe', cache: temp(t) });
+  assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso && /Próximo passo:/.test(e.message));
+});
+
+test('tags ordena por semver, mais nova primeiro, e ignora o que não é vN.N.N', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.9.0', 'v0.10.0', 'v1.0.0'] });
+  t.after(() => id.limpar());
+  spawnSync('git', ['-C', id.dir, 'tag', 'rascunho'], { env: { ...process.env } });
+  spawnSync('git', ['-C', id.dir, 'tag', 'v1.0'], { env: { ...process.env } });
+  assert.deepEqual(tags(id.dir), ['v1.0.0', 'v0.10.0', 'v0.9.0']);
+});
+
+test('extrairFerramenta devolve o arquivo da tag, não o da ponta', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.1.0', 'v0.2.0'] });
+  t.after(() => id.limpar());
+  const f = extrairFerramenta(id.dir, 'v0.1.0', 'dist/identidade.css');
+  assert.match(fs.readFileSync(f, 'utf8'), /v0\.1\.0/);
+  assert.ok(!path.relative(os.tmpdir(), f).startsWith('..'));
+  const g = extrairFerramenta(id.dir, 'v0.2.0', 'ferramentas/instalar.mjs');
+  assert.match(path.basename(g), /instalar\.mjs/);
+});
