@@ -69,7 +69,7 @@ test('o passo 6 é a identidade visual, opcional, depois de ligar o método; 7 c
     ultimo = i;
   }
   assert.match(passo6, /"sim"/);
-  assert.match(passo6, /git tag -l[^`]*git tag -d/);
+  assert.match(passo6, /`git tag -l 'v\*' \| xargs git tag -d`/, 'apaga só as tags de versão, como o trocar-a-identidade.md da identidade');
   assert.match(passo6, /ao lado do projeto/);
   assert.match(passo6, /\*\*No repositório de identidade recém-criado\.\*\*/);
   const existente = passo6.slice(passo6.indexOf('**Repositório que já existe.**'), passo6.indexOf('**No projeto.**'));
@@ -79,6 +79,7 @@ test('o passo 6 é a identidade visual, opcional, depois de ligar o método; 7 c
   assert.match(passo6, /<dono>[^\n]*(login|organização)/);
   assert.match(passo6, /PowerShell|trocar-a-identidade\.md/);
   assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\)/);
+  assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\) e faça na `dev` o commit que ele indica/);
   assert.match(passo6, /[Oo] nome e a descrição do projeto em `identidade\.config\.json`/);
   assert.match(passo(secao, 7), /^\n7\. \*\*Conferir\.\*\*[^]*tools\/ah doctor/);
   assert.match(passo(secao, 8), /^\n8\. \*\*Quando algo falha\.\*\*/);

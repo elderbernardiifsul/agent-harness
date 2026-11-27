@@ -1,6 +1,6 @@
 # Comandos do harness
 
-Referência do harness na versão 0.3.0. Primeiro vêm os comandos do núcleo (`init`, `atualizar`, `doctor`, `open`, `nota`, `board`, `deps`, `whoami`, `papel`, `handoff`, `takeover`, `sweep`, `close`, `pesado` e `gancho`) e as seções gerais do núcleo ("Vida da sessão", "Eventos", "Limites" e "Publicar"). Depois vêm as extensões que acompanham o harness: a seção "Extensões" e uma seção para cada uma, na ordem da tabela dela (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova` e `orquestracao`). Os comandos são executados como `tools/ah <comando>` dentro do projeto, com exceção do `init`, executado a partir do clone do agent-harness. Os exemplos usam o projeto fictício `loja`, as pessoas `ana-souza` (sigla `as`) e `carla-dias` (sigla `cd`), os tickets `#1` a `#9` e as sessões `sessao-teste-0001`, `sessao-b-0002` e `sessao-c-0003`. As saídas foram copiadas de um projeto descartável, e `<worktrees>` designa a pasta dos worktrees das frentes.
+Referência do harness na versão 0.4.0. Primeiro vêm os comandos do núcleo (`init`, `atualizar`, `doctor`, `open`, `nota`, `board`, `deps`, `whoami`, `papel`, `handoff`, `takeover`, `sweep`, `close`, `pesado` e `gancho`) e as seções gerais do núcleo ("Vida da sessão", "Eventos", "Limites" e "Publicar"). Depois vêm as extensões que acompanham o harness: a seção "Extensões" e uma seção para cada uma, na ordem da tabela dela (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova`, `orquestracao` e `identidade`). Os comandos são executados como `tools/ah <comando>` dentro do projeto, com exceção do `init`, executado a partir do clone do agent-harness. Os exemplos usam o projeto fictício `loja`, as pessoas `ana-souza` (sigla `as`) e `carla-dias` (sigla `cd`), os tickets `#1` a `#9` e as sessões `sessao-teste-0001`, `sessao-b-0002` e `sessao-c-0003`. As saídas foram copiadas de um projeto descartável, e `<worktrees>` designa a pasta dos worktrees das frentes.
 
 Toda recusa segue o mesmo formato: o motivo em uma linha e, na linha seguinte, o próximo passo. A recusa de um comando `ah` sai com código 1 (`Recusado: motivo` / `Faça: …`) e também é registrada nos eventos (`recusa-de-comando`); a recusa de uma trava, emitida pelo gancho do agente, sai com código 2 (`Recusado (Tn): motivo` / `Faça: …`).
 
@@ -1061,7 +1061,7 @@ O `instalar` copia para o projeto as skills das coleções fixadas em `.harness/
 
 ```
 $ tools/ah metodo instalar
-Instalei 1 skill(s) de agent-harness (0.3.0) em .claude/skills, .agents/skills.
+Instalei 1 skill(s) de agent-harness (0.4.0) em .claude/skills, .agents/skills.
 Instalei 7 skill(s) de mattpocock-skills (1.3.2, d1478fc) em .claude/skills, .agents/skills.
 Instalei 8 skill(s) de superpowers (7.0.2, 22f0b46) em .claude/skills, .agents/skills.
 Criei docs/agents/issue-tracker.md.
@@ -1555,7 +1555,7 @@ Comandos da extensão `identidade`, que acompanha o harness, desligada por padr�
 - **`versoes`.** Lista as tags `vN.N.N` da origem, da mais nova para a mais velha (ordem de versão), e marca `(instalada)` a da trava `identidade.trava.json`.
 - **`instalar`.** Sem `--versao`, usa a `versao` da configuração; sem nenhuma das duas, recusa e lista as tags. Roda o instalador com a versão, a origem e o destino (e `--forcar`, que sobrescreve arquivo da identidade mudado à mão). Só com código 0 grava a versão no `.harness/config.json`: muda só `extensoes.identidade.versao`, com as outras chaves preservadas e indentação de 2 espaços, num temporário trocado pelo original. Termina com os comandos do commit, como o `init`: no checkout principal, no ramo base; numa frente, no ramo dela, que chega à `dev` pelo merge.
 - **`conferir`.** Roda o instalador com `--conferir` na versão da trava. Código 0 com a pasta igual à versão travada; recusa (código 1) com o que mudou, e também quando a configuração pede outra versão.
-- **`cores [pasta]`.** Roda o conferidor de cores da versão instalada (sem trava, da `versao` da configuração) sobre o projeto ou sobre a pasta dada (relativa à pasta da chamada, dentro do projeto), com `--ignorar <destino>`. Código 0 sem cor escrita à mão; 1 com `arquivo:linha` de cada achado e o `Faça:`. Uma linha com o comentário `cor-permitida: <motivo>`, com o motivo começando por letra ou número, passa. O que conta como cor está no topo da ferramenta, no repositório de identidade.
+- **`cores [pasta]`.** Roda o conferidor de cores da versão instalada (sem trava, da `versao` da configuração) sobre o projeto ou sobre a pasta dada (relativa à pasta da chamada, dentro do projeto), com `--ignorar <destino>`. Código 0 sem cor escrita à mão; 1 com `arquivo:linha: valor` de cada achado e o `Faça:`. O caminho do achado é relativo à pasta varrida: `tools/ah identidade cores src` mostra `app.css:1`, não `src/app.css:1`. Uma linha com o comentário `cor-permitida: <motivo>`, com o motivo começando por letra ou número, passa. O que conta como cor está no topo da ferramenta, no repositório de identidade.
 - **Windows.** Não ensaiado no Windows.
 
 | Recusa | Faça |
@@ -1596,7 +1596,7 @@ $ tools/ah identidade conferir
 identidade em dia: v0.1.0 (3 arquivos em identidade/)
 $ tools/ah identidade cores
 1 cor(es) escrita(s) à mão:
-src/carrinho.css:12: color: #aabbcc;
+src/carrinho.css:12: #aabbcc
 Faça: troque pela variável do token (var(--…)), ou marque a linha com o comentário cor-permitida: <motivo> se a cor é de propósito.
 ```
 

@@ -16,7 +16,8 @@ O que o agente vai perguntar antes de agir:
 
 - a origem e o commit do harness que vai executar;
 - o seu "sim" para criar o repositório no GitHub, quando o projeto é novo;
-- os agentes que você usa (as skills vão para a pasta de cada um).
+- os agentes que você usa (as skills vão para a pasta de cada um);
+- se o projeto tem interface (para o passo da identidade visual) e o seu "sim" para criar o repositório de identidade e executar o instalador dele.
 
 Deu certo quando os commits que ele indicou foram feitos e o `tools/ah doctor` termina sem falha, com cada aviso explicado por ele.
 
