@@ -31,20 +31,32 @@ function git(ctx, args, proximo) {
   return r.saida;
 }
 
+// Pasta que é repositório git, comum ou nu (`git rev-parse --git-dir` funciona nos dois).
+function ehRepositorio(dir, env) {
+  if (!fs.existsSync(dir)) return false;
+  try {
+    execFileSync('git', ['-C', dir, 'rev-parse', '--git-dir'], { stdio: 'ignore', env: { ...(env ?? process.env), LC_ALL: 'C' } });
+    return true;
+  } catch { return false; }
+}
+
 // Devolve {dir, local}. Local: a pasta da origem, relativa à raiz do projeto. Remota: clone no cache, criado se
 // faltar e com `git fetch --tags --force --prune` a cada chamada (tag movida ou nova na origem aparece).
 export function resolverOrigem(ctx) {
   const origem = ctx.config.origem;
   if (!ehRemota(origem)) {
     const dir = path.resolve(ctx.raiz, origem);
-    if (!fs.existsSync(path.join(dir, '.git'))) {
-      throw new ctx.ErroDeUso(`a origem da identidade não existe nesta máquina ou não é um repositório git: ${dir}\nPróximo passo: confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade)`);
+    if (!ehRepositorio(dir, ctx.env)) {
+      throw new ctx.ErroDeUso(`a origem da identidade não existe nesta máquina ou não é um repositório git: ${dir}\nPróximo passo: confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade, como https://… ou file://…)`);
     }
     return { dir, local: true };
   }
   const dir = path.join(dirDoCacheDaIdentidade(ctx.env), crypto.createHash('sha256').update(origem).digest('hex').slice(0, 16));
   const proximo = `confira a conexão e "origem" em identidade, no .harness/config.json (${origem.slice(0, 80)})`;
-  if (!fs.existsSync(path.join(dir, '.git'))) {
+  if (fs.existsSync(dir) && !fs.existsSync(path.join(dir, '.git'))) {
+    throw new ctx.ErroDeUso(`a pasta de cache da identidade existe mas não é um clone (sem .git): ${dir}\nPróximo passo: apague a pasta ${dir} e rode de novo (o clone é refeito)`);
+  }
+  if (!fs.existsSync(dir)) {
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     git(ctx, ['clone', '--quiet', origem, dir], proximo);
   }
@@ -53,17 +65,17 @@ export function resolverOrigem(ctx) {
 }
 
 // Git direto numa pasta (leitura local, sem rede); devolve a saída em Buffer. Falha lança Error com o texto do git.
-function gitEm(dir, args) {
+function gitEm(dir, args, env) {
   try {
-    return execFileSync('git', ['-C', dir, ...args], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024, env: { ...process.env, LC_ALL: 'C' } });
+    return execFileSync('git', ['-C', dir, ...args], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024, env: { ...(env ?? process.env), LC_ALL: 'C' } });
   } catch (e) {
     throw new Error(`git ${args.join(' ').slice(0, 80)}: ${String(e.stderr || e.message).trim()}`);
   }
 }
 
 // Tags `vN.N.N` do repositório, da mais nova para a mais velha (ordem de versão, não de texto).
-export function tags(dir) {
-  const r = gitEm(dir, ['tag', '--list', 'v*']).toString();
+export function tags(dir, env) {
+  const r = gitEm(dir, ['tag', '--list', 'v*'], env).toString();
   return r.split('\n').map(s => s.trim()).filter(t => TAG.test(t))
     .sort((a, b) => {
       const [x, y] = [a, b].map(t => t.slice(1).split('.').map(Number));
@@ -71,12 +83,14 @@ export function tags(dir) {
     });
 }
 
-// Grava o `arquivo` da `tag` numa pasta temporária (`git show tag:arquivo`) e devolve o caminho. O nome do
-// arquivo é preservado, para o Node reconhecer `.mjs`.
-export function extrairFerramenta(dir, tag, arquivo) {
-  const conteudo = gitEm(dir, ['show', `${tag}:${arquivo}`]);
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-identidade-'));
+// Grava o `arquivo` da `tag` numa pasta temporária (`git show tag:arquivo`) e devolve {arquivo, limpar()}; quem
+// chama apaga a pasta com `limpar()`. O nome do arquivo é preservado, para o Node reconhecer `.mjs`.
+export function extrairFerramenta(dir, tag, arquivo, env) {
+  const conteudo = gitEm(dir, ['show', `${tag}:${arquivo}`], env);
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-identidade-ferramenta-'));
   const destino = path.join(pasta, path.basename(arquivo));
   fs.writeFileSync(destino, conteudo);
-  return destino;
+  return { arquivo: destino, limpar: () => fs.rmSync(pasta, { recursive: true, force: true }) };
 }
+
+export const ehVersao = v => TAG.test(v);

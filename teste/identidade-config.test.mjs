@@ -30,9 +30,19 @@ test('validarConfig recusa citando o campo', () => {
     [{ origem: 'x', destino: '../fora' }, 'destino'],
     [{ origem: 'x', destino: 'a/../b' }, 'destino'],
     [{ origem: 'x', destino: '' }, 'destino'],
+    [{ origem: 'x', destino: '.' }, 'destino'],
+    [{ origem: 'x', destino: './' }, 'destino'],
+    [{ origem: 'x', destino: './/.' }, 'destino'],
+    [{ origem: ' x' }, 'origem'],
+    [{ origem: 'x\n' }, 'origem'],
   ];
   for (const nome of ['.git', '.harness', 'tools', '.claude', '.agents', '.opencode']) {
     casos.push([{ origem: 'x', destino: nome }, 'destino'], [{ origem: 'x', destino: `${nome}/sub` }, 'destino']);
+    const maiusculo = nome.toUpperCase();
+    casos.push([{ origem: 'x', destino: maiusculo }, 'destino'], [{ origem: 'x', destino: `${maiusculo}/sub` }, 'destino']);
+  }
+  for (const nome of ['.Claude', '.Git']) {
+    casos.push([{ origem: 'x', destino: nome }, 'destino']);
   }
   for (const [c, campo] of casos) {
     const m = validarConfig(c);

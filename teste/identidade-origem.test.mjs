@@ -61,12 +61,14 @@ test('origem remota: clona no cache, não clona de novo e traz tag nova e tag mo
   assert.equal(r2.dir, r1.dir);
   assert.ok(fs.existsSync(path.join(r1.dir, 'marca-do-clone')), 'não clonou de novo');
   assert.deepEqual(tags(r2.dir), ['v0.2.0', 'v0.1.0']);
-  const antes = extrairFerramenta(r2.dir, 'v0.1.0', 'dist/identidade.css');
+  const antes = extrairFerramenta(r2.dir, 'v0.1.0', 'dist/identidade.css', ctx.env);
+  t.after(() => antes.limpar());
   id.moverTag('v0.1.0');
   resolverOrigem(ctx);
-  const depois = extrairFerramenta(r2.dir, 'v0.1.0', 'dist/identidade.css');
-  assert.notEqual(fs.readFileSync(antes, 'utf8'), fs.readFileSync(depois, 'utf8'));
-  assert.match(fs.readFileSync(depois, 'utf8'), /movida/);
+  const depois = extrairFerramenta(r2.dir, 'v0.1.0', 'dist/identidade.css', ctx.env);
+  t.after(() => depois.limpar());
+  assert.notEqual(fs.readFileSync(antes.arquivo, 'utf8'), fs.readFileSync(depois.arquivo, 'utf8'));
+  assert.match(fs.readFileSync(depois.arquivo, 'utf8'), /movida/);
 });
 
 test('origem remota inacessível recusa com Próximo passo', t => {
@@ -82,8 +84,9 @@ test('origem local inexistente recusa com Próximo passo', t => {
 test('tags ordena por semver, mais nova primeiro, e ignora o que não é vN.N.N', t => {
   const id = criarIdentidadeFalsa({ tags: ['v0.9.0', 'v0.10.0', 'v1.0.0'] });
   t.after(() => id.limpar());
-  spawnSync('git', ['-C', id.dir, 'tag', 'rascunho'], { env: { ...process.env } });
-  spawnSync('git', ['-C', id.dir, 'tag', 'v1.0'], { env: { ...process.env } });
+  for (const tag of ['rascunho', 'v1.0']) {
+    assert.equal(spawnSync('git', ['-C', id.dir, 'tag', tag], { env: { ...process.env } }).status, 0);
+  }
   assert.deepEqual(tags(id.dir), ['v1.0.0', 'v0.10.0', 'v0.9.0']);
 });
 
@@ -91,8 +94,40 @@ test('extrairFerramenta devolve o arquivo da tag, não o da ponta', t => {
   const id = criarIdentidadeFalsa({ tags: ['v0.1.0', 'v0.2.0'] });
   t.after(() => id.limpar());
   const f = extrairFerramenta(id.dir, 'v0.1.0', 'dist/identidade.css');
-  assert.match(fs.readFileSync(f, 'utf8'), /v0\.1\.0/);
-  assert.ok(!path.relative(os.tmpdir(), f).startsWith('..'));
+  t.after(() => f.limpar());
+  assert.match(fs.readFileSync(f.arquivo, 'utf8'), /v0\.1\.0/);
+  assert.ok(!path.relative(os.tmpdir(), f.arquivo).startsWith('..'));
+  assert.match(path.basename(path.dirname(f.arquivo)), /^ah-identidade-ferramenta-/);
   const g = extrairFerramenta(id.dir, 'v0.2.0', 'ferramentas/instalar.mjs');
-  assert.match(path.basename(g), /instalar\.mjs/);
+  assert.match(path.basename(g.arquivo), /instalar\.mjs/);
+  g.limpar();
+  assert.ok(!fs.existsSync(path.dirname(g.arquivo)), 'limpar apaga a pasta temporária');
+});
+
+test('tags e extrairFerramenta usam o env recebido', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.1.0'] });
+  t.after(() => id.limpar());
+  const semGit = { PATH: path.join(os.tmpdir(), 'ah-sem-git-nenhum') };
+  assert.throws(() => tags(id.dir, semGit), /git|ENOENT/);
+  assert.throws(() => extrairFerramenta(id.dir, 'v0.1.0', 'dist/identidade.css', semGit), /git|ENOENT/);
+});
+
+test('pasta de cache sem .git: recusa e manda apagar a pasta do cache', t => {
+  const cache = temp(t);
+  const url = 'file:///nao/importa.git';
+  const dir = path.join(cache, 'identidade', crypto.createHash('sha256').update(url).digest('hex').slice(0, 16));
+  fs.mkdirSync(dir, { recursive: true });
+  const ctx = ctxDe({ raiz: temp(t), origem: url, cache });
+  assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso && /Próximo passo: apague a pasta .*identidade/.test(e.message) && e.message.includes(dir));
+});
+
+test('origem local: aceita repositório nu e, se não for repositório, menciona file://', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.1.0'] });
+  t.after(() => id.limpar());
+  const nu = id.url.slice('file://'.length);
+  const raiz = temp(t);
+  assert.deepEqual(resolverOrigem(ctxDe({ raiz, origem: nu, cache: temp(t) })), { dir: nu, local: true });
+  const vazia = temp(t);
+  const ctx = ctxDe({ raiz, origem: vazia, cache: temp(t) });
+  assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso && /Próximo passo:.*file:\/\//s.test(e.message));
 });
