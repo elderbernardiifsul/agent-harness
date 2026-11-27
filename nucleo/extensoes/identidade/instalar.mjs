@@ -13,7 +13,7 @@ const FERRAMENTA = 'ferramentas/instalar.mjs';
 
 const arquivoDaConfig = raiz => path.join(raiz, '.harness', 'config.json');
 
-const realOuIgual = p => { try { return fs.realpathSync(p); } catch { return p; } };
+const realOuIgual = p => { try { return fs.realpathSync.native(p); } catch { return p; } };
 
 // Lê e confere a configuração antes de rodar o instalador: ilegível ou sem a seção da identidade, ou sem
 // permissão de escrita (no arquivo e na pasta, onde o temporário e o rename acontecem), recusa já.

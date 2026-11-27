@@ -38,9 +38,9 @@ export function ehRepositorio(dir, env) {
   const e = { ...(env ?? process.env), LC_ALL: 'C' };
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], { stdio: ['ignore', 'pipe', 'ignore'], env: e }).toString().trim();
   try {
-    const real = fs.realpathSync(dir);
-    if (git('rev-parse', '--is-bare-repository') === 'true') return fs.realpathSync(git('rev-parse', '--absolute-git-dir')) === real;
-    return fs.realpathSync(git('rev-parse', '--show-toplevel')) === real;
+    const real = fs.realpathSync.native(dir);
+    if (git('rev-parse', '--is-bare-repository') === 'true') return fs.realpathSync.native(git('rev-parse', '--absolute-git-dir')) === real;
+    return fs.realpathSync.native(git('rev-parse', '--show-toplevel')) === real;
   } catch { return false; }
 }
 
@@ -49,7 +49,7 @@ export function ehRepositorio(dir, env) {
 export function alvoDe(ctx) {
   try {
     const topo = execFileSync('git', ['-C', ctx.cwd ?? ctx.raiz, 'rev-parse', '--show-toplevel'], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...(ctx.env ?? process.env), LC_ALL: 'C' } }).toString().trim();
-    return fs.realpathSync(topo);
+    return fs.realpathSync.native(topo);
   } catch { return ctx.raiz; }
 }
 

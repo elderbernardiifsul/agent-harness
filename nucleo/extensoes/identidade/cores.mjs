@@ -20,7 +20,7 @@ export function cores(ctx, { pasta }) {
     throw new ctx.ErroDeUso('não sei de qual versão da identidade usar o conferidor de cores: nada instalado e sem "versao" na configuração\nPróximo passo: tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes)');
   }
   let alvoPasta = path.resolve(ctx.cwd ?? aplicacao, pasta ?? '.');
-  try { alvoPasta = fs.realpathSync(alvoPasta); } catch { /* não existe: recusado adiante */ }
+  try { alvoPasta = fs.realpathSync.native(alvoPasta); } catch { /* não existe: recusado adiante */ }
   const rel = path.relative(aplicacao, alvoPasta);
   if (rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new ctx.ErroDeUso(`a pasta ${pasta.slice(0, 80)} fica fora do projeto\nPróximo passo: dê uma pasta dentro do projeto, como tools/ah identidade cores src`);
