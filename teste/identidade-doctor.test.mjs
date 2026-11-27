@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -125,4 +126,39 @@ test('o doctor não executa nada da origem', t => {
   item(IGUAL);
   item(ORIGEM);
   assert.equal(fs.existsSync(sentinela), false);
+});
+
+// Trava mexida à mão: chave ou destino que saem da pasta da identidade não são lidos.
+function mexerNaTrava(p, mudanca) {
+  const f = path.join(p.raiz, 'identidade.trava.json');
+  const t = JSON.parse(fs.readFileSync(f, 'utf8'));
+  mudanca(t);
+  fs.writeFileSync(f, JSON.stringify(t, null, 2) + '\n');
+}
+const sha = buf => 'sha256-' + crypto.createHash('sha256').update(buf).digest('hex');
+
+test('chave da trava com .. ou absoluta: ilegível (falha), sem ler o arquivo de fora', t => {
+  const { p, item } = cenario(t, { instalar: true });
+  fs.writeFileSync(path.join(p.raiz, 'fora.txt'), 'de fora\n');
+  mexerNaTrava(p, tr => { tr.arquivos['../fora.txt'] = sha(Buffer.from('de fora\n')); });
+  let i = item(IGUAL);
+  assert.equal(i.estado, 'falha');
+  assert.match(i.fazer, /\.\.\/fora\.txt: ilegível/);
+  mexerNaTrava(p, tr => {
+    delete tr.arquivos['../fora.txt'];
+    tr.arquivos[path.join(p.raiz, 'fora.txt')] = sha(Buffer.from('de fora\n'));
+  });
+  i = item(IGUAL);
+  assert.equal(i.estado, 'falha');
+  assert.match(i.fazer, /fora\.txt: ilegível/);
+});
+
+test('destino da trava ../x ou absoluto: falha', t => {
+  const { p, item } = cenario(t, { instalar: true });
+  for (const destino of ['../x', path.join(p.raiz, 'identidade')]) {
+    mexerNaTrava(p, tr => { tr.destino = destino; });
+    const i = item(IGUAL);
+    assert.equal(i.estado, 'falha', destino);
+    assert.match(i.fazer, /não é uma pasta relativa dentro do projeto/, destino);
+  }
 });

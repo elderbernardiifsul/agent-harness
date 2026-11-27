@@ -27,9 +27,15 @@ function lerTrava(raiz) {
   }
 }
 
-// Pasta do destino, dentro da raiz; null se a trava aponta para fora dela.
+// Caminho da trava que vale: relativo, com /, sem `..` e sem ser absoluto (a mesma regra do destino na config).
+const relativoSeguro = c => typeof c === 'string' && c !== '' && !c.startsWith('/') && !c.startsWith('\\') && !/^[a-z]:/i.test(c)
+  && !path.isAbsolute(c) && !c.split(/[\\/]+/).includes('..');
+
+// Pasta do destino, dentro da raiz; null se o destino da trava é absoluto ou sai dela.
 function pastaDoDestino(raiz, destino) {
-  const abs = path.resolve(raiz, typeof destino === 'string' && destino ? destino : 'identidade');
+  const d = typeof destino === 'string' && destino ? destino : 'identidade';
+  if (!relativoSeguro(d)) return null;
+  const abs = path.resolve(raiz, d);
   const rel = path.relative(raiz, abs);
   return rel === '' || rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel) ? null : abs;
 }
@@ -37,6 +43,8 @@ function pastaDoDestino(raiz, destino) {
 function problemasDe(pasta, esperados) {
   const problemas = [];
   for (const [nome, h] of Object.entries(esperados)) {
+    // Chave absoluta ou com `..` levaria a ler fora da pasta: não se lê, e conta como problema.
+    if (!relativoSeguro(nome)) { problemas.push(`${nome.slice(0, 60)}: ilegível (caminho fora da pasta)`); continue; }
     const f = path.join(pasta, ...nome.split('/'));
     let buf;
     try { buf = fs.readFileSync(f); } catch (e) { problemas.push(`${nome}: ${e.code === 'ENOENT' ? 'falta' : 'ilegível'}`); continue; }
@@ -62,7 +70,7 @@ export const verificacoes = [
       if (erro) return { estado: 'falha', detalhe: `a trava ${TRAVA} está ilegível: ${erro}`, conserto: `recupere-a do git (git checkout -- ${TRAVA}) ou reinstale com tools/ah identidade instalar --versao <tag> --forcar` };
       if (!trava) return { estado: 'aviso', detalhe: 'a identidade ainda não foi instalada', conserto: INSTALAR };
       const pasta = pastaDoDestino(ctx.raiz, trava.destino);
-      if (!pasta) return { estado: 'falha', detalhe: `a trava ${TRAVA} aponta para fora do projeto (destino ${String(trava.destino).slice(0, 40)})`, conserto: `recupere-a do git (git checkout -- ${TRAVA}) e rode ${CONFERIR}` };
+      if (!pasta) return { estado: 'falha', detalhe: `a trava ${TRAVA} tem um destino que não é uma pasta relativa dentro do projeto (destino ${String(trava.destino).slice(0, 40)})`, conserto: `recupere-a do git (git checkout -- ${TRAVA}) e rode ${CONFERIR}` };
       const problemas = problemasDe(pasta, trava.arquivos);
       if (problemas.length) {
         const mostra = problemas.slice(0, 5).join(', ') + (problemas.length > 5 ? `, e mais ${problemas.length - 5}` : '');
