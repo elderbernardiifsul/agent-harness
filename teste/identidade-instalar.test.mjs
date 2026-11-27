@@ -220,3 +220,26 @@ test('a config é gravada sem deixar temporário ao lado', t => {
   assert.equal(p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']).codigo, 0);
   assert.deepEqual(fs.readdirSync(path.join(p.raiz, '.harness')).filter(n => n.includes('.tmp')), []);
 });
+
+test('instalar numa frente: os passos do commit ficam no ramo da frente, sem git switch para a base', t => {
+  const { p } = cenario(t);
+  assert.equal(p.git(['add', '--', '.harness']).codigo, 0);
+  assert.equal(p.git(['commit', '-m', 'chore: liga a identidade']).codigo, 0);
+  const o = p.ah(['open', 'carrinho']);
+  assert.equal(o.codigo, 0, o.erro);
+  const f = JSON.parse(fs.readFileSync(path.join(p.estado, 'loja', 'frentes', 'carrinho.json'), 'utf8'));
+  const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0'], { cwd: fs.realpathSync(f.worktree) });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /git switch/);
+  assert.match(r.saida, /Falta o commit da identidade v0\.1\.0 nesta frente \(chega à dev pelo merge dela\)/);
+  assert.match(r.saida, /git add -- identidade identidade\.trava\.json \.harness\/config\.json/);
+  assert.match(r.saida, /git commit -m "chore\(identidade\): instalar v0\.1\.0"/);
+});
+
+test('instalar no checkout principal: os passos do commit continuam apontando o ramo base', t => {
+  const { p } = cenario(t);
+  const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /Falta levar a identidade v0\.1\.0 para o ramo base dev/);
+  assert.doesNotMatch(r.saida, /nesta frente/);
+});

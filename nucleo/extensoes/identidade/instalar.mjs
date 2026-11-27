@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { passosDoCommit } from '../../comandos/init.mjs';
+import { ramoAtual } from '../../lib/git.mjs';
 import { resolverOrigem, tags, extrairFerramenta, alvoDe } from './origem.mjs';
 
 const TRAVA = 'identidade.trava.json';
@@ -11,6 +12,8 @@ const CONFIG = '.harness/config.json';
 const FERRAMENTA = 'ferramentas/instalar.mjs';
 
 const arquivoDaConfig = raiz => path.join(raiz, '.harness', 'config.json');
+
+const realOuIgual = p => { try { return fs.realpathSync(p); } catch { return p; } };
 
 // Lê e confere a configuração antes de rodar o instalador: ilegível ou sem a seção da identidade, ou sem
 // permissão de escrita (no arquivo e na pasta, onde o temporário e o rename acontecem), recusa já.
@@ -98,11 +101,16 @@ export function instalar(ctx, { versao, forcar }) {
   }
   if (r.erro) ctx.avisar(`${r.erro}\n`);
   ctx.escrever(r.saida);
-  const base = ctx.configDoProjeto?.git?.base ?? 'dev';
+  const baseDoProjeto = ctx.configDoProjeto?.git?.base ?? 'dev';
+  // Numa frente, o commit fica no ramo dela: a base já está no checkout principal e o git recusa o switch.
+  const naFrente = realOuIgual(aplicacao) !== realOuIgual(ctx.raiz);
+  const base = naFrente ? (ramoAtual(aplicacao, ctx.env) ?? baseDoProjeto) : baseDoProjeto;
   ctx.escrever(passosDoCommit(aplicacao, base, ctx.env, {
     caminhos: [destino, TRAVA, CONFIG],
     mensagem: `chore(identidade): instalar ${alvo}`,
-    falta: `Falta levar a identidade ${alvo} para o ramo base ${base}`,
+    falta: naFrente
+      ? `Falta o commit da identidade ${alvo} nesta frente (chega à ${baseDoProjeto} pelo merge dela)`
+      : `Falta levar a identidade ${alvo} para o ramo base ${baseDoProjeto}`,
   }));
   return 0;
 }
