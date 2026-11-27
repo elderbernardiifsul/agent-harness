@@ -17,11 +17,25 @@ O que o agente vai perguntar antes de agir:
 - a origem e o commit do harness que vai executar;
 - o seu "sim" para criar o repositório no GitHub, quando o projeto é novo;
 - os agentes que você usa (as skills vão para a pasta de cada um);
-- se o projeto tem interface (para o passo da identidade visual) e o seu "sim" para criar o repositório de identidade e executar o instalador dele.
+- se o projeto tem interface (para a identidade visual, seção 2).
 
 Deu certo quando os commits que ele indicou foram feitos e o `tools/ah doctor` termina sem falha, com cada aviso explicado por ele.
 
-## 2. A primeira sessão
+## 2. Criar ou referenciar a identidade visual (projeto com interface)
+
+Sem um lugar só para a identidade, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. Por isso, num projeto com tela, página ou aplicativo, a tarefa seguinte à instalação, antes do primeiro trabalho em tela, é ligar o projeto ao repositório de identidade visual do grupo: os tokens, a marca e as versões por tag que a aplicação instala. Projeto sem interface pula esta seção. Se, na instalação, você disse que o projeto tem interface, o agente já fez esta tarefa ali; ela vale também para o projeto instalado antes ou que ganhou interface depois.
+
+Diga ao agente uma destas frases:
+
+> Quero uma identidade visual para este projeto.
+
+> A identidade do projeto está em <URL>.
+
+Na primeira, o agente cria o repositório do grupo a partir do modelo, ao lado do projeto, e lança a primeira versão, `v0.1.0`; na segunda, referencia o que já existe e instala a versão mais nova. Antes de agir, ele pergunta o que falta saber (ao criar, o dono do repositório no GitHub) e pede o seu "sim" para criar o repositório, para executar o instalador baixado da identidade e para publicar uma versão. O procedimento é o passo 6 de "Instalar num projeto" no README do agent-harness; o porquê e como o agente decide, em `.harness/nucleo/docs/referencia/identidade-visual.md`.
+
+Deu certo quando o `tools/ah doctor` não tem falha nos itens da identidade. Trocar as cores e o símbolo vem depois, pela skill `identidade`: até lá, a aplicação mostra a marca do exemplo.
+
+## 3. A primeira sessão
 
 Abra uma sessão nova no projeto. Nela, o agente deve:
 
@@ -35,7 +49,7 @@ Para testar se ele entendeu, sem deixar que mude nada:
 
 > Leia o AGENTS.md e me diga que trilha você usaria para corrigir o arredondamento do frete. Pode ler arquivos, mas não mude nada.
 
-## 3. Um exemplo por trilha
+## 4. Um exemplo por trilha
 
 Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e comandos e o que fica escrito no fim.
 
@@ -67,13 +81,13 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 - **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra na base) → `grilling` com Ana nas decisões. O relatório entra na base quando a frente dele é integrada e fechada (`tools/ah close`); os tickets que saem voltam à escolha da trilha.
 - **Fica escrito.** O mapa, o relatório em `docs/research/` e os tickets.
 
-## 4. Ligar as extensões opcionais
+## 5. Ligar as extensões opcionais
 
 Diga ao agente: "ligue a extensão <nome>". Ele acrescenta `extensoes.<nome>` no `.harness/config.json`, roda `tools/ah metodo instalar` (que instala as skills dela, quando ela tem), faz o commit indicado e roda `tools/ah doctor`.
 
-As extensões são wiki, orquestracao, ambiente, migracao, prova e identidade. A identidade, para projeto com interface, pede também o repositório de identidade visual do grupo: diga "quero uma identidade visual para este projeto", e o agente segue o passo "Identidade visual (opcional)" da instalação, que cria o repositório e liga a extensão; depois, a skill `identidade` cuida de trocar a marca, lançar versão e conferir as cores. O que cada uma resolve e o comando dela estão no `docs/agents/metodo.md`, seção "Extensões opcionais". Se a extensão não existe na sua versão do harness, o `tools/ah doctor` diz que ela não carregou; a referência de cada uma está em `.harness/nucleo/docs/referencia/comandos.md`.
+As extensões são wiki, orquestracao, ambiente, migracao, prova e identidade. A identidade se liga pela seção 2, junto com o repositório de identidade do grupo. O que cada uma resolve e o comando dela estão no `docs/agents/metodo.md`, seção "Extensões opcionais". Se a extensão não existe na sua versão do harness, o `tools/ah doctor` diz que ela não carregou; a referência de cada uma está em `.harness/nucleo/docs/referencia/comandos.md`.
 
-## 5. Quando algo falha
+## 6. Quando algo falha
 
 Primeiro, `tools/ah doctor`: cada aviso e cada falha traz o "Faça". Cada recusa do harness diz o motivo e o próximo passo; siga-o.
 

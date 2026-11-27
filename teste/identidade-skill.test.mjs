@@ -91,12 +91,12 @@ test('metodo instalar traz a skill identidade só com a extensão identidade lig
 });
 
 test('o metodo.md tem a linha condicional da extensão identidade', () => {
-  const linha = ler('nucleo/extensoes/metodo/modelos/metodo.md').split('\n').find(l => l.includes('extensão identidade'));
+  const linha = ler('nucleo/extensoes/metodo/modelos/metodo.md').split('\n').find(l => l.startsWith('- **Identidade visual** (extensão identidade)'));
   assert.ok(linha, 'falta a linha da extensão identidade');
   assert.match(linha, /tokens/);
   assert.match(linha, /normas do repositório de identidade/);
   assert.match(linha, /a skill `identidade` diz como/);
-  assert.match(linha, /Para ligá-la, siga o passo "Identidade visual \(opcional\)" da preparação \(skill `preparar-projeto`\)\./);
+  assert.match(linha, /Para ligá-la: a tarefa de criar ou referenciar a identidade, em "Antes da trilha: triar"\./);
 });
 
 test('comandos.md tem a seção identidade com os quatro subcomandos e os itens do doctor', () => {

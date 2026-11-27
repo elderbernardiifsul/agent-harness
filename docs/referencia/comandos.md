@@ -1535,7 +1535,7 @@ ah identidade conferir
 ah identidade cores [pasta]
 ```
 
-Comandos da extensão `identidade`, que acompanha o harness, desligada por padrão. Sem um lugar só para a identidade visual, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. A extensão liga o projeto ao repositório de identidade do grupo, criado do modelo [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade) (tokens, marca e as ferramentas que os levam à aplicação), e leva à aplicação uma versão dele por vez: uma tag `vN.N.N`. O que precisa ser verdade em cada caso (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores) está na skill `identidade`. Não exige sessão.
+Comandos da extensão `identidade`, que acompanha o harness, desligada por padrão. Sem um lugar só para a identidade visual, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. A extensão liga o projeto ao repositório de identidade do grupo, criado do modelo [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade) (tokens, marca e as ferramentas que os levam à aplicação), e leva à aplicação uma versão dele por vez: uma tag `vN.N.N`. O que precisa ser verdade em cada caso (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores) está na skill `identidade`; os conceitos e a decisão entre criar e referenciar o repositório, em [`identidade-visual.md`](identidade-visual.md). Não exige sessão.
 
 **Configuração:**
 

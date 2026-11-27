@@ -57,11 +57,11 @@ test('os passos 1 e 2: gh repo create só com o gh autenticado; identidade do gi
   assert.match(passo(secao, 2), /user\.email/);
 });
 
-test('o passo 6 é a identidade visual, opcional, depois de ligar o método; 7 confere e 8 trata a falha', () => {
+test('o passo 6 é a identidade visual, criar ou referenciar, depois de ligar o método; 7 confere e 8 trata a falha', () => {
   const { secao } = secaoDoReadme();
   assert.match(passo(secao, 5), /^\n5\. \*\*Ligar o método\.\*\*/);
   const passo6 = passo(secao, 6);
-  assert.match(passo6, /^\n6\. \*\*Identidade visual \(opcional\)\.\*\*/);
+  assert.match(passo6, /^\n6\. \*\*Identidade visual: criar ou referenciar \(projeto com interface\)\.\*\*/);
   let ultimo = -1;
   for (const marco of ['--template elderbernardiifsul/agent-harness-identidade', 'v0.1.0', 'tools/ah metodo instalar', 'tools/ah identidade instalar']) {
     const i = passo6.indexOf(marco, ultimo + 1);
@@ -145,7 +145,7 @@ test('nenhum caminho pessoal no README nem na skill', () => {
 test('a skill preparar-projeto aponta para a seção do README e não repete os passos', () => {
   const skill = ler('nucleo/extensoes/metodo/skills/preparar-projeto/SKILL.md');
   assert.match(skill, /^---\nname: preparar-projeto\ndescription: [^\n]*prepare meu projeto[^\n]*identidade visual[^\n]*\n---\n/);
-  assert.ok(skill.includes('Identidade visual (opcional)'), 'o corpo aponta para o passo da identidade no README');
+  assert.ok(skill.includes('Identidade visual: criar ou referenciar (projeto com interface)'), 'o corpo aponta para o passo da identidade no README');
   assert.ok(skill.includes(TITULO));
   assert.doesNotMatch(skill, /metodo instalar/);
   assert.doesNotMatch(skill, /provisório/i);

@@ -5,9 +5,9 @@ description: Use quando pedirem para trocar a identidade visual do projeto (nome
 
 # Identidade visual
 
-Sem um lugar só para a identidade, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. Por isso a identidade do grupo mora num repositório próprio, criado do modelo https://github.com/elderbernardiifsul/agent-harness-identidade: os tokens são a fonte, o `dist/` é gerado deles, e cada versão é uma tag `vX.Y.Z`. A aplicação recebe uma versão por vez, numa pasta (`identidade/`, por padrão) travada em `identidade.trava.json`.
+Sem um lugar só para a identidade, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. Por isso a identidade do grupo mora num repositório próprio, criado do modelo https://github.com/elderbernardiifsul/agent-harness-identidade: os tokens são a fonte, o `dist/` é gerado deles, e cada versão é uma tag `vX.Y.Z`. A aplicação recebe uma versão por vez, numa pasta (`identidade/`, por padrão) travada em `identidade.trava.json`. Os conceitos (o modelo, criar ou referenciar, frente e checkout principal, o que nunca fazer): `.harness/nucleo/docs/referencia/identidade-visual.md`.
 
-Cada caso abaixo diz o **resultado** que precisa existir ao fim. Os comandos `tools/ah identidade` dão os dados e fazem a instalação; o resto é seu. As regras de trabalho no repositório de identidade estão no `AGENTS.md` do repositório de identidade, e o uso na tela, no `docs/interface.md` e em `docs/normas/` de lá: leia-os antes de mexer, porque esta skill não os repete. Sem a extensão ou sem o repositório, o passo "Identidade visual (opcional)" da preparação (README do agent-harness, "Instalar num projeto") cria os dois.
+Cada caso abaixo diz o **resultado** que precisa existir ao fim. Os comandos `tools/ah identidade` dão os dados e fazem a instalação; o resto é seu. As regras de trabalho no repositório de identidade estão no `AGENTS.md` do repositório de identidade, e o uso na tela, no `docs/interface.md` e em `docs/normas/` de lá: leia-os antes de mexer, porque esta skill não os repete. Sem a extensão ou sem o repositório, o passo "Identidade visual: criar ou referenciar (projeto com interface)" da preparação (skill `preparar-projeto`) cria ou referencia o repositório e liga a extensão.
 
 ## Antes de qualquer caso
 

@@ -22,6 +22,7 @@ Na dúvida entre duas, a mais leve: a trilha padrão é a leve. Diga ao humano a
 - Pedido sem ticket, vago ou de fora: `triage` (sai um ticket com rótulo; os rótulos estão em `docs/agents/triage-labels.md`).
 - Spec ou plano grande que precisa virar vários tickets: `to-tickets`.
 - `triage`, `to-tickets` e `wayfinder` só o humano chama: o agente diz qual chamar e por quê, e segue depois que o humano chamar. No Claude Code, `/triage`, `/to-tickets` e `/wayfinder`; no Codex, a menção `$triage`, `$to-tickets` ou `$wayfinder` no pedido (ou a lista de `/skills`).
+- Trabalho que cria ou muda uma tela num projeto sem identidade visual ligada (`extensoes.identidade` ausente ou desligada no `.harness/config.json`): sugira ao aluno começar pela tarefa de criar ou referenciar a identidade, com a skill `preparar-projeto`, que liga a extensão identidade (depois, a skill `identidade` cuida dela). Registre no ticket a resposta dele; com o "não", a tela segue sem identidade. Por que e como decidir: `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Skills (o humano chama):** `triage`, `to-tickets`.
 
 ## As trilhas
@@ -112,7 +113,7 @@ Desligadas até o aluno pedir. Para ligar uma depois da instalação: acrescente
 - **Ambiente** (extensão ambiente): frentes disputando banco e porta; cria e apaga o banco e reserva portas por worktree, no `tools/ah open` e no `tools/ah close`.
 - **Migração** (extensão migracao): duas frentes com o mesmo número de migração; `tools/ah migracao reservar`, que precisa da pasta das migrações em `extensoes.migracao.pasta`.
 - **Prova** (extensão prova): repetir o teste ponta a ponta depois de um merge que não mudou a árvore; `tools/ah prova <rótulo> -- <comando do teste>` roda o teste e, se ele passa, grava a árvore testada; `tools/ah prova --confere <ramo>` confere.
-- **Identidade visual** (extensão identidade): cada tela inventando a própria cor. Com a extensão identidade ligada, a interface usa os tokens e segue as normas do repositório de identidade; a skill `identidade` diz como, e `tools/ah identidade cores` acha a cor escrita à mão. Para ligá-la, siga o passo "Identidade visual (opcional)" da preparação (skill `preparar-projeto`).
+- **Identidade visual** (extensão identidade): cada tela inventando a própria cor. Com a extensão identidade ligada, a interface usa os tokens e segue as normas do repositório de identidade; a skill `identidade` diz como, e `tools/ah identidade cores` acha a cor escrita à mão. Para ligá-la: a tarefa de criar ou referenciar a identidade, em "Antes da trilha: triar".
 
 ## Segredos
 

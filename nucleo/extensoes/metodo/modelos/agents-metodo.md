@@ -9,6 +9,7 @@ As skills do método ficam na pasta de cada agente: `.claude/skills/` (Claude Co
 - **Nomes com prefixo.** Onde uma skill cita `superpowers:<nome>` ou `mattpocock-skills:<nome>`, use a skill `<nome>` do projeto.
 - **Worktree e encerramento são do harness (`tools/ah`).** O trabalho acontece no worktree da frente, aberto por `tools/ah open`. Integre e feche como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5; para passar a frente sem fechá-la, `tools/ah handoff`.
 - **Tickets, rótulos e domínio.** Como usar o rastreador de tickets: `docs/agents/issue-tracker.md`. Rótulos de triagem: `docs/agents/triage-labels.md`. Vocabulário e decisões do domínio: `docs/agents/domain.md`.
+- **Identidade visual.** Projeto com interface: o repositório de identidade e como criá-lo ou referenciá-lo estão em `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Reparar.** A skill `preparar-projeto` refaz ou repara a instalação.
 
 Skills citadas pelas instaladas, mas que não estão no projeto:
