@@ -93,7 +93,7 @@ Hoje os tons 50 a 900 são hex com a mistura escrita só no `$description` (deci
 
 ### 4.3 Saídas e mensagens novas
 
-- `dist/identidade.d.ts`: tipos do `identidade.mjs` (nomes dos tokens como união literal).
+- `dist/identidade.d.mts`: tipos do `identidade.mjs` (nomes dos tokens como união literal). A extensão é `.d.mts` porque, ao lado de um `.mjs`, é esse o arquivo que o TypeScript procura; um `.d.ts` seria ignorado (conferido com o `tsc` na revisão).
 - O teste de contraste que falha passa a sugerir o tom mais próximo da mesma família que passa (`tente {cor.verde.700}: 5.12`). O `README` e o `trocar-a-identidade.md` mostram a mensagem nova.
 
 ### 4.4 O gerador passa a ter registro de saídas
@@ -237,7 +237,7 @@ Comandos:
 
 `ferramentas/conferir-cores.mjs` no repositório de identidade, arquivo único sem importar nada do repositório (como o `instalar.mjs`) **[desenho]**:
 
-- Procura cor escrita à mão em `.css`, `.scss`, `.html`, `.vue`, `.svelte` (hex de 3, 4, 6 e 8 dígitos, `rgb(`, `rgba(`, `hsl(`, `hsla(`) e em `.js`, `.mjs`, `.jsx`, `.ts`, `.tsx` (só hex de 6 e 8 dígitos e as funções, porque `#123` em JS é quase sempre número de ticket). Hex com limite de palavra dos dois lados; hex de 3 ou 4 dígitos só com números é ignorado; `url(#id)` e `href="#topo"` não casam.
+- Procura cor escrita à mão em `.css`, `.scss`, `.html`, `.vue`, `.svelte` (hex de 3, 4, 6 e 8 dígitos, `rgb(`, `rgba(`, `hsl(`, `hsla(`) e em `.js`, `.mjs`, `.jsx`, `.ts`, `.tsx` (só hex de 6 e 8 dígitos e as funções, porque `#123` em JS é quase sempre número de ticket). Hex com limite de palavra dos dois lados. Em CSS, só em posição de valor (seletor `#add` não conta), e sem exceção para hex só com dígitos (`#000` e `#333` são as cores mais copiadas à mão); em HTML, Vue e Svelte, hex só com dígitos conta em posição de valor. `rgb(`/`hsl(` cujo primeiro argumento é `var(` usa token e não conta. `url(#id)`, `href="#topo"` e `to="#…"` não casam. As limitações ficam escritas no topo da ferramenta.
 - Ignora por padrão `identidade/`, `node_modules/`, `.git/`, `.harness/`, `.claude/`, `.agents/`, `.opencode/`, `tools/`, `dist/`, `build/` e as pastas de `--ignorar` (repetível).
 - Uma linha com o comentário `cor-permitida: <motivo>` passa. Cor em string de teste conta (o teste da aplicação também deve usar tokens; quando não puder, o comentário).
 - Saída 1 com `arquivo:linha` de cada achado e o `Faça:` (troque pela variável do token; ou marque a linha com o motivo). O teste prova a expressão com casos que devem e não devem casar.
@@ -246,7 +246,7 @@ Comandos:
 
 `ferramentas/mudanca.mjs` passa a comparar também, entre a última tag e o `dist/` do disco (ou entre duas tags com `--tag`), a lista de arquivos de `dist/` e o `viewBox` dos SVG de `dist/marca/` **[desenho]**:
 
-- arquivo removido ou renomeado: maior; arquivo novo: menor;
+- arquivo removido ou renomeado: maior; arquivo novo: menor; arquivo com conteúdo mudado e contrato igual: correção (comparado pelo sha256);
 - `viewBox` mudado de `simbolo*`, `icone*` e `favicon`: maior;
 - `logotipo*` e `sigla*`: só a altura do `viewBox` conta (maior); a largura muda com o nome da marca e é correção.
 
@@ -297,7 +297,7 @@ O repositório de identidade de origem é modelo de forma e de tipos de peça, n
 
 ## 12. Pronto quando
 
-1. No `agent-harness-identidade`: `npm test` verde em Node 22 e no Node da máquina; `npm run gerar` não muda nada; a varredura com as duas listas sai com 0 (arquivos e histórico); `dist/` tem `identidade.css`, `.json`, `.mjs`, `.d.ts`, `amostra.html`, `fontes.css`, `fontes/`, `marca/` (SVG e PNG atualizados); `npm run livro` gera um `livro.html` que abre sem rede e mostra os dois temas; `node ferramentas/mudanca.mjs` diz "menor" contra `v0.1.0`.
+1. No `agent-harness-identidade`: `npm test` verde em Node 22 e no Node da máquina; `npm run gerar` não muda nada; a varredura com as duas listas sai com 0 (arquivos e histórico); `dist/` tem `identidade.css`, `.json`, `.mjs`, `.d.mts`, `amostra.html`, `fontes.css`, `fontes/`, `marca/` (SVG e PNG atualizados); `npm run livro` gera um `livro.html` que abre sem rede e mostra os dois temas; `node ferramentas/mudanca.mjs` diz "menor" contra `v0.1.0`.
 2. No GitHub: repositório público `elderbernardiifsul/agent-harness-identidade`, marcado como modelo, com `main` e a tag `v0.2.0`; a CI verde nos três sistemas e a release da tag com o zip.
 3. No `agent-harness`: `node ferramentas/verifica.mjs --node "$(mise where node@22)/bin/node" --node "$(command -v node)"` com código 0; extensão, skills e passo do README; `docs/referencia/comandos.md` com a seção `identidade`; versão 0.4.0.
 4. Ensaio com o Claude Code isolado: num projeto descartável com o harness e o método, o pedido "quero uma identidade visual para este projeto" leva a um repositório de identidade do grupo criado do modelo (por clone local, sem `gh`) com a tag `v0.1.0` própria, instalado na aplicação, `tools/ah identidade conferir` com 0 e `tools/ah doctor` sem falha.
