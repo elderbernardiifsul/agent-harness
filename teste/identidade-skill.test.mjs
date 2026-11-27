@@ -32,12 +32,16 @@ test('a skill aponta para os documentos do repositório de identidade, sem repet
 
 test('a skill pede o "sim" do aluno antes de rodar o instalador de uma origem nova e recomenda URL', () => {
   const skill = ler(SKILL);
-  assert.match(skill, /instalador[^\n]*"sim"[^\n]*origem nova|origem nova[^\n]*"sim"[^\n]*instalador/);
+  // Os momentos de pedir o "sim" moram no documento da identidade; a skill aponta para ele.
+  assert.match(skill, /instalador[^\n]*origem nova[^\n]*"sim"[^\n]*`\.harness\/nucleo\/docs\/referencia\/identidade-visual\.md`/);
   assert.match(skill, /URL[^\n]*caminho local|caminho local[^\n]*URL/);
   assert.match(skill, /Rodar `tools\/ah identidade instalar`, `conferir` ou `cores` é executar código da tag \(o instalador ou o conferidor de cores\), baixado da origem:/);
   assert.match(skill, /com a origem numa URL, a tag está no remoto/);
   assert.match(skill, /`viewBox`/);
-  assert.match(skill, /Opções, recusas e códigos de saída: `\.harness\/nucleo\/docs\/referencia\/comandos\.md`, seção `identidade`\./);
+  assert.match(skill, /as recusas e os códigos de saída: `\.harness\/nucleo\/docs\/referencia\/comandos\.md`, seção `identidade`/);
+  // Onde cada comando age mora em comandos.md; a skill só aponta.
+  assert.doesNotMatch(skill, /a mudança chega à `dev` pelo merge da frente/);
+  assert.match(skill, /\*\*Onde age\.\*\*[^\n]*`\.harness\/nucleo\/docs\/referencia\/comandos\.md`/);
 });
 
 test('todo tools/ah identidade citado na skill é um subcomando que existe', () => {

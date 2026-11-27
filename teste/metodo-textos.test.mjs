@@ -75,7 +75,8 @@ test('o passo 6 é a identidade visual, criar ou referenciar, depois de ligar o 
   const existente = passo6.slice(passo6.indexOf('**Repositório que já existe.**'), passo6.indexOf('**No projeto.**'));
   assert.ok(passo6.indexOf('**Repositório que já existe.**') > 0 && existente.length > 0, 'falta o caso do repositório que já existe, antes de "No projeto"');
   assert.match(existente, /tools\/ah identidade versoes/);
-  assert.match(passo6, /`\.\.\/<projeto>-identidade`/);
+  assert.match(passo6, /`\.\.\/<pasta do projeto>-identidade`/);
+  assert.doesNotMatch(passo6, /<projeto>-identidade/, 'a pasta é <pasta do projeto>; <projeto> é o campo da configuração');
   assert.match(passo6, /<dono>[^\n]*(login|organização)/);
   assert.match(passo6, /PowerShell|trocar-a-identidade\.md/);
   assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\)/);

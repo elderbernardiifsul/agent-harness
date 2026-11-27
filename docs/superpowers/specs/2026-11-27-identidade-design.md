@@ -259,6 +259,8 @@ Comandos:
 - **Skill `identidade`** (`nucleo/extensoes/metodo/skills/identidade/`, instalada só com a extensão ligada, mapa em `colecoes.json`): quando usar (trocar a marca, lançar uma versão, aplicar na aplicação, atualizar a versão na aplicação, conferir cores); o que precisa ser verdade em cada caso; aponta para o `AGENTS.md`, o `trocar-a-identidade.md` e as normas do repositório de identidade, sem repeti-los. Diz o resultado, não a ferramenta.
 - **Modelo do método** (`nucleo/extensoes/metodo/modelos/metodo.md`, que vira `docs/agents/metodo.md` no projeto): uma linha condicional, "com a extensão `identidade` ligada, a interface usa os tokens e segue as normas do repositório de identidade; a skill `identidade` diz como".
 
+**Nota de 27/11, a pedido do autor.** O passo do README passou a se chamar "Identidade visual: criar ou referenciar (projeto com interface)", e a tarefa de criar ou referenciar a identidade entrou no fluxo sugerido: o `metodo.md` também a sugere em "Antes da trilha: triar", para trabalho que cria ou muda uma tela num projeto sem a identidade ligada (sugestão registrada no ticket; só as travas recusam), e o guia "Como começar" a põe entre a instalação e a primeira sessão. O documento explicativo para o agente é `docs/referencia/identidade-visual.md`, que chega ao projeto em `.harness/nucleo/docs/referencia/`: explica e ajuda a decidir, e aponta para o passo 6 (o procedimento), para a skill `identidade` (o dia a dia) e para `comandos.md` (as recusas). A tarefa se faz no checkout principal, porque o comando da extensão só existe com ela ligada na configuração dele.
+
 ## 10. Execução
 
 Branches e donos: registro da orquestração (`docs/superpowers/plans/2026-11-27-identidade-orquestracao.md`).

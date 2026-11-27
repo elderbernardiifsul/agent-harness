@@ -12,8 +12,8 @@ Cada caso abaixo diz o **resultado** que precisa existir ao fim. Os comandos `to
 ## Antes de qualquer caso
 
 - **Configuração.** No `.harness/config.json`, `"identidade": { "origem": "<URL do repositório de identidade>", "versao": "vX.Y.Z" }`, com `destino` opcional (padrão `identidade`). A `versao` quem grava é o `tools/ah identidade instalar`. Prefira a URL a um caminho local na `origem`: o caminho local só vale na máquina de quem o gravou, e o `tools/ah doctor` dos colegas avisa.
-- **Código baixado.** Rodar `tools/ah identidade instalar`, `conferir` ou `cores` é executar código da tag (o instalador ou o conferidor de cores), baixado da origem: peça o "sim" do aluno antes da primeira execução de cada origem nova, mostrando a origem e a versão. Sem o "sim", pare.
-- **Onde age.** `instalar`, `conferir` e `cores` agem no topo do git da pasta onde você está: numa frente, no worktree dela, e a mudança chega à `dev` pelo merge da frente; no checkout principal, na raiz. A configuração lida e gravada é a desse topo; uma `origem` relativa vale a partir do checkout principal. O `tools/ah doctor` confere o checkout principal. Opções, recusas e códigos de saída: `.harness/nucleo/docs/referencia/comandos.md`, seção `identidade`.
+- **Código baixado.** Rodar `tools/ah identidade instalar`, `conferir` ou `cores` é executar código da tag (o instalador ou o conferidor de cores), baixado da origem: antes da primeira execução de cada origem nova, e nos outros momentos de pedir o "sim" do aluno, siga a lista de `.harness/nucleo/docs/referencia/identidade-visual.md`.
+- **Onde age.** Em que worktree cada comando age, o que o `tools/ah doctor` confere, as opções, as recusas e os códigos de saída: `.harness/nucleo/docs/referencia/comandos.md`, seção `identidade`.
 
 ## Trocar a marca
 

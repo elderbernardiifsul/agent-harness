@@ -130,3 +130,49 @@ test('a skill identidade, o trecho do método no AGENTS.md e o mapa da raiz apon
   assert.ok(ler('nucleo/extensoes/metodo/modelos/agents-metodo.md').includes(`\`${NO_PROJETO}\``));
   assert.match(ler('AGENTS.md'), /^\| [^\n]*`docs\/referencia\/identidade-visual\.md`[^\n]*\|/m);
 });
+
+// Revisão de 8cb177f: a tarefa é do checkout principal; uma regra num lugar só.
+test('a tarefa se faz no checkout principal: o documento diz por quê, e o README, o método e a preparar-projeto apontam', () => {
+  const doc = ler(DOC);
+  const i = doc.indexOf('\n## Onde fazer a tarefa\n');
+  assert.ok(i > 0, 'falta a seção "Onde fazer a tarefa"');
+  const s = doc.slice(i, doc.indexOf('\n## ', i + 4));
+  assert.match(s, /checkout principal, na `dev`/);
+  assert.match(s, /comando desconhecido/);
+  assert.match(s, /`tools\/ah metodo instalar`[^.]*age sempre no checkout principal/);
+  assert.match(s, /Até o merge da frente, o `tools\/ah doctor`, que confere só o checkout principal/);
+  assert.doesNotMatch(doc, /Checkout principal e frente/);
+  assert.doesNotMatch(doc, /isso não é defeito/);
+  const readme = ler('README.md');
+  const passo6 = readme.slice(readme.indexOf(`\n6. **${TITULO_DO_PASSO}.**`), readme.indexOf('\n7. **'));
+  const linhaMetodo = ler('nucleo/extensoes/metodo/modelos/metodo.md').split('\n').find(l => l.includes(NO_PROJETO));
+  const preparar = ler('nucleo/extensoes/metodo/skills/preparar-projeto/SKILL.md');
+  for (const [nome, texto] of [['README, passo 6', passo6], ['metodo.md', linhaMetodo], ['preparar-projeto', preparar]]) {
+    assert.match(texto, /checkout principal[^\n]*"Onde fazer a tarefa"/, nome);
+  }
+});
+
+test('referenciar: tag e documentos num clone ao lado do projeto, nunca no cache; a pergunta vem sempre', () => {
+  const doc = ler(DOC);
+  assert.match(doc, /nunca no clone que o harness guarda no cache[^\n]*`--force --prune`/);
+  assert.match(doc, /Pergunte sempre, mesmo depois de "quero uma identidade visual para este projeto"/);
+  assert.match(doc, /`\.\.\/<pasta do projeto>-identidade`/);
+  assert.match(doc, /não é uma tag do modelo/);
+  const readme = ler('README.md');
+  const existente = readme.slice(readme.indexOf('**Repositório que já existe.**'), readme.indexOf('**No projeto.**'));
+  assert.match(existente, /`git clone <URL>` na pasta que contém a do projeto/);
+});
+
+test('uma regra num lugar só: o documento aponta para a skill e para comandos.md, e é curto', () => {
+  const doc = ler(DOC);
+  const h = titulos(doc);
+  assert.ok(h.includes('## Atualizar e escrever interface'));
+  for (const fora of ['## Atualizar para uma versão nova', '## Escrever interface']) assert.ok(!h.includes(fora), fora);
+  assert.doesNotMatch(doc, /mais de uma aplicação/);
+  assert.doesNotMatch(doc, /<projeto>-identidade/);
+  assert.doesNotMatch(doc, /Ana Souza|Carla/, 'sem nomes que o documento não usa');
+  assert.match(doc, /Quando parar e relatar: passo 8 do README/);
+  assert.match(doc, /seção "O que `dist\/` contém" do README de lá/);
+  assert.match(doc, /`extensoes\.metodo\.agentes`/);
+  assert.ok(doc.split('\n').length <= 100, `documento com ${doc.split('\n').length} linhas`);
+});
