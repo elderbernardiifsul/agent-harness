@@ -208,8 +208,9 @@ test('o guia tem as seções na ordem e aponta em vez de repetir', () => {
     assert.ok(s.includes('`tools/ah open'), `${titulo} sem tools/ah open`);
     assert.ok(s.includes('`tools/ah close`'), `${titulo} sem tools/ah close`);
   }
-  // A frente abre antes do primeiro arquivo (decisão do ensaio da fatia 2); a linha de partida não usa --plano.
-  assert.ok(!g.includes('--plano'), 'o guia não usa --plano: o plano escrito na frente não está na base');
+  // A frente abre antes do primeiro arquivo (decisão do ensaio da fatia 2); a linha de partida retoma a frente com
+  // --plano, que aceita o plano commitado no ramo dela (P6).
+  assert.ok(g.includes('`tools/ah open cupom --plano <arquivo do plano>`'), 'a linha de partida do guia retoma com --plano');
 });
 
 test('toda skill citada no guia existe em colecoes.json ou na tabela "No lugar"', () => {

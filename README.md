@@ -53,7 +53,6 @@ Limites conhecidos:
 - OpenCode: sem ensaio com agente real, porque as chaves de provedor da máquina do autor venceram.
 - Codex: no sandbox padrão (`workspace-write`), o `tools/ah` falha com `EPERM` ao iniciar o git (o que fazer: passo 5 de "Instalar num projeto"). O ensaio do Codex sem sandbox espera a autorização do autor.
 - O ensaio da fatia 5 (orquestração) com agente real espera a autorização do autor.
-- P6: o `open --plano` procura o plano só no checkout principal ([registro da fatia 2](docs/superpowers/plans/2026-11-27-metodo-fatia-2-registro.md), "Pendências").
 - P7: os marcadores do núcleo nos tickets não conferem o `authorAssociation` de quem comentou: um terceiro pode forjar um marcador bem formado e bloquear uma retomada ([registro das fatias 3 e 4](docs/superpowers/plans/2026-11-26-metodo-fatias-3-e-4-registro.md)).
 - Só o Claude Code tem adaptador de ganchos. No Codex e no OpenCode, as travas não valem, e a sessão é informada em `AH_SESSAO`; o roteiro para escrever o adaptador está em [`docs/agentes/`](docs/agentes/README.md).
 - O texto de `docs/agents/metodo.md` (o que o projeto recebe) espera a revisão do autor.
