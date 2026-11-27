@@ -131,7 +131,7 @@ Esta é a primeira entrega da frente motor, integrada antes das outras (seção 
 | Peça | Ferramenta | Sem a ferramenta |
 |---|---|---|
 | `dist/marca/icone-180.png` (apple-touch), `icone-192.png`, `icone-512.png`, `icone-maskable-512.png`; `dist/marca/favicon.ico` (16, 32, 48) | `ferramentas/rasterizar.mjs`: chama um rasterizador de SVG que exista na máquina (`rsvg-convert`, ImageMagick ou navegador sem janela, nessa ordem); o ICO é montado em Node a partir dos PNG | A ferramenta diz o que instalar em cada sistema. Os PNG commitados continuam valendo |
-| `dist/fontes/*.woff2` (Open Sans 400, 600, 700 e Source Code Pro 400 e 600, subconjunto latino) e as licenças OFL | `ferramentas/vendorizar-fontes.mjs`: baixa do repositório `google/fonts` num commit fixado e faz o subconjunto com `pyftsubset` | idem |
+| `dist/fontes/*.woff2` (Open Sans 400, 600 e 700, instâncias estáticas com o subconjunto latino; Source Code Pro sem modificação, a fonte variável inteira só convertida sem perda para WOFF2, porque a licença dela reserva o nome "Source" e um recorte seria versão modificada) e as licenças OFL | `ferramentas/vendorizar-fontes.mjs`: baixa do repositório `google/fonts` num commit fixado e faz o subconjunto com `pyftsubset` | idem |
 | `marca/fonte/glifos.json` | `ferramentas/extrair-glifos.py` (fontTools), das fontes de `dist/fontes/` | idem |
 
 O registro dos PNG: `dist/marca/png.json` (gerado pela ferramenta) guarda, para cada PNG, o sha256 do SVG de origem. Se o SVG mudou e o PNG não foi refeito, o `npm test` **não falha**: marca o teste como pulado com o diagnóstico "PNG desatualizado: rode `node ferramentas/rasterizar.mjs`", e o `gerar.mjs --conferir` imprime o mesmo aviso e sai com 0. Quem recusa é o job da release, na tag: uma versão publicada não leva ícone velho **[desenho]**.
@@ -162,7 +162,7 @@ Os quatro estados se distinguem em uma cor, pela forma. A diferença entre as pa
 
 **Sigla.** `[ah]`: colchetes desenhados como a moldura alongada (traço 2) em volta de `ah` na Source Code Pro Semibold. Usos: selo no README, cabeçalho no terminal, marca de extensão.
 
-**Logotipo.** Símbolo à esquerda, com altura de 1,25 vez a altura das maiúsculas, espaço de meio símbolo, "Agent Harness" em Open Sans Bold 700 com espaçamento −0,01 em, numa linha. O 700 é um dos pesos que o manual do IFSul usa na marca (p. 26). A palavra não usa dois pesos, que lembraria a assinatura institucional.
+**Logotipo.** Símbolo à esquerda, com a parte desenhada (14 da grade de 16) de 1,25 vez a altura das maiúsculas e centrada nelas, espaço de meia largura desenhada, margem igual nos quatro lados, "Agent Harness" em Open Sans Bold 700 com espaçamento −0,01 em, numa linha. O 700 é um dos pesos que o manual do IFSul usa na marca (p. 26). A palavra não usa dois pesos, que lembraria a assinatura institucional.
 
 **Regras contra a assinatura do IFSul** (grade de quadrados verdes com um círculo vermelho): o símbolo nunca leva círculo, nunca repete quadrados em grade e nunca aparece ao lado da assinatura como se fosse parte dela.
 
