@@ -37,6 +37,24 @@ function versaoInstalada(raiz) {
   } catch { return null; }
 }
 
+// Seção `identidade` do .harness/config.json do alvo (o worktree, numa frente). O núcleo monta `ctx.config` a partir
+// do checkout principal, que pode estar numa versão diferente; por isso a do alvo vale, e `ctx.config` só entra
+// quando o arquivo ou a seção não existem.
+export function configDoAlvo(ctx, alvo) {
+  const arquivo = path.join(alvo, '.harness', 'config.json');
+  let secao;
+  try {
+    secao = JSON.parse(fs.readFileSync(arquivo, 'utf8'))?.extensoes?.identidade;
+  } catch (e) {
+    if (e.code === 'ENOENT') return ctx.config;
+    throw new ctx.ErroDeUso(`não consegui ler ${arquivo}: ${String(e.message).slice(0, 80)}\nPróximo passo: corrija o .harness/config.json desta pasta (JSON válido) e rode de novo`);
+  }
+  if (secao === undefined) return ctx.config;
+  const motivo = secao !== null && typeof secao === 'object' && !Array.isArray(secao) ? validarConfig(secao) : 'a seção identidade deve ser um objeto';
+  if (motivo) throw new ctx.ErroDeUso(`configuração da identidade inválida em ${arquivo}: ${motivo}\nPróximo passo: corrija extensoes.identidade no .harness/config.json desta pasta`);
+  return secao;
+}
+
 export default {
   versaoDaInterface: 1,
   descricao: 'liga o projeto ao repositório de identidade visual do grupo',
@@ -47,7 +65,9 @@ export default {
       descricao: 'lista as versões da identidade visual e leva uma delas para o projeto',
       uso: USO,
       requisitos: { sessao: false },
-      async executar([sub, ...args], ctx) {
+      async executar([sub, ...args], ctxDoNucleo) {
+        const alvo = alvoDe(ctxDoNucleo);
+        const ctx = Object.create(ctxDoNucleo, { config: { value: configDoAlvo(ctxDoNucleo, alvo) } });
         const recusa = m => new ctx.ErroDeUso(`${m}\nPróximo passo: use ${USO}`);
         if (sub === 'versoes') {
           if (args.length) throw recusa(`${args[0].startsWith('--') ? 'Opção desconhecida' : 'Argumento a mais'}: ${args[0].slice(0, 40)}`);
@@ -56,7 +76,7 @@ export default {
           if (!lista.length) {
             throw new ctx.ErroDeUso(`a origem da identidade ainda não tem nenhuma tag de versão (vN.N.N)\nPróximo passo: crie a primeira tag (v0.1.0) no repositório de identidade e rode de novo`);
           }
-          const instalada = versaoInstalada(alvoDe(ctx));
+          const instalada = versaoInstalada(alvo);
           ctx.escrever(lista.map(t => `${t}${t === instalada ? ' (instalada)' : ''}\n`).join(''));
           return 0;
         }

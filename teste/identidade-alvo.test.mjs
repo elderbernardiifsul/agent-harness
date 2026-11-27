@@ -131,3 +131,48 @@ test('config que não grava depois do instalador: diz que instalou e manda repet
     assert.match(r.erro, /Faça: .*tools\/ah identidade instalar --versao v0\.1\.0/);
   } finally { fs.chmodSync(dir, 0o755); }
 });
+
+test('na frente, a versão da config do worktree manda: conferir não acusa falso desencontro e instalar não faz downgrade', t => {
+  const { p, wt } = comFrente(t, { config: { versao: 'v0.1.0' } });
+  const configPrincipal = fs.readFileSync(path.join(p.raiz, '.harness', 'config.json'), 'utf8');
+  let r = p.ah(['identidade', 'instalar', '--versao', 'v0.2.0'], { cwd: wt });
+  assert.equal(r.codigo, 0, r.erro);
+  r = p.ah(['identidade', 'conferir'], { cwd: wt });
+  assert.equal(r.codigo, 0, r.erro);
+  r = p.ah(['identidade', 'instalar'], { cwd: wt });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(wt, 'identidade.trava.json'), 'utf8')).versao, 'v0.2.0');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(wt, '.harness', 'config.json'), 'utf8')).extensoes.identidade.versao, 'v0.2.0');
+  assert.match(p.ah(['identidade', 'versoes'], { cwd: wt }).saida, /v0\.2\.0 \(instalada\)/);
+  assert.equal(fs.readFileSync(path.join(p.raiz, '.harness', 'config.json'), 'utf8'), configPrincipal);
+});
+
+test('config do worktree com a seção inválida recusa com próximo passo', t => {
+  const { p, wt } = comFrente(t);
+  const arquivo = path.join(wt, '.harness', 'config.json');
+  const c = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+  c.extensoes.identidade.versao = 'abc';
+  fs.writeFileSync(arquivo, JSON.stringify(c, null, 2) + '\n');
+  const r = p.ah(['identidade', 'versoes'], { cwd: wt });
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /versao.*Faça: /s);
+});
+
+test('conferidor morto por sinal não vira "achou cor": recusa', t => {
+  const morto = "process.kill(process.pid, 'SIGKILL');\n";
+  const { p } = comFrente(t, { opcoes: { conferidores: { 'v0.1.0': morto } } });
+  assert.equal(p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']).codigo, 0);
+  const r = p.ah(['identidade', 'cores']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /Recusado: o conferidor de cores/);
+  assert.match(r.erro, /Faça: /);
+});
+
+test('cores: pasta que é link para fora do projeto é recusada', t => {
+  const { p, wt } = comFrente(t, { config: { versao: 'v0.1.0' } });
+  assert.equal(p.ah(['identidade', 'instalar'], { cwd: wt }).codigo, 0);
+  fs.symlinkSync(os.tmpdir(), path.join(wt, 'fora'));
+  const r = p.ah(['identidade', 'cores', 'fora'], { cwd: wt });
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /fora do projeto/);
+});

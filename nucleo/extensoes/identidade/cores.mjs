@@ -19,7 +19,8 @@ export function cores(ctx, { pasta }) {
   if (!alvo) {
     throw new ctx.ErroDeUso('não sei de qual versão da identidade usar o conferidor de cores: nada instalado e sem "versao" na configuração\nPróximo passo: tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes)');
   }
-  const alvoPasta = path.resolve(ctx.cwd ?? aplicacao, pasta ?? '.');
+  let alvoPasta = path.resolve(ctx.cwd ?? aplicacao, pasta ?? '.');
+  try { alvoPasta = fs.realpathSync(alvoPasta); } catch { /* não existe: recusado adiante */ }
   const rel = path.relative(aplicacao, alvoPasta);
   if (rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new ctx.ErroDeUso(`a pasta ${pasta.slice(0, 80)} fica fora do projeto\nPróximo passo: dê uma pasta dentro do projeto, como tools/ah identidade cores src`);
@@ -37,8 +38,8 @@ export function cores(ctx, { pasta }) {
   }
   const destino = trava?.destino ?? ctx.config.destino ?? 'identidade';
   const r = rodar(ctx, dir, alvo, [rel || '.', '--ignorar', destino], { arquivo: CONFERIDOR, aplicacao: false, alvo: aplicacao });
-  if (r.status !== 0 && r.status !== 1) {
-    throw new ctx.ErroDeUso(`o conferidor de cores falhou (código ${r.status}): ${r.erro.split('\n').map(l => l.trim()).filter(Boolean).join('; ') || 'sem mensagem'}\nPróximo passo: rode de novo; se persistir, a versão ${alvo} da identidade tem o conferidor com defeito: instale uma mais nova`);
+  if (r.status !== 0 && r.status !== 1) {  // inclui null: falha ao iniciar, tempo esgotado ou sinal
+    throw new ctx.ErroDeUso(`o conferidor de cores falhou (${r.status === null ? 'não terminou' : `código ${r.status}`}): ${r.erro.split('\n').map(l => l.trim()).filter(Boolean).join('; ') || 'sem mensagem'}\nPróximo passo: rode de novo; se persistir, a versão ${alvo} da identidade tem o conferidor com defeito: instale uma mais nova`);
   }
   if (r.saida) ctx.escrever(r.saida);
   if (r.erro) ctx.avisar(`${r.erro}\n`);

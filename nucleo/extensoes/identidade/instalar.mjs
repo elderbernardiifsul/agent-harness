@@ -62,7 +62,7 @@ export function rodar(ctx, dir, versao, args, { arquivo = FERRAMENTA, aplicacao 
   const ferramenta = extrairFerramenta(dir, versao, arquivo, ctx.env);
   try {
     const r = spawnSync(process.execPath, [ferramenta.arquivo, ...(aplicacao ? [alvo] : []), ...args], { cwd: alvo, env: ctx.env, encoding: 'utf8', timeout: 300000 });
-    return { status: r.status ?? 1, saida: r.stdout ?? '', erro: (r.stderr || r.error?.message || '').trim() };
+    return { status: r.status, saida: r.stdout ?? '', erro: (r.stderr || r.error?.message || (r.signal ? `morto pelo sinal ${r.signal}` : '')).trim() };
   } finally {
     ferramenta.limpar();
   }
@@ -87,7 +87,7 @@ export function instalar(ctx, { versao, forcar }) {
   if (r.status !== 0) {
     const mudou = /mudou desde/.test(r.erro);
     if (r.saida) ctx.escrever(r.saida);
-    throw new ctx.ErroDeUso(`${emUmaLinha(r.erro) || `o instalador saiu com código ${r.status} sem mensagem`}\nPróximo passo: ${mudou
+    throw new ctx.ErroDeUso(`${emUmaLinha(r.erro) || `o instalador saiu com código ${r.status ?? "nenhum"} sem mensagem`}\nPróximo passo: ${mudou
       ? `leve a mudança para os tokens do modelo de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao ${alvo}`
       : 'corrija o que a mensagem acima aponta e rode de novo'}`);
   }
