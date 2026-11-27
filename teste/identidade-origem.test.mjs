@@ -159,3 +159,15 @@ test('extrairFerramenta apaga a pasta temporária se a escrita falha', t => {
   assert.throws(() => extrairFerramenta(id.dir, 'v0.1.0', 'dist/identidade.css'), /disco cheio/);
   assert.deepEqual(fs.readdirSync(tmp), []);
 });
+
+test('origem local: worktree do git (.git é arquivo) vale; subpasta dele não', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.1.0'] });
+  t.after(() => id.limpar());
+  const wt = path.join(path.dirname(id.dir), 'wt');
+  assert.equal(spawnSync('git', ['-C', id.dir, 'worktree', 'add', '-q', '--detach', wt, 'v0.1.0']).status, 0);
+  const raiz = temp(t);
+  assert.deepEqual(resolverOrigem(ctxDe({ raiz, origem: wt, cache: temp(t) })), { dir: wt, local: true });
+  fs.mkdirSync(path.join(wt, 'dist', 'marca'), { recursive: true });
+  const ctx = ctxDe({ raiz, origem: path.join(wt, 'dist'), cache: temp(t) });
+  assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso);
+});

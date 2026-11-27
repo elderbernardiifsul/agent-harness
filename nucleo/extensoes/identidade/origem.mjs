@@ -31,15 +31,26 @@ function git(ctx, args, proximo) {
   return r.saida;
 }
 
-// Pasta que é a raiz de um repositório git, comum ou nu. Uma subpasta de um repositório não vale: o git sobe
-// pelos pais, então se compara a pasta do git com a própria pasta (nu) ou com <pasta>/.git (comum).
+// Pasta que é a raiz de um repositório git: comum, worktree ou submódulo (.git é arquivo) ou nu. Uma subpasta de
+// um repositório não vale, porque o git sobe pelos pais: compara-se o topo (ou a pasta do git, no nu) com a pasta.
 function ehRepositorio(dir, env) {
   if (!fs.existsSync(dir)) return false;
+  const e = { ...(env ?? process.env), LC_ALL: 'C' };
+  const git = (...args) => execFileSync('git', ['-C', dir, ...args], { stdio: ['ignore', 'pipe', 'ignore'], env: e }).toString().trim();
   try {
-    const gitDir = execFileSync('git', ['-C', dir, 'rev-parse', '--absolute-git-dir'], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...(env ?? process.env), LC_ALL: 'C' } }).toString().trim();
-    const real = p => fs.realpathSync(p);
-    return real(gitDir) === real(dir) || real(gitDir) === real(path.join(dir, '.git'));
+    const real = fs.realpathSync(dir);
+    if (git('rev-parse', '--is-bare-repository') === 'true') return fs.realpathSync(git('rev-parse', '--absolute-git-dir')) === real;
+    return fs.realpathSync(git('rev-parse', '--show-toplevel')) === real;
   } catch { return false; }
+}
+
+// Pasta onde `instalar`, `conferir` e `cores` agem: o topo do git a partir da pasta da chamada (numa frente, o
+// worktree dela; no checkout principal, a raiz). Sem git ou fora de repositório, a raiz do projeto.
+export function alvoDe(ctx) {
+  try {
+    const topo = execFileSync('git', ['-C', ctx.cwd ?? ctx.raiz, 'rev-parse', '--show-toplevel'], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...(ctx.env ?? process.env), LC_ALL: 'C' } }).toString().trim();
+    return fs.realpathSync(topo);
+  } catch { return ctx.raiz; }
 }
 
 // Devolve {dir, local}. Local: a pasta da origem, relativa à raiz do projeto. Remota: clone no cache, criado se

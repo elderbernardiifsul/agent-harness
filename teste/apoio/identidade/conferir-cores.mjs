@@ -8,7 +8,7 @@ const args = process.argv.slice(2);
 const ignorar = [];
 let pasta = '.';
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--ignorar') ignorar.push(args[++i]);
+  if (args[i] === '--ignorar') ignorar.push(path.resolve(args[++i]));
   else if (!args[i].startsWith('--')) pasta = args[i];
 }
 const PADRAO = /#[0-9a-f]{6}/i;
@@ -16,8 +16,9 @@ const achados = [];
 const varrer = dir => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const caminho = path.join(dir, e.name);
-    const rel = path.relative(pasta, caminho).split(path.sep).join('/');
-    if (e.name === '.git' || ignorar.some(i => rel === i || rel.startsWith(`${i}/`))) continue;
+    const abs = path.resolve(caminho);
+    const rel = path.relative('.', abs).split(path.sep).join('/');
+    if (e.name === '.git' || ignorar.some(i => abs === i || abs.startsWith(i + path.sep))) continue;
     if (e.isDirectory()) varrer(caminho);
     else fs.readFileSync(caminho, 'utf8').split('\n').forEach((l, n) => { if (PADRAO.test(l)) achados.push(`${rel}:${n + 1}`); });
   }

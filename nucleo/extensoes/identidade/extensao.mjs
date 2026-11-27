@@ -3,7 +3,7 @@
 // O comando `ah identidade` tem subcomandos analisados aqui, como o `metodo`.
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolverOrigem, tags, ehVersao } from './origem.mjs';
+import { resolverOrigem, tags, ehVersao, alvoDe } from './origem.mjs';
 import { instalar, conferir } from './instalar.mjs';
 import { cores } from './cores.mjs';
 
@@ -56,7 +56,7 @@ export default {
           if (!lista.length) {
             throw new ctx.ErroDeUso(`a origem da identidade ainda não tem nenhuma tag de versão (vN.N.N)\nPróximo passo: crie a primeira tag (v0.1.0) no repositório de identidade e rode de novo`);
           }
-          const instalada = versaoInstalada(ctx.raiz);
+          const instalada = versaoInstalada(alvoDe(ctx));
           ctx.escrever(lista.map(t => `${t}${t === instalada ? ' (instalada)' : ''}\n`).join(''));
           return 0;
         }
@@ -82,7 +82,7 @@ export default {
           const mal = a => recusa(`${a.startsWith('--') ? 'Opção desconhecida' : 'Argumento a mais'}: ${a.slice(0, 40)}`);
           if (pasta?.startsWith('--')) throw mal(pasta);
           if (resto.length) throw mal(resto[0]);
-          return cores(ctx, { pasta, versaoTravada: versaoInstalada(ctx.raiz) });
+          return cores(ctx, { pasta });
         }
         throw recusa(sub ? `Subcomando desconhecido: ${sub.slice(0, 40)}` : 'Falta o subcomando.');
       },

@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 const APOIO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'identidade');
 
 // `semConferidor`: tags cujo commit não tem ferramentas/conferir-cores.mjs (identidade antiga).
+// `conferidores`: {tag: código} troca o ferramentas/conferir-cores.mjs daquela tag.
 // `instaladores`: {tag: código} troca o ferramentas/instalar.mjs daquela tag (para simular falhas do instalador).
-export function criarIdentidadeFalsa({ tags = ['v0.1.0', 'v0.2.0'], semConferidor = [], instaladores = {} } = {}) {
+export function criarIdentidadeFalsa({ tags = ['v0.1.0', 'v0.2.0'], semConferidor = [], instaladores = {}, conferidores = {} } = {}) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-identidade-')));
   const dir = path.join(base, 'modelo');
   const nu = path.join(base, 'remoto.git');
@@ -41,7 +42,7 @@ export function criarIdentidadeFalsa({ tags = ['v0.1.0', 'v0.2.0'], semConferido
   tags.forEach((tag, i) => {
     gravar('ferramentas/instalar.mjs', instaladores[tag] ?? instalador);
     if (semConferidor.includes(tag)) fs.rmSync(path.join(dir, 'ferramentas', 'conferir-cores.mjs'), { force: true });
-    else gravar('ferramentas/conferir-cores.mjs', conferidor);
+    else gravar('ferramentas/conferir-cores.mjs', conferidores[tag] ?? conferidor);
     gravar('dist/identidade.css', css(tag));
     gravar('dist/identidade.json', JSON.stringify({ versao: tag, ordem: i }, null, 2) + '\n');
     gravar('dist/marca/simbolo.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>${tag}</title></svg>\n`);

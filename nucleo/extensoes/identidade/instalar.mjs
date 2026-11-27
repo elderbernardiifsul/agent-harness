@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { passosDoCommit } from '../../comandos/init.mjs';
-import { resolverOrigem, tags, extrairFerramenta } from './origem.mjs';
+import { resolverOrigem, tags, extrairFerramenta, alvoDe } from './origem.mjs';
 
 const TRAVA = 'identidade.trava.json';
 const CONFIG = '.harness/config.json';
@@ -14,8 +14,8 @@ const arquivoDaConfig = raiz => path.join(raiz, '.harness', 'config.json');
 
 // Lê e confere a configuração antes de rodar o instalador: ilegível ou sem a seção da identidade, ou sem
 // permissão de escrita (no arquivo e na pasta, onde o temporário e o rename acontecem), recusa já.
-function conferirConfigGravavel(ctx) {
-  const arquivo = arquivoDaConfig(ctx.raiz);
+function conferirConfigGravavel(ctx, alvo) {
+  const arquivo = arquivoDaConfig(alvo);
   const proximo = `corrija ${CONFIG} (JSON válido, com extensoes.identidade, e com permissão de escrita) e rode de novo`;
   try {
     const c = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
@@ -58,10 +58,10 @@ const emUmaLinha = t => t.split('\n').map(l => l.trim().replace(/:$/, '')).filte
 // Roda uma ferramenta da tag (por padrão o instalador) com os argumentos dados, na raiz do projeto; apaga o
 // temporário no fim. `aplicacao`: se a raiz vai como primeiro argumento (o instalador pede; o conferidor de
 // cores não). Devolve {status, saida, erro}.
-export function rodar(ctx, dir, versao, args, { arquivo = FERRAMENTA, aplicacao = true } = {}) {
+export function rodar(ctx, dir, versao, args, { arquivo = FERRAMENTA, aplicacao = true, alvo = ctx.raiz } = {}) {
   const ferramenta = extrairFerramenta(dir, versao, arquivo, ctx.env);
   try {
-    const r = spawnSync(process.execPath, [ferramenta.arquivo, ...(aplicacao ? [ctx.raiz] : []), ...args], { cwd: ctx.raiz, env: ctx.env, encoding: 'utf8', timeout: 300000 });
+    const r = spawnSync(process.execPath, [ferramenta.arquivo, ...(aplicacao ? [alvo] : []), ...args], { cwd: alvo, env: ctx.env, encoding: 'utf8', timeout: 300000 });
     return { status: r.status ?? 1, saida: r.stdout ?? '', erro: (r.stderr || r.error?.message || '').trim() };
   } finally {
     ferramenta.limpar();
@@ -70,7 +70,8 @@ export function rodar(ctx, dir, versao, args, { arquivo = FERRAMENTA, aplicacao 
 
 export function instalar(ctx, { versao, forcar }) {
   const alvo = versao ?? ctx.config.versao;
-  conferirConfigGravavel(ctx);
+  const aplicacao = alvoDe(ctx);
+  conferirConfigGravavel(ctx, aplicacao);
   const { dir } = resolverOrigem(ctx);
   const lista = tags(dir, ctx.env);
   if (!alvo) {
@@ -82,7 +83,7 @@ export function instalar(ctx, { versao, forcar }) {
   const destino = ctx.config.destino ?? 'identidade';
   const args = ['--versao', alvo, '--origem', dir, '--destino', destino];
   if (forcar) args.push('--forcar');
-  const r = rodar(ctx, dir, alvo, args);
+  const r = rodar(ctx, dir, alvo, args, { alvo: aplicacao });
   if (r.status !== 0) {
     const mudou = /mudou desde/.test(r.erro);
     if (r.saida) ctx.escrever(r.saida);
@@ -90,11 +91,15 @@ export function instalar(ctx, { versao, forcar }) {
       ? `leve a mudança para os tokens do modelo de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao ${alvo}`
       : 'corrija o que a mensagem acima aponta e rode de novo'}`);
   }
-  gravarVersao(ctx.raiz, alvo);
+  try {
+    gravarVersao(aplicacao, alvo);
+  } catch (e) {
+    throw new ctx.ErroDeUso(`a identidade ${alvo} foi instalada, mas a configuração não foi atualizada (${String(e.message).slice(0, 80)})\nPróximo passo: corrija a permissão de ${CONFIG} e rode tools/ah identidade instalar --versao ${alvo} de novo`);
+  }
   if (r.erro) ctx.avisar(`${r.erro}\n`);
   ctx.escrever(r.saida);
   const base = ctx.configDoProjeto?.git?.base ?? 'dev';
-  ctx.escrever(passosDoCommit(ctx.raiz, base, ctx.env, {
+  ctx.escrever(passosDoCommit(aplicacao, base, ctx.env, {
     caminhos: [destino, TRAVA, CONFIG],
     mensagem: `chore(identidade): instalar ${alvo}`,
     falta: `Falta levar a identidade ${alvo} para o ramo base ${base}`,
@@ -103,7 +108,8 @@ export function instalar(ctx, { versao, forcar }) {
 }
 
 export function conferir(ctx) {
-  const trava = lerTrava(ctx.raiz);
+  const aplicacao = alvoDe(ctx);
+  const trava = lerTrava(aplicacao);
   if (!trava?.versao) {
     throw new ctx.ErroDeUso(`não há ${TRAVA} legível: a identidade ainda não foi instalada\nPróximo passo: rode tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes)`);
   }
@@ -111,7 +117,7 @@ export function conferir(ctx) {
   if (!tags(dir, ctx.env).includes(trava.versao)) {
     throw new ctx.ErroDeUso(`a versão travada ${trava.versao} não existe mais na origem da identidade\nPróximo passo: tools/ah identidade versoes e instale uma que exista`);
   }
-  const r = rodar(ctx, dir, trava.versao, ['--conferir', '--versao', trava.versao, '--origem', dir]);
+  const r = rodar(ctx, dir, trava.versao, ['--conferir', '--versao', trava.versao, '--origem', dir], { alvo: aplicacao });
   if (r.status !== 0) {
     throw new ctx.ErroDeUso(`${emUmaLinha(r.erro)}\nPróximo passo: restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do modelo de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever)`);
   }

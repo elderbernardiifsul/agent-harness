@@ -2,18 +2,25 @@
 // sobre o projeto, ignorando o destino da identidade. Saída 0 sem cor escrita à mão, 1 com os achados.
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolverOrigem, tags, temArquivo } from './origem.mjs';
+import { resolverOrigem, tags, temArquivo, alvoDe } from './origem.mjs';
 import { rodar } from './instalar.mjs';
 
 const CONFERIDOR = 'ferramentas/conferir-cores.mjs';
 
-export function cores(ctx, { pasta, versaoTravada }) {
-  const alvo = versaoTravada ?? ctx.config.versao;
+function lerTrava(aplicacao) {
+  try { return JSON.parse(fs.readFileSync(path.join(aplicacao, 'identidade.trava.json'), 'utf8')); } catch { return null; }
+}
+
+// Age no topo do git da pasta da chamada (ver alvoDe); [pasta] é relativa à pasta da chamada e fica dentro do topo.
+export function cores(ctx, { pasta }) {
+  const aplicacao = alvoDe(ctx);
+  const trava = lerTrava(aplicacao);
+  const alvo = trava?.versao ?? ctx.config.versao;
   if (!alvo) {
     throw new ctx.ErroDeUso('não sei de qual versão da identidade usar o conferidor de cores: nada instalado e sem "versao" na configuração\nPróximo passo: tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes)');
   }
-  const alvoPasta = path.resolve(ctx.raiz, pasta ?? '.');
-  const rel = path.relative(ctx.raiz, alvoPasta);
+  const alvoPasta = path.resolve(ctx.cwd ?? aplicacao, pasta ?? '.');
+  const rel = path.relative(aplicacao, alvoPasta);
   if (rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new ctx.ErroDeUso(`a pasta ${pasta.slice(0, 80)} fica fora do projeto\nPróximo passo: dê uma pasta dentro do projeto, como tools/ah identidade cores src`);
   }
@@ -28,9 +35,12 @@ export function cores(ctx, { pasta, versaoTravada }) {
   if (!temArquivo(dir, alvo, CONFERIDOR, ctx.env)) {
     throw new ctx.ErroDeUso(`a versão ${alvo} da identidade não tem o conferidor de cores (${CONFERIDOR}); a v0.2.0 do modelo tem\nPróximo passo: tools/ah identidade instalar --versao v0.2.0 (ou uma versão mais nova) e rode de novo`);
   }
-  const destino = ctx.config.destino ?? 'identidade';
-  const r = rodar(ctx, dir, alvo, [rel || '.', '--ignorar', destino], { arquivo: CONFERIDOR, aplicacao: false });
+  const destino = trava?.destino ?? ctx.config.destino ?? 'identidade';
+  const r = rodar(ctx, dir, alvo, [rel || '.', '--ignorar', destino], { arquivo: CONFERIDOR, aplicacao: false, alvo: aplicacao });
+  if (r.status !== 0 && r.status !== 1) {
+    throw new ctx.ErroDeUso(`o conferidor de cores falhou (código ${r.status}): ${r.erro.split('\n').map(l => l.trim()).filter(Boolean).join('; ') || 'sem mensagem'}\nPróximo passo: rode de novo; se persistir, a versão ${alvo} da identidade tem o conferidor com defeito: instale uma mais nova`);
+  }
   if (r.saida) ctx.escrever(r.saida);
   if (r.erro) ctx.avisar(`${r.erro}\n`);
-  return r.status === 0 ? 0 : 1;
+  return r.status;
 }
