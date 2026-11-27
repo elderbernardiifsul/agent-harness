@@ -1,6 +1,6 @@
 # Comandos do harness
 
-Referência do harness na versão 0.4.0. Primeiro vêm os comandos do núcleo (`init`, `atualizar`, `doctor`, `open`, `nota`, `board`, `deps`, `whoami`, `papel`, `handoff`, `takeover`, `sweep`, `close`, `pesado` e `gancho`) e as seções gerais do núcleo ("Vida da sessão", "Eventos", "Limites" e "Publicar"). Depois vêm as extensões que acompanham o harness: a seção "Extensões" e uma seção para cada uma, na ordem da tabela dela (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova`, `orquestracao` e `identidade`). Os comandos são executados como `tools/ah <comando>` dentro do projeto, com exceção do `init`, executado a partir do clone do agent-harness. Os exemplos usam o projeto fictício `loja`, as pessoas `ana-souza` (sigla `as`) e `carla-dias` (sigla `cd`), os tickets `#1` a `#9` e as sessões `sessao-teste-0001`, `sessao-b-0002` e `sessao-c-0003`. As saídas foram copiadas de um projeto descartável, e `<worktrees>` designa a pasta dos worktrees das frentes.
+Referência do harness na versão 0.4.0. Primeiro vêm os comandos do núcleo (`init`, `atualizar`, `doctor`, `open`, `nota`, `board`, `deps`, `whoami`, `papel`, `handoff`, `takeover`, `sweep`, `close`, `pesado` e `gancho`) e as seções gerais do núcleo ("Vida da sessão", "Eventos", "Limites" e "Publicar"). Depois vêm as extensões que acompanham o harness: a seção "Extensões" e uma seção para cada uma, na ordem da tabela dela (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova`, `orquestracao`, `identidade` e `baia`). Os comandos são executados como `tools/ah <comando>` dentro do projeto, com exceção do `init`, executado a partir do clone do agent-harness. Os exemplos usam o projeto fictício `loja`, as pessoas `ana-souza` (sigla `as`) e `carla-dias` (sigla `cd`), os tickets `#1` a `#9` e as sessões `sessao-teste-0001`, `sessao-b-0002` e `sessao-c-0003`. As saídas foram copiadas de um projeto descartável, e `<worktrees>` designa a pasta dos worktrees das frentes.
 
 Toda recusa segue o mesmo formato: o motivo em uma linha e, na linha seguinte, o próximo passo. A recusa de um comando `ah` sai com código 1 (`Recusado: motivo` / `Faça: …`) e também é registrada nos eventos (`recusa-de-comando`); a recusa de uma trava, emitida pelo gancho do agente, sai com código 2 (`Recusado (Tn): motivo` / `Faça: …`).
 
@@ -21,6 +21,7 @@ Nas mensagens, a sessão é identificada pelo id curto, formado pelos 8 primeiro
 | `AH_FILA_MEMORIA_LIVRE_MB`, `AH_FILA_PAUSA_MS` | para ensaio: substituem a memória livre medida e o intervalo (100 ms) com que os comandos em espera releem a fila |
 | `AH_CLOSE_ESPERA_DA_TRAVA_MS` | para ensaio: substitui a espera (30 s) do `close` pela trava das frentes na última fase |
 | `AH_CACHE` | pasta onde o `metodo instalar` guarda as coleções de skills baixadas; substitui o cache da máquina (`${XDG_CACHE_HOME:-~/.cache}/agent-harness/colecoes` no Linux, `~/Library/Caches/agent-harness/colecoes` no macOS, `%LOCALAPPDATA%\agent-harness\colecoes` no Windows) |
+| `AH_BAIA` | `AH_BAIA=0` cala a extensão `baia` (ver "baia") |
 | `AH_PESADO_VERBOSO` | com qualquer valor, o `ah pesado` avisa também quando o comando roda sem espera (`ah pesado: rodando (classe …)`) |
 | `AH_AGENTE` | nome do agente em uso (`claude-code`, `codex`, `opencode`), para o item do `doctor` sobre o adaptador; na falta dela, o agente é reconhecido pelas variáveis dele (`OPENCODE_SESSION_ID`, `CODEX_THREAD_ID`, `CLAUDE_CODE_SESSION_ID` e afins) |
 | `AH_METODO_COLECOES` | só para teste: caminho de um `colecoes.json` que substitui o da extensão `metodo`; caminhos relativos dentro dele valem a partir da pasta do arquivo |
@@ -951,8 +952,9 @@ Uma extensão acrescenta comandos, travas, verificações do `doctor`, reações
 | `prova` | Prova por árvore: grava a árvore testada para não repetir o teste ponta a ponta | "prova" |
 | `orquestracao` | Candidatos para a orquestração: o que está livre para começar | "orquestracao" |
 | `identidade` | Liga o projeto ao repositório de identidade visual do grupo: leva uma versão (tag) dos tokens e da marca à aplicação e confere as cores escritas à mão | "identidade" |
+| `baia` | A voz da Baia, a mascote do harness: uma linha curta ao abrir, fechar e passar uma frente e no começo da sessão | "baia" |
 
-A preparação do projeto (README, "Instalar num projeto", passo 5) liga `metodo`, `registros` e `modelo`, e o passo 6, quando o projeto tem interface, liga a `identidade`; as outras se ligam em `extensoes`, no `.harness/config.json`, quando o projeto precisar delas.
+A preparação do projeto (README, "Instalar num projeto", passo 5) liga `metodo`, `registros`, `modelo` e `baia`, e o passo 6, quando o projeto tem interface, liga a `identidade`; as outras se ligam em `extensoes`, no `.harness/config.json`, quando o projeto precisar delas.
 
 **Configuração.** Uma extensão só carrega quando a chave dela existe em `extensoes`, no `.harness/config.json` (padrão: `{}`, nenhuma ligada):
 
@@ -1608,3 +1610,23 @@ Com a extensão ligada, o `ah doctor` acrescenta dois itens (`<item> (identidade
 |---|---|---|
 | `Identidade igual à trava (identidade)` | aviso quando nada foi instalado (`a identidade ainda não foi instalada`); falha com a trava `identidade.trava.json` ilegível, com o destino da trava que não é uma pasta relativa dentro do projeto, e com a pasta diferente da trava: o sha256 de cada arquivo é comparado (vale também o arquivo com CRLF trocado por LF), e cada problema sai como `alterado à mão`, `falta`, `não veio da identidade` ou, numa chave da trava absoluta ou com `..`, `ilegível`, sem ler o arquivo; `.DS_Store` e `Thumbs.db` não contam. Aviso quando a configuração pede outra versão que a da trava | nada instalado: `tools/ah identidade instalar --versao <tag>`; pasta diferente: `tools/ah identidade conferir` para ver o que mudou; trava ilegível ou com destino fora: `git checkout -- identidade.trava.json`; outra versão: `tools/ah identidade instalar --versao <a da configuração>` |
 | `Origem da identidade (identidade)` | aviso quando a `origem` é um caminho que não existe nesta máquina ou não é um repositório git; URL não é conferida (sem rede) | confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade) |
+
+## baia
+
+Extensão sem comando, que acompanha o harness e só fala com `"baia": true` em `extensoes` (a preparação do projeto a liga no passo 5 do README). Imprime uma linha `Baia: <frase>`, na saída padrão, nestes momentos:
+
+| Momento | Onde aparece |
+|---|---|
+| frente aberta, nova ou retomada (frases diferentes para cada caso) | na saída do `ah open`, depois de `Trabalhe em:` |
+| frente fechada | na saída do `ah close`; não no `close` que só desfaz uma abertura parada |
+| frente passada | na saída do `ah handoff` |
+| começo de sessão | uma linha no resumo que o gancho entrega ao agente |
+
+As frases ficam em `.harness/nucleo/extensoes/baia/falas.json`, de três a cinco por momento, cada uma com até 80 caracteres com o prefixo. A escolha depende da data local (no `fuso` da configuração) e do momento: a mesma o dia inteiro, outra no dia seguinte. A Baia nunca fala numa recusa, numa mensagem de erro nem numa saída `--json`. Para calá-la, `"baia": false` (ou tirar a chave) em `extensoes`, ou `AH_BAIA=0` no ambiente do terminal ou do agente.
+
+```
+$ tools/ah open carrinho
+Frente as-1 carrinho aberta.
+Trabalhe em: <worktrees>/carrinho
+Baia: Frente aberta, rédea curta, como se faz no IFSul Passo Fundo.
+```
