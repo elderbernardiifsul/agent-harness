@@ -102,12 +102,21 @@ test('cores: a versão travada que sumiu da origem recusa', t => {
   assert.match(r.erro, /Faça: tools\/ah identidade versoes/);
 });
 
-test('cores: tag sem o conferidor recusa dizendo qual versão tem', t => {
+test('cores: tag sem o conferidor recusa e manda procurar uma versão do grupo que o tenha, ou trazê-lo do modelo', t => {
   const { p, sobras } = instalada(t, { semConferidor: ['v0.1.0'] });
   const r = p.ah(['identidade', 'cores']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /Recusado: .*v0\.1\.0.*não tem o conferidor/s);
-  assert.match(r.erro, /v0\.2\.0 do modelo tem/);
-  assert.match(r.erro, /Faça: .*instalar --versao/);
+  assert.match(r.erro, /o repositório de identidade é de antes dele/);
+  assert.doesNotMatch(r.erro, /v0\.2\.0 do modelo/);
+  assert.match(r.erro, /Faça: veja em tools\/ah identidade versoes se uma versão mais nova do grupo o tem e instale-a/);
+  assert.match(r.erro, /copie o ferramentas\/conferir-cores\.mjs do modelo \(https:\/\/github\.com\/elderbernardiifsul\/agent-harness-identidade\)/);
   assert.equal(sobras().length, 0);
+});
+
+test('o conferidor falso ignora .harness, .git, node_modules e tools em qualquer nível, como o real', t => {
+  const { p, gravar } = instalada(t);
+  for (const pasta of ['.harness/nucleo/docs', 'node_modules/x', 'tools', 'src/node_modules', 'src/tools']) gravar(`${pasta}/a.css`, 'a { color: #ff8800; }\n');
+  const r = p.ah(['identidade', 'cores']);
+  assert.equal(r.codigo, 0, r.saida + r.erro);
 });

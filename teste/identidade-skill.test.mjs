@@ -34,6 +34,10 @@ test('a skill pede o "sim" do aluno antes de rodar o instalador de uma origem no
   const skill = ler(SKILL);
   assert.match(skill, /instalador[^\n]*"sim"[^\n]*origem nova|origem nova[^\n]*"sim"[^\n]*instalador/);
   assert.match(skill, /URL[^\n]*caminho local|caminho local[^\n]*URL/);
+  assert.match(skill, /Rodar `tools\/ah identidade instalar`, `conferir` ou `cores` é executar código da tag \(o instalador ou o conferidor de cores\), baixado da origem:/);
+  assert.match(skill, /com a origem numa URL, a tag está no remoto/);
+  assert.match(skill, /`viewBox`/);
+  assert.match(skill, /Opções, recusas e códigos de saída: `\.harness\/nucleo\/docs\/referencia\/comandos\.md`, seção `identidade`\./);
 });
 
 test('todo tools/ah identidade citado na skill é um subcomando que existe', () => {
@@ -92,6 +96,7 @@ test('o metodo.md tem a linha condicional da extensão identidade', () => {
   assert.match(linha, /tokens/);
   assert.match(linha, /normas do repositório de identidade/);
   assert.match(linha, /a skill `identidade` diz como/);
+  assert.match(linha, /Para ligá-la, siga o passo "Identidade visual \(opcional\)" da preparação \(skill `preparar-projeto`\)\./);
 });
 
 test('comandos.md tem a seção identidade com os quatro subcomandos e os itens do doctor', () => {
@@ -105,4 +110,9 @@ test('comandos.md tem a seção identidade com os quatro subcomandos e os itens 
   }
   for (const item of ['Identidade igual à trava (identidade)', 'Origem da identidade (identidade)']) assert.ok(secao.includes(item), `falta o item ${item}`);
   assert.match(texto, /^\| `identidade` \| /m, 'a tabela das extensões tem a identidade');
+  assert.ok(secao.includes('`<AH_CACHE>/identidade/<hex>`'), 'o caminho do cache com AH_CACHE');
+  assert.ok(secao.includes('`<cache da plataforma>/agent-harness/identidade/<hex>`'), 'o caminho do cache sem AH_CACHE');
+  assert.ok(secao.includes('`não consegui ler <arquivo>: …`'), 'a recusa da config ilegível do alvo');
+  assert.doesNotMatch(secao, /tokens do modelo/);
+  assert.match(secao, /o repositório de identidade é de antes dele/);
 });

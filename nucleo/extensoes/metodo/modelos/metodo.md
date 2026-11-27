@@ -112,7 +112,7 @@ Desligadas até o aluno pedir. Para ligar uma depois da instalação: acrescente
 - **Ambiente** (extensão ambiente): frentes disputando banco e porta; cria e apaga o banco e reserva portas por worktree, no `tools/ah open` e no `tools/ah close`.
 - **Migração** (extensão migracao): duas frentes com o mesmo número de migração; `tools/ah migracao reservar`, que precisa da pasta das migrações em `extensoes.migracao.pasta`.
 - **Prova** (extensão prova): repetir o teste ponta a ponta depois de um merge que não mudou a árvore; `tools/ah prova <rótulo> -- <comando do teste>` roda o teste e, se ele passa, grava a árvore testada; `tools/ah prova --confere <ramo>` confere.
-- **Identidade visual** (extensão identidade): cada tela inventando a própria cor. Com a extensão identidade ligada, a interface usa os tokens e segue as normas do repositório de identidade; a skill `identidade` diz como, e `tools/ah identidade cores` acha a cor escrita à mão.
+- **Identidade visual** (extensão identidade): cada tela inventando a própria cor. Com a extensão identidade ligada, a interface usa os tokens e segue as normas do repositório de identidade; a skill `identidade` diz como, e `tools/ah identidade cores` acha a cor escrita à mão. Para ligá-la, siga o passo "Identidade visual (opcional)" da preparação (skill `preparar-projeto`).
 
 ## Segredos
 

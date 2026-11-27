@@ -1549,7 +1549,7 @@ Comandos da extensão `identidade`, que acompanha o harness, desligada por padr�
 | `versao` | nenhum | a tag instalada, no formato `vN.N.N`; quem grava é o `instalar` |
 | `destino` | `identidade` | a pasta da aplicação onde a identidade fica; relativa, sem `..`, fora de `.git`, `.harness`, `tools`, `.claude`, `.agents` e `.opencode` |
 
-- **A origem.** Caminho local: usado direto, sem cópia. URL: um clone completo próprio na pasta de cache (`AH_CACHE`, ou a de cache da plataforma, com `agent-harness/identidade/<16 primeiros hex do sha256 da origem>`), com `git fetch --tags --force --prune` a cada uso: tag nova ou movida na origem aparece, e o `conferir` acusa a movida. O git roda sem pedir senha no terminal: origem privada precisa de acesso já configurado na máquina.
+- **A origem.** Caminho local: usado direto, sem cópia. URL: um clone completo próprio em `<AH_CACHE>/identidade/<hex>`, ou, sem `AH_CACHE`, em `<cache da plataforma>/agent-harness/identidade/<hex>`, onde `<hex>` são os 16 primeiros caracteres do sha256 da origem, com `git fetch --tags --force --prune` a cada uso: tag nova ou movida na origem aparece, e o `conferir` acusa a movida. O git roda sem pedir senha no terminal: origem privada precisa de acesso já configurado na máquina.
 - **Código baixado.** O `instalar` e o `conferir` executam o `ferramentas/instalar.mjs` **da tag pedida** (extraído com `git show <tag>:ferramentas/instalar.mjs` para uma pasta temporária), e o `cores`, o `ferramentas/conferir-cores.mjs` da versão instalada. Rodá-los é executar código da origem; a skill `identidade` pede o "sim" do aluno uma vez por origem. O `versoes` e o `doctor` não executam nada da origem.
 - **Onde age.** `instalar`, `conferir` e `cores` agem no topo do git da pasta da chamada: numa frente, no worktree dela, e a mudança chega à `dev` pelo merge da frente; no checkout principal, na raiz. A configuração lida e gravada é a do `.harness/config.json` desse topo. O `doctor` confere o checkout principal.
 - **`versoes`.** Lista as tags `vN.N.N` da origem, da mais nova para a mais velha (ordem de versão), e marca `(instalada)` a da trava `identidade.trava.json`.
@@ -1567,17 +1567,18 @@ Comandos da extensão `identidade`, que acompanha o harness, desligada por padr�
 | `falta dizer qual versão da identidade instalar (nem --versao nem "versao" na configuração)` | rode tools/ah identidade instalar --versao <a mais nova>; versões disponíveis: … |
 | `a versão <v> não existe na origem da identidade (versões: …)` | tools/ah identidade versoes |
 | `não consegui ler .harness/config.json para gravar a versão: …` / `não tenho permissão para gravar .harness/config.json, …` | corrija .harness/config.json (JSON válido, com extensoes.identidade, e com permissão de escrita) e rode de novo |
+| `não consegui ler <arquivo>: …` (o `.harness/config.json` da pasta da chamada) | corrija o .harness/config.json desta pasta (JSON válido) e rode de novo |
 | `configuração da identidade inválida em <arquivo>: <motivo>` | corrija extensoes.identidade no .harness/config.json desta pasta |
-| a recusa do instalador por arquivo mudado à mão (`a aplicação mudou desde a <v>; …`) | leve a mudança para os tokens do modelo de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao <v> |
+| a recusa do instalador por arquivo mudado à mão (`a aplicação mudou desde a <v>; …`) | leve a mudança para os tokens do repositório de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao <v> |
 | outra recusa do instalador (a mensagem dele, numa linha) | corrija o que a mensagem acima aponta e rode de novo |
 | `a identidade <v> foi instalada, mas a configuração não foi atualizada (…)` | corrija a permissão de .harness/config.json e rode tools/ah identidade instalar --versao <v> de novo |
 | `não há identidade.trava.json legível: a identidade ainda não foi instalada` | rode tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes) |
 | `a versão travada <v> não existe mais na origem da identidade` | tools/ah identidade versoes e instale uma que exista |
-| `identidade fora da versão travada (<v>); …` (do `conferir`) | restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do modelo de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever) |
+| `identidade fora da versão travada (<v>); …` (do `conferir`) | restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do repositório de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever) |
 | `a configuração pede <v1>, mas a trava está em <v2>` | rode tools/ah identidade instalar para igualar à configuração |
 | `não sei de qual versão da identidade usar o conferidor de cores: …` | tools/ah identidade instalar --versao <vN.N.N> |
 | `a pasta <pasta> fica fora do projeto` / `a pasta <pasta> não existe no projeto` | dê uma pasta do projeto, como tools/ah identidade cores src, ou nenhuma para conferir o projeto todo |
-| `a versão <v> da identidade não tem o conferidor de cores (ferramentas/conferir-cores.mjs); …` | instale uma versão mais nova e rode de novo |
+| `a versão <v> da identidade não tem o conferidor de cores (ferramentas/conferir-cores.mjs): o repositório de identidade é de antes dele` | veja em tools/ah identidade versoes se uma versão mais nova do grupo o tem e instale-a; se nenhuma tem, copie o ferramentas/conferir-cores.mjs do modelo (https://github.com/elderbernardiifsul/agent-harness-identidade) para o repositório de identidade, lance uma versão nova e instale-a |
 | `o conferidor de cores falhou (…)` | rode de novo; se persistir, a versão da identidade tem o conferidor com defeito: instale uma mais nova |
 | `Opção desconhecida: …` / `Argumento a mais: …` / `--versao precisa de uma tag vN.N.N, …` / `Falta o subcomando.` / `Subcomando desconhecido: …` | use ah identidade versoes \| instalar [--versao vN.N.N] [--forcar] \| conferir \| cores [pasta] |
 
@@ -1595,7 +1596,7 @@ $ tools/ah identidade conferir
 identidade em dia: v0.1.0 (3 arquivos em identidade/)
 $ tools/ah identidade cores
 1 cor(es) escrita(s) à mão:
-src/carrinho.css:12: color: rgb(170, 187, 204);
+src/carrinho.css:12: color: #aabbcc;
 Faça: troque pela variável do token (var(--…)), ou marque a linha com o comentário cor-permitida: <motivo> se a cor é de propósito.
 ```
 

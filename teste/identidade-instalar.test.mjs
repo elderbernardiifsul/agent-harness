@@ -81,7 +81,10 @@ test('arquivo editado à mão: a troca de versão recusa, a config fica, e --for
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /identidade\.css: alterado à mão/);
   assert.match(r.erro, /Faça: .*tools\/ah identidade instalar --forcar/);
-  assert.match(r.erro, /leve a mudança para os tokens/);
+  // A primeira linha é a do instalador da origem; o "Faça" é da extensão.
+  const faca = r.erro.split('\n').find(l => l.startsWith('Faça:'));
+  assert.match(faca, /leve a mudança para os tokens do repositório de identidade/);
+  assert.doesNotMatch(faca, /tokens do modelo/);
   assert.equal(lerConfig().extensoes.identidade.versao, 'v0.1.0');
   assert.equal(trava().versao, 'v0.1.0');
   const f = p.ah(['identidade', 'instalar', '--versao', 'v0.2.0', '--forcar']);
@@ -138,6 +141,7 @@ for (const [nome, mexer, trecho] of [
     assert.equal(r.codigo, 1);
     assert.match(r.erro, trecho);
     assert.match(r.erro, /Faça: /);
+    assert.doesNotMatch(r.erro.split('\n').find(l => l.startsWith('Faça:')), /tokens do modelo/);
   });
 }
 

@@ -34,7 +34,7 @@ export function cores(ctx, { pasta }) {
     throw new ctx.ErroDeUso(`a versão ${alvo} não existe na origem da identidade (versões: ${lista.join(', ') || 'nenhuma'})\nPróximo passo: tools/ah identidade versoes`);
   }
   if (!temArquivo(dir, alvo, CONFERIDOR, ctx.env)) {
-    throw new ctx.ErroDeUso(`a versão ${alvo} da identidade não tem o conferidor de cores (${CONFERIDOR}); a v0.2.0 do modelo tem\nPróximo passo: tools/ah identidade instalar --versao v0.2.0 (ou uma versão mais nova) e rode de novo`);
+    throw new ctx.ErroDeUso(`a versão ${alvo} da identidade não tem o conferidor de cores (${CONFERIDOR}): o repositório de identidade é de antes dele\nPróximo passo: veja em tools/ah identidade versoes se uma versão mais nova do grupo o tem e instale-a; se nenhuma tem, copie o ${CONFERIDOR} do modelo (https://github.com/elderbernardiifsul/agent-harness-identidade) para o repositório de identidade, lance uma versão nova e instale-a`);
   }
   const destino = trava?.destino ?? ctx.config.destino ?? 'identidade';
   const r = rodar(ctx, dir, alvo, [rel || '.', '--ignorar', destino], { arquivo: CONFERIDOR, aplicacao: false, alvo: aplicacao });

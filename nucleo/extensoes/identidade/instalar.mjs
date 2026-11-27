@@ -88,7 +88,7 @@ export function instalar(ctx, { versao, forcar }) {
     const mudou = /mudou desde/.test(r.erro);
     if (r.saida) ctx.escrever(r.saida);
     throw new ctx.ErroDeUso(`${emUmaLinha(r.erro) || `o instalador saiu com código ${r.status ?? "nenhum"} sem mensagem`}\nPróximo passo: ${mudou
-      ? `leve a mudança para os tokens do modelo de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao ${alvo}`
+      ? `leve a mudança para os tokens do repositório de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao ${alvo}`
       : 'corrija o que a mensagem acima aponta e rode de novo'}`);
   }
   try {
@@ -119,7 +119,7 @@ export function conferir(ctx) {
   }
   const r = rodar(ctx, dir, trava.versao, ['--conferir', '--versao', trava.versao, '--origem', dir], { alvo: aplicacao });
   if (r.status !== 0) {
-    throw new ctx.ErroDeUso(`${emUmaLinha(r.erro)}\nPróximo passo: restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do modelo de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever)`);
+    throw new ctx.ErroDeUso(`${emUmaLinha(r.erro)}\nPróximo passo: restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do repositório de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever)`);
   }
   if (ctx.config.versao && ctx.config.versao !== trava.versao) {
     throw new ctx.ErroDeUso(`a configuração pede ${ctx.config.versao}, mas a trava está em ${trava.versao}\nPróximo passo: rode tools/ah identidade instalar para igualar à configuração`);
