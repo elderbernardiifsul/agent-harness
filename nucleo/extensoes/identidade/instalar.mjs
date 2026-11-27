@@ -10,12 +10,41 @@ const TRAVA = 'identidade.trava.json';
 const CONFIG = '.harness/config.json';
 const FERRAMENTA = 'ferramentas/instalar.mjs';
 
+const arquivoDaConfig = raiz => path.join(raiz, '.harness', 'config.json');
+
+// Lê e confere a configuração antes de rodar o instalador: ilegível ou sem a seção da identidade, ou sem
+// permissão de escrita (no arquivo e na pasta, onde o temporário e o rename acontecem), recusa já.
+function conferirConfigGravavel(ctx) {
+  const arquivo = arquivoDaConfig(ctx.raiz);
+  const proximo = `corrija ${CONFIG} (JSON válido, com extensoes.identidade, e com permissão de escrita) e rode de novo`;
+  try {
+    const c = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
+    if (!c?.extensoes || typeof c.extensoes.identidade !== 'object' || c.extensoes.identidade === null) throw new Error('sem extensoes.identidade');
+  } catch (e) {
+    throw new ctx.ErroDeUso(`não consegui ler ${CONFIG} para gravar a versão: ${String(e.message).slice(0, 80)}\nPróximo passo: ${proximo}`);
+  }
+  try {
+    fs.accessSync(arquivo, fs.constants.W_OK);
+    fs.accessSync(path.dirname(arquivo), fs.constants.W_OK);
+  } catch {
+    throw new ctx.ErroDeUso(`não tenho permissão para gravar ${CONFIG}, onde a versão instalada fica registrada\nPróximo passo: ${proximo}`);
+  }
+}
+
 // Troca só extensoes.identidade.versao no .harness/config.json (2 espaços e \n final), sem mexer no resto.
+// Grava num temporário ao lado e troca pelo original (rename), para a config nunca ficar pela metade.
 export function gravarVersao(raiz, versao) {
-  const arquivo = path.join(raiz, '.harness', 'config.json');
+  const arquivo = arquivoDaConfig(raiz);
   const c = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
   c.extensoes.identidade.versao = versao;
-  fs.writeFileSync(arquivo, JSON.stringify(c, null, 2) + '\n');
+  const temporario = `${arquivo}.tmp-${process.pid}`;
+  try {
+    fs.writeFileSync(temporario, JSON.stringify(c, null, 2) + '\n', { mode: fs.statSync(arquivo).mode & 0o777 });
+    fs.renameSync(temporario, arquivo);
+  } catch (e) {
+    fs.rmSync(temporario, { force: true });
+    throw e;
+  }
 }
 
 function lerTrava(raiz) {
@@ -24,13 +53,15 @@ function lerTrava(raiz) {
 
 // A recusa tem o motivo na primeira linha e o resto vira o "Faça:": a mensagem do instalador (várias linhas) entra
 // inteira no motivo, numa linha só.
-const emUmaLinha = t => t.split('\n').map(l => l.trim()).filter(Boolean).join('; ');
+const emUmaLinha = t => t.split('\n').map(l => l.trim().replace(/:$/, '')).filter(Boolean).join('; ');
 
-// Roda o instalador da tag com os argumentos dados; apaga o temporário no fim. Devolve {status, saida, erro}.
-function rodar(ctx, dir, versao, args) {
-  const ferramenta = extrairFerramenta(dir, versao, FERRAMENTA, ctx.env);
+// Roda uma ferramenta da tag (por padrão o instalador) com os argumentos dados, na raiz do projeto; apaga o
+// temporário no fim. `aplicacao`: se a raiz vai como primeiro argumento (o instalador pede; o conferidor de
+// cores não). Devolve {status, saida, erro}.
+export function rodar(ctx, dir, versao, args, { arquivo = FERRAMENTA, aplicacao = true } = {}) {
+  const ferramenta = extrairFerramenta(dir, versao, arquivo, ctx.env);
   try {
-    const r = spawnSync(process.execPath, [ferramenta.arquivo, ctx.raiz, ...args], { env: ctx.env, encoding: 'utf8', timeout: 300000 });
+    const r = spawnSync(process.execPath, [ferramenta.arquivo, ...(aplicacao ? [ctx.raiz] : []), ...args], { cwd: ctx.raiz, env: ctx.env, encoding: 'utf8', timeout: 300000 });
     return { status: r.status ?? 1, saida: r.stdout ?? '', erro: (r.stderr || r.error?.message || '').trim() };
   } finally {
     ferramenta.limpar();
@@ -39,6 +70,7 @@ function rodar(ctx, dir, versao, args) {
 
 export function instalar(ctx, { versao, forcar }) {
   const alvo = versao ?? ctx.config.versao;
+  conferirConfigGravavel(ctx);
   const { dir } = resolverOrigem(ctx);
   const lista = tags(dir, ctx.env);
   if (!alvo) {
@@ -53,11 +85,13 @@ export function instalar(ctx, { versao, forcar }) {
   const r = rodar(ctx, dir, alvo, args);
   if (r.status !== 0) {
     const mudou = /mudou desde/.test(r.erro);
-    throw new ctx.ErroDeUso(`${emUmaLinha(r.erro)}\nPróximo passo: ${mudou
+    if (r.saida) ctx.escrever(r.saida);
+    throw new ctx.ErroDeUso(`${emUmaLinha(r.erro) || `o instalador saiu com código ${r.status} sem mensagem`}\nPróximo passo: ${mudou
       ? `leve a mudança para os tokens do modelo de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao ${alvo}`
       : 'corrija o que a mensagem acima aponta e rode de novo'}`);
   }
   gravarVersao(ctx.raiz, alvo);
+  if (r.erro) ctx.avisar(`${r.erro}\n`);
   ctx.escrever(r.saida);
   const base = ctx.configDoProjeto?.git?.base ?? 'dev';
   ctx.escrever(passosDoCommit(ctx.raiz, base, ctx.env, {

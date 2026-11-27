@@ -6,27 +6,28 @@ import path from 'node:path';
 import { criarProjeto } from './apoio/repo.mjs';
 import { criarIdentidadeFalsa } from './apoio/identidade-falsa.mjs';
 
-function cenario(t, { tags, config = {} } = {}) {
-  const id = criarIdentidadeFalsa({ tags });
+function cenario(t, { tags, config = {}, instaladores, extras = {} } = {}) {
+  const id = criarIdentidadeFalsa({ tags, instaladores });
   t.after(() => id.limpar());
   const p = criarProjeto();
   t.after(() => p.limpar());
   const cache = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-id-cache-')));
   t.after(() => fs.rmSync(cache, { recursive: true, force: true }));
-  p.env.AH_CACHE = cache;
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-id-tmp-')));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  Object.assign(p.env, { AH_CACHE: cache, TMPDIR: tmp, TMP: tmp, TEMP: tmp });
   const arquivo = path.join(p.raiz, '.harness', 'config.json');
   const c = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
-  c.extensoes = { ...c.extensoes, identidade: { origem: id.url, ...config } };
+  c.extensoes = { ...c.extensoes, ...extras, identidade: { origem: id.url, ...config } };
   fs.writeFileSync(arquivo, JSON.stringify(c, null, 2) + '\n');
   const lerConfig = () => JSON.parse(fs.readFileSync(arquivo, 'utf8'));
   const trava = () => JSON.parse(fs.readFileSync(path.join(p.raiz, 'identidade.trava.json'), 'utf8'));
-  const sobras = () => fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('ah-identidade-ferramenta-'));
+  const sobras = () => fs.readdirSync(tmp).filter(n => n.startsWith('ah-identidade-ferramenta-'));
   return { p, id, arquivo, lerConfig, trava, sobras };
 }
 
 test('instalar --versao copia o dist/, grava a trava e a versão e mostra os passos do commit', t => {
   const { p, arquivo, lerConfig, trava, sobras } = cenario(t);
-  const antes = sobras().length;
   const configAntes = lerConfig();
   const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
   assert.equal(r.codigo, 0, r.erro);
@@ -43,7 +44,7 @@ test('instalar --versao copia o dist/, grava a trava e a versão e mostra os pas
   assert.equal(fs.readFileSync(arquivo, 'utf8'), JSON.stringify(esperada, null, 2) + '\n');
   assert.match(r.saida, /identidade identidade\.trava\.json \.harness\/config\.json/);
   assert.match(r.saida, /git commit -m/);
-  assert.equal(sobras().length, antes, 'a pasta temporária da ferramenta foi apagada');
+  assert.equal(sobras().length, 0, 'a pasta temporária da ferramenta foi apagada');
 });
 
 test('sem --versao e sem versão na config: recusa listando as tags', t => {
@@ -92,13 +93,12 @@ test('arquivo editado à mão: a troca de versão recusa, a config fica, e --for
 test('tag inexistente: recusa, manda listar as versões e deixa a config intacta', t => {
   const { p, arquivo, sobras } = cenario(t);
   const antes = fs.readFileSync(arquivo, 'utf8');
-  const n = sobras().length;
   const r = p.ah(['identidade', 'instalar', '--versao', 'v9.9.9']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /v9\.9\.9/);
   assert.match(r.erro, /Faça: tools\/ah identidade versoes/);
   assert.equal(fs.readFileSync(arquivo, 'utf8'), antes);
-  assert.equal(sobras().length, n);
+  assert.equal(sobras().length, 0);
 });
 
 test('instalar recusa opção desconhecida, versão mal formada e valor faltando', t => {
@@ -119,11 +119,10 @@ function instalada(t) {
 
 test('conferir: 0 em dia depois de instalar', t => {
   const { p, sobras } = instalada(t);
-  const n = sobras().length;
   const r = p.ah(['identidade', 'conferir']);
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.saida, /em dia/);
-  assert.equal(sobras().length, n);
+  assert.equal(sobras().length, 0);
 });
 
 for (const [nome, mexer, trecho] of [
@@ -147,4 +146,73 @@ test('conferir sem trava manda instalar', t => {
   const r = p.ah(['identidade', 'conferir']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /Faça: .*tools\/ah identidade instalar --versao/);
+});
+
+test('instalar mantém as chaves de outras extensões na config', t => {
+  const { p, lerConfig } = cenario(t, { extras: { outra: { x: 1, lista: ['a'] } } });
+  const antes = lerConfig();
+  assert.equal(p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']).codigo, 0);
+  const esperada = structuredClone(antes);
+  esperada.extensoes.identidade.versao = 'v0.1.0';
+  assert.deepEqual(lerConfig(), esperada);
+  assert.deepEqual(lerConfig().extensoes.outra, { x: 1, lista: ['a'] });
+});
+
+test('conferir: a versão da config diferente da trava recusa e manda instalar', t => {
+  const { p, arquivo, lerConfig } = instalada(t);
+  const c = lerConfig();
+  c.extensoes.identidade.versao = 'v0.2.0';
+  fs.writeFileSync(arquivo, JSON.stringify(c, null, 2) + '\n');
+  const r = p.ah(['identidade', 'conferir']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /v0\.2\.0.*v0\.1\.0/s);
+  assert.match(r.erro, /Faça: .*tools\/ah identidade instalar/);
+});
+
+const INSTALADOR_CALADO = 'process.exit(1);\n';
+const INSTALADOR_FALHA = "console.log('saída parcial do instalador'); console.error('instalador quebrou:\\n  detalhe'); process.exit(1);\n";
+const INSTALADOR_AVISA = "console.log('instalado'); console.error('aviso do instalador'); process.exit(0);\n";
+
+test('instalador que sai 1 sem mensagem: o motivo diz o código', t => {
+  const { p, lerConfig } = cenario(t, { instaladores: { 'v0.1.0': INSTALADOR_CALADO } });
+  const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /Recusado: o instalador saiu com código 1 sem mensagem/);
+  assert.match(r.erro, /Faça: /);
+  assert.equal(lerConfig().extensoes.identidade.versao, undefined);
+});
+
+test('instalador que falha: a saída padrão também chega e o motivo fica numa linha', t => {
+  const { p } = cenario(t, { instaladores: { 'v0.1.0': INSTALADOR_FALHA } });
+  const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.saida, /saída parcial do instalador/);
+  assert.match(r.erro, /Recusado: instalador quebrou; detalhe\n/);
+});
+
+test('instalador que sai 0 com algo no stderr: o aviso chega a quem roda', t => {
+  const { p, lerConfig } = cenario(t, { instaladores: { 'v0.1.0': INSTALADOR_AVISA } });
+  const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.erro, /aviso do instalador/);
+  assert.match(r.saida, /instalado/);
+  assert.equal(lerConfig().extensoes.identidade.versao, 'v0.1.0');
+});
+
+test('config que não pode ser gravada: recusa antes de rodar o instalador', { skip: process.getuid?.() === 0 }, t => {
+  const { p, arquivo } = cenario(t);
+  fs.chmodSync(arquivo, 0o444);
+  t.after(() => { try { fs.chmodSync(arquivo, 0o644); } catch {} });
+  const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /config\.json/);
+  assert.match(r.erro, /Faça: /);
+  assert.ok(!fs.existsSync(path.join(p.raiz, 'identidade.trava.json')), 'o instalador não rodou');
+  assert.ok(!fs.existsSync(path.join(p.raiz, 'identidade')));
+});
+
+test('a config é gravada sem deixar temporário ao lado', t => {
+  const { p } = cenario(t);
+  assert.equal(p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']).codigo, 0);
+  assert.deepEqual(fs.readdirSync(path.join(p.raiz, '.harness')).filter(n => n.includes('.tmp')), []);
 });

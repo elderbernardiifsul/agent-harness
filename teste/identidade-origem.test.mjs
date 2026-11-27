@@ -131,3 +131,31 @@ test('origem local: aceita repositório nu e, se não for repositório, menciona
   const ctx = ctxDe({ raiz, origem: vazia, cache: temp(t) });
   assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso && /Próximo passo:.*file:\/\//s.test(e.message));
 });
+
+test('origem local: uma pasta comum dentro de um repositório não vale como origem', t => {
+  const raiz = temp(t);
+  const sub = path.join(raiz, 'vendor', 'identidade');
+  fs.mkdirSync(sub, { recursive: true });
+  const ok = spawnSync('git', ['init', '-q', raiz]);
+  assert.equal(ok.status, 0);
+  const ctx = ctxDe({ raiz, origem: sub, cache: temp(t) });
+  assert.throws(() => resolverOrigem(ctx), e => e instanceof ctx.ErroDeUso && /Próximo passo:/.test(e.message));
+  // a raiz do próprio repositório continua valendo
+  assert.deepEqual(resolverOrigem(ctxDe({ raiz, origem: raiz, cache: temp(t) })), { dir: raiz, local: true });
+});
+
+test('extrairFerramenta apaga a pasta temporária se a escrita falha', t => {
+  const id = criarIdentidadeFalsa({ tags: ['v0.1.0'] });
+  t.after(() => id.limpar());
+  const tmp = temp(t);
+  const antes = process.env.TMPDIR;
+  process.env.TMPDIR = tmp;
+  const escrever = fs.writeFileSync;
+  fs.writeFileSync = () => { throw new Error('disco cheio'); };
+  t.after(() => {
+    fs.writeFileSync = escrever;
+    if (antes === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = antes;
+  });
+  assert.throws(() => extrairFerramenta(id.dir, 'v0.1.0', 'dist/identidade.css'), /disco cheio/);
+  assert.deepEqual(fs.readdirSync(tmp), []);
+});

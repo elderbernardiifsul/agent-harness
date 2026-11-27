@@ -31,12 +31,14 @@ function git(ctx, args, proximo) {
   return r.saida;
 }
 
-// Pasta que é repositório git, comum ou nu (`git rev-parse --git-dir` funciona nos dois).
+// Pasta que é a raiz de um repositório git, comum ou nu. Uma subpasta de um repositório não vale: o git sobe
+// pelos pais, então se compara a pasta do git com a própria pasta (nu) ou com <pasta>/.git (comum).
 function ehRepositorio(dir, env) {
   if (!fs.existsSync(dir)) return false;
   try {
-    execFileSync('git', ['-C', dir, 'rev-parse', '--git-dir'], { stdio: 'ignore', env: { ...(env ?? process.env), LC_ALL: 'C' } });
-    return true;
+    const gitDir = execFileSync('git', ['-C', dir, 'rev-parse', '--absolute-git-dir'], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...(env ?? process.env), LC_ALL: 'C' } }).toString().trim();
+    const real = p => fs.realpathSync(p);
+    return real(gitDir) === real(dir) || real(gitDir) === real(path.join(dir, '.git'));
   } catch { return false; }
 }
 
@@ -83,13 +85,23 @@ export function tags(dir, env) {
     });
 }
 
+// A `tag` tem o `arquivo`?
+export function temArquivo(dir, tag, arquivo, env) {
+  try { gitEm(dir, ['cat-file', '-e', `${tag}:${arquivo}`], env); return true; } catch { return false; }
+}
+
 // Grava o `arquivo` da `tag` numa pasta temporária (`git show tag:arquivo`) e devolve {arquivo, limpar()}; quem
 // chama apaga a pasta com `limpar()`. O nome do arquivo é preservado, para o Node reconhecer `.mjs`.
 export function extrairFerramenta(dir, tag, arquivo, env) {
   const conteudo = gitEm(dir, ['show', `${tag}:${arquivo}`], env);
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-identidade-ferramenta-'));
   const destino = path.join(pasta, path.basename(arquivo));
-  fs.writeFileSync(destino, conteudo);
+  try {
+    fs.writeFileSync(destino, conteudo);
+  } catch (e) {
+    fs.rmSync(pasta, { recursive: true, force: true });
+    throw e;
+  }
   return { arquivo: destino, limpar: () => fs.rmSync(pasta, { recursive: true, force: true }) };
 }
 
