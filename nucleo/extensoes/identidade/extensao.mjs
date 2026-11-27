@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { resolverOrigem, tags, ehVersao } from './origem.mjs';
 import { instalar, conferir } from './instalar.mjs';
+import { cores } from './cores.mjs';
 
-const USO = 'ah identidade versoes | instalar [--versao vN.N.N] [--forcar] | conferir';
+const USO = 'ah identidade versoes | instalar [--versao vN.N.N] [--forcar] | conferir | cores [pasta]';
 const TRAVA = 'identidade.trava.json';
 const VERSAO = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const RESERVADOS = ['.git', '.harness', 'tools', '.claude', '.agents', '.opencode'];
@@ -75,6 +76,13 @@ export default {
         if (sub === 'conferir') {
           if (args.length) throw recusa(`${args[0].startsWith('--') ? 'Opção desconhecida' : 'Argumento a mais'}: ${args[0].slice(0, 40)}`);
           return conferir(ctx);
+        }
+        if (sub === 'cores') {
+          const [pasta, ...resto] = args;
+          const mal = a => recusa(`${a.startsWith('--') ? 'Opção desconhecida' : 'Argumento a mais'}: ${a.slice(0, 40)}`);
+          if (pasta?.startsWith('--')) throw mal(pasta);
+          if (resto.length) throw mal(resto[0]);
+          return cores(ctx, { pasta, versaoTravada: versaoInstalada(ctx.raiz) });
         }
         throw recusa(sub ? `Subcomando desconhecido: ${sub.slice(0, 40)}` : 'Falta o subcomando.');
       },
