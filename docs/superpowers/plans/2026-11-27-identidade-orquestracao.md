@@ -1,0 +1,79 @@
+# Projeto 3: registro da orquestração
+
+Registro de como o projeto 3 (identidade visual) foi construído em paralelo, a partir de 27/11/2026. Serve a quem executa (o que cada um faz, em que ramo, o que não pode tocar) e a quem estuda depois (como o trabalho foi dividido e integrado, e por que se decidiu o que se decidiu).
+
+Desenho: `docs/superpowers/specs/2026-11-27-identidade-design.md`.
+
+## Objetivo dado pelo autor (27/11)
+
+> Faça a orquestração para tocar o projeto 3, que deveria ter sido incluído no goal anterior.
+
+O goal anterior: finalizar para o autor testar em projeto real; documentação com guia de como começar; tudo acessível por agentes; subir `dev` para `main` ao final; decisões tomadas pelo orquestrador com evidência e especialista, e registradas.
+
+Ordens do autor nesta data, na ordem em que vieram:
+
+1. Tomar como modelo o repositório de identidade do projeto de origem, mantendo o anonimato, num repositório novo, com a marca Agent Harness.
+2. Aproveitar o `identidade-modelo` e manter as cores e o tema do IFSul; enriquecer com o formato e os modelos de peças e artefatos do repositório de origem, sem identificá-lo. Fica a critério do orquestrador trabalhar no `identidade-modelo` e publicar com outro nome, ou fazer tudo num repositório novo. Autorizada a publicação como repositório público.
+
+**Pronto quando:** a seção 12 do desenho.
+
+## Papéis
+
+- **Orquestrador:** a sessão que escreveu o desenho. Divide, distribui, revisa, decide, integra e publica. Consulta especialista (subagente do modelo mais capaz) nas decisões difíceis e registra aqui a decisão e a evidência.
+- **Executores:** sessões secundárias e subagentes. Cada um trabalha só no próprio worktree e ramo, escreve o plano da sua frente (`superpowers:writing-plans`), manda ao orquestrador, executa depois do ok (testes primeiro) e relata com os commits e a saída dos testes. Decisão fora do desenho vai ao orquestrador com a opção recomendada e a evidência.
+
+## Ramos e worktrees
+
+| Frente | Quem | Repositório e ramo | Worktree | Desenho |
+|---|---|---|---|---|
+| motor | sessão `programacao-agentica-9a` | identidade, `p3-motor` | `~/projetos/agent-harness-identidade-motor` | seções 4, 7, 8.1, 8.2 |
+| marca | sessão `programacao-agentica-67` | identidade, `p3-marca` | `~/projetos/agent-harness-identidade-marca` | seção 5 |
+| normas e livro | sessão `programacao-agentica-f4` | identidade, `p3-livro` | `~/projetos/agent-harness-identidade-livro` | seção 6 |
+| harness | orquestrador, com subagentes | agent-harness, `p3-identidade` | `~/projetos/agent-harness-p3` | seções 8 e 9 |
+| integração | orquestrador | identidade `p3` (depois `main`); agent-harness `p3-identidade` (depois `dev`) | `~/projetos/agent-harness-identidade`, `~/projetos/agent-harness-p3` | seções 10 a 12 |
+
+Todas as frentes do repositório de identidade partem de `p3` (= `3d52529`, o `v0.1.0`). O orquestrador integra cada uma em `p3` com `git merge --no-ff` depois de revisar, e regenera o `dist/` depois de cada merge.
+
+## Quem toca o quê
+
+| Ramo | Pode editar |
+|---|---|
+| `p3-motor` | `geradores/lib/tokens.mjs`, `geradores/lib/formato.mjs`, `geradores/lib/cor.mjs`, `geradores/lib/saidas.mjs` (novo), `geradores/lib/gerar.mjs`, `geradores/gerar.mjs`, `geradores/binarios.json` (novo), `geradores/clientes.mjs` (novo), `geradores/amostra.mjs`, `tokens/**` exceto `tokens/primitivos/tipografia.json`, `clientes/**`, `exemplos/**`, `ferramentas/mudanca.mjs`, `ferramentas/conferir-cores.mjs` (novo), `ferramentas/instalar.mjs`, `.github/workflows/ci.yml`, `.gitattributes`, `teste/*` das suas peças e os testes que contam arquivos (`geradores.test.mjs`, `instalar.test.mjs`, `ci.test.mjs`), `docs/versoes.md`, `docs/trocar-a-identidade.md` (tokens e clientes); em `docs/decisoes.md`, só as decisões 13 a 19 |
+| `p3-marca` | `marca/**` (novo), `geradores/marca.mjs` e `geradores/fontes.mjs` (novos, registrados em `saidas.mjs` com uma linha cada), `tokens/primitivos/tipografia.json`, `ferramentas/rasterizar.mjs`, `ferramentas/vendorizar-fontes.mjs`, `ferramentas/extrair-glifos.py` (novos), `geradores/binarios.json` (só as entradas dos seus arquivos), `dist/marca/`, `dist/fontes/`, `teste/marca.test.mjs`, `teste/fontes.test.mjs`, `docs/fontes.md`, `docs/marca.md` (novo), `docs/trocar-a-identidade.md` (marca e fontes); em `docs/decisoes.md`, as decisões 20 a 26 (uma delas substitui a 11); o texto da regra 6 do `AGENTS.md` vai no relatório |
+| `p3-livro` | `docs/normas/**` (novo), `docs/interface.md` (novo), `livro/**` (novo), `geradores/livro.mjs` (novo), `teste/livro.test.mjs`, `.gitignore` (`livro/dist/`), `package.json` (só o script `livro`), `docs/trocar-a-identidade.md` (livro); em `docs/decisoes.md`, só as decisões 27 a 33 |
+| `p3-identidade` (harness) | `nucleo/extensoes/identidade/**`, `nucleo/extensoes/metodo/skills/identidade/**`, `nucleo/extensoes/metodo/colecoes.json`, `nucleo/extensoes/metodo/skills/preparar-projeto/**`, `nucleo/extensoes/metodo/modelos/metodo.md`, `teste/identidade-*`, `README.md`, `AGENTS.md`, `docs/referencia/comandos.md` (seção nova `identidade`), `docs/guia/comecar.md`, `nucleo/versao.mjs`, `package.json` |
+
+O `README.md` e o `AGENTS.md` do repositório de identidade são do orquestrador, na integração: cada frente manda no relatório o texto que quer neles. O `dist/` nunca é resolvido à mão num conflito: `npm run gerar`.
+
+## Regras comuns a todos os executores
+
+- Leia antes: o desenho inteiro, o `AGENTS.md` e os `docs/` do repositório de identidade, e o inventário do repositório de origem (`~/.config/agent-harness/estudo-identidade-origem.md`, seções da sua frente). Não abra o repositório de origem: o inventário basta, e é o que garante o anonimato.
+- Node 22 ou mais novo, módulos ES, sem dependências de npm; testes primeiro (veja falhar antes de consertar); nenhum teste usa rede.
+- Antes de cada commit, nesta ordem: `npm test` verde; `git add` dos arquivos; `node ~/.config/agent-harness/varre-identidade.mjs` com código 0 (código 2: pare e avise o orquestrador). No harness, `npm test` e `node ferramentas/varre-termos.mjs`.
+- Textos em português, para aprendizes: cada peça legível por um concluinte de Ciência da Computação, com a dor que resolve escrita ao lado. Exemplos com nomes inventados (a loja, Ana Souza, Carla).
+- Mensagens de erro dizem o motivo e o próximo passo.
+- Plano e registro de execução em `~/projetos/agent-harness-p3/docs/superpowers/plans/2026-11-27-identidade-<frente>.md` e `…-<frente>-registro.md`. Escreva o arquivo, não faça commit nesse worktree: o orquestrador commita.
+- Subagente nunca faz checkout de outro commit no worktree compartilhado.
+- Sem push. Sem merge fora do seu ramo. Mensagens de commit terminam com a linha `Co-Authored-By` do seu agente.
+- Ao terminar ou travar: mensagem ao orquestrador com o ramo, os commits, a saída do `npm test` e da varredura, as pendências e o texto proposto para o README e o `AGENTS.md`.
+
+## Decisões da orquestração
+
+| Data | Decisão | Evidência | Quem |
+|---|---|---|---|
+| 27/11 | Base: clone do `identidade-modelo` em `~/projetos/agent-harness-identidade`, com o e-mail dos commits e da tag trocado pelo endereço sem resposta do GitHub; o `identidade-modelo` fica intacto | os 15 commits usavam o e-mail pessoal do autor; o `agent-harness` público usa o sem resposta | orquestrador |
+| 27/11 | Lista ampliada de termos proibidos (`termos-proibidos-identidade.txt`) e o varredor `varre-identidade.mjs`, os dois fora dos repositórios | a lista do harness não cobria o nome do cliente, as cores, as fontes nem os valores da paleta de origem; o `varre-termos.mjs` só varre o próprio repositório | orquestrador |
+| 27/11 | Símbolo, logotipo, ícones, fontes, livro e contrato de cliente entram, contra a recomendação do inventário de deixá-los fora | ordem do autor: enriquecer com os modelos de peças e artefatos, com a marca Agent Harness | orquestrador |
+| 27/11 | Direção de marca: Gabarito | prancha com três direções nos dois temas, de 16 a 128 px; as outras se leem como "UU" e como ♂ | orquestrador, com especialista |
+| 27/11 | Monoespaçada: Source Code Pro | especialista: OFL, proporções próximas às da Open Sans, caracteres distintos | orquestrador, com especialista |
+| 27/11 | Revisão do desenho por construtor independente antes da execução: 20 achados, todos resolvidos no próprio desenho (cada regra num lugar só) | relatório do revisor, com cálculos e `arquivo:linha` | orquestrador |
+| 27/11 | Destaque do cliente: critério de objeto gráfico (3:1), texto sobre ele branco ou `cor.cinza.950` | o critério de texto 4,5:1 no tema escuro é impossível com qualquer cor (luminância ≥ 0,228 e ≤ 0,169); o destaque não pinta texto corrido | orquestrador |
+| 27/11 | O grupo começa as próprias versões em `v0.1.0`, com as tags do modelo apagadas | `gh repo create --template` não copia tags; o instalador exige uma; o `trocar-a-identidade.md` já mandava apagar | orquestrador |
+| 27/11 | Palavra do logotipo composta em Node a partir de um atlas de glifos commitado | trocar o nome da marca não pode exigir ferramenta de sistema | orquestrador |
+| 27/11 | PNG desatualizado: o teste pula com diagnóstico; só a release recusa | `npm test` não pode depender de ferramenta de sistema; versão publicada não leva ícone velho | orquestrador |
+| 27/11 | Livro fora do git, anexado à release | base64 das fontes daria achados falsos na varredura e ficaria no histórico | orquestrador |
+| 27/11 | Cliente de exemplo em `exemplos/`, fora do `dist/` | o instalador copiaria um cliente inventado para toda aplicação | orquestrador |
+| 27/11 | `acao.destrutiva.*` separado de `acao.destaque` | "um destaque por tela" contradizia "apagar" em toda linha | orquestrador |
+| 27/11 | O `doctor` confere a trava em Node, sem rede e sem rodar código da origem; o `conferir` completo roda o instalador | o doctor roda sempre e para todos os colegas; código baixado só com o "sim" | orquestrador |
+| 27/11 | A extensão roda o instalador da tag pedida, de um clone completo próprio com `fetch --tags --force` | o cache das coleções é raso e sem tags; tag movida precisa aparecer | orquestrador |
+| 27/11 | Ordem: motor parte 1 (registro de saídas) integrado antes da marca; normas já; livro depois de motor e marca; harness em paralelo | colisões certas em `gerar.mjs`, nos testes "em dia" e na CI | orquestrador |
