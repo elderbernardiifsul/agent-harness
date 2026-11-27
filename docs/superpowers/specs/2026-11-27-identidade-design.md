@@ -123,8 +123,8 @@ Esta é a primeira entrega da frente motor, integrada antes das outras (seção 
 
 - símbolos: `simbolo.svg`, `simbolo-livre.svg`, `simbolo-agente.svg`, `simbolo-trava.svg` (em cor, tema claro), cada um também `-mono` (`currentColor`) e `-negativo` (cores do tema escuro);
 - logotipos: `logotipo.svg`, `logotipo-negativo.svg`, `logotipo-mono.svg`;
-- sigla: `sigla.svg`, `sigla-mono.svg`;
-- ícones de aplicação: `icone.svg` ("any": ladrilho `cor.verde.700` com cantos arredondados e o símbolo em branco), `icone-maskable.svg` (ladrilho sangrado, símbolo dentro do círculo de 80 % do lado), `icone-mono.svg`, `favicon.svg` (o ladrilho com o símbolo branco, sem detalhe que suma a 16 px).
+- sigla: `sigla.svg`, `sigla-negativo.svg`, `sigla-mono.svg`;
+- ícones de aplicação: `icone.svg` ("any": ladrilho `cor.verde.700` com cantos arredondados e o símbolo em branco), `icone-maskable.svg` (ladrilho sangrado, símbolo dentro do círculo de 80 % do lado), `icone-mono.svg`, `favicon.svg` (o ladrilho com cantos de raio 1,5 na grade 16 e o símbolo branco, sem detalhe que suma a 16 px).
 
 ### 5.3 O que depende de ferramenta de sistema (opcional, commitado)
 
@@ -221,6 +221,8 @@ Configuração, em `.harness/config.json`:
 **A origem.** Origem local (caminho): usada direto, sem cache. Origem remota: um clone completo próprio em `<cache>/identidade/<16 primeiros hex do sha256 da origem>`, onde `<cache>` é `AH_CACHE` se definido, senão a pasta de cache da plataforma + `agent-harness` (a mesma regra de plataforma das coleções do método, reimplementada na extensão, sem a subpasta `colecoes`). A cada uso, `git fetch --tags --force --prune`: tag movida na origem aparece, e o `--conferir` a acusa.
 
 **O instalador que roda** é o `ferramentas/instalar.mjs` **da tag pedida**, extraído por `git show <tag>:ferramentas/instalar.mjs` para uma pasta temporária e executado com `--origem <clone ou caminho>`. Rodar o instalador da origem é executar código baixado: a skill pede o "sim" do aluno uma vez por origem.
+
+**Onde age.** `instalar`, `conferir` e `cores` agem no topo do git a partir da pasta da chamada (`git rev-parse --show-toplevel` na `ctx.cwd`): numa frente, o worktree dela, e a mudança chega à `dev` pelo merge da frente; no checkout principal, a própria raiz, como na preparação. A configuração lida e gravada é a desse topo. O `doctor` confere a raiz **[desenho, 27/11]**.
 
 Comandos:
 
