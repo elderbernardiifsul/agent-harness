@@ -281,10 +281,6 @@ export async function executar(args, amb) {
   } catch { /* configuração ilegível: valem as opções; o resto do init avisa */ }
   const settingsClaude = Array.isArray(agentesFinais) && agentesFinais.includes('claude-code') ? settingsDoClaude(raiz, dirModelos) : null;
 
-  // A abertura do Baia Harness (desenho da Baia, seção 2.2), antes de tudo: as recusas acima não gravam nada e
-  // não a mostram. AH_BAIA=0 a cala, como cala a extensão baia.
-  if (!baiaCalada(amb.env)) amb.escrever(`${textoDaAbertura()}\n`);
-
   const real = fs.realpathSync(raiz);
   const criados = [];
   const sobrescritos = [];
@@ -402,6 +398,7 @@ export async function executar(args, amb) {
 
   // 6. Proteção dos ramos no servidor: falha nunca derruba o init.
   const protegidos = [];
+  const jaProtegidos = [];
   if (!o['sem-protecao']) {
     const remoto = configFinal.git.remoto;
     const opcoes = { cwd: raiz, env: amb.env };
@@ -420,7 +417,7 @@ export async function executar(args, amb) {
         }
         // O PUT substitui as regras existentes: só se chama quando o ramo está sem proteção.
         const atual = consultarProtecao(ramo, { ...opcoes, repo });
-        if (atual.estado === 'protegido') { amb.escrever(`${nome} já está protegido no servidor; não alterei\n`); continue; }
+        if (atual.estado === 'protegido') { jaProtegidos.push(nome); continue; }
         if (atual.estado === 'desconhecido') { amb.avisar(`Sem proteção no servidor para ${nome}: ${semPonto(atual.motivo)}. Só a trava local protege.\n`); continue; }
         const r = protegerRamo(ramo, { ...opcoes, repo });
         if (r.ok) protegidos.push(ramo);
@@ -432,7 +429,10 @@ export async function executar(args, amb) {
     amb.avisar('CI criada desligada: defina ci.comandoDeTeste em .harness/config.json e rode ah init de novo\n');
   }
 
-  // Relatório.
+  // Relatório. Antes dele, a abertura do Baia Harness (desenho da Baia, seção 2.2): só na primeira instalação
+  // (sem .harness/config.json antes deste init) que termina sem recusa e sem arquivo deixado de lado. Nada sai na
+  // saída padrão antes dela. AH_BAIA=0 a cala, como cala a extensão baia.
+  if (!baiaCalada(amb.env) && !configExiste && !conflitos.length) amb.escrever(`${textoDaAbertura()}\n`);
   const dosArquivos = criados.filter(r => !r.startsWith(PREFIXO_NUCLEO));
   const doNucleo = criados.filter(r => r.startsWith(PREFIXO_NUCLEO)).length;
   const linhas = [];
@@ -442,6 +442,7 @@ export async function executar(args, amb) {
   if (sobrescritos.length) amb.escrever(`Sobrescrevi:\n${sobrescritos.map(r => `  ${r}`).join('\n')}\n`);
   if (atualizados.length) amb.escrever(`Atualizei:\n${atualizados.map(r => `  ${r}`).join('\n')}\n`);
   if (protegidos.length) amb.escrever(`Protegi no servidor: ${protegidos.join(', ')}\n`);
+  for (const nome of jaProtegidos) amb.escrever(`${nome} já está protegido no servidor; não alterei\n`);
   if (mesclados.length) amb.escrever(`Acrescentei os ganchos do harness em:\n${mesclados.map(r => `  ${r}`).join('\n')}\n`);
   if (mantidos.length) amb.escrever(`Mantive como estavam:\n${mantidos.map(r => `  ${r}`).join('\n')}\n`);
   if (ignorados.length) amb.escrever(`Não copiei links simbólicos do núcleo:\n${ignorados.map(r => `  ${r}`).join('\n')}\n`);

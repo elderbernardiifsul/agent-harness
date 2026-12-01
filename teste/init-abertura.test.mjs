@@ -83,3 +83,37 @@ test('textos: a referência do init cita a abertura e o AH_BAIA; a preparação 
   assert.match(skill, /abertura/);
   assert.match(skill, /bloco de código/);
 });
+
+// A abertura é da primeira instalação que termina bem: sem recusa (nem a que chega depois de começar a copiar), sem
+// arquivo que o init não sobrescreveu, e não num init repetido num projeto já instalado.
+const temAbertura = r => `${r.saida}${r.erro}`.includes(LINHA_DO_LETREIRO) || `${r.saida}${r.erro}`.includes(OLHOS);
+
+test('a recusa que chega depois de começar a copiar (tools é link para fora) não imprime a abertura', { skip: process.platform === 'win32' }, t => {
+  const p = repo(t);
+  const fora = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'fora-'));
+  fs.symlinkSync(fora, path.join(p.raiz, 'tools'));
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
+  assert.equal(r.codigo, 1, r.saida + r.erro);
+  assert.match(r.erro, /O destino sai do projeto: tools\/ah/);
+  assert.equal(temAbertura(r), false, r.saida);
+});
+
+test('a primeira instalação com arquivo que o init não sobrescreveu não imprime a abertura', t => {
+  const p = repo(t);
+  fs.mkdirSync(path.join(p.raiz, 'docs', 'agents'), { recursive: true });
+  fs.writeFileSync(path.join(p.raiz, 'docs', 'agents', 'sessoes-paralelas.md'), 'nosso texto\n');
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
+  assert.equal(r.codigo, 1, r.saida + r.erro);
+  assert.match(r.erro, /Não sobrescrevi:\n {2}docs\/agents\/sessoes-paralelas\.md/);
+  assert.equal(temAbertura(r), false, r.saida);
+});
+
+test('o init repetido num projeto já instalado não imprime a abertura', t => {
+  const p = repo(t);
+  assert.equal(temAbertura(p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao'])), true);
+  for (const extra of [[], ['--sobrescrever']]) {
+    const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao', ...extra]);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.equal(temAbertura(r), false, `${extra.join(' ')}: ${r.saida}`);
+  }
+});
