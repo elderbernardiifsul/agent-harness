@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { baiaCalada } from '../../marca/baia.mjs';
 
 const FALAS = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'falas.json'), 'utf8'));
 export const MOMENTOS = ['abertura', 'retomada', 'fechamento', 'passagem', 'sessao'];
@@ -33,7 +34,7 @@ export function fala(momento, data) {
   return `Baia: ${lista[hash(`${data} ${momento}`) % lista.length]}`;
 }
 
-const calada = ctx => ctx.env?.AH_BAIA === '0';
+const calada = ctx => baiaCalada(ctx.env);
 const falaDeHoje = (momento, ctx) => fala(momento, dataLocal(ctx.configDoProjeto?.fuso ?? 'America/Sao_Paulo'));
 function dizer(momento, ctx) {
   if (!calada(ctx)) ctx.escrever(`${falaDeHoje(momento, ctx)}\n`);

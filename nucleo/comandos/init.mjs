@@ -9,6 +9,7 @@ import { siglaValida, siglaDeLogin } from '../lib/frente.mjs';
 import { git, existeRamo, ramoAtual } from '../lib/git.mjs';
 import { consultarProtecao, loginAtual, protegerRamo, repoAtual } from '../lib/github.mjs';
 import { VERSAO } from '../versao.mjs';
+import { baiaCalada, textoDaAbertura } from '../marca/baia.mjs';
 import { arquivosDaCopia, commitDoClone, listarArquivosDoNucleo, listaDoManifesto, montarManifesto } from '../lib/copia.mjs';
 
 export const descricao = 'instala o harness neste projeto, a partir do clone do agent-harness';
@@ -279,6 +280,10 @@ export async function executar(args, amb) {
     if (configExiste) agentesFinais = lerJson(path.join(raiz, '.harness', 'config.json'), {})?.agentes ?? cfg.agentes;
   } catch { /* configuração ilegível: valem as opções; o resto do init avisa */ }
   const settingsClaude = Array.isArray(agentesFinais) && agentesFinais.includes('claude-code') ? settingsDoClaude(raiz, dirModelos) : null;
+
+  // A abertura do Baia Harness (desenho da Baia, seção 2.2), antes de tudo: as recusas acima não gravam nada e
+  // não a mostram. AH_BAIA=0 a cala, como cala a extensão baia.
+  if (!baiaCalada(amb.env)) amb.escrever(`${textoDaAbertura()}\n`);
 
   const real = fs.realpathSync(raiz);
   const criados = [];

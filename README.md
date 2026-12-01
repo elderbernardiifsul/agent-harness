@@ -16,7 +16,7 @@ Esta seção é para o agente de código que recebeu o endereço deste repositó
    - Mostre ao aluno a origem (o endereço), a versão e o commit, e peça a confirmação antes de executar qualquer coisa da `<cache>`. Sem o "sim", pare.
 
    Daqui em diante, a `<origem>` é a `<cache>` (ou o clone dado). Mantenha a pasta: o projeto a registra como origem do núcleo, e o `doctor` avisa quando ela some (para recriá-la, repita este passo com a mesma versão).
-4. **Instalar o núcleo.** Na pasta do projeto: `node <origem>/nucleo/bin/ah.mjs init`. Sem o `gh`, acrescente `--sigla` com 2 a 4 letras minúsculas (`--sigla as` para Ana Souza). O `init` termina com os comandos do commit: faça-o no ramo base, `dev` (`git switch dev`, depois o `git add -- …` e o `git commit` que ele imprimiu).
+4. **Instalar o núcleo.** Na pasta do projeto: `node <origem>/nucleo/bin/ah.mjs init`. Sem o `gh`, acrescente `--sigla` com 2 a 4 letras minúsculas (`--sigla as` para Ana Souza). A saída do `init` começa com a abertura do Baia Harness (a cabeça da Baia e o letreiro, em ASCII): na primeira resposta ao aluno depois do `init`, mostre-a tal como saiu, num bloco de código, sem resumir. O `init` termina com os comandos do commit: faça-o no ramo base, `dev` (`git switch dev`, depois o `git add -- …` e o `git commit` que ele imprimiu).
 5. **Ligar o método.** Em `.harness/config.json`, no objeto `extensoes` (que o `init` deixa vazio), acrescente as três extensões do método e a `baia`, mantendo as que já estiverem lá:
 
    ```json

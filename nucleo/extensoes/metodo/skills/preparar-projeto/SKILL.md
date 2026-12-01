@@ -5,7 +5,7 @@ description: Use quando pedirem "prepare meu projeto", para instalar o harness, 
 
 # Preparar o projeto
 
-O projeto fica preparado quando tem o núcleo do harness instalado e commitado na `dev`, as extensões do método ligadas, as skills copiadas com a trava e um `tools/ah doctor` sem falha, com cada aviso relatado ao aluno.
+O projeto fica preparado quando tem o núcleo do harness instalado e commitado na `dev`, as extensões do método ligadas, as skills copiadas com a trava e um `tools/ah doctor` sem falha, com cada aviso relatado ao aluno. Depois do `init`, a primeira resposta ao aluno traz a abertura que ele imprimiu, tal como saiu, num bloco de código, sem resumo.
 
 O procedimento mora num lugar só: a seção "Instalar num projeto (instruções para o agente)" do README do agent-harness. Leia-a e siga-a, sem resumir nem pular passo. Ela está, nesta ordem de preferência:
 

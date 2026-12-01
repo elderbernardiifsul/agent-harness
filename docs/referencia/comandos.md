@@ -21,7 +21,7 @@ Nas mensagens, a sessão é identificada pelo id curto, formado pelos 8 primeiro
 | `AH_FILA_MEMORIA_LIVRE_MB`, `AH_FILA_PAUSA_MS` | para ensaio: substituem a memória livre medida e o intervalo (100 ms) com que os comandos em espera releem a fila |
 | `AH_CLOSE_ESPERA_DA_TRAVA_MS` | para ensaio: substitui a espera (30 s) do `close` pela trava das frentes na última fase |
 | `AH_CACHE` | pasta onde o `metodo instalar` guarda as coleções de skills baixadas; substitui o cache da máquina (`${XDG_CACHE_HOME:-~/.cache}/agent-harness/colecoes` no Linux, `~/Library/Caches/agent-harness/colecoes` no macOS, `%LOCALAPPDATA%\agent-harness\colecoes` no Windows) |
-| `AH_BAIA` | `AH_BAIA=0` cala a extensão `baia` (ver "baia") |
+| `AH_BAIA` | `AH_BAIA=0` cala a Baia: a abertura do `init` (ver "init") e a extensão `baia` (ver "baia") |
 | `AH_PESADO_VERBOSO` | com qualquer valor, o `ah pesado` avisa também quando o comando roda sem espera (`ah pesado: rodando (classe …)`) |
 | `AH_AGENTE` | nome do agente em uso (`claude-code`, `codex`, `opencode`), para o item do `doctor` sobre o adaptador; na falta dela, o agente é reconhecido pelas variáveis dele (`OPENCODE_SESSION_ID`, `CODEX_THREAD_ID`, `CLAUDE_CODE_SESSION_ID` e afins) |
 | `AH_METODO_COLECOES` | só para teste: caminho de um `colecoes.json` que substitui o da extensão `metodo`; caminhos relativos dentro dele valem a partir da pasta do arquivo |
@@ -49,6 +49,8 @@ ah init [--projeto <nome>] [--sigla <sigla>] [--agentes claude-code] [--teste "<
 ```
 
 Instala o harness no projeto atual a partir do clone do agent-harness. O comando copia o núcleo para `.harness/nucleo/` (incluindo o modelo dos ganchos, em `.harness/nucleo/modelos/claude-code/`), grava `.harness/config.json` e cria `tools/ah`, `tools/ah.cmd`, os documentos de `docs/agents/`, os ganchos do agente em `.claude/settings.json` (acrescentados aos existentes, sem apagar nenhum) e a CI em `.github/workflows/ah-ci.yml`. Com `claude-code` em `agentes`, garante também um `CLAUDE.md` com a linha `@AGENTS.md`: o Claude Code ignora o `AGENTS.md` quando existe um `CLAUDE.md`, e a linha importa o `AGENTS.md` para dentro dele. Sem `CLAUDE.md`, o `init` o cria só com a linha; com um `CLAUDE.md` sem a linha, a acrescenta no topo, seguida de uma linha em branco, e mantém o resto e o fim de linha (CRLF ou LF); se alguma linha já é `@AGENTS.md`, não muda nada. Link simbólico não é seguido: se ele aponta para o próprio `AGENTS.md` do projeto (`ln -s AGENTS.md CLAUDE.md`), está certo e o `init` não faz nada; se aponta para outro arquivo, o `init` avisa (`CLAUDE.md é um link simbólico; não mexi nele`, com `Faça: acrescente a linha @AGENTS.md ao arquivo de destino do link`). Sem `--projeto`, o nome do projeto é o da pasta; sem `--sigla`, o `init` propõe uma sigla a partir do login do `gh`. O `.harness/nucleo/MANIFEST.json` registra a versão, o commit do clone, a data e o sha256 de cada arquivo copiado; com esses dados, o `atualizar` identifica arquivo do núcleo alterado à mão. O caminho do clone fica em `<estado>/loja/origem.json`, fora do git, e o `doctor` compara o núcleo com ele.
+
+A saída do `init` começa com a abertura do Baia Harness: a cabeça da Baia, a mascote, sobre o letreiro "Baia Harness" e "IFSul Câmpus Passo Fundo", em ASCII e com até 80 colunas, seguida de uma linha em branco. O desenho está em `nucleo/marca/abertura.txt`. A abertura sai antes de qualquer outra linha, inclusive dos avisos na saída de erro, e não sai quando o `init` recusa (as recusas da tabela abaixo vêm antes de gravar qualquer coisa) nem com `AH_BAIA=0` no ambiente. O `init` não tem `--json`.
 
 - `--teste "<comando>"` liga a CI: o comando é gravado no arquivo entre aspas simples. A opção só tem efeito quando a configuração ainda não existe, porque o `init` nunca reescreve `.harness/config.json`. Com a configuração já existente, `--teste` com valor diferente de `ci.comandoDeTeste` é recusado antes de qualquer gravação; nesse caso, edite `ci.comandoDeTeste` em `.harness/config.json` e execute `ah init` novamente (o `init` reescreve a CI com o comando da configuração). Com o mesmo valor, a opção é aceita. Sem a opção, a CI é criada desligada.
 - `--projeto` e `--agentes` seguem a mesma regra: com a configuração já existente, um valor diferente do gravado (`projeto`, ou a lista `agentes`, sem contar ordem e espaços) é recusado antes de qualquer gravação, e o mesmo valor é aceito.
@@ -80,6 +82,7 @@ Exemplo em um repositório que tinha apenas a `main`:
 
 ```
 $ node ~/agent-harness/nucleo/bin/ah.mjs init --projeto loja --sigla as --sem-protecao
+<a abertura: as 25 linhas de nucleo/marca/abertura.txt e uma linha em branco>
 Criei:
   .harness/nucleo/ (<n> arquivos)
   .harness/config.json
