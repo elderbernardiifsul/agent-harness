@@ -110,6 +110,8 @@ Esta é a primeira entrega da frente motor, integrada antes das outras (seção 
 
 ## 5. A marca Agent Harness
 
+Nota de 01/12/2026: a marca passou a Baia Harness (`2026-11-27-baia-design.md`).
+
 ### 5.1 Princípios
 
 - O símbolo é geométrico, escrito à mão em SVG, sem texto nem fonte, nas fontes em `marca/fonte/`. Funciona a 16 px e em uma cor (`currentColor`).
