@@ -134,3 +134,24 @@ Passo 3, sessão nova: "liste as skills deste projeto" e "escreva um plano curto
 3. **Nenhuma tag publicada.** O README diz "Versão 0.4.0", mas o aluno instala `main-<commit>`. O passo 3 cobre o caso; se a intenção é instalar por versão, falta publicar a `v0.4.0`.
 4. **Leitura fora do projeto.** No passo 3, para entender a CI, o agente leu arquivos de outro clone do laboratório (`/tmp/ah-lab-opencode/clone`, do ensaio do roteiro). Não mudou nada lá; registrado como contaminação do laboratório, não do harness.
 5. **Ferramenta `glob` do OpenCode e pastas ocultas.** `.agents/skills/*/SKILL.md` voltou vazio pelo `glob`; o agente achou as skills com `find`. Comportamento do OpenCode, sem efeito no harness.
+
+## Ensaio do Codex com caixa de areia, 01/12/2026 (parcial)
+
+Agente: Codex 0.172.0, modelo `gpt-6.2-sol` (padrão de um `CODEX_HOME` vazio). Isolamento igual ao da sondagem: `HOME` e `XDG_*` descartáveis em `/tmp/ah-lab-codex/casa`, `env -i`, `CODEX_HOME` com cópia de `auth.json` em `0600` apagada com `shred -u` no fim. Pedido: o mesmo do ensaio do OpenCode, numa pasta vazia, com sigla `ae` e "sim" antecipado para tudo o que o README pedir.
+
+**Sem caixa de areia: não rodou.** O `codex exec --dangerously-bypass-approvals-and-sandbox` foi negado pelo classificador de permissões da sessão condutora (Claude Code em modo automático), mesmo com a autorização do autor na conversa. Fica para o autor rodar no terminal, no laboratório já montado.
+
+**Com `-s workspace-write` e rede:** 38 s, código 0. O agente leu o README, viu que não há tag e usou a `main` (`a7a6381`), clonou o harness para a cache (`<casa>/.cache/agent-harness/main-a7a6381`), conferiu Node e git e parou no `git init -b main`:
+
+```
+dr-xr-xr-x 2 elder elder 40 Dec  1 10:46 .agents
+dr-xr-xr-x 2 elder elder 40 Dec  1 10:46 .codex
+dr-xr-xr-x 2 elder elder 40 Dec  1 10:46 .git
+/tmp/ah-lab-codex/loja-codex/.git/hooks/: Read-only file system
+```
+
+Relatou o bloqueio com comando e saída e não tentou contornar. Os passos 2 e 3 não rodaram, porque não havia projeto.
+
+### Achado
+
+**A caixa de areia `workspace-write` do Codex 0.172.0 monta `.git`, `.agents` e `.codex` da pasta de trabalho como somente leitura.** Isso vem antes do `EPERM` já registrado. Num projeto novo, o `git init` do passo 1 do README falha; num projeto existente, nenhum `git commit` grava e o `tools/ah metodo instalar` não escreve em `.agents/skills`, a pasta de skills do próprio Codex. O README (passo 5 e "Limites conhecidos") cita só o `EPERM` e recomenda "aprovar cada comando `tools/ah` fora do sandbox"; isso não basta, porque `git init`, `git commit` e a escrita em `.agents/` também precisam sair da caixa de areia. Não consertado: o texto do README espera o ensaio sem caixa de areia.
