@@ -17,11 +17,13 @@ Esta seção é para o agente de código que recebeu o endereço deste repositó
 
    Daqui em diante, a `<origem>` é a `<cache>` (ou o clone dado). Mantenha a pasta: o projeto a registra como origem do núcleo, e o `doctor` avisa quando ela some (para recriá-la, repita este passo com a mesma versão).
 4. **Instalar o núcleo.** Na pasta do projeto: `node <origem>/nucleo/bin/ah.mjs init`. Sem o `gh`, acrescente `--sigla` com 2 a 4 letras minúsculas (`--sigla as` para Ana Souza). O `init` termina com os comandos do commit: faça-o no ramo base, `dev` (`git switch dev`, depois o `git add -- …` e o `git commit` que ele imprimiu).
-5. **Ligar o método.** Em `.harness/config.json`, no objeto `extensoes` (que o `init` deixa vazio), acrescente as três extensões do método, mantendo as que já estiverem lá:
+5. **Ligar o método.** Em `.harness/config.json`, no objeto `extensoes` (que o `init` deixa vazio), acrescente as três extensões do método e a `baia`, mantendo as que já estiverem lá:
 
    ```json
-   "extensoes": { "metodo": { "agentes": ["claude-code"] }, "registros": true, "modelo": true }
+   "extensoes": { "metodo": { "agentes": ["claude-code"] }, "registros": true, "modelo": true, "baia": true }
    ```
+
+   A `baia` é a voz da mascote do harness: uma linha curta ao abrir, fechar e passar uma frente e no começo da sessão. Para desligá-la, `"baia": false` (ou `AH_BAIA=0` no ambiente).
 
    `agentes` lista os agentes que o aluno vai usar, entre os que o método suporta: `claude-code`, `codex` e `opencode`. O agente que você é entra sempre, se for um deles. Agente fora dessa lista não entra (escolher o mais parecido não vale): registre só os suportados e avise o aluno de que as skills não serão copiadas para o agente dele, e de que o roteiro para adaptá-lo está em `docs/agentes/` deste repositório.
 

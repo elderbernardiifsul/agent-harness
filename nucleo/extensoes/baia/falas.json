@@ -1,0 +1,32 @@
+{
+  "abertura": [
+    "Diga o objetivo antes de soltar a rédea.",
+    "Passo pequeno, teste verde, commit. Nessa ordem.",
+    "Frente aberta, rédea curta, como se faz no IFSul Passo Fundo.",
+    "Frente nova na cancha. Trabalhe no worktree, não no checkout principal."
+  ],
+  "retomada": [
+    "Leia as notas antes de mexer em qualquer coisa.",
+    "De volta à frente. O que ficou pela metade vem primeiro.",
+    "Confira o último commit e siga de onde parou.",
+    "A frente esperou do jeito que ficou. Agora é seguir a lida."
+  ],
+  "fechamento": [
+    "Entregue é o que outra pessoa consegue ler e rodar.",
+    "Porteira fechada, tropa recolhida. Bom trabalho.",
+    "Se ficou pendência, que esteja escrita no ticket.",
+    "Rédea descansando até a próxima frente."
+  ],
+  "passagem": [
+    "Quem pegar o bastão precisa entender sem perguntar.",
+    "Nota boa poupa o tempo de quem segue.",
+    "Rédea entregue. Agora a frente é da próxima sessão.",
+    "Quem vier depois acha o caminho nas notas."
+  ],
+  "sessao": [
+    "Sessão nova. Primeiro o doctor, depois o plano, depois o código.",
+    "A puma do IFSul Passo Fundo está na lida. Rédea curta e teste primeiro.",
+    "Chimarrão do lado, plano na frente. Vamos ao trabalho.",
+    "Uma frente por vez, e cada passo com evidência."
+  ]
+}

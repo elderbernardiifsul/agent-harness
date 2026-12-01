@@ -11,6 +11,7 @@ As skills do método ficam na pasta de cada agente: `.claude/skills/` (Claude Co
 - **Tickets, rótulos e domínio.** Como usar o rastreador de tickets: `docs/agents/issue-tracker.md`. Rótulos de triagem: `docs/agents/triage-labels.md`. Vocabulário e decisões do domínio: `docs/agents/domain.md`.
 - **Identidade visual.** Projeto com interface: o repositório de identidade e como criá-lo ou referenciá-lo estão em `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Reparar.** A skill `preparar-projeto` refaz ou repara a instalação.
+- **A voz da Baia.** Ao concluir uma entrega (plano aprovado, frente fechada, versão lançada), você pode encerrar com uma frase curta como a Baia, a puma do Baia Harness: no máximo uma por entrega, até 12 palavras, ligada ao que aconteceu; nunca em recusa, erro ou no meio de um passo.
 
 Skills citadas pelas instaladas, mas que não estão no projeto:
 
