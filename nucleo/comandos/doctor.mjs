@@ -310,22 +310,26 @@ export const VERIFICACOES = [
     : aviso('gh presente e autenticado', 'sem o gh não há comentário em ticket nem proteção de ramo; instale o gh e rode gh auth login'))),
 
   // Os marcadores dos tickets só valem de quem tem acesso ao repositório, pelo authorAssociation de cada comentário.
-  // Um gh antigo não traz o campo, e o harness ignora todos os marcadores. Confere no primeiro ticket com comentário,
-  // pela mesma chamada que o lerTicket faz.
+  // Um gh antigo não traz o campo, e o harness ignora todos os marcadores. Confere no ticket mais recente com
+  // comentário (a busca do GitHub acha um só), pela mesma chamada que o lerTicket faz. Sem gh ou sem o remoto
+  // não há tickets a ler, e o item não aparece.
   verificacao('gh traz o authorAssociation nos comentários', (amb, ctx) => {
     const nome = 'gh traz o authorAssociation nos comentários';
     if (!amb.config || !ghPronto(amb, ctx)) return null;
     const o = { cwd: amb.raiz, env: amb.env };
+    if (git(['remote', 'get-url', amb.config.git.remoto], o).codigo !== 0) return null;
     const semLer = r => aviso(nome, `não consegui ler os tickets para conferir (${(`${r.erro}\n${r.saida}`.trim().split('\n')[0] || `código ${r.codigo}`).slice(0, 200)}); confira o login do gh e o acesso ao repositório`);
     const json = r => { try { return JSON.parse(r.saida); } catch { return null; } };
-    const lista = gh(['issue', 'list', '--state', 'all', '--limit', '20', '--json', 'number,comments'], o);
+    const lista = gh(['issue', 'list', '--state', 'all', '--search', 'comments:>0', '--limit', '1', '--json', 'number'], o);
     const tickets = lista.codigo === 0 ? json(lista) : null;
     if (!Array.isArray(tickets)) return semLer(lista);
-    const numero = tickets.find(t => Array.isArray(t?.comments) && t.comments.length && Number.isInteger(t.number))?.number;
-    if (numero === undefined) return ok(`${nome} (sem ticket com comentário; não conferido)`);
+    const numero = tickets.find(t => Number.isInteger(t?.number))?.number;
+    const naoConferido = ok(`${nome} (sem ticket com comentário; não conferido)`);
+    if (numero === undefined) return naoConferido;
     const vista = gh(['issue', 'view', String(numero), '--json', 'comments'], o);
     const comentarios = vista.codigo === 0 ? json(vista)?.comments : null;
     if (!Array.isArray(comentarios)) return semLer(vista);
+    if (!comentarios.length) return naoConferido;
     return ghSemAssociacao(comentarios)
       ? aviso(nome, `o gh não informa o authorAssociation dos comentários (gh issue view --json comments), e o harness ignora todos os marcadores dos tickets; ${FACA_GH_SEM_ASSOCIACAO}`)
       : ok(nome);

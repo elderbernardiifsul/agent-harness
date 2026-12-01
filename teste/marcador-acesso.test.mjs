@@ -128,12 +128,15 @@ test('doctor: confere se o gh traz o authorAssociation nos comentários (gh issu
   const p = projeto(t);
   // Sem ticket com comentário: nada a conferir.
   assert.match(linhaDoItem(p.ah(['doctor']).saida), /^ok\s+gh traz o authorAssociation nos comentários \(sem ticket com comentário; não conferido\)$/);
-  p.ghSemear(3, { comments: [] });
-  p.ghSemear(5, { comments: [{ author: 'carla-dias', body: 'Pode começar.' }] });
+  // Um ticket só, pela busca do GitHub (o mais recente com comentário), e não a lista com todos os comentários.
+  p.ghSemear(3, { comments: [{ author: 'carla-dias', body: 'Pode começar.' }] });
+  p.ghSemear(5, { comments: [] });
   fs.writeFileSync(p.env.GH_FALSO_LOG, '');
   assert.match(linhaDoItem(p.ah(['doctor']).saida), /^ok\s+gh traz o authorAssociation nos comentários$/);
-  const chamadas = fs.readFileSync(p.env.GH_FALSO_LOG, 'utf8').trim().split('\n').map(l => JSON.parse(l).argv);
-  assert.ok(chamadas.some(a => a.join(' ') === 'issue view 5 --json comments'), JSON.stringify(chamadas));
+  const chamadas = fs.readFileSync(p.env.GH_FALSO_LOG, 'utf8').trim().split('\n').map(l => JSON.parse(l).argv.join(' '));
+  assert.ok(chamadas.includes('issue list --state all --search comments:>0 --limit 1 --json number'), JSON.stringify(chamadas));
+  assert.ok(chamadas.includes('issue view 3 --json comments'), JSON.stringify(chamadas));
+  assert.ok(!chamadas.some(a => a.startsWith('issue list') && a.includes('comments,') ), JSON.stringify(chamadas));
   // gh antigo: aviso com o que fazer; o código de saída não muda por isso.
   const antigo = p.ah(['doctor'], { env: { GH_FALSO_SEM_ASSOCIACAO: '1' } });
   assert.equal(linhaDoItem(antigo.saida), 'aviso   gh traz o authorAssociation nos comentários: o gh não informa o authorAssociation dos comentários (gh issue view --json comments), e o harness ignora todos os marcadores dos tickets; atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)');
@@ -196,4 +199,12 @@ test('close de uma frente passada com um gh sem authorAssociation: recusa sem ap
   assert.match(r.erro, /^Recusado: Não fechei carrinho: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele não consigo confirmar nos tickets que ninguém retomou carrinho\.\n/m);
   assert.match(r.erro, /^Faça: atualize o gh \(gh --version; versão com authorAssociation em gh issue view --json comments\) e rode ah close carrinho de novo; nada foi apagado$/m);
   assert.equal(frenteDe(p, 'carrinho').estado, 'passada');
+});
+
+test('doctor: sem o remoto, o item do authorAssociation não aparece (não há tickets a ler)', t => {
+  const p = criarProjeto({ remoto: false });
+  t.after(() => p.limpar());
+  const r = p.ah(['doctor']);
+  assert.match(r.saida, /^ok\s+gh presente e autenticado$/m);
+  assert.equal(linhaDoItem(r.saida), undefined, r.saida);
 });

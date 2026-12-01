@@ -174,12 +174,15 @@ if (argv[0] === 'api' && argv[1] && !argv[1].startsWith('-')) {
 if (argv[0] === 'issue' && argv[1] === 'list') {
   const t = lerTickets();
   const rotulos = opcoes('--label');
+  // `--search`: só a busca `comments:>0` (tickets com comentário), a que o doctor usa; outra busca não filtra.
+  const comComentario = /(^|\s)comments:>0(\s|$)/.test(opcao('--search') ?? '');
   const estado = (opcao('--state') ?? 'open').toUpperCase();
   const limite = Number(opcao('--limit') ?? 30);
   const campos = camposPedidos('number');
   const achados = numeros(t).filter(n => !t[n].apagado).map(n => [n, ticketDe(t, n)])
     .filter(([, tk]) => estado === 'ALL' || tk.state === estado)
     .filter(([, tk]) => rotulos.every(r => tk.labels.includes(r)))
+    .filter(([, tk]) => !comComentario || tk.comments.length > 0)
     .sort((a, b) => Number(b[0]) - Number(a[0]))
     .slice(0, limite)
     .map(([n, tk]) => noFormatoDoGh(n, tk, campos));
