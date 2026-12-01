@@ -78,7 +78,7 @@ rodar('git', ['push', '-q', 'origin', 'dev', 'stage']);
 const PRONTO = 'ready-for-agent';
 fs.writeFileSync(P.tickets, JSON.stringify({
   12: { title: 'Total do carrinho com desconto', labels: [PRONTO], body: 'Em src/carrinho.mjs, `total(itens, desconto)` aceita um desconto em porcentagem (0 a 100, padrão 0) e aplica sobre a soma. Desconto fora de 0 a 100 lança RangeError. Teste para 10% e para o erro.' },
-  13: { title: 'Carrinho vazio mostra mensagem', labels: [PRONTO], body: 'Em src/carrinho.mjs, `resumo([])` devolve "Carrinho vazio" em vez de "0 item(ns), total 0.00". Teste para o vazio; o resumo com itens não muda.' },
+  13: { title: 'Carrinho vazio mostra mensagem', labels: [PRONTO], body: 'Em src/carrinho.mjs, `resumo([])` passa a devolver "Carrinho vazio"; hoje devolve "0 item(ns), total 0.00". Teste para o vazio; o resumo com itens não muda.' },
   14: { title: 'Frete por região', labels: [PRONTO], body: 'Calcular o frete pela região do CEP.', comments: [{ author: 'carla', body: 'A decidir: o frete grátis vale para o Norte?' }] },
   15: { title: 'Cupom no checkout', labels: [PRONTO], body: 'Cupom usa o desconto do total.\n\nBloqueado por: #12' },
   16: { title: 'Página de ajuda', body: 'Texto da página de ajuda.' },

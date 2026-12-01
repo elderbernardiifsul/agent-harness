@@ -39,7 +39,7 @@ Resultado: para cada candidato, uma decisão sua, entra agora ou não entra.
 
 Uma frente por ticket ou plano: `tools/ah open <nome> --tickets <n>` (com `--plano <arquivo>` quando houver plano).
 
-- **Subagente.** Abra a frente nesta sessão e dê ao subagente o caminho do worktree da frente e o texto de quem executa (passo 4). O modelo vem de `tools/ah modelo <nível>`, com o nível que o plano marca na tarefa (`Nível: alto|medio|leve`); sem marca, `medio`. O subagente usa a mesma sessão desta orquestradora: o harness não o separa das outras frentes dela nem do checkout principal. Por isso o texto de quem executa manda começar todo comando com `cd <worktree> &&`.
+- **Subagente.** Abra a frente nesta sessão e dê ao subagente o caminho do worktree da frente e o texto de quem executa (passo 4). O modelo vem de `tools/ah modelo <nível>`, com o nível que o plano marca na tarefa (`Nível: alto|medio|leve`); sem marca, `medio`. O subagente usa a mesma sessão desta orquestradora: o harness não o separa das outras frentes dela nem do checkout principal. Por isso o texto de quem executa manda começar todo comando com `cd <worktree> &&` ou, onde o agente recusa o `cd` para fora da pasta da sessão (o Claude Code, com o worktree fora do projeto), usar a opção de pasta do próprio comando.
 - **Sessão ociosa.** Uma sessão viva no `tools/ah board` e sem trabalho em andamento: `tools/ah open <nome> --tickets <n> --para <sessão>` e a mensagem de atribuição, com o texto de quem executa. O `--para` recebe o id da sessão no harness (o de "Sessões vivas" no `tools/ah board`), não o nome que o agente dá a ela: para ligar os dois, peça à sessão que rode `tools/ah whoami` e responda com o id. Sessão nova quem abre é o humano: peça no ticket de decisões.
 
 Resultado: cada frente tem dona (esta sessão ou a sessão ociosa), e quem executa recebeu o texto inteiro, com a frente, o worktree e os tickets ou o plano.
@@ -72,9 +72,9 @@ Na ordem, para cada frente entregue e conferida. Frente de outra sessão: só de
 3. **Registros.** Com a extensão `registros` ligada: `tools/ah registros guardar --frente <nome>`, que leva o diário da execução por subagentes para o ticket antes de o worktree sumir.
 4. **Prova.** Com a extensão `prova` ligada: `tools/ah prova <rótulo> --frente <nome>`, no estado reintegrado.
 5. **Merge.** `git merge --no-ff <ramo>` na base, no checkout principal. Com a prova: `tools/ah prova --confere <base>`. Código 0: a árvore é a provada, e o teste não se repete. Código 3: outra coisa entrou no meio, e o teste roda na base.
-6. **Fechamento.** A base enviada ao remoto (`git push origin <base>:<base>`, com o remoto de `git.remoto`): enviar a base faz parte do fechamento e não é publicar. Depois, `tools/ah close <nome>` no checkout principal, e só então o ticket fechado, citando o commit do merge, que já está no remoto.
+6. **Fechamento.** A base enviada ao remoto (`git push origin <base>:<base>`, com o remoto de `git.remoto`): enviar a base faz parte do fechamento e não é publicar. Depois, `tools/ah close <nome>` no checkout principal; ele grava na base o commit de fechamento da frente e avisa `Falta: git push origin <base>`, e o aviso é verdadeiro: envie de novo (`git push origin <base>:<base>`). Só então o ticket fechado, citando o commit do merge, que já está no remoto.
 
-Resultado: a base tem o merge e está no remoto; os testes da base passam, com o comando e a saída anotados para o relatório; a frente saiu do quadro; o ticket está fechado com o commit, que qualquer um consegue abrir.
+Resultado: a base tem o merge e o fechamento e está no remoto; os testes da base passam, com o comando e a saída anotados para o relatório; a frente saiu do quadro; o ticket está fechado com o commit, que qualquer um consegue abrir.
 
 ## 7. Encerrar
 
@@ -93,7 +93,7 @@ Resultado: o relatório, como comentário no ticket de decisões. Se passa de um
 
 | Preciso de | Claude Code | Outro agente |
 |---|---|---|
-| Subagente numa frente | ferramenta `Agent`, com o caminho do worktree e o texto de `executor.md` no prompt e o `model` de `tools/ah modelo <nível>`; sem isolamento próprio, porque o worktree é o da frente | ache o equivalente; sem subagente, execute uma frente por vez nesta sessão |
+| Subagente numa frente | ferramenta `Agent`, com o caminho do worktree e o texto de `executor.md` no prompt e o `model` de `tools/ah modelo <nível>`; sem isolamento próprio, porque o worktree é o da frente. Em primeiro plano quando ninguém está ali para aprovar permissões (`claude -p`): em segundo plano, o subagente não consegue pedir permissão e para no primeiro comando fora da lista liberada | ache o equivalente; sem subagente, execute uma frente por vez nesta sessão |
 | Mensagem a outra sessão | `SendMessage`, com o nome da sessão | ache o equivalente; sem mensagem entre sessões, distribua só a subagentes |
 | Lista de sessões | `ListAgents` (ociosa ali e viva no `tools/ah board`) | o que o agente oferecer; sem lista, só subagentes |
 | Esperar entre entregas | as notificações de subagente e de sessão chegam sozinhas; para acordar de tempos em tempos, `/loop` ou `ScheduleWakeup`, de 20 a 30 minutos | o que o agente oferecer; sem isso, espere a próxima entrega |
