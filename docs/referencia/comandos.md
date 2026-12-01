@@ -1,6 +1,6 @@
 # Comandos do harness
 
-Referência do harness na versão 0.3.0. Primeiro vêm os comandos do núcleo (`init`, `atualizar`, `doctor`, `open`, `nota`, `board`, `deps`, `whoami`, `papel`, `handoff`, `takeover`, `sweep`, `close`, `pesado` e `gancho`) e as seções gerais do núcleo ("Vida da sessão", "Eventos", "Limites" e "Publicar"). Depois vêm as extensões que acompanham o harness: a seção "Extensões" e uma seção para cada uma, na ordem da tabela dela (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova` e `orquestracao`). Os comandos são executados como `tools/ah <comando>` dentro do projeto, com exceção do `init`, executado a partir do clone do agent-harness. Os exemplos usam o projeto fictício `loja`, as pessoas `ana-souza` (sigla `as`) e `carla-dias` (sigla `cd`), os tickets `#1` a `#9` e as sessões `sessao-teste-0001`, `sessao-b-0002` e `sessao-c-0003`. As saídas foram copiadas de um projeto descartável, e `<worktrees>` designa a pasta dos worktrees das frentes.
+Referência do harness na versão 0.4.0. Primeiro vêm os comandos do núcleo (`init`, `atualizar`, `doctor`, `open`, `nota`, `board`, `deps`, `whoami`, `papel`, `handoff`, `takeover`, `sweep`, `close`, `pesado` e `gancho`) e as seções gerais do núcleo ("Vida da sessão", "Eventos", "Limites" e "Publicar"). Depois vêm as extensões que acompanham o harness: a seção "Extensões" e uma seção para cada uma, na ordem da tabela dela (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova`, `orquestracao`, `identidade` e `baia`). Os comandos são executados como `tools/ah <comando>` dentro do projeto, com exceção do `init`, executado a partir do clone do agent-harness. Os exemplos usam o projeto fictício `loja`, as pessoas `ana-souza` (sigla `as`) e `carla-dias` (sigla `cd`), os tickets `#1` a `#9` e as sessões `sessao-teste-0001`, `sessao-b-0002` e `sessao-c-0003`. As saídas foram copiadas de um projeto descartável, e `<worktrees>` designa a pasta dos worktrees das frentes.
 
 Toda recusa segue o mesmo formato: o motivo em uma linha e, na linha seguinte, o próximo passo. A recusa de um comando `ah` sai com código 1 (`Recusado: motivo` / `Faça: …`) e também é registrada nos eventos (`recusa-de-comando`); a recusa de uma trava, emitida pelo gancho do agente, sai com código 2 (`Recusado (Tn): motivo` / `Faça: …`).
 
@@ -21,6 +21,7 @@ Nas mensagens, a sessão é identificada pelo id curto, formado pelos 8 primeiro
 | `AH_FILA_MEMORIA_LIVRE_MB`, `AH_FILA_PAUSA_MS` | para ensaio: substituem a memória livre medida e o intervalo (100 ms) com que os comandos em espera releem a fila |
 | `AH_CLOSE_ESPERA_DA_TRAVA_MS` | para ensaio: substitui a espera (30 s) do `close` pela trava das frentes na última fase |
 | `AH_CACHE` | pasta onde o `metodo instalar` guarda as coleções de skills baixadas; substitui o cache da máquina (`${XDG_CACHE_HOME:-~/.cache}/agent-harness/colecoes` no Linux, `~/Library/Caches/agent-harness/colecoes` no macOS, `%LOCALAPPDATA%\agent-harness\colecoes` no Windows) |
+| `AH_BAIA` | `AH_BAIA=0` cala a Baia: a abertura do `init` (ver "init") e a extensão `baia` (ver "baia") |
 | `AH_PESADO_VERBOSO` | com qualquer valor, o `ah pesado` avisa também quando o comando roda sem espera (`ah pesado: rodando (classe …)`) |
 | `AH_AGENTE` | nome do agente em uso (`claude-code`, `codex`, `opencode`), para o item do `doctor` sobre o adaptador; na falta dela, o agente é reconhecido pelas variáveis dele (`OPENCODE_SESSION_ID`, `CODEX_THREAD_ID`, `CLAUDE_CODE_SESSION_ID` e afins) |
 | `AH_METODO_COLECOES` | só para teste: caminho de um `colecoes.json` que substitui o da extensão `metodo`; caminhos relativos dentro dele valem a partir da pasta do arquivo |
@@ -48,6 +49,8 @@ ah init [--projeto <nome>] [--sigla <sigla>] [--agentes claude-code] [--teste "<
 ```
 
 Instala o harness no projeto atual a partir do clone do agent-harness. O comando copia o núcleo para `.harness/nucleo/` (incluindo o modelo dos ganchos, em `.harness/nucleo/modelos/claude-code/`), grava `.harness/config.json` e cria `tools/ah`, `tools/ah.cmd`, os documentos de `docs/agents/`, os ganchos do agente em `.claude/settings.json` (acrescentados aos existentes, sem apagar nenhum) e a CI em `.github/workflows/ah-ci.yml`. Com `claude-code` em `agentes`, garante também um `CLAUDE.md` com a linha `@AGENTS.md`: o Claude Code ignora o `AGENTS.md` quando existe um `CLAUDE.md`, e a linha importa o `AGENTS.md` para dentro dele. Sem `CLAUDE.md`, o `init` o cria só com a linha; com um `CLAUDE.md` sem a linha, a acrescenta no topo, seguida de uma linha em branco, e mantém o resto e o fim de linha (CRLF ou LF); se alguma linha já é `@AGENTS.md`, não muda nada. Link simbólico não é seguido: se ele aponta para o próprio `AGENTS.md` do projeto (`ln -s AGENTS.md CLAUDE.md`), está certo e o `init` não faz nada; se aponta para outro arquivo, o `init` avisa (`CLAUDE.md é um link simbólico; não mexi nele`, com `Faça: acrescente a linha @AGENTS.md ao arquivo de destino do link`). Sem `--projeto`, o nome do projeto é o da pasta; sem `--sigla`, o `init` propõe uma sigla a partir do login do `gh`. O `.harness/nucleo/MANIFEST.json` registra a versão, o commit do clone, a data e o sha256 de cada arquivo copiado; com esses dados, o `atualizar` identifica arquivo do núcleo alterado à mão. O caminho do clone fica em `<estado>/loja/origem.json`, fora do git, e o `doctor` compara o núcleo com ele.
+
+A saída do `init` começa com a abertura do Baia Harness: a cabeça da Baia, a mascote, sobre o letreiro "Baia Harness" e "IFSul Câmpus Passo Fundo", em ASCII e com até 80 colunas, seguida de uma linha em branco. O desenho está em `nucleo/marca/abertura.txt`. A abertura sai antes de qualquer outra linha da saída padrão do `init` que instala o harness pela primeira vez (os avisos da saída de erro, como os da proteção dos ramos, podem vir antes dela), e não sai quando o `init` recusa, para com arquivos que não sobrescreveu, roda de novo num projeto já instalado, nem com `AH_BAIA=0` no ambiente. O `init` não tem `--json`.
 
 - `--teste "<comando>"` liga a CI: o comando é gravado no arquivo entre aspas simples. A opção só tem efeito quando a configuração ainda não existe, porque o `init` nunca reescreve `.harness/config.json`. Com a configuração já existente, `--teste` com valor diferente de `ci.comandoDeTeste` é recusado antes de qualquer gravação; nesse caso, edite `ci.comandoDeTeste` em `.harness/config.json` e execute `ah init` novamente (o `init` reescreve a CI com o comando da configuração). Com o mesmo valor, a opção é aceita. Sem a opção, a CI é criada desligada.
 - `--projeto` e `--agentes` seguem a mesma regra: com a configuração já existente, um valor diferente do gravado (`projeto`, ou a lista `agentes`, sem contar ordem e espaços) é recusado antes de qualquer gravação, e o mesmo valor é aceito.
@@ -79,6 +82,7 @@ Exemplo em um repositório que tinha apenas a `main`:
 
 ```
 $ node ~/agent-harness/nucleo/bin/ah.mjs init --projeto loja --sigla as --sem-protecao
+<a abertura: as 25 linhas de nucleo/marca/abertura.txt e uma linha em branco>
 Criei:
   .harness/nucleo/ (<n> arquivos)
   .harness/config.json
@@ -179,7 +183,7 @@ Faça: leve a mudança para o clone do agent-harness (ou para .harness/extensoes
 ah doctor [--json]
 ```
 
-Confere a preparação do projeto em 25 verificações do núcleo (a última aparece apenas quando um agente se identifica), seguidas dos itens das extensões (tabela abaixo): Node 22 ou mais recente; git presente; shell POSIX; `.harness` é uma pasta do projeto (link simbólico falha: o gancho recusa tudo enquanto ele existir, salvo o `tools/ah doctor`); `.harness/config.json` válido (inclusive o `fuso`, conferido com `Intl.DateTimeFormat`); cópia do núcleo (`MANIFEST.json`); núcleo igual ao clone de origem; arquivos de estado legíveis (incluindo o esquema: registro gravado por um harness mais novo falha com "atualize o harness"); sigla sem conflito; `gh` presente e autenticado; ramo base e ramos protegidos; `CLAUDE.md` aponta para o `AGENTS.md` (só com `claude-code` em `agentes`: aviso quando falta o arquivo ou a linha `@AGENTS.md`, com `rode ah init`; `ok` quando o `CLAUDE.md` é link para o `AGENTS.md`, aviso quando é link para outro arquivo; aviso também quando o `CLAUDE.md` tem conteúdo além da linha, porque o Codex e o OpenCode não leem o `CLAUDE.md` e esse conteúdo deve ir para o `AGENTS.md`); ganchos do Claude Code instalados; harness no ramo base (`tools/ah` e `.harness/config.json` commitados na `dev`); gancho responde (o `doctor` provoca uma recusa T5 real); hora de início do processo; gancho recusa troca de ramo (o `doctor` provoca uma recusa T1); ganchos vigiam a edição (o seletor do `PreToolUse` inclui `Edit`, `Write` e `NotebookEdit`; sem eles, a T4 não detecta a edição); comentários pendentes; frentes órfãs; proteção no servidor (uma linha por ramo protegido); CI com comando de teste; frentes com worktree (incluindo as de abertura parada); fila de pesado (configuração da máquina legível, estado em versão conhecida, senhas de processo morto); adaptador do agente em uso. Cada item recebe o estado `ok`, `aviso` (algo a melhorar, com a ação indicada) ou `FALHOU` (algo que impede o uso). O código de saída é 0 quando não há falha; avisos não alteram o código. `--json` imprime `{"itens":[{"item","estado","fazer"}],"falhas","avisos"}`.
+Confere a preparação do projeto em 26 verificações do núcleo (a última aparece apenas quando um agente se identifica), seguidas dos itens das extensões (tabela abaixo): Node 22 ou mais recente; git presente; shell POSIX; `.harness` é uma pasta do projeto (link simbólico falha: o gancho recusa tudo enquanto ele existir, salvo o `tools/ah doctor`); `.harness/config.json` válido (inclusive o `fuso`, conferido com `Intl.DateTimeFormat`); cópia do núcleo (`MANIFEST.json`); núcleo igual ao clone de origem; arquivos de estado legíveis (incluindo o esquema: registro gravado por um harness mais novo falha com "atualize o harness"); sigla sem conflito; `gh` presente e autenticado; `gh` traz o `authorAssociation` nos comentários (só com o `gh` autenticado e o remoto configurado: o `doctor` acha o ticket mais recente com comentário, com `gh issue list --state all --search "comments:>0" --limit 1 --json number`, lê os comentários dele com `gh issue view <n> --json comments` e avisa quando nenhum traz o campo, porque então o harness ignora todos os marcadores dos tickets; sem ticket com comentário, `ok` com "não conferido"); ramo base e ramos protegidos; `CLAUDE.md` aponta para o `AGENTS.md` (só com `claude-code` em `agentes`: aviso quando falta o arquivo ou a linha `@AGENTS.md`, com `rode ah init`; `ok` quando o `CLAUDE.md` é link para o `AGENTS.md`, aviso quando é link para outro arquivo; aviso também quando o `CLAUDE.md` tem conteúdo além da linha, porque o Codex e o OpenCode não leem o `CLAUDE.md` e esse conteúdo deve ir para o `AGENTS.md`); ganchos do Claude Code instalados; harness no ramo base (`tools/ah` e `.harness/config.json` commitados na `dev`); gancho responde (o `doctor` provoca uma recusa T5 real); hora de início do processo; gancho recusa troca de ramo (o `doctor` provoca uma recusa T1); ganchos vigiam a edição (o seletor do `PreToolUse` inclui `Edit`, `Write` e `NotebookEdit`; sem eles, a T4 não detecta a edição); comentários pendentes; frentes órfãs; proteção no servidor (uma linha por ramo protegido); CI com comando de teste; frentes com worktree (incluindo as de abertura parada); fila de pesado (configuração da máquina legível, estado em versão conhecida, senhas de processo morto); adaptador do agente em uso. Cada item recebe o estado `ok`, `aviso` (algo a melhorar, com a ação indicada) ou `FALHOU` (algo que impede o uso). O código de saída é 0 quando não há falha; avisos não alteram o código. `--json` imprime `{"itens":[{"item","estado","fazer"}],"falhas","avisos"}`.
 
 ```
 $ tools/ah doctor
@@ -243,7 +247,7 @@ Exemplos de falha: `FALHOU  .harness/config.json válido: não há .harness/conf
 ah open <nome> [--tickets 1,2] [--plano <arquivo>] [--caminhos <globs>] [--para <id curto>]
 ```
 
-Abre uma frente de trabalho ou retoma uma frente passada com o mesmo nome. O nome tem de 2 a 49 caracteres (letras minúsculas, números e hífen) e começa por letra ou número. `--plano` indica um arquivo dentro do projeto (caminho relativo à raiz); `--caminhos` lista, separados por vírgula, os globs dos arquivos que a frente vai alterar (`src/**,docs/*.md`).
+Abre uma frente de trabalho ou retoma uma frente passada com o mesmo nome. O nome tem de 2 a 49 caracteres (letras minúsculas, números e hífen) e começa por letra ou número. `--plano` indica um arquivo dentro do projeto (caminho relativo à raiz): numa frente nova, ele precisa existir no checkout principal; na retomada de uma frente passada, vale também o plano commitado no ramo dela, local ou remoto (o plano escrito dentro da frente e commitado antes do `handoff`), e a recusa diz onde procurou (`O plano não existe: <arquivo> (procurei no checkout principal e no ramo feat/<nome> da frente retomada)`). No ramo, vale só um arquivo comum com esse nome exato (pasta e link simbólico, não), e o caminho vai ao git como texto literal (`:(top)` e `*` não são mágicos). Caminho com barra no fim ou quebra de linha é recusado como fora do repositório, e a frente grava o caminho normalizado (`x/../docs/plano.md` vira `docs/plano.md`). Numa frente nova (sem frente desta máquina com o nome nem o ramo dela, local ou já trazido do remoto), o plano ausente do checkout principal é recusado antes de qualquer rede; para retomar de outra máquina uma frente cujo ramo ainda não foi trazido, rode `git fetch` antes; `--caminhos` lista, separados por vírgula, os globs dos arquivos que a frente vai alterar (`src/**,docs/*.md`).
 
 **Abertura.** Cria o ramo `feat/<nome>` a partir do ramo base (o do remoto, salvo quando a base local o contém e está à frente dele), um worktree próprio em `<worktrees>/<nome>` e o registro no estado (ID `as-1`, `as-2`…), e coloca a frente no foco da sessão. A abertura tem três fases. Na primeira, sob a trava do estado, o comando grava um registro `abrindo`, que reserva o id e o nome contra outro `open` e guarda o processo deste. Na segunda, fora da trava, reserva os tickets. Na terceira, de novo sob a trava, cria o worktree, e a frente passa a `ativa`. Se o `open` morre no meio, o registro fica em "abertura parada": outro `ah open <nome>` conclui a abertura com o mesmo id, e `ah close <nome>` a desfaz.
 
@@ -267,7 +271,7 @@ Frente as-1 (carrinho) aberta por @ana-souza.
 <!-- ah:frente id=as-1 nome=carrinho ramo=feat/carrinho estado=ativa login=ana-souza sessao=sessao-t tickets=1 abertaPor=ana-souza abertaEm=2026-11-12T23:19:45-03:00 sid=0bb41ce63d29136c v=1 -->
 ```
 
-O marcador ocupa sempre a última linha do comentário. Tipos: `frente` (abertura), `retomada`, `tomada`, `passagem`, `fechamento` e `desistencia`; o último marcador de uma frente nos tickets indica o estado dela (`ativa`, `passada` ou `livre`). Marcador com `id` fora do formato que o harness cria (`<sigla>-<n>`, como `as-1`) ou `nome` fora do padrão de nome de frente não vale, como o de terceiro: o id e o nome viram nomes de pasta e de arquivo nesta máquina, e um `id=../../../x` forjado num comentário apontaria para fora da pasta de estado.
+O marcador ocupa sempre a última linha do comentário. Tipos: `frente` (abertura), `retomada`, `tomada`, `passagem`, `fechamento` e `desistencia`; o último marcador de uma frente nos tickets indica o estado dela (`ativa`, `passada` ou `livre`). Marcador com `id` fora do formato que o harness cria (`<sigla>-<n>`, como `as-1`) ou `nome` fora do padrão de nome de frente não vale, como o de terceiro: o id e o nome viram nomes de pasta e de arquivo nesta máquina, e um `id=../../../x` forjado num comentário apontaria para fora da pasta de estado. Também não vale o marcador de quem não tem acesso ao repositório: o `authorAssociation` que o GitHub dá ao comentário precisa ser `OWNER`, `MEMBER` ou `COLLABORATOR` (sem o campo, num `gh` antigo, o marcador não vale). Quando nenhum comentário do ticket traz o campo, o motivo é o `gh`, e não quem comentou: no lugar de um aviso por comentário, o comando avisa uma vez só, `Aviso: o gh desta máquina não informa o authorAssociation dos comentários dos tickets, e por isso ignorei os marcadores do harness neles (só vale o de quem tem acesso ao repositório).`, com `Faça: atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)`; o `doctor` confere o mesmo (item `gh traz o authorAssociation nos comentários`). Com um `gh` assim, nem o marcador que o próprio harness acabou de comentar vale, e o que concluiria "o marcador não está lá" recusa, com esse mesmo `Faça`: a reserva do `open --tickets`, antes de escrever qualquer coisa quando o ticket já tem comentário (`Não reservei os tickets: não consigo ver quem segura #1: o gh desta máquina não informa o authorAssociation dos comentários`) e, num ticket sem comentário, na releitura (`… não consegui confirmar a reserva de #1: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele o harness não reconhece nenhum marcador, nem o que acabou de comentar; desfiz o que tinha feito`), com `enquanto isso, abra sem --tickets (sem reserva)` no `Faça`, a retomada de frente passada, nesta máquina ou em outra (`Não retomei carrinho: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele não consigo ler a passagem nos tickets`, e no `Faça` `rode ah open carrinho de novo; não rode ah close por causa disso`) e o `close` de frente passada (`Não fechei carrinho: …`, nada é apagado). O `close` de uma abertura parada desfaz o registro local, não mexe nos tickets e avisa (`Aviso: não desfiz a reserva em #1: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele não sei se a frente as-7 ainda segura o ticket; confira à mão o responsável e o rótulo.`, com o mesmo `Faça`). O `takeover` assume pelo registro desta máquina, como sem rede. Num repositório público qualquer um comenta, e um terceiro que comentasse um marcador bem formado com o próprio login reservaria o ticket ou bloquearia a retomada de uma frente passada. O marcador ignorado não reserva, não libera e não muda o estado da frente, e o comando que leu o ticket (`open`, `close`, `takeover`) avisa uma vez por comentário: `Aviso: ignorei o marcador do harness que @<login> comentou em #7 (associação NONE): só vale o de quem tem acesso ao repositório (OWNER, MEMBER ou COLLABORATOR).` O `board` não lê os tickets; o `doctor` lê um só, para o item `gh traz o authorAssociation nos comentários`, e não mostra esse aviso. A extensão `registros` usa a mesma regra, da mesma função do núcleo.
 
 **Retomada na mesma máquina.** Se a frente com esse nome está `passada` nesta máquina (após um `ah handoff`, uma continuação sem vínculo ou um `sweep --reparar`), o `open` a retoma em vez de abrir uma nova. O comando recria o worktree, se ele foi removido (a partir do ramo local ou do remoto), confere que ele está no ramo da frente e sem operação em andamento, atualiza o ramo a partir do remoto por fast-forward, se outra máquina o enviou, grava a sessão como dona e comenta `retomada` nos tickets. Frente com tickets é sempre conferida antes no GitHub: se outra máquina já a retomou, o comando recusa; sem rede, também recusa (`preciso do GitHub para confirmar que ninguém retomou carrinho`). `--tickets` não é aceito na retomada, porque os tickets são os da frente passada; `--plano` e `--caminhos` substituem os da frente.
 
@@ -950,8 +954,10 @@ Uma extensão acrescenta comandos, travas, verificações do `doctor`, reações
 | `migracao` | Reserva do número de migração entre frentes | "migracao" |
 | `prova` | Prova por árvore: grava a árvore testada para não repetir o teste ponta a ponta | "prova" |
 | `orquestracao` | Candidatos para a orquestração: o que está livre para começar | "orquestracao" |
+| `identidade` | Liga o projeto ao repositório de identidade visual do grupo: leva uma versão (tag) dos tokens e da marca à aplicação e confere as cores escritas à mão | "identidade" |
+| `baia` | A voz da Baia, a mascote do harness: uma linha curta ao abrir, fechar e passar uma frente e no começo da sessão | "baia" |
 
-A preparação do projeto (README, "Instalar num projeto", passo 5) liga `metodo`, `registros` e `modelo`; as outras se ligam em `extensoes`, no `.harness/config.json`, quando o projeto precisar delas.
+A preparação do projeto (README, "Instalar num projeto", passo 5) liga `metodo`, `registros`, `modelo` e `baia`, e o passo 6, quando o projeto tem interface, liga a `identidade`; as outras se ligam em `extensoes`, no `.harness/config.json`, quando o projeto precisar delas.
 
 **Configuração.** Uma extensão só carrega quando a chave dela existe em `extensoes`, no `.harness/config.json` (padrão: `{}`, nenhuma ligada):
 
@@ -1037,7 +1043,7 @@ ah metodo atualizar [--colecao <nome>] [--para <tag|commit>] [--simular] [--forc
 
 Comando da extensão `metodo`, que acompanha o harness e só existe com ela ligada em `extensoes`, com a lista dos agentes que o projeto usa: `"metodo": {"agentes": ["claude-code", "codex"]}` (valem `claude-code`, `codex` e `opencode`). Sem `agentes`, ou com agente desconhecido, a extensão não carrega: `ah metodo` sai como `comando desconhecido`, com o aviso `a extensão metodo não carregou (configuração recusada: …)`, e o `doctor` mostra a falha no item `Extensão metodo`. Não exige sessão.
 
-O `instalar` copia para o projeto as skills das coleções fixadas em `.harness/nucleo/extensoes/metodo/colecoes.json` (origem git, commit e lista de skills de cada uma) e as skills do próprio harness, de `.harness/nucleo/extensoes/metodo/skills/` (`preparar-projeto`, sempre; `orquestrar` com a extensão `orquestracao`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir` com a `wiki`: uma skill ligada a uma extensão só entra com ela ligada). Passos:
+O `instalar` copia para o projeto as skills das coleções fixadas em `.harness/nucleo/extensoes/metodo/colecoes.json` (origem git, commit e lista de skills de cada uma) e as skills do próprio harness, de `.harness/nucleo/extensoes/metodo/skills/` (`preparar-projeto`, sempre; `orquestrar` com a extensão `orquestracao`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir` com a `wiki`, `identidade` com a `identidade`: uma skill ligada a uma extensão só entra com ela ligada). Passos:
 
 1. **Busca.** Cada coleção é buscada no commit fixado numa pasta de cache da máquina (`AH_CACHE`), nunca no projeto; um clone raso por coleção, reaproveitado enquanto o commit não muda. O git roda sem pedir senha no terminal. Uma origem inacessível recusa antes de qualquer escrita.
 2. **Cópia.** Cada skill da lista vai para a pasta de cada agente (`claude-code` → `.claude/skills/`; `codex` e `opencode` → `.agents/skills/`), com a licença da coleção (`LICENSE`) e com o bit de execução dos scripts. A pasta da skill é recriada inteira quando difere da origem no conteúdo ou no bit de execução (um script que perdeu o bit é recopiado); skill que saiu da lista (ou de extensão desligada, ou de agente retirado) é apagada quando está igual à trava, e mantida, com aviso, quando tem mudança à mão.
@@ -1060,7 +1066,7 @@ O `instalar` copia para o projeto as skills das coleções fixadas em `.harness/
 
 ```
 $ tools/ah metodo instalar
-Instalei 1 skill(s) de agent-harness (0.3.0) em .claude/skills, .agents/skills.
+Instalei 1 skill(s) de agent-harness (0.4.0) em .claude/skills, .agents/skills.
 Instalei 7 skill(s) de mattpocock-skills (1.3.2, d1478fc) em .claude/skills, .agents/skills.
 Instalei 8 skill(s) de superpowers (7.0.2, 22f0b46) em .claude/skills, .agents/skills.
 Criei docs/agents/issue-tracker.md.
@@ -1152,7 +1158,7 @@ Comando da extensão `registros`, que acompanha o harness e só existe com `"reg
 - **`devolver`.** Traz de volta ao worktree o diário mais novo de cada plano da frente, inclusive o que o `guardar` tirou (fase `guardado`), pelas regras da retomada abaixo. A saída diz por que não trouxe nada: `Nada a devolver: o worktree já tem o diário mais novo de cada plano.`, `Nada a devolver: não achei diário desta frente nos tickets nem nesta máquina.`, `Nada devolvido: veja os avisos acima.` ou `A frente as-1 carrinho não tem worktree nesta máquina; nada a devolver.`
 - **Handoff.** A reação `aoPassar` comenta o diário (fase `passagem`) e guarda a cópia como o `guardar`, mas deixa a pasta no worktree, porque o trabalho continua. Sem rede, avisa que outra máquina que retomar a frente não terá o diário.
 - **Retomada.** Na retomada (`ah open` de frente passada), cada plano recebe o diário de passagem mais novo: o comentário `ah:registro` da frente com o maior `em`, juntando todos os tickets (o marcador `v=1`, sem `em` nem `fase`, conta como o mais antigo e como passagem). O diário de fase `guardado` saiu de propósito e não volta sozinho (para ele, `registros devolver`). A cópia desta máquina entra na conta quando nenhum ticket se leu, quando o ticket não tem o plano, ou quando ela é mais nova (guardada sem rede, com o ticket pendente); a cópia com ticket pendente não é trocada pelo que vem do ticket. Ele vai para `progress.md` e `plan-path`, com o `.gitignore` de `.superpowers/sdd/`, no lugar em que o subagent-driven-development o procura (`Registros: devolvi o diário de 2 planos a …/.superpowers/sdd/ (do ticket).`), e a cópia desta máquina passa a saber em que tickets ele já está (todos os que têm o mesmo texto e o mesmo `em`). O diário que já está no worktree só é trocado quando é igual à cópia desta máquina (ninguém mexeu nele aqui desde a última guarda) e o do ticket é mais novo; diferente da cópia, fica, com o aviso e o próximo passo. Diário cortado no ticket não é devolvido.
-- **Quem pode deixar diário.** Só vale o comentário cujo autor tem acesso ao repositório (o `authorAssociation` que o GitHub dá ao comentário é `OWNER`, `MEMBER` ou `COLLABORATOR`; sem o campo, num `gh` antigo, o comentário não vale) e tem marcador do harness nesta frente naquele ticket (abertura, retomada, tomada ou passagem, com o autor igual ao `login` do marcador; o `ah:frente` antigo, sem `login`, vale pelo autor; a mesma regra do núcleo); os outros são ignorados, com `Aviso: ignorei o diário que @<login> comentou em #7 (associação NONE): …`. O marcador sozinho não basta, porque um terceiro pode forjá-lo com o próprio login. O motivo: num repositório público qualquer um comenta, e o diário é lido pelo agente como instrução de trabalho. Pelo mesmo motivo, o nome da pasta e o caminho do plano vindos do marcador são conferidos (sem `..`, sem barra invertida, pasta sem ponto no começo).
+- **Quem pode deixar diário.** Só vale o comentário cujo autor tem acesso ao repositório (o `authorAssociation` que o GitHub dá ao comentário é `OWNER`, `MEMBER` ou `COLLABORATOR`; sem o campo, num `gh` antigo, o comentário não vale) e tem marcador do harness nesta frente naquele ticket (abertura, retomada, tomada ou passagem, com o autor igual ao `login` do marcador; o `ah:frente` antigo, sem `login`, vale pelo autor; a mesma regra do núcleo); os outros são ignorados, com `Aviso: ignorei o diário que @<login> comentou em #7 (associação NONE): …`. O marcador do harness também precisa vir de quem tem acesso (seção `open`, o parágrafo depois do exemplo do comentário): a regra é a mesma, de uma função só do núcleo. O motivo: num repositório público qualquer um comenta, e o diário é lido pelo agente como instrução de trabalho. Pelo mesmo motivo, o nome da pasta e o caminho do plano vindos do marcador são conferidos (sem `..`, sem barra invertida, pasta sem ponto no começo).
 - **Fechamento.** Depois do `close`, a reação `depoisDeFechar` comenta primeiro o diário que ficou `pendente` e depois o resumo (marcador `ah:registro-resumo`): por plano, as tarefas concluídas com os commits e o veredito da revisão, as paradas com a última linha e as decisões (`Ruling:`). Com todos os comentários feitos, apaga a cópia (`Registros: resumo da execução comentado em #7.`). Fechamento só local, sem ticket ou sem rede: mostra o resumo na saída e mantém a cópia. Na primeira falha de rede, a reação para de chamar o `gh` (`Aviso: sem rede (…): parei de comentar; …`), para a rede travada não segurar a trava. Sem cópia: `Registros: nenhum diário guardado para a frente as-1.` Ela roda sob a trava das frentes do `close`; cada chamada ao `gh` tem o prazo de 15 s do núcleo.
 - **Começo de sessão.** Quando o worktree da frente tem diário sem cópia, ou diferente dela, o resumo traz `Registros: antes do ah close, rode tools/ah registros guardar.` (no meio do plano, guardar tiraria a pasta de que a execução precisa).
 - **Nunca recusa o trabalho.** A extensão não usa `antesDeFechar`; as reações que falham viram aviso.
@@ -1523,4 +1529,107 @@ Fora:
 #16 Revisão do layout: com frente as-1
 #15 Cupom no checkout: bloqueada
 #14 Frete por região: "A decidir" num comentário de carla
+```
+
+## identidade
+
+```
+ah identidade versoes
+ah identidade instalar [--versao vN.N.N] [--forcar]
+ah identidade conferir
+ah identidade cores [pasta]
+```
+
+Comandos da extensão `identidade`, que acompanha o harness, desligada por padrão. Sem um lugar só para a identidade visual, cada tela inventa a própria cor, e trocar a marca vira caça a hex no código. A extensão liga o projeto ao repositório de identidade do grupo, criado do modelo [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade) (tokens, marca e as ferramentas que os levam à aplicação), e leva à aplicação uma versão dele por vez: uma tag `vN.N.N`. O que precisa ser verdade em cada caso (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores) está na skill `identidade`; os conceitos e a decisão entre criar e referenciar o repositório, em [`identidade-visual.md`](identidade-visual.md). Não exige sessão.
+
+**Configuração:**
+
+```json
+"extensoes": { "identidade": { "origem": "https://github.com/ana-souza/loja-identidade.git", "versao": "v0.1.0", "destino": "identidade" } }
+```
+
+| Campo | Padrão | Conteúdo |
+|---|---|---|
+| `origem` | (obrigatória) | a URL do repositório de identidade, ou o caminho dele; caminho relativo vale a partir do checkout principal. Prefira a URL: o caminho local só vale na máquina de quem o gravou, e o `doctor` dos colegas avisa |
+| `versao` | nenhum | a tag instalada, no formato `vN.N.N`; quem grava é o `instalar` |
+| `destino` | `identidade` | a pasta da aplicação onde a identidade fica; relativa, sem `..`, fora de `.git`, `.harness`, `tools`, `.claude`, `.agents` e `.opencode` |
+
+- **A origem.** Caminho local: usado direto, sem cópia. URL: um clone completo próprio em `<AH_CACHE>/identidade/<hex>`, ou, sem `AH_CACHE`, em `<cache da plataforma>/agent-harness/identidade/<hex>`, onde `<hex>` são os 16 primeiros caracteres do sha256 da origem, com `git fetch --tags --force --prune` a cada uso: tag nova ou movida na origem aparece, e o `conferir` acusa a movida. O git roda sem pedir senha no terminal: origem privada precisa de acesso já configurado na máquina.
+- **Código baixado.** O `instalar` e o `conferir` executam o `ferramentas/instalar.mjs` **da tag pedida** (extraído com `git show <tag>:ferramentas/instalar.mjs` para uma pasta temporária), e o `cores`, o `ferramentas/conferir-cores.mjs` da versão instalada. Rodá-los é executar código da origem; a skill `identidade` pede o "sim" do aluno uma vez por origem. O `versoes` e o `doctor` não executam nada da origem.
+- **Onde age.** `instalar`, `conferir` e `cores` agem no topo do git da pasta da chamada: numa frente, no worktree dela, e a mudança chega à `dev` pelo merge da frente; no checkout principal, na raiz. A configuração lida e gravada é a do `.harness/config.json` desse topo. O `doctor` confere o checkout principal.
+- **`versoes`.** Lista as tags `vN.N.N` da origem, da mais nova para a mais velha (ordem de versão), e marca `(instalada)` a da trava `identidade.trava.json`.
+- **`instalar`.** Sem `--versao`, usa a `versao` da configuração; sem nenhuma das duas, recusa e lista as tags. Roda o instalador com a versão, a origem e o destino (e `--forcar`, que sobrescreve arquivo da identidade mudado à mão). Só com código 0 grava a versão no `.harness/config.json`: muda só `extensoes.identidade.versao`, com as outras chaves preservadas e indentação de 2 espaços, num temporário trocado pelo original. Termina com os comandos do commit, como o `init`: no checkout principal, no ramo base; numa frente, no ramo dela, que chega à `dev` pelo merge.
+- **`conferir`.** Roda o instalador com `--conferir` na versão da trava. Código 0 com a pasta igual à versão travada; recusa (código 1) com o que mudou, e também quando a configuração pede outra versão.
+- **`cores [pasta]`.** Roda o conferidor de cores da versão instalada (sem trava, da `versao` da configuração) sobre o projeto ou sobre a pasta dada (relativa à pasta da chamada, dentro do projeto), com `--ignorar <destino>`. Código 0 sem cor escrita à mão; 1 com `arquivo:linha: valor` de cada achado e o `Faça:`. O caminho do achado é relativo à pasta varrida: `tools/ah identidade cores src` mostra `app.css:1`, não `src/app.css:1`. Uma linha com o comentário `cor-permitida: <motivo>`, com o motivo começando por letra ou número, passa. O que conta como cor está no topo da ferramenta, no repositório de identidade.
+- **Windows.** Não ensaiado no Windows.
+
+| Recusa | Faça |
+|---|---|
+| `a origem da identidade não existe nesta máquina ou não é um repositório git: <pasta>` | confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade) |
+| `git clone …: <erro do git>` / `git -C … fetch …: <erro do git>` | confira a conexão e "origem" em identidade, no .harness/config.json |
+| `a pasta de cache da identidade existe mas não é um clone (sem .git): <pasta>` | apague a pasta e rode de novo (o clone é refeito) |
+| `a origem da identidade ainda não tem nenhuma tag de versão (vN.N.N)` | crie a primeira tag (v0.1.0) no repositório de identidade e rode de novo |
+| `falta dizer qual versão da identidade instalar (nem --versao nem "versao" na configuração)` | rode tools/ah identidade instalar --versao <a mais nova>; versões disponíveis: … |
+| `a versão <v> não existe na origem da identidade (versões: …)` | tools/ah identidade versoes |
+| `não consegui ler .harness/config.json para gravar a versão: …` / `não tenho permissão para gravar .harness/config.json, …` | corrija .harness/config.json (JSON válido, com extensoes.identidade, e com permissão de escrita) e rode de novo |
+| `não consegui ler <arquivo>: …` (o `.harness/config.json` da pasta da chamada) | corrija o .harness/config.json desta pasta (JSON válido) e rode de novo |
+| `configuração da identidade inválida em <arquivo>: <motivo>` | corrija extensoes.identidade no .harness/config.json desta pasta |
+| a recusa do instalador por arquivo mudado à mão (`a aplicação mudou desde a <v>; …`) | leve a mudança para os tokens do repositório de identidade e instale de novo; para sobrescrever a mudança, rode tools/ah identidade instalar --forcar --versao <v> |
+| outra recusa do instalador (a mensagem dele, numa linha) | corrija o que a mensagem acima aponta e rode de novo |
+| `a identidade <v> foi instalada, mas a configuração não foi atualizada (…)` | corrija a permissão de .harness/config.json e rode tools/ah identidade instalar --versao <v> de novo |
+| `não há identidade.trava.json legível: a identidade ainda não foi instalada` | rode tools/ah identidade instalar --versao <vN.N.N> (veja as versões com tools/ah identidade versoes) |
+| `a versão travada <v> não existe mais na origem da identidade` | tools/ah identidade versoes e instale uma que exista |
+| `identidade fora da versão travada (<v>); …` (do `conferir`) | restaure os arquivos pelo git, ou, se a mudança foi de propósito, leve-a para os tokens do repositório de identidade e rode tools/ah identidade instalar --versao <nova> (com --forcar para sobrescrever) |
+| `a configuração pede <v1>, mas a trava está em <v2>` | rode tools/ah identidade instalar para igualar à configuração |
+| `não sei de qual versão da identidade usar o conferidor de cores: …` | tools/ah identidade instalar --versao <vN.N.N> |
+| `a pasta <pasta> fica fora do projeto` / `a pasta <pasta> não existe no projeto` | dê uma pasta do projeto, como tools/ah identidade cores src, ou nenhuma para conferir o projeto todo |
+| `a versão <v> da identidade não tem o conferidor de cores (ferramentas/conferir-cores.mjs): o repositório de identidade é de antes dele` | veja em tools/ah identidade versoes se uma versão mais nova do grupo o tem e instale-a; se nenhuma tem, copie o ferramentas/conferir-cores.mjs do modelo (https://github.com/elderbernardiifsul/agent-harness-identidade) para o repositório de identidade, lance uma versão nova e instale-a |
+| `o conferidor de cores falhou (…)` | rode de novo; se persistir, a versão da identidade tem o conferidor com defeito: instale uma mais nova |
+| `Opção desconhecida: …` / `Argumento a mais: …` / `--versao precisa de uma tag vN.N.N, …` / `Falta o subcomando.` / `Subcomando desconhecido: …` | use ah identidade versoes \| instalar [--versao vN.N.N] [--forcar] \| conferir \| cores [pasta] |
+
+```
+$ tools/ah identidade versoes
+v0.2.0
+v0.1.0
+$ tools/ah identidade instalar --versao v0.1.0
+identidade v0.1.0 instalada em identidade/ (3 arquivos, commit bd3f89e39e06); trava em identidade.trava.json
+Falta levar a identidade v0.1.0 para o ramo base dev:
+  git add -- identidade identidade.trava.json .harness/config.json
+  git commit -m "chore(identidade): instalar v0.1.0"
+Depois rode: tools/ah doctor
+$ tools/ah identidade conferir
+identidade em dia: v0.1.0 (3 arquivos em identidade/)
+$ tools/ah identidade cores
+1 cor(es) escrita(s) à mão:
+src/carrinho.css:12: #aabbcc
+Faça: troque pela variável do token (var(--…)), ou marque a linha com o comentário cor-permitida: <motivo> se a cor é de propósito.
+```
+
+### Conferências do `doctor`
+
+Com a extensão ligada, o `ah doctor` acrescenta dois itens (`<item> (identidade)`), só com leitura local: sem rede e sem executar nada da origem.
+
+| Item | Aviso ou falha | Faça |
+|---|---|---|
+| `Identidade igual à trava (identidade)` | aviso quando nada foi instalado (`a identidade ainda não foi instalada`); falha com a trava `identidade.trava.json` ilegível, com o destino da trava que não é uma pasta relativa dentro do projeto, e com a pasta diferente da trava: o sha256 de cada arquivo é comparado (vale também o arquivo com CRLF trocado por LF), e cada problema sai como `alterado à mão`, `falta`, `não veio da identidade` ou, numa chave da trava absoluta ou com `..`, `ilegível`, sem ler o arquivo; `.DS_Store` e `Thumbs.db` não contam. Aviso quando a configuração pede outra versão que a da trava | nada instalado: `tools/ah identidade instalar --versao <tag>`; pasta diferente: `tools/ah identidade conferir` para ver o que mudou; trava ilegível ou com destino fora: `git checkout -- identidade.trava.json`; outra versão: `tools/ah identidade instalar --versao <a da configuração>` |
+| `Origem da identidade (identidade)` | aviso quando a `origem` é um caminho que não existe nesta máquina ou não é um repositório git; URL não é conferida (sem rede) | confira "origem" em identidade, no .harness/config.json (prefira a URL do repositório de identidade) |
+
+## baia
+
+Extensão sem comando, que acompanha o harness e só fala com `"baia": true` em `extensoes` (a preparação do projeto a liga no passo 5 do README). Imprime uma linha `Baia: <frase>`, na saída padrão, nestes momentos:
+
+| Momento | Onde aparece |
+|---|---|
+| frente aberta, nova ou retomada (frases diferentes para cada caso) | na saída do `ah open`, depois de `Trabalhe em:` |
+| frente fechada | na saída do `ah close`, logo antes de `Frente … fechada.` (a reação roda dentro da trava das frentes, antes da mensagem final); não no `close` que só desfaz uma abertura parada |
+| frente passada | na saída do `ah handoff`, depois de `Para retomar:` |
+| começo de sessão | uma linha no resumo que o gancho entrega ao agente |
+
+As frases ficam em `.harness/nucleo/extensoes/baia/falas.json`, de três a cinco por momento, cada uma com até 80 caracteres com o prefixo. A escolha depende da data local (no `fuso` da configuração) e do momento: a mesma o dia inteiro, outra no dia seguinte. A Baia nunca fala numa recusa, numa mensagem de erro nem numa saída `--json`. Para calá-la, `"baia": false` (ou tirar a chave) em `extensoes`, ou `AH_BAIA=0` no ambiente do terminal ou do agente.
+
+```
+$ tools/ah open carrinho
+Frente as-1 carrinho aberta.
+Trabalhe em: <worktrees>/carrinho
+Baia: Frente aberta, rédea curta, como se faz no IFSul Passo Fundo.
 ```

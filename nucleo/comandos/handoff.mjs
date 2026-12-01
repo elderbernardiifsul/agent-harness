@@ -188,7 +188,8 @@ export async function executar(args, amb) {
     const naFila = passada.tickets.filter(n => pendentesDoTicket(dirEstado, n).some(op => op.tipo === 'comentario' && op.corpo === corpo));
     avisarDaMarcacao({ comentariosNaFila: naFila, edicoesNaFila: [] }, amb.avisar);
   }
-  await reagir('aoPassar', amb, { frente: passada });
+  // A linha do núcleo primeiro; as reações das extensões (a fala da Baia, por exemplo) vêm depois dela.
   amb.escrever(`Frente ${passada.id} ${passada.nome} passada.\nPara retomar: tools/ah open ${passada.nome}\n`);
+  await reagir('aoPassar', amb, { frente: passada });
   return 0;
 }

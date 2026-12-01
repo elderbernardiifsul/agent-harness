@@ -8,7 +8,7 @@ import { existeRamo, ramoAtual, git } from '../lib/git.mjs';
 import { loginAtual } from '../lib/github.mjs';
 import { reenviarComAviso, temDoTicket } from '../lib/pendentes.mjs';
 import { apagarFechamento, fechamentoDa, gravarFechamento } from '../lib/fechamento.mjs';
-import { confirmarRetomada, desfazerAbertura, liberarTickets, quemTemAFrente, sessoesDaquiDaFrente, ticketsJaFechados } from '../lib/reserva.mjs';
+import { FACA_GH_SEM_ASSOCIACAO, MOTIVO_GH_SEM_ASSOCIACAO, confirmarRetomada, desfazerAbertura, liberarTickets, quemTemAFrente, sessoesDaquiDaFrente, ticketsJaFechados } from '../lib/reserva.mjs';
 import { gravarSessao, idCurto, lerSessao, tocarSinal } from '../lib/sessao.mjs';
 import { aberturaParada, fechamentoEmCurso, inicioDoProcesso, prazoMs, vidaDaSessao } from '../lib/vida.mjs';
 
@@ -217,6 +217,9 @@ export async function executar(args, amb) {
     if (r.naoLidos.length) {
       amb.avisar(`Aviso: não consegui ler ${r.naoLidos.map(n => `#${n}`).join(', ')}; confira à mão se a frente ${frente.id} ainda está de responsável e com o rótulo lá.\n`);
     }
+    if (r.semAssociacao.length) {
+      amb.avisar(`Aviso: não desfiz a reserva em ${r.semAssociacao.map(n => `#${n}`).join(', ')}: ${MOTIVO_GH_SEM_ASSOCIACAO}, e sem ele não sei se a frente ${frente.id} ainda segura o ticket; confira à mão o responsável e o rótulo.\nFaça: ${FACA_GH_SEM_ASSOCIACAO}\n`);
+    }
     for (const f of r.ficaram) {
       amb.avisar(`Aviso: @${f.login} continua de responsável no ticket #${f.ticket} (${f.motivo}).${f.motivo.startsWith('outra') ? '' : ` Se precisar, tire à mão: gh issue edit ${f.ticket} --remove-assignee ${f.login}`}\n`);
     }
@@ -400,9 +403,13 @@ export async function executar(args, amb) {
       const rotulo = cfg.github.rotuloDeReserva;
       const semRede = motivo => recusa(`Não fechei ${frente.nome}: preciso do GitHub para confirmar que ninguém retomou ${frente.nome} (${motivo}).`,
         `tente de novo com rede: ah close ${frente.nome}; nada foi apagado`);
+      // Com um gh que não informa o authorAssociation, nenhum marcador vale: não dá para saber quem tem a frente.
+      const semAssociacao = (detalhe = '') => recusa(`Não fechei ${frente.nome}: ${MOTIVO_GH_SEM_ASSOCIACAO}, e sem ele não consigo confirmar nos tickets que ninguém retomou ${frente.nome}${detalhe}.`,
+        `${FACA_GH_SEM_ASSOCIACAO} e rode ah close ${frente.nome} de novo; nada foi apagado`);
       const sessoesDaqui = sessoesDaquiDaFrente(dirEstado, frente, [frente.passadaPor, frente.passadaDe]);
       const q = quemTemAFrente({ frente, login, sessao: amb.sessaoId, rotulo, sessoesDaqui }, oGh);
       if (q.situacao === 'sem-rede') throw semRede(q.motivo);
+      if (q.situacao === 'sem-associacao') throw semAssociacao();
       if (q.situacao === 'outra') soLocal = `a frente ${q.id} está ativa com @${q.login} em outra máquina`;
       if (q.situacao === 'solta') soLocal = `nos tickets a frente ${frente.id} já não está passada (fechada em outra máquina)`;
       if (['passada', 'propria', 'daqui'].includes(q.situacao)) {
@@ -412,6 +419,7 @@ export async function executar(args, amb) {
           soLocal = r.vencedor ? `a frente ${frente.id} foi retomada antes por @${r.vencedor.login} em outra máquina` : `${r.motivo}, em outra máquina`;
           nosTickets = `Nos tickets, desfiz a retomada deste close (${r.como})`;
         }
+        else if (!r.ok && r.semAssociacao) throw semAssociacao(` (tickets: ${r.como})`);
         else if (!r.ok) throw semRede(`${r.motivo}; ${r.como}`);
         else frente.reserva = { ...(frente.reserva ?? { tickets: [...frente.tickets] }), logins: r.logins };
       }

@@ -30,12 +30,14 @@ Para ver o harness em funcionamento, instale-o num projeto descartável (README,
 |---|---|
 | `README.md` | Na seção "Instalar num projeto (instruções para o agente)", o procedimento que um agente segue para instalar o harness e o método num projeto (o único lugar dele) |
 | `nucleo/` | O que o `init` copia para `.harness/nucleo/` no projeto: `bin/ah.mjs`, `comandos/`, `lib/`, `adaptadores/`, `extensoes/` |
+| `nucleo/extensoes/identidade/`, `nucleo/extensoes/metodo/skills/identidade/` | A extensão e a skill que ligam o projeto ao repositório de identidade visual do grupo, criado do modelo https://github.com/elderbernardiifsul/agent-harness-identidade (repositório à parte, com as regras no `AGENTS.md` dele) |
 | `modelos/` | Arquivos que o `init` instala no projeto (configuração, ponto de entrada, ganchos, CI, trecho do `AGENTS.md`) |
 | `teste/` | Testes do harness; `teste/apoio/` monta repositórios descartáveis e o `gh` falso |
 | `ferramentas/` | Ferramentas deste repositório (varredura de termos) |
 | `docs/estudo/` | Guia de estudo: problemas, mecanismos, código, testes e limites; histórico da construção |
 | `docs/guia/` | Guia de como começar, para aprendizes e agentes |
 | `docs/referencia/` | Referência dos comandos, capacidades por agente e ensaios |
+| `docs/referencia/identidade-visual.md` | Para o agente no projeto (chega a `.harness/nucleo/docs/referencia/`): o repositório de identidade visual, criar ou referenciar, o que perguntar ao aluno; o procedimento fica no passo 6 do README |
 | `docs/agentes/`, `docs/extensoes/` | Roteiro de adaptação de agentes e guia de extensão |
 | `docs/superpowers/` | Desenho (`specs/`), planos e registros de execução (`plans/`) |
 | `docs/aula/`, `docs/video/` | Material da aula e gerador do vídeo de apresentação |

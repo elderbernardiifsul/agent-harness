@@ -9,7 +9,7 @@ import { fechamentoDa } from '../lib/fechamento.mjs';
 import { existeRamo, git, recusaDoWorktree } from '../lib/git.mjs';
 import { loginAtual } from '../lib/github.mjs';
 import { reenviarComAviso, reenviarPendentes, temDoTicket } from '../lib/pendentes.mjs';
-import { acharPassagem, ativaDaSessao, avisarDaMarcacao, confirmarRetomada, desfazerReserva, marcarTickets, paraQuem, quemTemAFrente, reservar, sessoesDaquiDaFrente } from '../lib/reserva.mjs';
+import { FACA_GH_SEM_ASSOCIACAO, MOTIVO_GH_SEM_ASSOCIACAO, acharPassagem, ativaDaSessao, avisarDaMarcacao, confirmarRetomada, desfazerReserva, marcarTickets, paraQuem, quemTemAFrente, reservar, sessoesDaquiDaFrente } from '../lib/reserva.mjs';
 import { avisosDeBloqueio } from '../lib/deps.mjs';
 import { arquivosDaFrente, caminhosEmComum, tocaOsCaminhos } from '../lib/sobreposicao.mjs';
 import { ESQUEMA_DO_ESTADO, gravarSessao, idCurto, lerSessao, listarSessoes, registrarSessao, resolverSessao, tocarSinal, VARIAVEL_SESSAO_CLAUDE } from '../lib/sessao.mjs';
@@ -53,24 +53,57 @@ function lerTickets(texto) {
   return partes.map(Number);
 }
 
-// O plano é um arquivo do repositório: caminho relativo, que existe e não sai da raiz.
+// O plano é um arquivo do repositório: caminho relativo, que não sai da raiz, sem barra no fim nem quebra de linha.
+// Devolve {caminho, noPrincipal}, com o caminho normalizado (`x/../docs/plano.md` vira `docs/plano.md`, com `/`), que é
+// o que a frente grava: se ele não está no checkout principal, a decisão fica para depois (planoDaRetomada,
+// planoDaFrenteNova), porque na retomada ele pode estar só no ramo da frente.
 function conferirPlano(plano, raiz) {
   if (plano === undefined) return null;
-  const fora = `O plano precisa ser um arquivo dentro do repositório: ${plano.slice(0, 60)}\nPróximo passo: passe o caminho relativo à raiz do projeto, como --plano docs/plano.md`;
-  if (plano === '' || path.isAbsolute(plano) || path.win32.isAbsolute(plano) || path.posix.isAbsolute(plano)) throw new ErroDeUso(fora);
+  const fora = `O plano precisa ser um arquivo dentro do repositório: ${JSON.stringify(plano.slice(0, 60)).slice(1, -1)}\nPróximo passo: passe o caminho relativo à raiz do projeto, como --plano docs/plano.md`;
+  if (plano === '' || /[\r\n]/.test(plano) || /[/\\]$/.test(plano)) throw new ErroDeUso(fora);
+  if (path.isAbsolute(plano) || path.win32.isAbsolute(plano) || path.posix.isAbsolute(plano)) throw new ErroDeUso(fora);
   const alvo = path.resolve(raiz, plano);
   const rel = path.relative(raiz, alvo);
   if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) throw new ErroDeUso(fora);
+  const caminho = rel.split(path.sep).join('/');
   let real;
   try {
     real = fs.realpathSync(alvo);
   } catch {
-    throw new ErroDeUso(`O plano não existe: ${plano.slice(0, 60)}\nPróximo passo: confira o caminho ou crie o arquivo antes de abrir a frente`);
+    return { caminho, noPrincipal: false };
   }
   const relReal = path.relative(fs.realpathSync(raiz), real);
   if (relReal.startsWith('..') || path.isAbsolute(relReal)) throw new ErroDeUso(fora);
   if (!fs.statSync(real).isFile()) throw new ErroDeUso(fora);
-  return plano;
+  return { caminho, noPrincipal: true };
+}
+
+// Frente nova: o plano tem de estar no checkout principal (ela ainda não tem ramo).
+function planoDaFrenteNova(pedido) {
+  if (!pedido) return null;
+  if (pedido.noPrincipal) return pedido.caminho;
+  throw recusa(`O plano não existe no checkout principal: ${pedido.caminho.slice(0, 60)}`,
+    'confira o caminho ou crie o arquivo antes de abrir a frente; só na retomada de uma frente passada o plano pode estar apenas no ramo dela (para retomar uma frente de outra máquina, rode git fetch antes)');
+}
+
+// Retomada (P6): o plano escrito dentro da frente só existe no ramo dela. Vale se estiver commitado nesse ramo, local
+// ou remoto (a retomada em outra máquina parte do remoto), como arquivo comum (não link simbólico nem pasta). O
+// caminho vai ao git como texto literal (GIT_LITERAL_PATHSPECS: `:(top)` e `*` não são mágicos), e vale só a entrada
+// com esse nome exato. Os ramos vão com o nome completo, para não se confundirem com outra referência.
+function planoDaRetomada(pedido, frente, { amb, remoto }) {
+  if (!pedido) return null;
+  if (pedido.noPrincipal) return pedido.caminho;
+  const { caminho } = pedido;
+  const env = { ...amb.env, GIT_LITERAL_PATHSPECS: '1' };
+  for (const ref of [`refs/heads/${frente.ramo}`, `refs/remotes/${remoto}/${frente.ramo}`]) {
+    const r = git(['ls-tree', '-z', ref, '--', caminho], { cwd: amb.raiz, env });
+    if (r.codigo !== 0) continue;
+    const entradas = r.saida.split('\0').filter(Boolean);
+    const m = entradas.length === 1 ? /^(100644|100755) blob [0-9a-f]+\t([\s\S]*)$/.exec(entradas[0]) : null;
+    if (m && m[2] === caminho) return caminho;
+  }
+  throw recusa(`O plano não existe: ${pedido.caminho.slice(0, 60)} (procurei no checkout principal e no ramo ${frente.ramo} da frente retomada)`,
+    'commite o plano no ramo da frente antes do handoff (git add e git commit no worktree dela) ou confira o caminho, relativo à raiz do projeto');
 }
 
 function lerCaminhos(texto) {
@@ -136,10 +169,17 @@ export async function executar(args, amb) {
     throw recusa(`Não reservei: há comentário pendente para o ticket ${presos.map(n => `#${n}`).join(', ')} nesta máquina, que o GitHub ainda não recebeu.`,
       'rode de novo quando o GitHub responder; ah doctor mostra a fila');
   }
-  const plano = conferirPlano(o.plano, amb.raiz);
+  const planoPedido = conferirPlano(o.plano, amb.raiz);
   const caminhos = lerCaminhos(o.caminhos);
   const cfg = amb.config;
   const dirEstado = amb.dirEstado;
+  // Plano fora do checkout principal só vale na retomada. Sem frente desta máquina com o nome e sem o ramo dela (local
+  // ou já trazido do remoto), não é retomada: recusa antes de qualquer rede.
+  if (planoPedido && !planoPedido.noPrincipal && !lerFrente(dirEstado, o.nome)) {
+    const ramoDaFrente = cfg.git.prefixo + o.nome;
+    const conhecido = existeRamo(amb.raiz, ramoDaFrente, { env: amb.env }) || existeRamo(amb.raiz, ramoDaFrente, { remoto: cfg.git.remoto, env: amb.env });
+    if (!conhecido) planoDaFrenteNova(planoPedido);
+  }
   // --para: o orquestrador abre (ou retoma) a frente em nome de outra sessão, que fica a dona. Apontando para a
   // própria sessão, é o open comum. Conferido aqui (antes da rede) e de novo sob a trava.
   let destino = null;
@@ -260,12 +300,15 @@ export async function executar(args, amb) {
       if (precisa && (!conferida || local?.id !== existente.id || local?.estado !== 'passada')) {
         throw recusa(`A frente ${existente.id} ${o.nome} mudou enquanto eu conferia o GitHub.`, `rode ah open ${o.nome} de novo`);
       }
+      const plano = planoDaRetomada(planoPedido, existente, { amb, remoto });
       const retomada = retomarSobTrava(existente, { amb, cfg, login, plano, caminhos, remoto, dona, destino });
       // Frente com tickets: sempre pelo servidor, com a corrida decidida (confirmarRetomada).
       return { retomada, remota: precisa ? { proprios: conferida.proprios, tipo: conferida.tipo, anterior: existente } : null };
     }
     if (!existente && passagem && !existeRamo(amb.raiz, ramo, { env: amb.env })) {
-      const retomada = retomarSobTrava(frenteDaPassagem(passagem, { amb, cfg, ramo }), { amb, cfg, login, plano, caminhos, remoto, dona, destino });
+      const daPassagem = frenteDaPassagem(passagem, { amb, cfg, ramo });
+      const plano = planoDaRetomada(planoPedido, daPassagem, { amb, remoto });
+      const retomada = retomarSobTrava(daPassagem, { amb, cfg, login, plano, caminhos, remoto, dona, destino });
       return { retomada, remota: { proprios: passagem.proprios ?? [], anterior: null } };
     }
     const repetido = existente && !tomado ? 'frente'
@@ -292,6 +335,7 @@ export async function executar(args, amb) {
 
     const id = tomado?.id ?? proximoId({ sigla: maquina.sigla, historico: lerHistorico(amb, partida.refs), frentes: legiveis(dirEstado) });
     const dirWt = dirWorktrees(cfg, amb.env, process.platform, os.homedir());
+    const plano = planoDaFrenteNova(planoPedido);
     const nova = novaFrente({ id, nome: o.nome, config: cfg, dirWorktrees: dirWt, tickets, plano, caminhos, dona, login, agora: new Date() });
     if (destino) nova.atribuidaPor = amb.sessaoId;
     nova.estado = 'abrindo';
@@ -453,6 +497,7 @@ async function terminarRetomada(frente, { amb, login, oGh, rotulo, remota = null
       if (!r.ok) {
         const local = await desfazerRetomada(frente, amb, remota.anterior, dona);
         const qual = `${frente.id} ${frente.nome}`;
+        if (r.semAssociacao) throw recusaSemAssociacao(frente.nome, ` (tickets: ${r.como}; aqui: ${local})`);
         if (r.vencedor) {
           throw recusa(`Não retomei ${frente.nome}: a frente ${frente.id} foi retomada antes por @${r.vencedor.login} (tickets: ${r.como}; aqui: ${local}).`,
             `combine com @${r.vencedor.login}, que está com a frente ${frente.id}; se ela passar a frente de novo (ah handoff), rode ah open ${frente.nome}`);
@@ -521,6 +566,11 @@ function avancarDoRemoto(f, wt, sujos, { amb, remoto }) {
   amb.avisar(`Aviso: o worktree ${wt} avançou até ${remoto}/${f.ramo} (commits empurrados por quem retomou a frente em outra máquina).\n`);
 }
 
+// Retomada com um gh que não informa o authorAssociation: nenhum marcador vale, e "a passagem não está lá" seria falso.
+// A frente não foi fechada: o close não é o conserto.
+const recusaSemAssociacao = (nome, detalhe = '') => recusa(`Não retomei ${nome}: ${MOTIVO_GH_SEM_ASSOCIACAO}, e sem ele não consigo ler a passagem nos tickets${detalhe}.`,
+  `${FACA_GH_SEM_ASSOCIACAO} e rode ah open ${nome} de novo; não rode ah close por causa disso`);
+
 // Fora da trava, antes de retomar uma frente passada desta máquina que tem tickets: confere no GitHub que ninguém a
 // retomou. Operação desta máquina ainda na fila para um dos tickets (o open já tentou o reenvio) recusa: o GitHub
 // ainda não mostra o que esta máquina fez. Devolve {proprios}; senão recusa.
@@ -538,6 +588,7 @@ function conferirAntesDeRetomar(local, { amb, login, rotulo, oGh, dona = amb.ses
     case 'passada': return { proprios: [] };
     case 'daqui': return { proprios: [], tipo: 'tomada' };
     case 'propria': return { proprios: q.proprios };
+    case 'sem-associacao': throw recusaSemAssociacao(nome);
     case 'outra':
       throw recusa(`Não retomei ${nome}: a frente ${q.id} está ativa com @${q.login} em outra máquina.`, `combine com @${q.login}; ${fechar}`);
     case 'solta':
@@ -559,6 +610,7 @@ function procurarPassagem({ amb, nome, ramo, remoto, tickets, rotulo, oGh, login
   git(['fetch', '--', remoto, `+refs/heads/${ramo}:refs/remotes/${remoto}/${ramo}`], { cwd: amb.raiz, env: amb.env });
   if (!existeRamo(amb.raiz, ramo, { remoto, env: amb.env })) return null;
   const a = acharPassagem({ nome, tickets, rotulo }, oGh);
+  if (a.semAssociacao) throw recusaSemAssociacao(nome);
   if (a.naoAchei) {
     throw recusa(`Não achei o ticket #${a.naoAchei} (dado em --tickets) para procurar a passagem de ${nome}.`,
       `confira o número e rode ah open ${nome} --tickets <n> com o ticket da frente`);

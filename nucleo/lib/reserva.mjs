@@ -54,12 +54,36 @@ const numeroDoComentario = url => {
   return m ? Number(m[1]) : null;
 };
 
+// A associação do autor ao repositório, que o GitHub dá em cada comentário (`authorAssociation`, enum
+// CommentAuthorAssociation da API). Só estas vêm de quem tem acesso ao repositório; um terceiro num repositório
+// público vem como NONE, CONTRIBUTOR, FIRST_TIME_CONTRIBUTOR ou FIRST_TIMER. Sem o campo (gh antigo), vale a regra
+// mais estrita: o comentário não tem acesso. A extensão registros usa a mesma regra para o diário.
+export const COM_ACESSO = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+export const comAcesso = comentario => COM_ACESSO.has(comentario?.authorAssociation);
+
+// gh antigo: nenhum comentário traz o campo `authorAssociation` (lista vazia não diz nada). Os marcadores continuam
+// sem valer, mas o motivo é o gh, e não quem comentou: um aviso só, com o que fazer. O doctor usa o mesmo texto.
+export const ghSemAssociacao = comentarios => Array.isArray(comentarios) && comentarios.length > 0
+  && !comentarios.some(c => c !== null && typeof c === 'object' && Object.hasOwn(c, 'authorAssociation'));
+export const FACA_GH_SEM_ASSOCIACAO = 'atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)';
+// Quem concluiria "o marcador não está lá" (a reserva, a retomada, o close de frente passada) recusa com este motivo:
+// sem o campo, nem o marcador que o próprio harness acabou de comentar vale.
+export const MOTIVO_GH_SEM_ASSOCIACAO = 'o gh desta máquina não informa o authorAssociation dos comentários';
+
 // Os marcadores que valem nos comentários de um ticket, com o autor e a ordem do servidor.
-function marcadoresDosComentarios(comentarios) {
+// Marcador de quem não tem acesso ao repositório (comAcesso) não vale (P7): um terceiro num repositório público
+// forjaria um marcador bem formado com o próprio login e reservaria o ticket ou tomaria a frente passada. Cada
+// comentário ignorado chama `aoIgnorar(comentário, associação)`.
+function marcadoresDosComentarios(comentarios, aoIgnorar = () => {}) {
   const marcadores = [];
   (Array.isArray(comentarios) ? comentarios : []).forEach((c, i) => {
     const autor = c?.author?.login ?? null;
-    for (const m of lerMarcadores(c?.body)) {
+    const lidos = lerMarcadores(c?.body);
+    if (lidos.length && !comAcesso(c)) {
+      aoIgnorar(c, typeof c?.authorAssociation === 'string' ? c.authorAssociation : null);
+      return;
+    }
+    for (const m of lidos) {
       // Sem `login` só vale o `ah:frente` no formato da fatia 1 (sem `v`), com o login do autor.
       const antigo = m.campos.login === undefined && m.tipo === 'frente' && m.campos.v === undefined;
       if (!autor || (m.campos.login === undefined ? !antigo : m.campos.login !== autor)) continue;
@@ -71,6 +95,25 @@ function marcadoresDosComentarios(comentarios) {
     }
   });
   return marcadores;
+}
+
+// Um aviso por comentário ignorado no processo: o mesmo comando relê o ticket (reserva, releitura da corrida).
+const ignoradosAvisados = new Set();
+function avisarDoIgnorado(numero, c, associacao, avisar) {
+  if (typeof avisar !== 'function') return;
+  const chave = `${numero} ${c?.url ?? ''} ${c?.author?.login ?? ''} ${c?.body ?? ''}`;
+  if (ignoradosAvisados.has(chave)) return;
+  ignoradosAvisados.add(chave);
+  const qual = associacao ? `associação ${associacao}` : 'associação desconhecida: o gh não informou';
+  avisar(`Aviso: ignorei o marcador do harness que @${c?.author?.login ?? '(sem autor)'} comentou em #${numero} (${qual}): só vale o de quem tem acesso ao repositório (OWNER, MEMBER ou COLLABORATOR).\n`);
+}
+
+// Um aviso por processo: o gh é o mesmo para todos os tickets.
+let ghSemAssociacaoAvisado = false;
+function avisarDoGhSemAssociacao(avisar) {
+  if (typeof avisar !== 'function' || ghSemAssociacaoAvisado) return;
+  ghSemAssociacaoAvisado = true;
+  avisar(`Aviso: o gh desta máquina não informa o authorAssociation dos comentários dos tickets, e por isso ignorei os marcadores do harness neles (só vale o de quem tem acesso ao repositório).\nFaça: ${FACA_GH_SEM_ASSOCIACAO}\n`);
 }
 
 // Uma chamada: `comments` do gh issue view traz todos os comentários (o gh pagina sozinho) com o `url`.
@@ -88,7 +131,9 @@ export function lerTicket(numero, o = {}) {
   } catch {
     return { ok: false, motivo: 'resposta do gh ilegível' };
   }
-  const marcadores = marcadoresDosComentarios(j.comments);
+  const semAssociacao = ghSemAssociacao(j.comments);
+  if (semAssociacao) avisarDoGhSemAssociacao(o.avisar);
+  const marcadores = marcadoresDosComentarios(j.comments, semAssociacao ? undefined : (c, associacao) => avisarDoIgnorado(numero, c, associacao, o.avisar));
   return {
     ok: true,
     ticket: {
@@ -97,6 +142,7 @@ export function lerTicket(numero, o = {}) {
       responsaveis: (j.assignees ?? []).map(a => a?.login).filter(Boolean),
       rotulos: (j.labels ?? []).map(l => l?.name).filter(Boolean),
       marcadores,
+      semAssociacao,
     },
   };
 }
@@ -227,6 +273,11 @@ export function reservar({ tickets, frente, login, sessao, para = null, rotulo, 
   for (const n of tickets) {
     const r = lerTicket(n, o);
     if (!r.ok) return { ok: false, motivo: `não consegui falar com o GitHub para reservar #${n} (${r.motivo})`, saida: SAIDA_SEM_REDE };
+    // Sem o authorAssociation, os marcadores de quem segura o ticket não aparecem: recusa antes de escrever, para a
+    // desistência não tirar o responsável e o rótulo de uma frente (passada, por exemplo) que segura o ticket.
+    if (r.ticket.semAssociacao) {
+      return { ok: false, motivo: `não consigo ver quem segura #${n}: ${MOTIVO_GH_SEM_ASSOCIACAO}`, saida: `${FACA_GH_SEM_ASSOCIACAO}; enquanto isso, abra sem --tickets (sem reserva)` };
+    }
     lidos.set(n, r.ticket);
   }
   const abertos = tickets.filter(n => lidos.get(n).aberto);
@@ -284,16 +335,23 @@ export function reservar({ tickets, frente, login, sessao, para = null, rotulo, 
   }
 
   // Relê. O próprio marcador que ainda não aparece é atraso do servidor: relê uma vez depois de uma espera curta.
+  // Sem o authorAssociation (gh antigo), o próprio marcador nunca aparece: não adianta reler.
   const releitura = n => {
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       if (tentativa) esperar(esperaMs);
       const r = lerTicket(n, o);
+      if (r.ok && r.ticket.semAssociacao) return { semAssociacao: true };
       if (r.ok && frentesAtivas(r.ticket).some(f => f.id === frente.id)) return r.ticket;
     }
     return null;
   };
   for (const n of abertos) {
     const t = releitura(n);
+    if (t?.semAssociacao) {
+      return desfazer('não consegui confirmar a reserva',
+        `não consegui confirmar a reserva de #${n}: ${MOTIVO_GH_SEM_ASSOCIACAO}, e sem ele o harness não reconhece nenhum marcador, nem o que acabou de comentar`,
+        `${FACA_GH_SEM_ASSOCIACAO}; enquanto isso, abra sem --tickets (sem reserva)`);
+    }
     if (!t) {
       return desfazer('não consegui confirmar a reserva', `não consegui confirmar a reserva de #${n} (o comentário não apareceu na releitura)`,
         'tente de novo em instantes; se persistir, abra sem --tickets (sem reserva)');
@@ -437,14 +495,17 @@ export function desfazerReserva({ frente, login, sessao, rotulo, dirEstado, moti
 export function desfazerAbertura({ frente, login, sessao, rotulo, dirEstado }, o = {}) {
   const lidos = new Map();
   const naoLidos = [];
+  // Sem o authorAssociation não se sabe se a frente segura o ticket: não mexe nele (quem chama avisa).
+  const semAssociacao = [];
   for (const n of frente.reserva?.tickets ?? []) {
     const r = lerTicket(n, o);
     if (!r.ok) naoLidos.push(n);
+    else if (r.ticket.semAssociacao) semAssociacao.push(n);
     else if (frentesAtivas(r.ticket).some(f => f.id === frente.id)) lidos.set(n, r.ticket);
   }
   const logins = frente.reserva?.logins?.length ? frente.reserva.logins : [login];
   const r = desistir({ tickets: [...lidos.keys()], frente, login, logins, sessao, rotulo, dirEstado, motivo: 'a abertura foi desfeita', lidos }, o);
-  return { texto: lidos.size ? comoDesfez(r) : null, tickets: [...lidos.keys()], naoLidos, ficaram: r.ficaram };
+  return { texto: lidos.size ? comoDesfez(r) : null, tickets: [...lidos.keys()], naoLidos, semAssociacao, ficaram: r.ficaram };
 }
 
 // ---- Passagem de bastão vista de outra máquina ----
@@ -476,12 +537,13 @@ function situacaoDaFrente(marcadores) {
   return { estado: ultimo ? estadoDo(ultimo) : null, ultimo, segura, logins };
 }
 
-// Marcadores de cada ticket: `{ok, porTicket: [{numero, marcadores}]}` ou `{ok: false, motivo, naoAchei?}`.
+// Marcadores de cada ticket: `{ok, porTicket: [{numero, marcadores}]}` ou `{ok: false, motivo, naoAchei?, semAssociacao?}`.
 function lerOsTickets(tickets, o) {
   const porTicket = [];
   for (const n of tickets) {
     const r = lerTicket(n, o);
     if (!r.ok) return r.naoExiste ? { ok: false, naoAchei: n, motivo: `não achei o ticket #${n}` } : { ok: false, motivo: `#${n}: ${r.motivo}` };
+    if (r.ticket.semAssociacao) return { ok: false, semAssociacao: true, motivo: MOTIVO_GH_SEM_ASSOCIACAO };
     porTicket.push({ numero: n, marcadores: r.ticket.marcadores });
   }
   return { ok: true, porTicket };
@@ -499,6 +561,10 @@ function ticketsComONome({ nome, rotulo }, o) {
     return { ok: false, motivo: 'resposta do gh ilegível' };
   }
   if (!Array.isArray(lista)) return { ok: false, motivo: 'resposta do gh ilegível' };
+  if (ghSemAssociacao(lista.flatMap(i => (Array.isArray(i?.comments) ? i.comments : [])))) {
+    avisarDoGhSemAssociacao(o.avisar);
+    return { ok: false, semAssociacao: true, motivo: MOTIVO_GH_SEM_ASSOCIACAO };
+  }
   const numeros = lista.filter(i => marcadoresDosComentarios(i?.comments).some(m => m.campos.nome === nome))
     .map(i => Number(i?.number)).filter(n => Number.isInteger(n) && n > 0);
   return { ok: true, tickets: [...new Set(numeros)].sort((a, b) => a - b) };
@@ -519,12 +585,13 @@ const dadosDoMarcador = (m, id, nome, tickets) => ({
 // Procura a passagem da frente `nome` nos `tickets` dados ou, sem eles, nos tickets abertos com o rótulo de
 // reserva (relidos um a um). Vale o último marcador com esse nome: `passagem` devolve a passagem; ativo devolve
 // quem a segura (`ativa`: id, login, sessão curta, número do comentário, os dados da frente e os logins).
-// Falha: `{ok: false, motivo}`, com `naoAchei: <n>` quando o ticket não existe.
+// Falha: `{ok: false, motivo}`, com `naoAchei: <n>` quando o ticket não existe e `semAssociacao: true` com um gh
+// que não informa o authorAssociation (aí nenhum marcador vale, e "não achei a passagem" seria falso).
 export function acharPassagem({ nome, tickets = [], rotulo }, o = {}) {
   let onde = tickets;
   if (!onde.length) {
     const l = ticketsComONome({ nome, rotulo }, o);
-    if (!l.ok) return { ok: false, motivo: l.motivo };
+    if (!l.ok) return l;
     onde = l.tickets;
   }
   const lidos = lerOsTickets(onde, o);
@@ -567,12 +634,13 @@ export const ativaDaSessao = (ativa, { login, sessao }) => Boolean(ativa)
 // `{situacao}`: 'passada' (a passagem dela é a última),
 // 'propria' (esta sessão a segura: retomada que parou no meio; `proprios` = número do comentário), 'outra'
 // (`login`, `id`: ativa com outro), 'solta' (fechada ou sem marcador dela), 'sem-rede' (`motivo`) ou
-// 'nao-achei' (`ticket`).
+// 'nao-achei' (`ticket`) ou 'sem-associacao' (`motivo`: o gh não informa o authorAssociation; quem chama recusa).
 // 'daqui' (quem a segura é outra sessão desta máquina, `sessoesDaqui`: a frente ficou passada aqui sem passagem
 // nos tickets, como na continuação sem vínculo; a retomada vai como `tomada`).
 // A fila desta máquina para os tickets da frente é conferida por quem chama, antes (a releitura não a vê).
 export function quemTemAFrente({ frente, login, sessao, rotulo, sessoesDaqui = [] }, o = {}) {
   const a = acharPassagem({ nome: frente.nome, tickets: frente.tickets ?? [], rotulo }, o);
+  if (a.semAssociacao) return { situacao: 'sem-associacao', motivo: a.motivo };
   if (!a.ok) return a.naoAchei ? { situacao: 'nao-achei', ticket: a.naoAchei } : { situacao: 'sem-rede', motivo: a.motivo };
   if (a.passagem) return a.passagem.id === frente.id ? { situacao: 'passada', passagem: a.passagem } : { situacao: 'outra', login: a.passagem.login, id: a.passagem.id, passada: true };
   if (a.ativa) {
@@ -594,7 +662,7 @@ export function quemTemAFrente({ frente, login, sessao, rotulo, sessoesDaqui = [
 // (um fechamento chegou entre a conferência e o comentário): então desfaz com `desistencia`, para o ticket voltar a
 // livre, e tira o responsável e o rótulo que ela pôs.
 // Quem entra de responsável (e com o rótulo) decide-se pelos tickets relidos, não pela reserva local.
-// Devolve {ok: true, logins} | {ok: false, vencedor?: {login}, fechada?: true, motivo, como}.
+// Devolve {ok: true, logins} | {ok: false, vencedor?: {login}, fechada?: true, semAssociacao?: true, motivo, como}.
 // `tipo`: 'retomada' ou 'tomada' (quando quem segura a frente nos tickets é outra sessão desta máquina).
 export function confirmarRetomada({ frente, login, sessao, para = null, rotulo, dirEstado, proprios = [], tipo = 'retomada', esperaMs = ESPERA_DA_RELEITURA_MS }, o = {}) {
   const tickets = frente.tickets ?? [];
@@ -606,6 +674,7 @@ export function confirmarRetomada({ frente, login, sessao, para = null, rotulo, 
   for (const n of reservaTickets) {
     const r = lerTicket(n, o);
     if (!r.ok) return { ok: false, motivo: `não consegui ler #${n} para retomar (${r.motivo})`, como: 'nada foi feito nos tickets' };
+    if (r.ticket.semAssociacao) return { ok: false, semAssociacao: true, motivo: MOTIVO_GH_SEM_ASSOCIACAO, como: 'nada foi feito nos tickets' };
     if (!r.ticket.responsaveis.includes(login)) semMim.add(n);
     if (!r.ticket.responsaveis.includes(login) || !r.ticket.rotulos.includes(rotulo)) faltam.push(n);
   }
@@ -623,6 +692,7 @@ export function confirmarRetomada({ frente, login, sessao, para = null, rotulo, 
   // desistência da frente depois do primeiro marcador desta retomada (em qualquer ticket).
   const reler = () => {
     const lidos = lerOsTickets(tickets, o);
+    if (lidos.semAssociacao) return { semAssociacao: true };
     if (!lidos.ok) return null;
     const ms = marcadoresDoId(lidos.porTicket, frente.id);
     const primeiro = ms.findIndex(eMeu);
@@ -689,7 +759,8 @@ export function confirmarRetomada({ frente, login, sessao, para = null, rotulo, 
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     if (tentativa) esperar(esperaMs);
     const lida = reler();
-    // O próprio marcador ainda não aparece: atraso do servidor; relê uma vez.
+    // O próprio marcador ainda não aparece: atraso do servidor; relê uma vez (sem o authorAssociation, não adianta).
+    if (lida?.semAssociacao) return { ok: false, semAssociacao: true, motivo: MOTIVO_GH_SEM_ASSOCIACAO, como: desfazer(MOTIVO_GH_SEM_ASSOCIACAO) };
     if (!lida || !lida.visto) continue;
     s = lida;
     break;

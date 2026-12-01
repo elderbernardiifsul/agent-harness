@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 // Os marcadores que o núcleo deixa nos tickets (abertura, retomada, passagem), para saber quem é da frente. Esta
 // extensão acompanha o harness: o caminho vale no clone (nucleo/) e na cópia instalada (.harness/nucleo/).
-import { lerMarcadores } from '../../lib/reserva.mjs';
+import { comAcesso, lerMarcadores } from '../../lib/reserva.mjs';
 import {
   acharDiarios, arquivosDoSdd, corpoDoDiario, devolverDiario, diarioDoComentario, gitignoreDoSdd, lerDiario, lerMarcador, limparPastaDoSdd,
   pastasDoSdd, resumoDoFechamento,
@@ -34,10 +34,6 @@ import {
 const USO = 'ah registros guardar|devolver [--frente <nome>]';
 // Tipos de marcador do núcleo que dizem "este login teve a frente neste ticket" (nucleo/lib/reserva.mjs).
 const TIPOS_DA_FRENTE = new Set(['frente', 'retomada', 'tomada', 'passagem']);
-// A associação do autor ao repositório, que o GitHub dá em cada comentário (`authorAssociation`, enum
-// CommentAuthorAssociation da API). Só estas vêm de quem tem acesso ao repositório; um terceiro num repositório
-// público vem como NONE, CONTRIBUTOR, FIRST_TIME_CONTRIBUTOR ou FIRST_TIMER.
-const COM_ACESSO = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 
 const recusa = (ctx, motivo, saida) => new ctx.ErroDeUso(`${motivo}\nPróximo passo: ${saida}`);
 const lerOuNada = arquivo => { try { return fs.readFileSync(arquivo, 'utf8'); } catch { return null; } };
@@ -210,11 +206,12 @@ function limpar(ctx, wt, rastreados = rastreadosDe(ctx, wt), copiados = new Set(
 }
 
 // Os logins que tiveram a frente num ticket, pelos marcadores do núcleo, com a mesma regra dele: o marcador só vale
-// quando o autor do comentário é o login que ele declara.
+// quando o autor do comentário é o login que ele declara e tem acesso ao repositório (comAcesso, do núcleo).
 function loginsDaFrente(comentarios, frente) {
   const logins = new Set();
   for (const c of comentarios) {
     const autor = c?.author?.login;
+    if (!comAcesso(c)) continue;
     for (const m of lerMarcadores(c?.body)) {
       // O `ah:frente` antigo (fatia 1, sem `login` nem `v`) vale pelo autor, como no núcleo.
       const antigo = m.tipo === 'frente' && m.campos.login === undefined && m.campos.v === undefined;
@@ -251,7 +248,7 @@ function diariosDosTickets(ctx, frente, avisar) {
       if (!m || m.id !== frente.id) continue;
       const autor = c?.author?.login ?? '(sem autor)';
       const associacao = typeof c?.authorAssociation === 'string' ? c.authorAssociation : null;
-      if (!daFrente.has(autor) || !COM_ACESSO.has(associacao)) {
+      if (!daFrente.has(autor) || !comAcesso(c)) {
         const qual = associacao ? `associação ${associacao}` : 'associação desconhecida: o gh não informou';
         if (!ignorados.has(autor)) avisar(`Aviso: ignorei o diário que @${autor} comentou em #${n} (${qual}): só vale o de quem tem acesso ao repositório e marcador do harness nesta frente.\n`);
         ignorados.add(autor);

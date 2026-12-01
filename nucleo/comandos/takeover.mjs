@@ -133,6 +133,7 @@ export async function executar(args, amb) {
       case 'propria':
         break;
       case 'sem-rede':
+      case 'sem-associacao':
         amb.avisar(`Aviso: não consegui conferir no GitHub quem está com a frente ${nome} (${q.motivo}); assumo pelo registro desta máquina.\n`);
         break;
       case 'outra':

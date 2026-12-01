@@ -104,7 +104,7 @@ test('as skills das extensões só aparecem como "quando a extensão estiver lig
     }
   }
   const opcionais = secao(texto, '## Extensões opcionais');
-  for (const ext of ['wiki', 'orquestracao', 'ambiente', 'migracao', 'prova']) assert.match(opcionais, new RegExp(`\\b${ext}\\b`), `Extensões opcionais sem ${ext}`);
+  for (const ext of ['wiki', 'orquestracao', 'ambiente', 'migracao', 'prova', 'identidade']) assert.match(opcionais, new RegExp(`\\b${ext}\\b`), `Extensões opcionais sem ${ext}`);
 });
 
 test('o metodo.md diz quando guardar e devolver os registros', () => {
@@ -185,14 +185,15 @@ const GUIA = 'docs/guia/comecar.md';
 const TITULOS_DO_GUIA = [
   '# Como começar',
   '## 1. Instalar',
-  '## 2. A primeira sessão',
-  '## 3. Um exemplo por trilha',
+  '## 2. Criar ou referenciar a identidade visual (projeto com interface)',
+  '## 3. A primeira sessão',
+  '## 4. Um exemplo por trilha',
   '### Um commit: o frete arredondado errado',
   '### Plano de partida: cupom de desconto',
   '### Spec e plano: pagamento parcelado',
   '### Investigação longa: vender também num marketplace',
-  '## 4. Ligar as extensões opcionais',
-  '## 5. Quando algo falha',
+  '## 5. Ligar as extensões opcionais',
+  '## 6. Quando algo falha',
 ];
 
 test('o guia tem as seções na ordem e aponta em vez de repetir', () => {
@@ -203,13 +204,14 @@ test('o guia tem as seções na ordem e aponta em vez de repetir', () => {
   assert.ok(!instalar.includes('metodo instalar'), 'o procedimento de instalação é do README');
   assert.ok(g.includes('docs/agents/metodo.md'));
   assert.ok(g.includes('`tools/ah doctor`'));
-  for (const titulo of TITULOS_DO_GUIA.slice(4, 8)) {
+  for (const titulo of TITULOS_DO_GUIA.slice(5, 9)) {
     const s = secao(g, titulo);
     assert.ok(s.includes('`tools/ah open'), `${titulo} sem tools/ah open`);
     assert.ok(s.includes('`tools/ah close`'), `${titulo} sem tools/ah close`);
   }
-  // A frente abre antes do primeiro arquivo (decisão do ensaio da fatia 2); a linha de partida não usa --plano.
-  assert.ok(!g.includes('--plano'), 'o guia não usa --plano: o plano escrito na frente não está na base');
+  // A frente abre antes do primeiro arquivo (decisão do ensaio da fatia 2); a linha de partida retoma a frente com
+  // --plano, que aceita o plano commitado no ramo dela (P6).
+  assert.ok(g.includes('`tools/ah open cupom --plano <arquivo do plano>`'), 'a linha de partida do guia retoma com --plano');
 });
 
 test('toda skill citada no guia existe em colecoes.json ou na tabela "No lugar"', () => {
@@ -249,7 +251,7 @@ test('o trecho do AGENTS.md lembra o registros guardar antes de a skill apagar o
 });
 
 test('o metodo.md e o guia dizem como ligar uma extensão depois da instalação', () => {
-  for (const s of [secao(ler(METODO), '## Extensões opcionais'), secao(ler(GUIA), '## 4. Ligar as extensões opcionais')]) {
+  for (const s of [secao(ler(METODO), '## Extensões opcionais'), secao(ler(GUIA), '## 5. Ligar as extensões opcionais')]) {
     assert.match(s, /`\.harness\/config\.json`.*`tools\/ah metodo instalar`.*commit.*`tools\/ah doctor`/s);
   }
 });

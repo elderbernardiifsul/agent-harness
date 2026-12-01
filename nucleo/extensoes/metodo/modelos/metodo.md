@@ -22,6 +22,7 @@ Na dúvida entre duas, a mais leve: a trilha padrão é a leve. Diga ao humano a
 - Pedido sem ticket, vago ou de fora: `triage` (sai um ticket com rótulo; os rótulos estão em `docs/agents/triage-labels.md`).
 - Spec ou plano grande que precisa virar vários tickets: `to-tickets`.
 - `triage`, `to-tickets` e `wayfinder` só o humano chama: o agente diz qual chamar e por quê, e segue depois que o humano chamar. No Claude Code, `/triage`, `/to-tickets` e `/wayfinder`; no Codex, a menção `$triage`, `$to-tickets` ou `$wayfinder` no pedido (ou a lista de `/skills`).
+- Trabalho que cria ou muda uma tela num projeto sem identidade visual ligada (`extensoes.identidade` ausente ou desligada no `.harness/config.json`): sugira ao aluno começar pela tarefa de criar ou referenciar a identidade, com a skill `preparar-projeto`, que liga a extensão identidade (depois, a skill `identidade` cuida dela). Faça a tarefa no checkout principal, no ramo base, mesmo com uma frente aberta ("Onde fazer a tarefa" no documento abaixo). Registre a resposta no ticket do trabalho (o que a triagem abrir); com o "não" registrado, não repita a sugestão nas telas desse ticket. Por que e como decidir: `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Skills (o humano chama):** `triage`, `to-tickets`.
 
 ## As trilhas
@@ -37,8 +38,8 @@ Cada trilha diz quando usar, a sequência e as skills que entram.
 ### Plano de partida
 
 - Quando: várias tarefas, desenho que não muda.
-- Sequência: `tools/ah open <nome> --tickets <n>` → plano curto (`writing-plans`), com a linha `Nível: …` em cada tarefa (seção "Nível de modelo") e, no topo, a linha de partida para uma sessão nova: `tools/ah open <nome>` seguida de "execute o plano <arquivo do plano>" → commit do plano e `tools/ah handoff` nesta sessão; na nova, a linha de partida → execução por subagentes (`subagent-driven-development`) ou na própria conversa (`executing-plans`), sempre com `test-driven-development` → a revisão final, que a skill de execução já faz (com o revisor do `requesting-code-review`) → no lugar do passo em que a skill apaga a pasta do plano, `tools/ah registros guardar` (seção "Registros da execução por subagentes") → verificação → integre e feche como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5.
-- O `--plano <arquivo>` do `tools/ah open` só vale quando o plano já está na base; o plano escrito na frente está no worktree que a retomada devolve.
+- Sequência: `tools/ah open <nome> --tickets <n>` → plano curto (`writing-plans`), com a linha `Nível: …` em cada tarefa (seção "Nível de modelo") e, no topo, a linha de partida para uma sessão nova: `tools/ah open <nome> --plano <arquivo do plano>` seguida de "execute o plano" → commit do plano e `tools/ah handoff` nesta sessão; na nova, a linha de partida → execução por subagentes (`subagent-driven-development`) ou na própria conversa (`executing-plans`), sempre com `test-driven-development` → a revisão final, que a skill de execução já faz (com o revisor do `requesting-code-review`) → no lugar do passo em que a skill apaga a pasta do plano, `tools/ah registros guardar` (seção "Registros da execução por subagentes") → verificação → integre e feche como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5.
+- Na retomada, o `--plano <arquivo>` do `tools/ah open` aceita o plano commitado no ramo da frente; por isso o commit do plano vem antes do `tools/ah handoff`.
 - **Skills:** `writing-plans`, `subagent-driven-development`, `executing-plans`, `test-driven-development`, `requesting-code-review`, `verification-before-completion`, `systematic-debugging`.
 
 ### Spec e plano
@@ -112,6 +113,7 @@ Desligadas até o aluno pedir. Para ligar uma depois da instalação: acrescente
 - **Ambiente** (extensão ambiente): frentes disputando banco e porta; cria e apaga o banco e reserva portas por worktree, no `tools/ah open` e no `tools/ah close`.
 - **Migração** (extensão migracao): duas frentes com o mesmo número de migração; `tools/ah migracao reservar`, que precisa da pasta das migrações em `extensoes.migracao.pasta`.
 - **Prova** (extensão prova): repetir o teste ponta a ponta depois de um merge que não mudou a árvore; `tools/ah prova <rótulo> -- <comando do teste>` roda o teste e, se ele passa, grava a árvore testada; `tools/ah prova --confere <ramo>` confere.
+- **Identidade visual** (extensão identidade): cada tela inventando a própria cor. Com a extensão identidade ligada, a interface usa os tokens e segue as normas do repositório de identidade; a skill `identidade` diz como, e `tools/ah identidade cores` acha a cor escrita à mão. Para ligá-la: a tarefa de criar ou referenciar a identidade, em "Antes da trilha: triar".
 
 ## Segredos
 

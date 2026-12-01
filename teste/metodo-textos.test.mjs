@@ -32,7 +32,8 @@ test('o README tem a seção para o agente logo depois do primeiro parágrafo, c
     assert.ok(i > ultimo, `"${marco}" falta ou está fora de ordem`);
     ultimo = i;
   }
-  for (let n = 1; n <= 7; n++) assert.match(secao, new RegExp(`^${n}\\. \\*\\*`, 'm'), `falta o passo ${n}`);
+  for (let n = 1; n <= 8; n++) assert.match(secao, new RegExp(`^${n}\\. \\*\\*`, 'm'), `falta o passo ${n}`);
+  assert.doesNotMatch(secao, /^9\. /m, 'são oito passos');
 });
 
 const passo = (secao, n) => secao.slice(secao.indexOf(`\n${n}. `), secao.indexOf(`\n${n + 1}. `) < 0 ? undefined : secao.indexOf(`\n${n + 1}. `));
@@ -54,6 +55,35 @@ test('os passos 1 e 2: gh repo create só com o gh autenticado; identidade do gi
   assert.match(passo(secao, 1), /gh repo create[^.]*gh auth status|gh auth status[^.]*gh repo create|autenticado/);
   assert.match(passo(secao, 2), /git config user\.name/);
   assert.match(passo(secao, 2), /user\.email/);
+});
+
+test('o passo 6 é a identidade visual, criar ou referenciar, depois de ligar o método; 7 confere e 8 trata a falha', () => {
+  const { secao } = secaoDoReadme();
+  assert.match(passo(secao, 5), /^\n5\. \*\*Ligar o método\.\*\*/);
+  const passo6 = passo(secao, 6);
+  assert.match(passo6, /^\n6\. \*\*Identidade visual: criar ou referenciar \(projeto com interface\)\.\*\*/);
+  let ultimo = -1;
+  for (const marco of ['--template elderbernardiifsul/agent-harness-identidade', 'v0.1.0', 'tools/ah metodo instalar', 'tools/ah identidade instalar']) {
+    const i = passo6.indexOf(marco, ultimo + 1);
+    assert.ok(i > ultimo, `"${marco}" falta no passo 6 ou está fora de ordem`);
+    ultimo = i;
+  }
+  assert.match(passo6, /"sim"/);
+  assert.match(passo6, /`git tag -l 'v\*' \| xargs git tag -d`/, 'apaga só as tags de versão, como o trocar-a-identidade.md da identidade');
+  assert.match(passo6, /ao lado do projeto/);
+  assert.match(passo6, /\*\*No repositório de identidade recém-criado\.\*\*/);
+  const existente = passo6.slice(passo6.indexOf('**Repositório que já existe.**'), passo6.indexOf('**No projeto.**'));
+  assert.ok(passo6.indexOf('**Repositório que já existe.**') > 0 && existente.length > 0, 'falta o caso do repositório que já existe, antes de "No projeto"');
+  assert.match(existente, /tools\/ah identidade versoes/);
+  assert.match(passo6, /`\.\.\/<pasta do projeto>-identidade`/);
+  assert.doesNotMatch(passo6, /<projeto>-identidade/, 'a pasta é <pasta do projeto>; <projeto> é o campo da configuração');
+  assert.match(passo6, /<dono>[^\n]*(login|organização)/);
+  assert.match(passo6, /PowerShell|trocar-a-identidade\.md/);
+  assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\)/);
+  assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\) e faça na `dev` o commit que ele indica/);
+  assert.match(passo6, /[Oo] nome e a descrição do projeto em `identidade\.config\.json`/);
+  assert.match(passo(secao, 7), /^\n7\. \*\*Conferir\.\*\*[^]*tools\/ah doctor/);
+  assert.match(passo(secao, 8), /^\n8\. \*\*Quando algo falha\.\*\*/);
 });
 
 test('o passo 4 usa uma opção que o init tem', () => {
@@ -115,7 +145,8 @@ test('nenhum caminho pessoal no README nem na skill', () => {
 
 test('a skill preparar-projeto aponta para a seção do README e não repete os passos', () => {
   const skill = ler('nucleo/extensoes/metodo/skills/preparar-projeto/SKILL.md');
-  assert.match(skill, /^---\nname: preparar-projeto\ndescription: [^\n]*prepare meu projeto[^\n]*\n---\n/);
+  assert.match(skill, /^---\nname: preparar-projeto\ndescription: [^\n]*prepare meu projeto[^\n]*identidade visual[^\n]*\n---\n/);
+  assert.ok(skill.includes('Identidade visual: criar ou referenciar (projeto com interface)'), 'o corpo aponta para o passo da identidade no README');
   assert.ok(skill.includes(TITULO));
   assert.doesNotMatch(skill, /metodo instalar/);
   assert.doesNotMatch(skill, /provisório/i);
