@@ -96,3 +96,51 @@ test('a regra mora no núcleo: a extensão registros usa comAcesso em vez de rep
   assert.match(fonte, /import \{[^}]*\bcomAcesso\b[^}]*\} from '\.\.\/\.\.\/lib\/reserva\.mjs'/);
   assert.doesNotMatch(fonte, /'OWNER'|'COLLABORATOR'/);
 });
+
+// gh antigo: nenhum comentário traz o campo authorAssociation. Os marcadores continuam sem valer (a regra estrita),
+// mas o aviso é um só, sobre o gh, com o que fazer; e o doctor confere o gh.
+const AVISO_DO_GH = /^Aviso: o gh desta máquina não informa o authorAssociation dos comentários dos tickets, e por isso ignorei os marcadores do harness neles \(só vale o de quem tem acesso ao repositório\)\.\nFaça: atualize o gh \(gh --version; versão com authorAssociation em gh issue view --json comments\)\n$/;
+const ITEM_DO_GH = 'gh traz o authorAssociation nos comentários';
+const linhaDoItem = saida => saida.split('\n').find(l => l.includes(ITEM_DO_GH));
+
+test('lerTicket: sem authorAssociation em nenhum comentário, um aviso só, sobre o gh, e nenhum marcador vale', t => {
+  const p = projeto(t);
+  const corpo = n => forjado('frente', { id: `cd-${n}`, nome: `frente${n}`, estado: 'ativa', login: 'carla-dias' });
+  p.ghSemear(1, { comments: [{ author: 'carla-dias', associacao: null, body: corpo(1) }, { author: 'carla-dias', associacao: null, body: corpo(2) }] });
+  p.ghSemear(2, { comments: [{ author: 'carla-dias', associacao: null, body: corpo(3) }] });
+  const avisos = [];
+  const o = { cwd: p.raiz, env: p.env, avisar: s => avisos.push(s) };
+  for (const n of [1, 2, 1]) assert.deepEqual(lerTicket(n, o).ticket.marcadores, [], `#${n}`);
+  assert.equal(avisos.length, 1, avisos.join(''));
+  assert.match(avisos[0], AVISO_DO_GH);
+});
+
+test('open com um gh sem authorAssociation: o aviso do gh sai uma vez, sem um aviso por comentário', t => {
+  const p = projeto(t);
+  p.ghSemear(1, { comments: [{ author: 'carla-dias', body: 'Pode começar pelo carrinho.' }, { author: 'mallory', body: forjado('frente', { id: 'ml-1', nome: 'falsa', estado: 'ativa' }) }] });
+  const r = p.ah(['open', 'carrinho', '--tickets', '1'], { env: { GH_FALSO_SEM_ASSOCIACAO: '1' } });
+  assert.equal(r.erro.split('não informa o authorAssociation').length, 2, r.erro);
+  assert.match(r.erro, /Faça: atualize o gh \(gh --version; versão com authorAssociation em gh issue view --json comments\)\n/);
+  assert.doesNotMatch(r.erro, /ignorei o marcador do harness que @/);
+});
+
+test('doctor: confere se o gh traz o authorAssociation nos comentários (gh issue view --json comments)', t => {
+  const p = projeto(t);
+  // Sem ticket com comentário: nada a conferir.
+  assert.match(linhaDoItem(p.ah(['doctor']).saida), /^ok\s+gh traz o authorAssociation nos comentários \(sem ticket com comentário; não conferido\)$/);
+  p.ghSemear(3, { comments: [] });
+  p.ghSemear(5, { comments: [{ author: 'carla-dias', body: 'Pode começar.' }] });
+  fs.writeFileSync(p.env.GH_FALSO_LOG, '');
+  assert.match(linhaDoItem(p.ah(['doctor']).saida), /^ok\s+gh traz o authorAssociation nos comentários$/);
+  const chamadas = fs.readFileSync(p.env.GH_FALSO_LOG, 'utf8').trim().split('\n').map(l => JSON.parse(l).argv);
+  assert.ok(chamadas.some(a => a.join(' ') === 'issue view 5 --json comments'), JSON.stringify(chamadas));
+  // gh antigo: aviso com o que fazer; o código de saída não muda por isso.
+  const antigo = p.ah(['doctor'], { env: { GH_FALSO_SEM_ASSOCIACAO: '1' } });
+  assert.equal(linhaDoItem(antigo.saida), 'aviso   gh traz o authorAssociation nos comentários: o gh não informa o authorAssociation dos comentários (gh issue view --json comments), e o harness ignora todos os marcadores dos tickets; atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)');
+  // Sem gh (ou sem login), o item não aparece: o "gh presente e autenticado" já avisa.
+  assert.equal(linhaDoItem(p.ah(['doctor'], { env: { GH_FALSO_FORA: '1' } }).saida), undefined);
+  // O gh que não lista os tickets: aviso, sem derrubar o doctor.
+  const fora = path.join(p.raiz, '..', 'respostas.json');
+  fs.writeFileSync(fora, JSON.stringify([{ prefixo: ['issue', 'list'], codigo: 1, erro: 'HTTP 502\n' }]));
+  assert.match(linhaDoItem(p.ah(['doctor'], { env: { GH_FALSO_RESPOSTAS: fora } }).saida), /^aviso\s+gh traz o authorAssociation nos comentários: não consegui ler os tickets para conferir \(HTTP 502\); confira o login do gh e o acesso ao repositório$/);
+});

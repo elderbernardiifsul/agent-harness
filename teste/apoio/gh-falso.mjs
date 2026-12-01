@@ -98,10 +98,10 @@ function noFormatoDoGh(n, tk, campos) {
     labels: tk.labels.map(l => ({ name: l })),
     // url com issuecomment-<n>: n cresce no repositório inteiro (os semeados sem número ficam antes, pela posição).
     // authorAssociation: a do comentário semeado (`associacao`), OWNER por padrão; `associacao: null` tira o campo
-    // (como um gh antigo).
+    // desse comentário, e GH_FALSO_SEM_ASSOCIACAO=1 o tira de todos (como um gh antigo).
     comments: tk.comments.map((c, i) => ({
       author: { login: c.author },
-      ...(c.associacao === null ? {} : { authorAssociation: c.associacao ?? 'OWNER' }),
+      ...(c.associacao === null || process.env.GH_FALSO_SEM_ASSOCIACAO === '1' ? {} : { authorAssociation: c.associacao ?? 'OWNER' }),
       body: c.body,
       url: `https://github.com/exemplo/loja/issues/${n}#issuecomment-${c.numero ?? i + 1}`,
     })),

@@ -61,6 +61,12 @@ const numeroDoComentario = url => {
 export const COM_ACESSO = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 export const comAcesso = comentario => COM_ACESSO.has(comentario?.authorAssociation);
 
+// gh antigo: nenhum comentário traz o campo `authorAssociation` (lista vazia não diz nada). Os marcadores continuam
+// sem valer, mas o motivo é o gh, e não quem comentou: um aviso só, com o que fazer. O doctor usa o mesmo texto.
+export const ghSemAssociacao = comentarios => Array.isArray(comentarios) && comentarios.length > 0
+  && !comentarios.some(c => c !== null && typeof c === 'object' && Object.hasOwn(c, 'authorAssociation'));
+export const FACA_GH_SEM_ASSOCIACAO = 'atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)';
+
 // Os marcadores que valem nos comentários de um ticket, com o autor e a ordem do servidor.
 // Marcador de quem não tem acesso ao repositório (comAcesso) não vale (P7): um terceiro num repositório público
 // forjaria um marcador bem formado com o próprio login e reservaria o ticket ou tomaria a frente passada. Cada
@@ -99,6 +105,14 @@ function avisarDoIgnorado(numero, c, associacao, avisar) {
   avisar(`Aviso: ignorei o marcador do harness que @${c?.author?.login ?? '(sem autor)'} comentou em #${numero} (${qual}): só vale o de quem tem acesso ao repositório (OWNER, MEMBER ou COLLABORATOR).\n`);
 }
 
+// Um aviso por processo: o gh é o mesmo para todos os tickets.
+let ghSemAssociacaoAvisado = false;
+function avisarDoGhSemAssociacao(avisar) {
+  if (typeof avisar !== 'function' || ghSemAssociacaoAvisado) return;
+  ghSemAssociacaoAvisado = true;
+  avisar(`Aviso: o gh desta máquina não informa o authorAssociation dos comentários dos tickets, e por isso ignorei os marcadores do harness neles (só vale o de quem tem acesso ao repositório).\nFaça: ${FACA_GH_SEM_ASSOCIACAO}\n`);
+}
+
 // Uma chamada: `comments` do gh issue view traz todos os comentários (o gh pagina sozinho) com o `url`.
 // Marcador de terceiro (autor diferente do `login` que o marcador declara) não vale: nem reserva nem libera.
 // Marcador sem `login` só vale se for o `ah:frente` antigo (fatia 1); `fechamento` e os demais sem login, não.
@@ -114,7 +128,9 @@ export function lerTicket(numero, o = {}) {
   } catch {
     return { ok: false, motivo: 'resposta do gh ilegível' };
   }
-  const marcadores = marcadoresDosComentarios(j.comments, (c, associacao) => avisarDoIgnorado(numero, c, associacao, o.avisar));
+  const semAssociacao = ghSemAssociacao(j.comments);
+  if (semAssociacao) avisarDoGhSemAssociacao(o.avisar);
+  const marcadores = marcadoresDosComentarios(j.comments, semAssociacao ? undefined : (c, associacao) => avisarDoIgnorado(numero, c, associacao, o.avisar));
   return {
     ok: true,
     ticket: {

@@ -20,6 +20,7 @@ import { ADAPTADORES, O_QUE_SE_PERDE, agenteEmUso } from '../adaptadores/registr
 import { dirDaFila, retratoDaFila } from '../lib/fila.mjs';
 import { arquivosDaCopia, citar, diferenca, eClone, lerManifesto, listaDoManifesto, versaoDoClone } from '../lib/copia.mjs';
 import { itensDoDoctor } from '../lib/extensoes.mjs';
+import { FACA_GH_SEM_ASSOCIACAO, ghSemAssociacao } from '../lib/reserva.mjs';
 
 export const descricao = 'confere se o projeto está bem preparado';
 export const uso = 'ah doctor [--json]';
@@ -307,6 +308,28 @@ export const VERIFICACOES = [
   verificacao('gh presente e autenticado', (amb, ctx) => (ghPronto(amb, ctx)
     ? ok('gh presente e autenticado')
     : aviso('gh presente e autenticado', 'sem o gh não há comentário em ticket nem proteção de ramo; instale o gh e rode gh auth login'))),
+
+  // Os marcadores dos tickets só valem de quem tem acesso ao repositório, pelo authorAssociation de cada comentário.
+  // Um gh antigo não traz o campo, e o harness ignora todos os marcadores. Confere no primeiro ticket com comentário,
+  // pela mesma chamada que o lerTicket faz.
+  verificacao('gh traz o authorAssociation nos comentários', (amb, ctx) => {
+    const nome = 'gh traz o authorAssociation nos comentários';
+    if (!amb.config || !ghPronto(amb, ctx)) return null;
+    const o = { cwd: amb.raiz, env: amb.env };
+    const semLer = r => aviso(nome, `não consegui ler os tickets para conferir (${(`${r.erro}\n${r.saida}`.trim().split('\n')[0] || `código ${r.codigo}`).slice(0, 200)}); confira o login do gh e o acesso ao repositório`);
+    const json = r => { try { return JSON.parse(r.saida); } catch { return null; } };
+    const lista = gh(['issue', 'list', '--state', 'all', '--limit', '20', '--json', 'number,comments'], o);
+    const tickets = lista.codigo === 0 ? json(lista) : null;
+    if (!Array.isArray(tickets)) return semLer(lista);
+    const numero = tickets.find(t => Array.isArray(t?.comments) && t.comments.length && Number.isInteger(t.number))?.number;
+    if (numero === undefined) return ok(`${nome} (sem ticket com comentário; não conferido)`);
+    const vista = gh(['issue', 'view', String(numero), '--json', 'comments'], o);
+    const comentarios = vista.codigo === 0 ? json(vista)?.comments : null;
+    if (!Array.isArray(comentarios)) return semLer(vista);
+    return ghSemAssociacao(comentarios)
+      ? aviso(nome, `o gh não informa o authorAssociation dos comentários (gh issue view --json comments), e o harness ignora todos os marcadores dos tickets; ${FACA_GH_SEM_ASSOCIACAO}`)
+      : ok(nome);
+  }),
 
   verificacao('Ramo base e ramos protegidos', amb => {
     const nome = 'Ramo base e ramos protegidos';
