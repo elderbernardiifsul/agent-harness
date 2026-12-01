@@ -5,8 +5,9 @@
 // sai de um hash da data local (no fuso da configuração) com o nome do momento: muda de um dia para o outro e é a
 // mesma o dia inteiro, o que deixa o teste determinístico.
 //
-// Nunca atrapalha: as reações só escrevem pelo `ctx.escrever` e rodam depois que o núcleo terminou; recusa, erro
-// e saída `--json` são do núcleo e não passam por aqui. `AH_BAIA=0` no ambiente cala a Baia sem mexer na
+// Nunca atrapalha: as reações só escrevem pelo `ctx.escrever`; recusa, erro e saída `--json` são do núcleo e não
+// passam por aqui. No open e no handoff, a fala sai depois da mensagem do núcleo. No close, a reação `depoisDeFechar`
+// roda dentro da trava das frentes (outras extensões dependem disso), e a fala sai logo antes da mensagem final. `AH_BAIA=0` no ambiente cala a Baia sem mexer na
 // configuração.
 import fs from 'node:fs';
 import path from 'node:path';

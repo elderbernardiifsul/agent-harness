@@ -1621,8 +1621,8 @@ Extensão sem comando, que acompanha o harness e só fala com `"baia": true` em 
 | Momento | Onde aparece |
 |---|---|
 | frente aberta, nova ou retomada (frases diferentes para cada caso) | na saída do `ah open`, depois de `Trabalhe em:` |
-| frente fechada | na saída do `ah close`; não no `close` que só desfaz uma abertura parada |
-| frente passada | na saída do `ah handoff` |
+| frente fechada | na saída do `ah close`, logo antes de `Frente … fechada.` (a reação roda dentro da trava das frentes, antes da mensagem final); não no `close` que só desfaz uma abertura parada |
+| frente passada | na saída do `ah handoff`, depois de `Para retomar:` |
 | começo de sessão | uma linha no resumo que o gancho entrega ao agente |
 
 As frases ficam em `.harness/nucleo/extensoes/baia/falas.json`, de três a cinco por momento, cada uma com até 80 caracteres com o prefixo. A escolha depende da data local (no `fuso` da configuração) e do momento: a mesma o dia inteiro, outra no dia seguinte. A Baia nunca fala numa recusa, numa mensagem de erro nem numa saída `--json`. Para calá-la, `"baia": false` (ou tirar a chave) em `extensoes`, ou `AH_BAIA=0` no ambiente do terminal ou do agente.

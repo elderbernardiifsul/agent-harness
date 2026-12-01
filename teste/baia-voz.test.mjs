@@ -60,6 +60,9 @@ test('falas.json: de 3 a 5 frases por momento, uma linha, até 80 caracteres com
     }
   }
   assert.equal(new Set(todas).size, todas.length, 'frase repetida');
+  // A frase do começo de sessão não diz "uma frente por vez": o orquestrador abre várias.
+  assert.ok(FALAS.sessao.includes('Cada frente no seu worktree, e cada passo com evidência.'));
+  assert.ok(!todas.some(f => /uma frente por vez/i.test(f)));
   const doIfsul = todas.filter(f => f.includes('IFSul'));
   assert.ok(doIfsul.length >= 1 && doIfsul.length <= 2, `${doIfsul.length} frases com IFSul`);
 });
@@ -83,7 +86,9 @@ test('cada momento imprime uma linha da Baia: abrir, passar, retomar, fechar e o
   const p = projeto(t);
   const aberta = umaFala(p, ['open', 'carrinho'], 'abertura');
   assert.match(aberta.saida, /^Frente as-1 carrinho aberta\.$/m);
-  umaFala(p, ['handoff'], 'passagem');
+  // No handoff, a linha do núcleo vem antes da Baia, como no open.
+  const passou = umaFala(p, ['handoff'], 'passagem');
+  assert.match(passou.saida, /^Frente as-1 carrinho passada\.\nPara retomar: tools\/ah open carrinho\nBaia: /m);
   umaFala(p, ['open', 'carrinho'], 'retomada');
   umaFala(p, ['close'], 'fechamento');
   const r = ok(inicio(p));

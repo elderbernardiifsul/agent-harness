@@ -50,5 +50,5 @@ Uma linha no trecho do método no `AGENTS.md` (`nucleo/extensoes/metodo/modelos/
 ## 3. Pronto quando
 
 - A extensão `baia` com testes: cada momento imprime uma linha `Baia: …`; nada sai com `AH_BAIA=0` ou com a extensão desligada; nenhuma fala em recusa (teste com uma recusa do `open`) nem no `--json`; toda frase de `falas.json` tem até 80 caracteres e uma linha; a escolha é determinística para a mesma data.
-- README passo 5 com `"baia": true`; `comandos.md` com a extensão na tabela e uma seção curta; o trecho do método com a linha da seção 2.2.
+- README passo 5 com `"baia": true`; `comandos.md` com a extensão na tabela e uma seção curta; o trecho do método com a linha da seção 2.3.
 - A marca trocada nos dois repositórios e a mascote no repositório de identidade (`v0.3.0`).
