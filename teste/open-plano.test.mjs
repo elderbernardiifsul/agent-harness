@@ -72,3 +72,47 @@ test('frente nova: o plano precisa estar no checkout principal', t => {
   assert.match(r.erro, /^Recusado: O plano não existe no checkout principal: docs\/planos\/carrinho\.md/m);
   assert.match(r.erro, /Faça: .*retomada/);
 });
+
+// O caminho do plano vai ao git ls-tree e fica gravado na frente: só um arquivo comum, pelo nome exato, e o caminho
+// gravado é o normalizado.
+const FORA = /O plano precisa ser um arquivo dentro do repositório/;
+
+test('retomada: pasta, pathspec mágico e quebra de linha não valem como plano; x/../ grava o caminho normalizado', t => {
+  const { p } = frenteComPlanoPassada(t);
+  for (const plano of ['docs/planos', ':(top)docs/planos/carrinho.md', '*/planos/carrinho.md']) {
+    const r = p.ah(['open', 'carrinho', '--plano', plano], B);
+    assert.equal(r.codigo, 1, plano);
+    assert.match(r.erro, /^Recusado: O plano não existe: /m, plano);
+    assert.equal(frenteDoTeste(p, 'carrinho').estado, 'passada', plano);
+  }
+  for (const plano of ['docs/planos/', `${PLANO}\nx`, `${PLANO}\r`]) {
+    const r = p.ah(['open', 'carrinho', '--plano', plano], B);
+    assert.equal(r.codigo, 1, JSON.stringify(plano));
+    assert.match(r.erro, FORA, JSON.stringify(plano));
+  }
+  ok(p.ah(['open', 'carrinho', '--plano', `x/../${PLANO}`], B));
+  assert.equal(frenteDoTeste(p, 'carrinho').plano, PLANO);
+});
+
+test('frente nova: barra no fim e quebra de linha recusam como caminho fora, também no checkout principal', t => {
+  const p = criarProjeto();
+  t.after(() => p.limpar());
+  for (const plano of ['docs/agents/sessoes-paralelas.md/', 'docs/agents/sessoes-paralelas.md\n']) {
+    const r = p.ah(['open', 'cupom', '--plano', plano]);
+    assert.equal(r.codigo, 1, JSON.stringify(plano));
+    assert.match(r.erro, FORA, JSON.stringify(plano));
+  }
+  ok(p.ah(['open', 'cupom', '--plano', './docs/agents/../agents/sessoes-paralelas.md']));
+  assert.equal(frenteDoTeste(p, 'cupom').plano, 'docs/agents/sessoes-paralelas.md');
+});
+
+test('frente nova com o plano ausente recusa antes de qualquer rede', t => {
+  const p = criarProjeto();
+  t.after(() => p.limpar());
+  fs.writeFileSync(p.env.GH_FALSO_LOG, '');
+  const r = p.ah(['open', 'cupom', '--tickets', '1', '--plano', 'docs/planos/nao-existe.md']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /^Recusado: O plano não existe no checkout principal: docs\/planos\/nao-existe\.md/m);
+  assert.equal(fs.readFileSync(p.env.GH_FALSO_LOG, 'utf8'), '', 'nenhuma chamada ao gh');
+  assert.doesNotMatch(r.erro, /não consegui atualizar/, 'nem o fetch da base');
+});

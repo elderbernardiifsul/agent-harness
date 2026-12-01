@@ -53,26 +53,29 @@ function lerTickets(texto) {
   return partes.map(Number);
 }
 
-// O plano é um arquivo do repositório: caminho relativo, que não sai da raiz. Devolve {caminho, noPrincipal}: se ele
-// não está no checkout principal, a decisão fica para depois (planoDaRetomada, planoDaFrenteNova), porque na
-// retomada ele pode estar só no ramo da frente.
+// O plano é um arquivo do repositório: caminho relativo, que não sai da raiz, sem barra no fim nem quebra de linha.
+// Devolve {caminho, noPrincipal}, com o caminho normalizado (`x/../docs/plano.md` vira `docs/plano.md`, com `/`), que é
+// o que a frente grava: se ele não está no checkout principal, a decisão fica para depois (planoDaRetomada,
+// planoDaFrenteNova), porque na retomada ele pode estar só no ramo da frente.
 function conferirPlano(plano, raiz) {
   if (plano === undefined) return null;
-  const fora = `O plano precisa ser um arquivo dentro do repositório: ${plano.slice(0, 60)}\nPróximo passo: passe o caminho relativo à raiz do projeto, como --plano docs/plano.md`;
-  if (plano === '' || path.isAbsolute(plano) || path.win32.isAbsolute(plano) || path.posix.isAbsolute(plano)) throw new ErroDeUso(fora);
+  const fora = `O plano precisa ser um arquivo dentro do repositório: ${JSON.stringify(plano.slice(0, 60)).slice(1, -1)}\nPróximo passo: passe o caminho relativo à raiz do projeto, como --plano docs/plano.md`;
+  if (plano === '' || /[\r\n]/.test(plano) || /[/\\]$/.test(plano)) throw new ErroDeUso(fora);
+  if (path.isAbsolute(plano) || path.win32.isAbsolute(plano) || path.posix.isAbsolute(plano)) throw new ErroDeUso(fora);
   const alvo = path.resolve(raiz, plano);
   const rel = path.relative(raiz, alvo);
   if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) throw new ErroDeUso(fora);
+  const caminho = rel.split(path.sep).join('/');
   let real;
   try {
     real = fs.realpathSync(alvo);
   } catch {
-    return { caminho: plano, noPrincipal: false };
+    return { caminho, noPrincipal: false };
   }
   const relReal = path.relative(fs.realpathSync(raiz), real);
   if (relReal.startsWith('..') || path.isAbsolute(relReal)) throw new ErroDeUso(fora);
   if (!fs.statSync(real).isFile()) throw new ErroDeUso(fora);
-  return { caminho: plano, noPrincipal: true };
+  return { caminho, noPrincipal: true };
 }
 
 // Frente nova: o plano tem de estar no checkout principal (ela ainda não tem ramo).
@@ -80,18 +83,24 @@ function planoDaFrenteNova(pedido) {
   if (!pedido) return null;
   if (pedido.noPrincipal) return pedido.caminho;
   throw recusa(`O plano não existe no checkout principal: ${pedido.caminho.slice(0, 60)}`,
-    'confira o caminho ou crie o arquivo antes de abrir a frente; só na retomada de uma frente passada o plano pode estar apenas no ramo dela');
+    'confira o caminho ou crie o arquivo antes de abrir a frente; só na retomada de uma frente passada o plano pode estar apenas no ramo dela (para retomar uma frente de outra máquina, rode git fetch antes)');
 }
 
 // Retomada (P6): o plano escrito dentro da frente só existe no ramo dela. Vale se estiver commitado nesse ramo, local
-// ou remoto (a retomada em outra máquina parte do remoto), como arquivo comum (não link simbólico).
+// ou remoto (a retomada em outra máquina parte do remoto), como arquivo comum (não link simbólico nem pasta). O
+// caminho vai ao git como texto literal (GIT_LITERAL_PATHSPECS: `:(top)` e `*` não são mágicos), e vale só a entrada
+// com esse nome exato. Os ramos vão com o nome completo, para não se confundirem com outra referência.
 function planoDaRetomada(pedido, frente, { amb, remoto }) {
   if (!pedido) return null;
   if (pedido.noPrincipal) return pedido.caminho;
-  const caminho = path.posix.normalize(pedido.caminho.replace(/\\/g, '/'));
-  for (const ref of [frente.ramo, `${remoto}/${frente.ramo}`]) {
-    const r = git(['ls-tree', ref, '--', caminho], { cwd: amb.raiz, env: amb.env });
-    if (r.codigo === 0 && /^100(644|755) blob /.test(r.saida)) return pedido.caminho;
+  const { caminho } = pedido;
+  const env = { ...amb.env, GIT_LITERAL_PATHSPECS: '1' };
+  for (const ref of [`refs/heads/${frente.ramo}`, `refs/remotes/${remoto}/${frente.ramo}`]) {
+    const r = git(['ls-tree', '-z', ref, '--', caminho], { cwd: amb.raiz, env });
+    if (r.codigo !== 0) continue;
+    const entradas = r.saida.split('\0').filter(Boolean);
+    const m = entradas.length === 1 ? /^(100644|100755) blob [0-9a-f]+\t([\s\S]*)$/.exec(entradas[0]) : null;
+    if (m && m[2] === caminho) return caminho;
   }
   throw recusa(`O plano não existe: ${pedido.caminho.slice(0, 60)} (procurei no checkout principal e no ramo ${frente.ramo} da frente retomada)`,
     'commite o plano no ramo da frente antes do handoff (git add e git commit no worktree dela) ou confira o caminho, relativo à raiz do projeto');
@@ -164,6 +173,13 @@ export async function executar(args, amb) {
   const caminhos = lerCaminhos(o.caminhos);
   const cfg = amb.config;
   const dirEstado = amb.dirEstado;
+  // Plano fora do checkout principal só vale na retomada. Sem frente desta máquina com o nome e sem o ramo dela (local
+  // ou já trazido do remoto), não é retomada: recusa antes de qualquer rede.
+  if (planoPedido && !planoPedido.noPrincipal && !lerFrente(dirEstado, o.nome)) {
+    const ramoDaFrente = cfg.git.prefixo + o.nome;
+    const conhecido = existeRamo(amb.raiz, ramoDaFrente, { env: amb.env }) || existeRamo(amb.raiz, ramoDaFrente, { remoto: cfg.git.remoto, env: amb.env });
+    if (!conhecido) planoDaFrenteNova(planoPedido);
+  }
   // --para: o orquestrador abre (ou retoma) a frente em nome de outra sessão, que fica a dona. Apontando para a
   // própria sessão, é o open comum. Conferido aqui (antes da rede) e de novo sob a trava.
   let destino = null;
