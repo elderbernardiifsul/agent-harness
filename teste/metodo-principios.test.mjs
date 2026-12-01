@@ -19,21 +19,20 @@ const TRECHO = 'nucleo/extensoes/metodo/modelos/agents-metodo.md';
 
 const TITULOS = [
   '# Método de trabalho',
+  '## Antes da trilha: triar',
   '## Escolha a trilha',
-  '### Antes da trilha: triar',
   '## As trilhas',
   '### Um commit',
   '### Plano de partida',
   '### Spec e plano',
   '### Investigação longa',
-  '## Um dono por etapa',
-  '## Atritos resolvidos',
+  '## Etapas, donos e motivos',
+  '## Ajustes do harness às skills',
   '## Paralelismo em dois níveis',
   '## Nível de modelo',
   '## Registros da execução por subagentes',
   '## Extensões opcionais',
   '## Segredos',
-  '## Por que cada etapa existe',
 ];
 
 const titulosDe = texto => texto.split('\n').filter(l => l.startsWith('#'));
@@ -81,14 +80,14 @@ test('o metodo.md tem as seções na ordem', () => {
 test('cada trilha diz as skills que entram nela', () => {
   const texto = ler(METODO);
   const esperadas = {
-    '### Antes da trilha: triar': ['to-tickets', 'triage'],
+    '## Antes da trilha: triar': ['to-tickets', 'triage'],
     '### Um commit': ['systematic-debugging', 'test-driven-development', 'verification-before-completion'],
     '### Plano de partida': ['executing-plans', 'requesting-code-review', 'subagent-driven-development', 'systematic-debugging', 'test-driven-development', 'verification-before-completion', 'writing-plans'],
     '### Spec e plano': ['brainstorming', 'domain-modeling', 'grilling', 'writing-plans'],
     '### Investigação longa': ['grilling', 'prototype', 'research', 'wayfinder'],
   };
   for (const [titulo, skills] of Object.entries(esperadas)) {
-    const linha = secao(texto, titulo).split('\n').find(l => /^(- )?\*\*Skills( \(o humano chama\))?:\*\*/.test(l.trim()));
+    const linha = secao(texto, titulo).split('\n').find(l => /^(- )?\*\*Skills( \(o dev chama\))?:\*\*/.test(l.trim()));
     assert.ok(linha, `${titulo} sem a linha **Skills:**`);
     assert.deepEqual(skillsCitadas(linha), skills, titulo);
   }
@@ -123,7 +122,7 @@ test('o metodo.md usa GLOSSARY.md, aponta em vez de repetir e é curto', () => {
   assert.ok(texto.includes('docs/agents/sessoes-paralelas.md'));
   assert.ok(texto.includes('`tools/ah modelo <nível>`'));
   assert.match(texto, /Antes do primeiro arquivo do projeto .* abra a frente/);
-  assert.match(texto, /só o humano chama/);
+  assert.match(texto, /só o dev chama/);
   assert.ok(texto.split('\n').length <= 160, `metodo.md com ${texto.split('\n').length} linhas`);
 });
 
@@ -274,14 +273,54 @@ test('integrar e fechar aponta para a sessoes-paralelas em vez de repetir', () =
   for (const arquivo of [METODO, GUIA]) assert.ok(ler(arquivo).includes('docs/agents/sessoes-paralelas.md`, passos 4 e 5'), arquivo);
 });
 
-test('o metodo.md diz como o Codex chama as skills que só o humano chama', () => {
-  assert.ok(secao(ler(METODO), '### Antes da trilha: triar').includes('`$triage`'));
+test('o metodo.md diz como o Codex chama as skills que só o dev chama', () => {
+  assert.ok(secao(ler(METODO), '## Antes da trilha: triar').includes('`$triage`'));
 });
 
 test('o protótipo vai numa frente própria que nunca entra na base', () => {
-  assert.match(secao(ler(METODO), '## Atritos resolvidos'), /protótipo.*frente própria.*nunca entra na base/s);
+  assert.match(secao(ler(METODO), '## Ajustes do harness às skills'), /protótipo.*frente própria.*nunca entra na base/s);
 });
 
 test('o trecho do AGENTS.md manda rodar o doctor no começo da sessão', () => {
   assert.match(ler(TRECHO), /começo da sessão.*`tools\/ah doctor`|`tools\/ah doctor`.*começo da sessão/);
+});
+
+// ---------------------------------------------------------------- revisão do texto pelo autor (01/12)
+test('o metodo.md chama a pessoa de dev, sem humano nem aluno', () => {
+  assert.doesNotMatch(ler(METODO), /\bhumano|\baluno/i);
+});
+
+test('o metodo.md diz como o OpenCode chama as skills que só o dev chama', () => {
+  assert.match(secao(ler(METODO), '## Antes da trilha: triar'), /OpenCode/);
+});
+
+test('complexidade detectada: o agente pede o wayfinder, que o grilling não chama', () => {
+  const s = secao(ler(METODO), '## Antes da trilha: triar');
+  assert.match(s, /\*\*Complexidade detectada/);
+  assert.match(s, /`grilling` não chama o `wayfinder`/);
+});
+
+test('na Spec e plano, o grilling vem antes, e o brainstorming parte das decisões registradas', () => {
+  const s = secao(ler(METODO), '### Spec e plano');
+  assert.ok(s.indexOf('`grilling`') < s.indexOf('`brainstorming`'), 'grilling antes de brainstorming');
+  assert.match(s, /`brainstorming`[^\n]*decisões/);
+  assert.match(s, /frente já está aberta/);
+});
+
+test('as etapas trazem o motivo e não prometem uma skill por etapa', () => {
+  const texto = ler(METODO);
+  assert.doesNotMatch(texto, /Uma etapa, uma skill/);
+  assert.ok(secao(texto, '## Etapas, donos e motivos').includes('| Por que existe |'));
+});
+
+test('o guia citado pelo metodo.md é a cópia instalada no projeto', () => {
+  const texto = ler(METODO);
+  assert.ok(texto.includes('`.harness/nucleo/docs/guia/comecar.md`'));
+  assert.doesNotMatch(texto, /github\.com/);
+});
+
+test('a identidade é exceção declarada à frente e fica desligada até o dev aceitar', () => {
+  const texto = ler(METODO);
+  assert.match(secao(texto, '## Antes da trilha: triar'), /desligada até o dev aceitar/);
+  assert.match(secao(texto, '## Escolha a trilha'), /exceção/);
 });

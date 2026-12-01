@@ -1,0 +1,42 @@
+# Revisão do texto do método (01/12/2026)
+
+Revisão de `nucleo/extensoes/metodo/modelos/metodo.md` (no projeto, `docs/agents/metodo.md`), pedida pelo autor. Ramo `revisao-metodo`, a partir da `dev` em `4644804`.
+
+## Problemas levantados
+
+Contradições: "uma etapa, uma skill" contra a tabela (1); escopo "dentro de uma frente" contra a triagem e o mapa, que dispensam frente (2); identidade no checkout principal contra "frente antes do primeiro arquivo", sem dizer que é exceção (3); "desligadas até o aluno pedir" contra a sugestão do agente (4); "carregue só as skills da trilha" contra Spec e plano, que segue o Plano de partida (5); Spec e plano repetindo o `tools/ah open` e sem dizer onde fica a spec (6); `tools/ah board` usado para decidir antes de abrir as frentes (7); guia no GitHub (`main`) ou num `<cache>` indefinido (8); OpenCode sem a forma de chamar as skills do dev (9); `wayfinder` sem a marca de "só o dev chama" (10).
+
+Estrutura: triagem depois da escolha da trilha (11); fronteira vaga entre triagem e investigação (12); "Atritos resolvidos" repetindo o `AGENTS.md` e misturando regras (13); tabela misturando trilha e etapa, coluna Harness quase vazia (14); "Por que" longe das etapas e sem o motivo das duas sessões (15).
+
+Redação: público duplo e "humano"/"aluno" (16); parágrafos sobrecarregados (17); termos sem definição (18); estilo telegráfico e frase de efeito (19); detalhes menores (20).
+
+## Decisões do autor
+
+- 1: permitir várias skills por etapa; o `brainstorming` vem depois do `grilling` e parte das decisões.
+- 2: corrigir.
+- 4: o agente sugere; a extensão fica desligada até o dev aceitar.
+- 10: o `wayfinder` deve ser acionado quando houver complexidade detectada; conferir se o `grilling` o chama. Conferido na 1.3.2 (`d1478fc`): o `grilling` não chama o `wayfinder`, e o `wayfinder` tem `disable-model-invocation: true` (só o dev chama). O `metodo.md` manda o agente parar e pedir a chamada.
+- 16: todos viram dev.
+- Os demais: corrigir.
+
+## Escolhas desta sessão (o autor pode corrigir)
+
+- **Um documento só**, escrito para o agente; o motivo de cada etapa fica na coluna "Por que existe", para o dev.
+- **"Silêncio = padrão" sai da etapa de decisões.** O `grilling` espera a resposta do dev a cada rodada; manter o padrão por silêncio contrariava a skill. A regra continua no ticket de decisões da skill `orquestrar`.
+- **Guia copiado para o núcleo** (`DOCS_COPIADOS` em `nucleo/lib/copia.mjs`), em vez de um link para o GitHub: o projeto lê o guia da versão instalada.
+- **Ramo base** no lugar do nome do ramo, para "dev" não ter dois sentidos no `metodo.md`.
+- **OpenCode:** a forma de chamar uma skill com `disable-model-invocation` não foi conferida; o texto diz isso e manda o dev pedir a skill pelo nome.
+
+## Feito
+
+- `metodo.md` reescrito (150 linhas): triagem antes da trilha, "Complexidade detectada", sequências numeradas, tabela "Etapas, donos e motivos", "Ajustes do harness às skills", regra do "pronto" num lugar só.
+- Testes: títulos e seções novos, "dev", OpenCode, `wayfinder`, ordem `grilling` → `brainstorming`, motivo na tabela, guia local, exceção da identidade (`teste/metodo-principios.test.mjs`, `teste/identidade-docs.test.mjs`); guia na cópia (`teste/copia.test.mjs`, `teste/apoio/repo.mjs`).
+- Guia (`docs/guia/comecar.md`): ordem `grilling` → `brainstorming` e o pedido do `wayfinder` no meio da trilha.
+- Referência (`docs/referencia/comandos.md`, `atualizar`): o conjunto copiado inclui `docs/guia/`.
+- Desenho (`docs/superpowers/specs/2026-11-26-metodo-design.md`, seção 7): "Revisão do texto pelo autor".
+
+## Pendências
+
+- **OpenCode e as skills do dev:** ensaiar como o dev chama `triage`, `to-tickets` e `wayfinder` no OpenCode e trocar a frase do `metodo.md` e do guia.
+- **"Aluno" e "humano" fora do `metodo.md`:** o guia, o README, as skills do harness (`preparar-projeto`, `orquestrar`, `identidade`, wiki) e o trecho do `AGENTS.md` ainda usam os dois termos. A decisão 16 foi aplicada ao `metodo.md`; estender aos outros textos é decisão do autor.
+- **O README (linha 72)** ainda diz que o texto espera a revisão do autor; sai quando o autor aprovar esta versão.

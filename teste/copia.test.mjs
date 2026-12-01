@@ -14,7 +14,7 @@ const sha = b => createHash('sha256').update(b).digest('hex');
 test('a lista da cópia tem o núcleo, os documentos e os modelos, sem testes', () => {
   const { arquivos } = arquivosDaCopia(RAIZ);
   const rels = arquivos.map(a => a.rel);
-  for (const r of ['bin/ah.mjs', 'versao.mjs', 'docs/agentes/README.md', 'modelos/agents-trecho.md', 'modelos/claude-code/ganchos.json']) assert.ok(rels.includes(r), r);
+  for (const r of ['bin/ah.mjs', 'versao.mjs', 'docs/agentes/README.md', 'docs/guia/comecar.md', 'modelos/agents-trecho.md', 'modelos/claude-code/ganchos.json']) assert.ok(rels.includes(r), r);
   assert.ok(!rels.some(r => /\.test\.mjs$/.test(r) || r.startsWith('teste/')));
   assert.ok(!rels.includes('MANIFEST.json'));
   assert.deepEqual(rels, [...rels].sort());

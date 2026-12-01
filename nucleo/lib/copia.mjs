@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 const DIRS_IGNORADOS = new Set(['node_modules', 'teste', 'test', '__tests__']);
 const ARQUIVO_DE_TESTE = /\.(test|spec)\.[cm]?js$/;
 // Documentos do clone copiados para .harness/nucleo/docs/: o roteiro de adaptação e a referência que ele cita.
-const DOCS_COPIADOS = ['agentes', 'referencia'];
+const DOCS_COPIADOS = ['agentes', 'guia', 'referencia'];
 // Modelos copiados para .harness/nucleo/modelos/: o trecho do AGENTS.md e o modelo dos ganchos (o doctor confere contra ele).
 const MODELOS_COPIADOS = ['agents-trecho.md', 'claude-code/ganchos.json'];
 export const MANIFESTO = 'MANIFEST.json';
