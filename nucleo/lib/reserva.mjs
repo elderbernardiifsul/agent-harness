@@ -54,12 +54,27 @@ const numeroDoComentario = url => {
   return m ? Number(m[1]) : null;
 };
 
+// A associação do autor ao repositório, que o GitHub dá em cada comentário (`authorAssociation`, enum
+// CommentAuthorAssociation da API). Só estas vêm de quem tem acesso ao repositório; um terceiro num repositório
+// público vem como NONE, CONTRIBUTOR, FIRST_TIME_CONTRIBUTOR ou FIRST_TIMER. Sem o campo (gh antigo), vale a regra
+// mais estrita: o comentário não tem acesso. A extensão registros usa a mesma regra para o diário.
+export const COM_ACESSO = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+export const comAcesso = comentario => COM_ACESSO.has(comentario?.authorAssociation);
+
 // Os marcadores que valem nos comentários de um ticket, com o autor e a ordem do servidor.
-function marcadoresDosComentarios(comentarios) {
+// Marcador de quem não tem acesso ao repositório (comAcesso) não vale (P7): um terceiro num repositório público
+// forjaria um marcador bem formado com o próprio login e reservaria o ticket ou tomaria a frente passada. Cada
+// comentário ignorado chama `aoIgnorar(comentário, associação)`.
+function marcadoresDosComentarios(comentarios, aoIgnorar = () => {}) {
   const marcadores = [];
   (Array.isArray(comentarios) ? comentarios : []).forEach((c, i) => {
     const autor = c?.author?.login ?? null;
-    for (const m of lerMarcadores(c?.body)) {
+    const lidos = lerMarcadores(c?.body);
+    if (lidos.length && !comAcesso(c)) {
+      aoIgnorar(c, typeof c?.authorAssociation === 'string' ? c.authorAssociation : null);
+      return;
+    }
+    for (const m of lidos) {
       // Sem `login` só vale o `ah:frente` no formato da fatia 1 (sem `v`), com o login do autor.
       const antigo = m.campos.login === undefined && m.tipo === 'frente' && m.campos.v === undefined;
       if (!autor || (m.campos.login === undefined ? !antigo : m.campos.login !== autor)) continue;
@@ -71,6 +86,17 @@ function marcadoresDosComentarios(comentarios) {
     }
   });
   return marcadores;
+}
+
+// Um aviso por comentário ignorado no processo: o mesmo comando relê o ticket (reserva, releitura da corrida).
+const ignoradosAvisados = new Set();
+function avisarDoIgnorado(numero, c, associacao, avisar) {
+  if (typeof avisar !== 'function') return;
+  const chave = `${numero} ${c?.url ?? ''} ${c?.author?.login ?? ''} ${c?.body ?? ''}`;
+  if (ignoradosAvisados.has(chave)) return;
+  ignoradosAvisados.add(chave);
+  const qual = associacao ? `associação ${associacao}` : 'associação desconhecida: o gh não informou';
+  avisar(`Aviso: ignorei o marcador do harness que @${c?.author?.login ?? '(sem autor)'} comentou em #${numero} (${qual}): só vale o de quem tem acesso ao repositório (OWNER, MEMBER ou COLLABORATOR).\n`);
 }
 
 // Uma chamada: `comments` do gh issue view traz todos os comentários (o gh pagina sozinho) com o `url`.
@@ -88,7 +114,7 @@ export function lerTicket(numero, o = {}) {
   } catch {
     return { ok: false, motivo: 'resposta do gh ilegível' };
   }
-  const marcadores = marcadoresDosComentarios(j.comments);
+  const marcadores = marcadoresDosComentarios(j.comments, (c, associacao) => avisarDoIgnorado(numero, c, associacao, o.avisar));
   return {
     ok: true,
     ticket: {

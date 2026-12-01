@@ -53,7 +53,9 @@ function lerTickets(texto) {
   return partes.map(Number);
 }
 
-// O plano é um arquivo do repositório: caminho relativo, que existe e não sai da raiz.
+// O plano é um arquivo do repositório: caminho relativo, que não sai da raiz. Devolve {caminho, noPrincipal}: se ele
+// não está no checkout principal, a decisão fica para depois (planoDaRetomada, planoDaFrenteNova), porque na
+// retomada ele pode estar só no ramo da frente.
 function conferirPlano(plano, raiz) {
   if (plano === undefined) return null;
   const fora = `O plano precisa ser um arquivo dentro do repositório: ${plano.slice(0, 60)}\nPróximo passo: passe o caminho relativo à raiz do projeto, como --plano docs/plano.md`;
@@ -65,12 +67,34 @@ function conferirPlano(plano, raiz) {
   try {
     real = fs.realpathSync(alvo);
   } catch {
-    throw new ErroDeUso(`O plano não existe: ${plano.slice(0, 60)}\nPróximo passo: confira o caminho ou crie o arquivo antes de abrir a frente`);
+    return { caminho: plano, noPrincipal: false };
   }
   const relReal = path.relative(fs.realpathSync(raiz), real);
   if (relReal.startsWith('..') || path.isAbsolute(relReal)) throw new ErroDeUso(fora);
   if (!fs.statSync(real).isFile()) throw new ErroDeUso(fora);
-  return plano;
+  return { caminho: plano, noPrincipal: true };
+}
+
+// Frente nova: o plano tem de estar no checkout principal (ela ainda não tem ramo).
+function planoDaFrenteNova(pedido) {
+  if (!pedido) return null;
+  if (pedido.noPrincipal) return pedido.caminho;
+  throw recusa(`O plano não existe no checkout principal: ${pedido.caminho.slice(0, 60)}`,
+    'confira o caminho ou crie o arquivo antes de abrir a frente; só na retomada de uma frente passada o plano pode estar apenas no ramo dela');
+}
+
+// Retomada (P6): o plano escrito dentro da frente só existe no ramo dela. Vale se estiver commitado nesse ramo, local
+// ou remoto (a retomada em outra máquina parte do remoto), como arquivo comum (não link simbólico).
+function planoDaRetomada(pedido, frente, { amb, remoto }) {
+  if (!pedido) return null;
+  if (pedido.noPrincipal) return pedido.caminho;
+  const caminho = path.posix.normalize(pedido.caminho.replace(/\\/g, '/'));
+  for (const ref of [frente.ramo, `${remoto}/${frente.ramo}`]) {
+    const r = git(['ls-tree', ref, '--', caminho], { cwd: amb.raiz, env: amb.env });
+    if (r.codigo === 0 && /^100(644|755) blob /.test(r.saida)) return pedido.caminho;
+  }
+  throw recusa(`O plano não existe: ${pedido.caminho.slice(0, 60)} (procurei no checkout principal e no ramo ${frente.ramo} da frente retomada)`,
+    'commite o plano no ramo da frente antes do handoff (git add e git commit no worktree dela) ou confira o caminho, relativo à raiz do projeto');
 }
 
 function lerCaminhos(texto) {
@@ -136,7 +160,7 @@ export async function executar(args, amb) {
     throw recusa(`Não reservei: há comentário pendente para o ticket ${presos.map(n => `#${n}`).join(', ')} nesta máquina, que o GitHub ainda não recebeu.`,
       'rode de novo quando o GitHub responder; ah doctor mostra a fila');
   }
-  const plano = conferirPlano(o.plano, amb.raiz);
+  const planoPedido = conferirPlano(o.plano, amb.raiz);
   const caminhos = lerCaminhos(o.caminhos);
   const cfg = amb.config;
   const dirEstado = amb.dirEstado;
@@ -260,12 +284,15 @@ export async function executar(args, amb) {
       if (precisa && (!conferida || local?.id !== existente.id || local?.estado !== 'passada')) {
         throw recusa(`A frente ${existente.id} ${o.nome} mudou enquanto eu conferia o GitHub.`, `rode ah open ${o.nome} de novo`);
       }
+      const plano = planoDaRetomada(planoPedido, existente, { amb, remoto });
       const retomada = retomarSobTrava(existente, { amb, cfg, login, plano, caminhos, remoto, dona, destino });
       // Frente com tickets: sempre pelo servidor, com a corrida decidida (confirmarRetomada).
       return { retomada, remota: precisa ? { proprios: conferida.proprios, tipo: conferida.tipo, anterior: existente } : null };
     }
     if (!existente && passagem && !existeRamo(amb.raiz, ramo, { env: amb.env })) {
-      const retomada = retomarSobTrava(frenteDaPassagem(passagem, { amb, cfg, ramo }), { amb, cfg, login, plano, caminhos, remoto, dona, destino });
+      const daPassagem = frenteDaPassagem(passagem, { amb, cfg, ramo });
+      const plano = planoDaRetomada(planoPedido, daPassagem, { amb, remoto });
+      const retomada = retomarSobTrava(daPassagem, { amb, cfg, login, plano, caminhos, remoto, dona, destino });
       return { retomada, remota: { proprios: passagem.proprios ?? [], anterior: null } };
     }
     const repetido = existente && !tomado ? 'frente'
@@ -292,6 +319,7 @@ export async function executar(args, amb) {
 
     const id = tomado?.id ?? proximoId({ sigla: maquina.sigla, historico: lerHistorico(amb, partida.refs), frentes: legiveis(dirEstado) });
     const dirWt = dirWorktrees(cfg, amb.env, process.platform, os.homedir());
+    const plano = planoDaFrenteNova(planoPedido);
     const nova = novaFrente({ id, nome: o.nome, config: cfg, dirWorktrees: dirWt, tickets, plano, caminhos, dona, login, agora: new Date() });
     if (destino) nova.atribuidaPor = amb.sessaoId;
     nova.estado = 'abrindo';
