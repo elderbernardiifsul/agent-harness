@@ -119,7 +119,7 @@ test('open com um gh sem authorAssociation: o aviso do gh sai uma vez, sem um av
   const p = projeto(t);
   p.ghSemear(1, { comments: [{ author: 'carla-dias', body: 'Pode começar pelo carrinho.' }, { author: 'mallory', body: forjado('frente', { id: 'ml-1', nome: 'falsa', estado: 'ativa' }) }] });
   const r = p.ah(['open', 'carrinho', '--tickets', '1'], { env: { GH_FALSO_SEM_ASSOCIACAO: '1' } });
-  assert.equal(r.erro.split('não informa o authorAssociation').length, 2, r.erro);
+  assert.equal(r.erro.split('Aviso: o gh desta máquina não informa o authorAssociation').length, 2, r.erro);
   assert.match(r.erro, /Faça: atualize o gh \(gh --version; versão com authorAssociation em gh issue view --json comments\)\n/);
   assert.doesNotMatch(r.erro, /ignorei o marcador do harness que @/);
 });
@@ -143,4 +143,57 @@ test('doctor: confere se o gh traz o authorAssociation nos comentários (gh issu
   const fora = path.join(p.raiz, '..', 'respostas.json');
   fs.writeFileSync(fora, JSON.stringify([{ prefixo: ['issue', 'list'], codigo: 1, erro: 'HTTP 502\n' }]));
   assert.match(linhaDoItem(p.ah(['doctor'], { env: { GH_FALSO_RESPOSTAS: fora } }).saida), /^aviso\s+gh traz o authorAssociation nos comentários: não consegui ler os tickets para conferir \(HTTP 502\); confira o login do gh e o acesso ao repositório$/);
+});
+
+// gh antigo nos caminhos que concluiriam "marcador ausente": a reserva, a retomada nesta máquina e em outra, e o
+// close de uma frente passada recusam dizendo que o motivo é o gh, com o Faça de FACA_GH_SEM_ASSOCIACAO.
+const SEM_CAMPO = { env: { GH_FALSO_SEM_ASSOCIACAO: '1' } };
+const FACA_DO_GH = 'Faça: atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)';
+const recusaDaRetomada = nome => new RegExp(`^Recusado: Não retomei ${nome}: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele não consigo ler a passagem nos tickets.*\\n${FACA_DO_GH.replace(/[()]/g, '\\$&')} e rode ah open ${nome} de novo; não rode ah close por causa disso\\n`, 'm');
+
+test('open --tickets com um gh sem authorAssociation: recusa a reserva, desfaz e diz que o motivo é o gh', t => {
+  const p = projeto(t);
+  const r = p.ah(['open', 'carrinho', '--tickets', '1'], SEM_CAMPO);
+  assert.equal(r.codigo, 1, r.saida + r.erro);
+  assert.match(r.erro, /^Recusado: Não reservei os tickets: não consegui confirmar a reserva de #1: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele o harness não reconhece nenhum marcador, nem o que acabou de comentar; desfiz o que tinha feito\n/m);
+  assert.match(r.erro, /^Faça: atualize o gh \(gh --version; versão com authorAssociation em gh issue view --json comments\); enquanto isso, abra sem --tickets \(sem reserva\)$/m);
+  assert.equal(fs.existsSync(path.join(p.estado, 'loja', 'frentes', 'carrinho.json')), false);
+  assert.deepEqual(p.ghTicket(1).assignees ?? [], []);
+});
+
+// A frente carrinho com o ticket 1, passada adiante com um gh normal.
+function passada(t) {
+  const p = projeto(t);
+  assert.equal(p.ah(['open', 'carrinho', '--tickets', '1']).codigo, 0);
+  assert.equal(p.ah(['handoff']).codigo, 0);
+  return p;
+}
+
+test('retomada nesta máquina com um gh sem authorAssociation: recusa, e a frente continua passada', t => {
+  const p = passada(t);
+  const r = p.ah(['open', 'carrinho'], SEM_CAMPO);
+  assert.equal(r.codigo, 1, r.saida + r.erro);
+  assert.match(r.erro, recusaDaRetomada('carrinho'));
+  assert.equal(frenteDe(p, 'carrinho').estado, 'passada');
+});
+
+test('retomada em outra máquina com um gh sem authorAssociation: recusa, com ou sem --tickets', t => {
+  const p = passada(t);
+  const q = outraMaquina(p, { sessao: 'sessao-c-0003', login: 'carla-dias', sigla: 'cd' });
+  t.after(() => q.limpar());
+  for (const extra of [[], ['--tickets', '1']]) {
+    const r = q.ah(['open', 'carrinho', ...extra], SEM_CAMPO);
+    assert.equal(r.codigo, 1, `${extra.join(' ')}: ${r.saida}${r.erro}`);
+    assert.match(r.erro, recusaDaRetomada('carrinho'), extra.join(' '));
+    assert.equal(fs.existsSync(path.join(q.estado, 'loja', 'frentes', 'carrinho.json')), false);
+  }
+});
+
+test('close de uma frente passada com um gh sem authorAssociation: recusa sem apagar nada', t => {
+  const p = passada(t);
+  const r = p.ah(['close', 'carrinho'], SEM_CAMPO);
+  assert.equal(r.codigo, 1, r.saida + r.erro);
+  assert.match(r.erro, /^Recusado: Não fechei carrinho: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele não consigo confirmar nos tickets que ninguém retomou carrinho\.\n/m);
+  assert.match(r.erro, /^Faça: atualize o gh \(gh --version; versão com authorAssociation em gh issue view --json comments\) e rode ah close carrinho de novo; nada foi apagado$/m);
+  assert.equal(frenteDe(p, 'carrinho').estado, 'passada');
 });

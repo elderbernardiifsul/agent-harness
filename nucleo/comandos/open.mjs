@@ -9,7 +9,7 @@ import { fechamentoDa } from '../lib/fechamento.mjs';
 import { existeRamo, git, recusaDoWorktree } from '../lib/git.mjs';
 import { loginAtual } from '../lib/github.mjs';
 import { reenviarComAviso, reenviarPendentes, temDoTicket } from '../lib/pendentes.mjs';
-import { acharPassagem, ativaDaSessao, avisarDaMarcacao, confirmarRetomada, desfazerReserva, marcarTickets, paraQuem, quemTemAFrente, reservar, sessoesDaquiDaFrente } from '../lib/reserva.mjs';
+import { FACA_GH_SEM_ASSOCIACAO, MOTIVO_GH_SEM_ASSOCIACAO, acharPassagem, ativaDaSessao, avisarDaMarcacao, confirmarRetomada, desfazerReserva, marcarTickets, paraQuem, quemTemAFrente, reservar, sessoesDaquiDaFrente } from '../lib/reserva.mjs';
 import { avisosDeBloqueio } from '../lib/deps.mjs';
 import { arquivosDaFrente, caminhosEmComum, tocaOsCaminhos } from '../lib/sobreposicao.mjs';
 import { ESQUEMA_DO_ESTADO, gravarSessao, idCurto, lerSessao, listarSessoes, registrarSessao, resolverSessao, tocarSinal, VARIAVEL_SESSAO_CLAUDE } from '../lib/sessao.mjs';
@@ -481,6 +481,7 @@ async function terminarRetomada(frente, { amb, login, oGh, rotulo, remota = null
       if (!r.ok) {
         const local = await desfazerRetomada(frente, amb, remota.anterior, dona);
         const qual = `${frente.id} ${frente.nome}`;
+        if (r.semAssociacao) throw recusaSemAssociacao(frente.nome, ` (tickets: ${r.como}; aqui: ${local})`);
         if (r.vencedor) {
           throw recusa(`Não retomei ${frente.nome}: a frente ${frente.id} foi retomada antes por @${r.vencedor.login} (tickets: ${r.como}; aqui: ${local}).`,
             `combine com @${r.vencedor.login}, que está com a frente ${frente.id}; se ela passar a frente de novo (ah handoff), rode ah open ${frente.nome}`);
@@ -549,6 +550,11 @@ function avancarDoRemoto(f, wt, sujos, { amb, remoto }) {
   amb.avisar(`Aviso: o worktree ${wt} avançou até ${remoto}/${f.ramo} (commits empurrados por quem retomou a frente em outra máquina).\n`);
 }
 
+// Retomada com um gh que não informa o authorAssociation: nenhum marcador vale, e "a passagem não está lá" seria falso.
+// A frente não foi fechada: o close não é o conserto.
+const recusaSemAssociacao = (nome, detalhe = '') => recusa(`Não retomei ${nome}: ${MOTIVO_GH_SEM_ASSOCIACAO}, e sem ele não consigo ler a passagem nos tickets${detalhe}.`,
+  `${FACA_GH_SEM_ASSOCIACAO} e rode ah open ${nome} de novo; não rode ah close por causa disso`);
+
 // Fora da trava, antes de retomar uma frente passada desta máquina que tem tickets: confere no GitHub que ninguém a
 // retomou. Operação desta máquina ainda na fila para um dos tickets (o open já tentou o reenvio) recusa: o GitHub
 // ainda não mostra o que esta máquina fez. Devolve {proprios}; senão recusa.
@@ -566,6 +572,7 @@ function conferirAntesDeRetomar(local, { amb, login, rotulo, oGh, dona = amb.ses
     case 'passada': return { proprios: [] };
     case 'daqui': return { proprios: [], tipo: 'tomada' };
     case 'propria': return { proprios: q.proprios };
+    case 'sem-associacao': throw recusaSemAssociacao(nome);
     case 'outra':
       throw recusa(`Não retomei ${nome}: a frente ${q.id} está ativa com @${q.login} em outra máquina.`, `combine com @${q.login}; ${fechar}`);
     case 'solta':
@@ -587,6 +594,7 @@ function procurarPassagem({ amb, nome, ramo, remoto, tickets, rotulo, oGh, login
   git(['fetch', '--', remoto, `+refs/heads/${ramo}:refs/remotes/${remoto}/${ramo}`], { cwd: amb.raiz, env: amb.env });
   if (!existeRamo(amb.raiz, ramo, { remoto, env: amb.env })) return null;
   const a = acharPassagem({ nome, tickets, rotulo }, oGh);
+  if (a.semAssociacao) throw recusaSemAssociacao(nome);
   if (a.naoAchei) {
     throw recusa(`Não achei o ticket #${a.naoAchei} (dado em --tickets) para procurar a passagem de ${nome}.`,
       `confira o número e rode ah open ${nome} --tickets <n> com o ticket da frente`);
