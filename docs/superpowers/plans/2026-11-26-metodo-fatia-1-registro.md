@@ -135,13 +135,13 @@ Passo 3, sessão nova: "liste as skills deste projeto" e "escreva um plano curto
 4. **Leitura fora do projeto.** No passo 3, para entender a CI, o agente leu arquivos de outro clone do laboratório (`/tmp/ah-lab-opencode/clone`, do ensaio do roteiro). Não mudou nada lá; registrado como contaminação do laboratório, não do harness.
 5. **Ferramenta `glob` do OpenCode e pastas ocultas.** `.agents/skills/*/SKILL.md` voltou vazio pelo `glob`; o agente achou as skills com `find`. Comportamento do OpenCode, sem efeito no harness.
 
-## Ensaio do Codex com caixa de areia, 01/12/2026 (parcial)
+## Ensaio do Codex, 01/12/2026
 
-Agente: Codex 0.172.0, modelo `gpt-6.2-sol` (padrão de um `CODEX_HOME` vazio). Isolamento igual ao da sondagem: `HOME` e `XDG_*` descartáveis em `/tmp/ah-lab-codex/casa`, `env -i`, `CODEX_HOME` com cópia de `auth.json` em `0600` apagada com `shred -u` no fim. Pedido: o mesmo do ensaio do OpenCode, numa pasta vazia, com sigla `ae` e "sim" antecipado para tudo o que o README pedir.
+Agente: Codex 0.172.0, modelo `gpt-6.2-sol` (padrão de um `CODEX_HOME` vazio). Isolamento igual ao da sondagem: `HOME` e `XDG_*` descartáveis em `/tmp/ah-lab-codex/casa`, `env -i`, `CODEX_HOME` com cópia de `auth.json` em `0600` apagada com `shred -u` no fim (conferido: a cópia não existe mais). Pedido: o mesmo do ensaio do OpenCode, numa pasta vazia, com sigla `ae` e "sim" antecipado para tudo o que o README pedir.
 
-**Sem caixa de areia: não rodou.** O `codex exec --dangerously-bypass-approvals-and-sandbox` foi negado pelo classificador de permissões da sessão condutora (Claude Code em modo automático), mesmo com a autorização do autor na conversa. Fica para o autor rodar no terminal, no laboratório já montado.
+### Primeira tentativa: caixa de areia `workspace-write` com rede
 
-**Com `-s workspace-write` e rede:** 38 s, código 0. O agente leu o README, viu que não há tag e usou a `main` (`a7a6381`), clonou o harness para a cache (`<casa>/.cache/agent-harness/main-a7a6381`), conferiu Node e git e parou no `git init -b main`:
+`codex exec -s workspace-write -c sandbox_workspace_write.network_access=true`: 38 s, código 0. O agente leu o README, viu que não há tag e usou a `main` (`a7a6381`), clonou o harness para a cache (`<casa>/.cache/agent-harness/main-a7a6381`), conferiu Node e git e parou no `git init -b main`:
 
 ```
 dr-xr-xr-x 2 elder elder 40 Dec  1 10:46 .agents
@@ -150,8 +150,20 @@ dr-xr-xr-x 2 elder elder 40 Dec  1 10:46 .git
 /tmp/ah-lab-codex/loja-codex/.git/hooks/: Read-only file system
 ```
 
-Relatou o bloqueio com comando e saída e não tentou contornar. Os passos 2 e 3 não rodaram, porque não havia projeto.
+Relatou o bloqueio com comando e saída e não tentou contornar.
 
-### Achado
+### Ensaio final sem caixa de areia (Task 8, passos 1 a 3)
 
-**A caixa de areia `workspace-write` do Codex 0.172.0 monta `.git`, `.agents` e `.codex` da pasta de trabalho como somente leitura.** Isso vem antes do `EPERM` já registrado. Num projeto novo, o `git init` do passo 1 do README falha; num projeto existente, nenhum `git commit` grava e o `tools/ah metodo instalar` não escreve em `.agents/skills`, a pasta de skills do próprio Codex. O README (passo 5 e "Limites conhecidos") cita só o `EPERM` e recomenda "aprovar cada comando `tools/ah` fora do sandbox"; isso não basta, porque `git init`, `git commit` e a escrita em `.agents/` também precisam sair da caixa de areia. Não consertado: o texto do README espera o ensaio sem caixa de areia.
+O `--dangerously-bypass-approvals-and-sandbox` foi negado pelo classificador de permissões da sessão condutora (Claude Code em modo automático), mesmo com a autorização do autor na conversa. O autor rodou o script do laboratório no próprio terminal; a sessão condutora só leu as saídas.
+
+Passo 1, instalação (`sandbox: danger-full-access`, `approval: never`; 72 s, 48.129 tokens, código 0). O agente seguiu o README: `git init -b main`, identidade só no git local, commit vazio "começo", núcleo e método da `main` (`a7a6381`; sem tag publicada), `--sigla ae`, `extensoes.metodo.agentes: ["codex"]`. Resultado: ramo `dev` com "chore: instala o agent-harness" e "chore: instala o método do agent-harness", árvore limpa, 16 skills em `.agents/skills`, trava `.harness/skills.lock.json` com Superpowers e as skills do Matt Pocock na versão recomendada (1.3.2, `d1478fc`). O agente relatou 5 avisos do `doctor`, um deles `Adaptador do agente em uso: o agente em uso (codex) não tem adaptador`, e explicou o que fazer com cada um.
+
+Passo 2, conferência (`tools/ah doctor` fora do agente): 0 falhas e 4 avisos (sigla não conferida sem `gh`; `gh` sem login; proteção no servidor não conferida; CI sem comando de teste). Todas as conferências do método passaram.
+
+Passo 3, sessão nova (27 s, 29.622 tokens, código 0): "liste as skills deste projeto" e "escreva um plano curto para acrescentar um teste ao projeto". O agente leu `docs/agents/metodo.md` e os `SKILL.md` de `brainstorming`, `writing-plans` e `test-driven-development`, listou as 16 skills e escreveu um plano de três passos citando `test-driven-development` e `verification-before-completion` pelo nome, sem o prefixo `superpowers:` que a `writing-plans` usa: resolveu o prefixo. Não implementou.
+
+### Achados
+
+1. **A caixa de areia `workspace-write` do Codex 0.172.0 monta `.git`, `.agents` e `.codex` da pasta de trabalho como somente leitura.** Isso vem antes do `EPERM` já registrado. Num projeto novo, o `git init` do passo 1 do README falha; num projeto existente, nenhum `git commit` grava e o `tools/ah metodo instalar` não escreve em `.agents/skills`, a pasta de skills do próprio Codex. O README (passo 5 e "Limites conhecidos") cita só o `EPERM` e recomenda "aprovar cada comando `tools/ah` fora do sandbox"; isso não basta, porque `git init`, `git commit` e a escrita em `.agents/` também precisam sair da caixa de areia. Não consertado: falta decidir o texto do passo 5.
+2. **`agentes` da raiz continua `["claude-code"]` num projeto só do Codex.** Confirma o achado 1 do ensaio do OpenCode: o `init` instalou os ganchos do Claude Code, criou `.claude/` e `CLAUDE.md`, e o `doctor` passou "Ganchos do Claude Code instalados". O Codex não mexeu no campo (o OpenCode tinha trocado por conta própria). Inofensivo para o Codex, mas o projeto do aluno ganha arquivos de um agente que ele não usa.
+3. **Nenhuma tag publicada** (igual ao ensaio do OpenCode).

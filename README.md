@@ -64,7 +64,7 @@ Versão 0.4.0. A `dev` tem o estado mais recente; `stage` e `main` recebem a `de
 Limites conhecidos:
 
 - OpenCode: ensaiado em 01/12/2026 (2.4.3, modelo gratuito do provedor OpenCode) na instalação pelo README, nas skills e no roteiro de adaptação; ainda não tem adaptador de ganchos (abaixo).
-- Codex: no sandbox padrão (`workspace-write`), o `tools/ah` falha com `EPERM` ao iniciar o git (o que fazer: passo 5 de "Instalar num projeto"). O ensaio do Codex sem sandbox espera a autorização do autor.
+- Codex: ensaiado em 01/12/2026 (0.172.0, sem sandbox) na instalação pelo README e nas skills. No sandbox padrão (`workspace-write`), o `tools/ah` falha com `EPERM` ao iniciar o git (o que fazer: passo 5 de "Instalar num projeto"), e `.git` e `.agents` ficam somente leitura; ainda não tem adaptador de ganchos (abaixo).
 - O ensaio da fatia 5 (orquestração) com agente real espera a autorização do autor.
 - Só o Claude Code tem adaptador de ganchos. No Codex e no OpenCode, as travas não valem, e a sessão é informada em `AH_SESSAO`; o roteiro para escrever o adaptador está em [`docs/agentes/`](docs/agentes/README.md).
 - O texto de `docs/agents/metodo.md` (o que o projeto recebe) espera a revisão do autor.
