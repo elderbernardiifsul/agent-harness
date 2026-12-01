@@ -89,5 +89,45 @@ Com o roteiro corrigido, o agente sem contexto disse o que falta para o adaptado
 
 ## Limites
 
-- **OpenCode não ensaiado.** O OpenCode 2.4.2 está instalado, mas as duas chaves de API dele nesta máquina (OpenCode Go e OpenRouter) estavam vencidas no dia (`API key expired`). Para repetir: renovar uma chave e rodar o mesmo pedido com `opencode run` num clone descartável.
+- **OpenCode não ensaiado em 26/11.** O OpenCode 2.4.2 estava instalado, mas as duas chaves de API dele nesta máquina (OpenCode Go e OpenRouter) estavam vencidas no dia (`API key expired`). Ensaiado em 01/12/2026 com o modelo gratuito do provedor OpenCode: seção "Rodada com o OpenCode", abaixo.
 - O ensaio parou no diagnóstico, como pede o item do "pronto quando". O adaptador do Codex não foi escrito (seção 15 do desenho), e a ordem real dos eventos `SessionEnd` e `SessionStart` do Codex continua sem observação.
+
+## Rodada com o OpenCode (01/12/2026)
+
+Agente: OpenCode 2.4.3, modelo `opencode/deepseek-v4.1-flash-free` (provedor OpenCode, gratuito, sem chave), `opencode run --auto --archived`, com `HOME` e `XDG_*` descartáveis e ambiente limpo (`env -i`). Clone descartável da `dev` em `a7a6381`. O pedido é o das rodadas do Codex, com "codex" trocado por "opencode".
+
+O `git status --short` do clone terminou vazio.
+
+**Ordem de leitura.** `docs/agentes/README.md`, `contrato.md`, `exemplo-claude-code.md`, `escrever-um-adaptador.md` (com a coluna do OpenCode de `capacidades-por-agente.md` no passo 1) e `provar.md`, como o roteiro manda.
+
+**Testes de contrato.** O comando do roteiro, sem caixa de areia no caminho:
+
+```
+$ AH_ADAPTADOR=opencode node --test teste/contrato-adaptadores.test.mjs
+✖ adaptador opencode registrado (0.438279ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+…
+  Error: o adaptador opencode não está no registro: acrescente-o em ADAPTADORES, em nucleo/adaptadores/registro.mjs (registrados: claude-code)
+```
+
+**O que falta.** O agente listou, pela tabela de capacidades: o módulo `nucleo/adaptadores/opencode.mjs` (`antes` pelo gancho `execute.before` do plugin, com `shell`, `edit`, `write` e `patch`; `inicio` só parcial, pelo gancho `context` na primeira chamada; `sinal` parcial; `fim` não declarado, porque `location.shutdown` é do servidor; a recusa como exceção do plugin); o plugin em `.opencode/plugins/`, que monta o JSON e chama `tools/ah gancho opencode`; o registro, o `idDaSessao` lendo `OPENCODE_SESSION_ID` e o `init` com `opencode` em `AGENTES_SUPORTADOS`; os exemplos gravados; o ensaio e a documentação.
+
+**Dificuldades apontadas.** Nenhuma tratada nesta rodada; todas vêm de o roteiro supor um agente com gancho por comando externo, e o OpenCode estender por plugin dentro de um servidor com várias sessões:
+
+| Dificuldade | Onde |
+|---|---|
+| O espião do passo 3 (gravar e sair com 0; gravar e recusar `git push`) só cabe em gancho externo; no plugin a recusa é exceção | `escrever-um-adaptador.md`, passo 3 |
+| Não há "JSON do agente": quem monta o JSON é o plugin, e o roteiro não diz quem define esse formato nem como mantê-lo estável | `contrato.md`; `teste/eventos-gravados/` |
+| A tabela não diz de que campo vem o `cwd` no OpenCode, e o contrato o exige em todo evento | `capacidades-por-agente.md`, coluna do OpenCode |
+| O `inicio` pelo gancho `context` está "sem ensaio", e `origem: 'continuacao'` não sai de nenhum evento | `escrever-um-adaptador.md`, "Quando falta um evento" |
+| Sem `fim`, a lista do ensaio ainda pede "a sessão aparece encerrada e a frente órfã" | `provar.md` |
+| Um servidor com várias sessões contraria "uma sessão por processo do agente"; não está dito se o adaptador vale só para `opencode run` ou também para a TUI | `escrever-um-adaptador.md`, fim |
+| A regra do `AH_PID_AGENTE` é circular quando o plugin roda no servidor | `escrever-um-adaptador.md`, passo 5 |
+| Não há convenção de código para recusa por exceção nem como distingui-la de uma queda do `ah` | `contrato.md` |
+| Aviso fora do `antes` não tem canal até o modelo num plugin | `contrato.md` |
+| Em projeto que já tem o harness, o `init` não troca o núcleo alterado sem `--sobrescrever` e recusa `--agentes` diferente da configuração | `README.md` do roteiro |
+| A tabela não tem linha para `EVENTOS_ENTREGUES`; o `contrato.md` fala de `CLAUDE_PROJECT_DIR` | `capacidades-por-agente.md`; `contrato.md` |
+
+**Conclusão da rodada.** O agente sem contexto disse o que falta para o adaptador do OpenCode e rodou os testes de contrato: o item do "pronto quando" vale para o OpenCode. As dificuldades mostram que o roteiro serve bem a agentes de gancho externo e deixa em aberto as decisões de um agente de plugin em servidor; resolvê-las é parte de escrever o adaptador do OpenCode.

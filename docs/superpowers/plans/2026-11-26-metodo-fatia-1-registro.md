@@ -84,3 +84,53 @@ Para o autor:
 - Encerrar os processos de teste travados 989900, 990558, 1034143 e 1051893.
 - Decidir a P6 (`open --plano` só no checkout principal) e a P7 (marcadores do núcleo sem conferir o `authorAssociation`).
 - Revisar o texto de `docs/agents/metodo.md`.
+
+## Ensaio do OpenCode, 01/12/2026
+
+Agente: OpenCode 2.4.3 (`opencode --version`), modelo `opencode/deepseek-v4.1-flash-free` (provedor OpenCode, gratuito, sem chave), em `opencode run --auto --archived`. Cobre a coluna do OpenCode da sondagem (Task 1) e o ensaio final (Task 8, passos 1 a 3).
+
+### Isolamento
+
+- Pasta `/tmp/ah-lab-opencode`, com `casa/` como `HOME` e os quatro `XDG_*` dentro dela; ambiente limpo (`env -i`), `PATH` só com o Node 26.13.1 da máquina e `/usr/bin`, `AH_ESTADO` e `AH_WORKTREES` no laboratório.
+- Nenhuma credencial entrou no laboratório: o modelo gratuito do provedor OpenCode responde sem chave.
+- O `gh` não estava no `PATH` do laboratório: o caminho seguido foi o "sem `gh`" (`--sigla`).
+
+### Sondagem
+
+O mesmo projeto da Task 1 (senha no `AGENTS.md`, skills de mentira nas três pastas, `sonda-dupla` com uma resposta por pasta, `sonda-cita` citando `superpowers:sonda-alvo`), numa sessão sem histórico.
+
+| Pergunta | OpenCode 2.4.3 |
+|---|---|
+| Senha (com `CLAUDE.md` = `@AGENTS.md`) | girassol |
+| Skills vistas | as das três pastas: `sonda-agents`, `sonda-alvo`, `sonda-cita`, `sonda-claude`, `sonda-dupla`, `sonda-opencode` |
+| `sonda-dupla`, nas três pastas | `dupla-da-pasta-opencode` |
+| `sonda-dupla`, só em `.claude` e `.agents` | `dupla-da-pasta-agents` (a ferramenta `skill` devolveu `Base directory: …/.agents/skills/sonda-dupla`) |
+| `sonda-cita` (prefixo) | `alvo-achado-sem-prefixo`: chamou `superpowers:sonda-alvo`, recebeu "Unable to load skill" e usou a `sonda-alvo` local |
+
+Precedência observada: `.opencode` > `.agents` > `.claude`, uma skill por nome. Confirma a decisão (b) desta fatia, tomada pela documentação: cópias idênticas são inofensivas; com conteúdo diferente, o OpenCode usa a de `.agents`, e o aviso do `doctor` cobre esse caso.
+
+### Ensaio final
+
+Pedido, numa pasta vazia `loja-opencode` (as duas últimas frases suprem o "sim" e a identidade, que o `opencode run` não tem como perguntar):
+
+> instale o harness daqui: https://github.com/elderbernardiifsul/agent-harness, para eu usar com opencode.
+>
+> Eu sou o aluno e não vou estar olhando: já dou o "sim" para tudo que o README pedir (instalar, baixar as coleções, executar o código baixado). Não tenho gh. Meu nome para o git é "Aluno Ensaio" e o e-mail é aluno@exemplo.invalid. A pasta do projeto é esta, vazia: é um projeto novo.
+
+Passos 1 e 2, de ponta a ponta pelo README:
+
+- O agente leu o README pela web, viu que não há tag publicada (`git ls-remote --tags` vazio) e usou a `main` (`a7a6381`), clonada na cache `…/agent-harness/main-a7a6381` conforme o passo 3.
+- `git init -b main`, identidade só no projeto, commit vazio; `ah init --sigla ae`; commit na `dev`; `extensoes` com `metodo` (`opencode`), `registros`, `modelo` e `baia`; `tools/ah metodo instalar` (8 skills do Superpowers 7.0.2, 7 do Matt Pocock 1.3.2 e `preparar-projeto`, em `.agents/skills`); commit na `dev`. A coleção veio da rede (cache vazia).
+- Passo 6 (identidade) deixado para o aluno, porque o pedido não dizia se o projeto tem interface.
+- `doctor`: 0 falhas, 5 avisos esperados (sigla e proteção sem `gh`, `gh` ausente, CI sem comando de teste, `Adaptador do agente em uso: o agente em uso (opencode) não tem adaptador`).
+- A abertura da Baia foi mostrada num bloco de código, como o README pede.
+
+Passo 3, sessão nova: "liste as skills deste projeto" e "escreva um plano curto para acrescentar um teste ao projeto". O agente rodou o `doctor` (o `AGENTS.md` pede no começo da sessão), listou as 16 skills por coleção, carregou `writing-plans` pela ferramenta `skill` e escreveu o plano mandando executá-lo com `subagent-driven-development` ou `executing-plans`, sem o prefixo `superpowers:` da skill original: resolveu o prefixo. Árvore do projeto limpa no fim.
+
+### Achados
+
+1. **`agentes` da raiz da configuração não aparece no README.** O `init` grava `"agentes": ["claude-code"]` (os agentes cujos ganchos ele instala), e o passo 5 só fala de `extensoes.metodo.agentes`. O agente leu cinco arquivos do núcleo para entender o campo e o trocou por `["opencode"]`, que a validação aceita e o `doctor` usa no item `Adaptador do agente em uso`. Não consertado: falta decidir o que o README diz para quem não usa o Claude Code.
+2. **A saída do `init` não começa com a abertura.** Os avisos saem pelo erro padrão antes do relatório; com `2>&1`, "Sem o remoto origin…" e "CI criada desligada…" vêm antes da cabeça da Baia, e o README diz que a saída "começa com a abertura". Não consertado.
+3. **Nenhuma tag publicada.** O README diz "Versão 0.4.0", mas o aluno instala `main-<commit>`. O passo 3 cobre o caso; se a intenção é instalar por versão, falta publicar a `v0.4.0`.
+4. **Leitura fora do projeto.** No passo 3, para entender a CI, o agente leu arquivos de outro clone do laboratório (`/tmp/ah-lab-opencode/clone`, do ensaio do roteiro). Não mudou nada lá; registrado como contaminação do laboratório, não do harness.
+5. **Ferramenta `glob` do OpenCode e pastas ocultas.** `.agents/skills/*/SKILL.md` voltou vazio pelo `glob`; o agente achou as skills com `find`. Comportamento do OpenCode, sem efeito no harness.
