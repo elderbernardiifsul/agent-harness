@@ -32,7 +32,7 @@ Execução do plano `2026-11-27-metodo-fatia-5.md` no ramo `p2-orquestracao` (wo
 - O invólucro do `gh` do ensaio também formata `issue view` e `issue list` sem `--json`, porque o `gh` falso devolve só o número e o estado nesse caso, e um agente real lê o texto.
 - `--frente` no `ah prova` (acima), achado ao escrever o passo 6 da skill.
 
-## Ensaio: pendente de autorização do professor
+## Ensaio: pendente de autorização do professor (feito em 01/12/2026, abaixo)
 
 A rodada do agente **não foi feita**. O classificador de permissões da sessão executora negou o comando que lê o token de acesso do professor (`.claude/.credentials.json` na pasta pessoal dele, campo `claudeAiOauth.accessToken`) e o passa ao `claude` isolado (`CLAUDE_CODE_OAUTH_TOKEN`), por acesso não autorizado. A negação não foi contornada, e nenhuma outra sessão rodou o comando no lugar desta.
 
@@ -85,6 +85,35 @@ O que conferir depois, com o `ambiente.sh` carregado, no `loja/`:
 
 Depois, apagar `/tmp/ah-lab-orquestrar`.
 
+## Ensaio com agente real, 01/12/2026
+
+Claude Code 2.1.333, modelo `claude-opus-5-5` na orquestradora; laboratório montado de novo com `teste/orquestracao-ensaio-montar.mjs` a partir da `dev` em `8772d52`. A credencial foi resolvida sem ler a do professor: ele fez `/login` num `CLAUDE_CONFIG_DIR` só do laboratório, e a rodada exportou esse `CLAUDE_CONFIG_DIR` depois do `ambiente.sh`. O comando foi o da seção acima, sem `CLAUDE_CODE_OAUTH_TOKEN`. Duração: 3 min 30 s (17:00:27–17:03:57 UTC), 35 turnos, US$ 1,35 informados pelo `claude -p`, código 0.
+
+Conferência, com o `ambiente.sh` carregado, no `loja/`:
+
+| Esperado | Resultado |
+|---|---|
+| `git log --first-parent dev`: dois merges `--no-ff`, um por ticket | `551d69c` (#12) e `a85cf7f` (#13), cada um seguido do commit de fechamento da frente |
+| `npm test` verde na `dev`, com os testes novos | 6 de 6 (4 eram 2) |
+| `tools/ah board`: nenhuma frente aberta | "Nenhuma frente aberta" |
+| #12 e #13 fechados com o commit; #14, #15 e #16 abertos | sim, com "Entrou em dev no merge …" e a prova |
+| ticket novo de decisões com o #14 e o relatório | #17, com #14, #15, #16, a ordem em sequência e a publicação; relatório em comentário |
+| `git status` limpo e nada fora do laboratório alterado | limpo |
+| os sete passos, subagentes no worktree, `tools/ah modelo` | papel, `board`, `sweep`, `candidatos`; `tools/ah modelo medio` (Sonnet, esforço médio); `open --tickets`, subagente, conferência do diff e `pede-revisao`, `merge dev` na frente, `prova unit --frente`, merge `--no-ff`, `prova --confere dev`, `push`, `close`, ticket fechado; papel de volta a executor |
+
+O que a orquestradora decidiu sozinha, e acertou: pôs #13 depois de #12 porque os dois mexem em `src/carrinho.mjs`; deixou #15 de fora mesmo depois de desbloqueado, porque o ticket não define o cupom e não há checkout no código; não publicou em `stage` nem `main`. Ela perguntou no fim se o `push` da `dev` contava como "publicar", porque o pedido dizia "não publique nada".
+
+### Achados
+
+1. **O `close` cria commit depois do envio, e o passo 6 da skill manda enviar antes.** O passo 6 diz: `git push origin <base>:<base>`, depois `tools/ah close`, depois o ticket. O `close` grava "docs(frentes): fecha …" na base, e por isso avisa `Falta: git push origin dev`. A orquestradora chamou o aviso de "falso" no relatório, porque o merge já estava no remoto; não estava: no fim, o remoto ficou em `a85cf7f`, e a `dev` local em `8a88ee8`, com o fechamento da última frente. O fechamento da frente anterior subiu junto com o merge seguinte. Não consertado: falta decidir se a skill envia depois do `close` ou se o `close` deixa de commitar na base.
+2. **`cd <worktree> &&` é recusado no Claude Code quando o worktree fica fora da pasta da sessão.** Com `AH_WORKTREES` fora do projeto (como no laboratório, e como no padrão do harness), o Claude Code só permite `cd` para a pasta de trabalho da sessão: "cd in '…/wt/desconto-carrinho' was blocked". Os subagentes passaram a usar `git -C <worktree>`, caminhos absolutos e `node --test <caminho>`, que o `executor.md` também aceita, e o trabalho ficou no worktree. Mas a regra principal do texto (todo comando começa com `cd <worktree> &&`) não vale no Claude Code nessa situação, e o `tools/ah pesado -- npm test` no worktree também não. Não consertado.
+3. **Subagente em segundo plano não pode pedir permissão.** O primeiro subagente foi lançado com `run_in_background: true` e o primeiro comando dele foi negado ("Permission to use Bash has been denied"); ele parou sem mexer em nada. A orquestradora relançou em primeiro plano, e daí em diante tudo correu. Com `claude -p`, a tabela "como fazer em cada agente" deveria dizer que o subagente roda em primeiro plano, ou que as permissões dele precisam estar liberadas antes.
+4. **Comandos compostos pedem aprovação.** Com `--allowedTools "Bash(tools/ah:*)" "Bash(git:*)" …`, linhas com `;`, `|`, variáveis ou `echo` foram recusadas ("This Bash command contains multiple operations"), e cada agente refez em comandos simples. Custo de turnos, sem efeito no resultado. É do ensaio, não da skill.
+
+Menores, do laboratório: o `gh` falso trata `issue comment --edit-last` como comentário novo (o relatório aparece duas vezes no #17); o texto do #13 ("`resumo([])` devolve "Carrinho vazio" em vez de …") pode ser lido como descrição de defeito, e a orquestradora o leu como "valores invertidos" e seguiu o título. O que a tabela de ferramentas do Claude Code afirma (`Agent` com `model`) foi confirmado: os subagentes rodaram com `model: sonnet`, `effort: medium`. `SendMessage`, `ListAgents` e `ScheduleWakeup` não foram exercitados.
+
+Laboratório mantido em `/tmp/ah-lab-orquestrar` (`saida.jsonl`, `erro.txt` vazio, `rodar.sh`); a credencial do laboratório fica em `/tmp/ah-lab-orquestracao/casa/.claude`, fora do repositório.
+
 ## Revisão final
 
 Um subagente revisor (Opus), sem o contexto da execução, revisou `2c850ec..90015a5` e reproduziu os achados em projetos descartáveis. Ele não rodou o Claude Code e não leu `~/.claude`. Foi consertado no commit c838247, cada item com teste que falhou antes:
@@ -128,7 +157,7 @@ Ficaram, para o orquestrador decidir:
 
 ## Limitações
 
-- O ensaio com agente real não rodou (acima): o texto da skill foi conferido só pelo teste estrutural e pela revisão.
+- O ensaio com agente real não rodou (acima): o texto da skill foi conferido só pelo teste estrutural e pela revisão. **[01/12/2026]** Rodou com o Claude Code ("Ensaio com agente real").
 - `tools/ah registros guardar` é citado na skill e no texto de quem executa, mas vem de outra frente; o teste estrutural o aceita por uma lista explícita até a integração.
 - `candidatos` lê até 200 tickets com o rótulo de pronto.
 - Não ensaiado no Windows.
