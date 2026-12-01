@@ -273,6 +273,11 @@ export function reservar({ tickets, frente, login, sessao, para = null, rotulo, 
   for (const n of tickets) {
     const r = lerTicket(n, o);
     if (!r.ok) return { ok: false, motivo: `não consegui falar com o GitHub para reservar #${n} (${r.motivo})`, saida: SAIDA_SEM_REDE };
+    // Sem o authorAssociation, os marcadores de quem segura o ticket não aparecem: recusa antes de escrever, para a
+    // desistência não tirar o responsável e o rótulo de uma frente (passada, por exemplo) que segura o ticket.
+    if (r.ticket.semAssociacao) {
+      return { ok: false, motivo: `não consigo ver quem segura #${n}: ${MOTIVO_GH_SEM_ASSOCIACAO}`, saida: `${FACA_GH_SEM_ASSOCIACAO}; enquanto isso, abra sem --tickets (sem reserva)` };
+    }
     lidos.set(n, r.ticket);
   }
   const abertos = tickets.filter(n => lidos.get(n).aberto);
@@ -490,14 +495,17 @@ export function desfazerReserva({ frente, login, sessao, rotulo, dirEstado, moti
 export function desfazerAbertura({ frente, login, sessao, rotulo, dirEstado }, o = {}) {
   const lidos = new Map();
   const naoLidos = [];
+  // Sem o authorAssociation não se sabe se a frente segura o ticket: não mexe nele (quem chama avisa).
+  const semAssociacao = [];
   for (const n of frente.reserva?.tickets ?? []) {
     const r = lerTicket(n, o);
     if (!r.ok) naoLidos.push(n);
+    else if (r.ticket.semAssociacao) semAssociacao.push(n);
     else if (frentesAtivas(r.ticket).some(f => f.id === frente.id)) lidos.set(n, r.ticket);
   }
   const logins = frente.reserva?.logins?.length ? frente.reserva.logins : [login];
   const r = desistir({ tickets: [...lidos.keys()], frente, login, logins, sessao, rotulo, dirEstado, motivo: 'a abertura foi desfeita', lidos }, o);
-  return { texto: lidos.size ? comoDesfez(r) : null, tickets: [...lidos.keys()], naoLidos, ficaram: r.ficaram };
+  return { texto: lidos.size ? comoDesfez(r) : null, tickets: [...lidos.keys()], naoLidos, semAssociacao, ficaram: r.ficaram };
 }
 
 // ---- Passagem de bastão vista de outra máquina ----

@@ -217,6 +217,9 @@ export async function executar(args, amb) {
     if (r.naoLidos.length) {
       amb.avisar(`Aviso: não consegui ler ${r.naoLidos.map(n => `#${n}`).join(', ')}; confira à mão se a frente ${frente.id} ainda está de responsável e com o rótulo lá.\n`);
     }
+    if (r.semAssociacao.length) {
+      amb.avisar(`Aviso: não desfiz a reserva em ${r.semAssociacao.map(n => `#${n}`).join(', ')}: ${MOTIVO_GH_SEM_ASSOCIACAO}, e sem ele não sei se a frente ${frente.id} ainda segura o ticket; confira à mão o responsável e o rótulo.\nFaça: ${FACA_GH_SEM_ASSOCIACAO}\n`);
+    }
     for (const f of r.ficaram) {
       amb.avisar(`Aviso: @${f.login} continua de responsável no ticket #${f.ticket} (${f.motivo}).${f.motivo.startsWith('outra') ? '' : ` Se precisar, tire à mão: gh issue edit ${f.ticket} --remove-assignee ${f.login}`}\n`);
     }

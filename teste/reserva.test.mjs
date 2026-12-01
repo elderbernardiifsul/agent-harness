@@ -749,3 +749,39 @@ test('desistência que não consegue reler o ticket não tira rótulo nem respon
   assert.ok(fs.readFileSync(path.join(dirDoTeste(p), 'pendentes.jsonl'), 'utf8').includes('ah:desistencia id=as-1'));
   assert.ok(!fs.readFileSync(path.join(dirDoTeste(p), 'pendentes.jsonl'), 'utf8').includes('--remove-label'));
 });
+
+// gh antigo (sem authorAssociation): a reserva não vê quem segura o ticket. Recusa na primeira leitura, antes de
+// escrever qualquer coisa, para não tirar o responsável e o rótulo de uma frente que segura o ticket.
+const GH_ANTIGO = { GH_FALSO_SEM_ASSOCIACAO: '1' };
+const FACA_DO_GH = 'atualize o gh (gh --version; versão com authorAssociation em gh issue view --json comments)';
+const escritas = p => fs.readFileSync(p.env.GH_FALSO_LOG, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l).argv)
+  .filter(a => a[0] === 'issue' && ['comment', 'edit'].includes(a[1]) || a[0] === 'label' && a[1] === 'create');
+
+test('open --tickets com gh antigo num ticket de frente passada: recusa antes de escrever, e o ticket fica como estava', t => {
+  const p = projeto(t);
+  assert.equal(p.ah(['open', 'carrinho', '--tickets', '1']).codigo, 0);
+  assert.equal(p.ah(['handoff']).codigo, 0);
+  const antes = p.ghTicket(1);
+  assert.deepEqual([antes.assignees, antes.labels], [['ana-souza'], ['em-andamento']]);
+  fs.writeFileSync(p.env.GH_FALSO_LOG, '');
+  const r = p.ah(['open', 'cupom', '--tickets', '1'], { env: { ...GH_ANTIGO, AH_SESSAO: 'sessao-b-0002' } });
+  assert.equal(r.codigo, 1, r.saida + r.erro);
+  assert.match(r.erro, /^Recusado: Não reservei os tickets: não consigo ver quem segura #1: o gh desta máquina não informa o authorAssociation dos comentários\n/m);
+  assert.ok(r.erro.includes(`Faça: ${FACA_DO_GH}; enquanto isso, abra sem --tickets (sem reserva)\n`), r.erro);
+  assert.deepEqual(escritas(p), []);
+  assert.deepEqual(p.ghTicket(1), antes);
+  assert.equal(fs.existsSync(path.join(dirDoTeste(p), 'frentes', 'cupom.json')), false);
+});
+
+test('close de abertura parada com gh antigo: não mexe nos tickets e avisa por quê', async t => {
+  const p = projeto(t);
+  gravarAbrindo(p, { id: 'as-7', tickets: [1], processo: { pid: await pidMorto(), inicio: null } });
+  p.ghSemear(1, { assignees: ['ana-souza'], labels: ['em-andamento'], comments: [{ author: 'ana-souza', body: marcadorDe('as-7', 'carrinho', 'ana-souza') }] });
+  const antes = p.ghTicket(1);
+  const r = p.ah(['close', 'carrinho'], { env: GH_ANTIGO });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /Abertura de as-7 carrinho desfeita/);
+  assert.match(r.erro, /^Aviso: não desfiz a reserva em #1: o gh desta máquina não informa o authorAssociation dos comentários, e sem ele não sei se a frente as-7 ainda segura o ticket; confira à mão o responsável e o rótulo\.\n/m);
+  assert.ok(r.erro.includes(`Faça: ${FACA_DO_GH}\n`), r.erro);
+  assert.deepEqual(p.ghTicket(1), antes);
+});
