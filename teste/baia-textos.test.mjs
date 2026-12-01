@@ -21,3 +21,23 @@ test('README passo 5 liga a baia e diz como desligá-la; o trecho do método tra
   assert.match(comandos, /^\| `baia` \| .* \| "baia" \|$/m);
   assert.match(comandos, /^## baia$/m);
 });
+
+// A marca é Baia Harness; o repositório continua agent-harness, e "Agent Harness" só fica nos registros históricos
+// de docs/superpowers/.
+test('a marca: README com o título Baia Harness, o nome do repositório e a história apontada; nada de "Agent Harness"', () => {
+  const readme = fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8');
+  assert.match(readme, /^# Baia Harness\n\n\*\*agent-harness\*\*: /);
+  assert.match(readme, /"BAI-a"/);
+  assert.match(readme, /IFSul – Câmpus Passo Fundo/);
+  assert.match(readme, /agent-harness-identidade\/blob\/main\/docs\/marca\.md#o-nome-e-a-mascote/);
+  const pendentes = [];
+  const percorrer = rel => {
+    for (const e of fs.readdirSync(path.join(RAIZ, rel), { withFileTypes: true })) {
+      const filho = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) { if (!['.git', 'node_modules', 'superpowers'].includes(e.name)) percorrer(filho); continue; }
+      if (/\.(md|mjs|json|txt)$/.test(e.name) && fs.readFileSync(path.join(RAIZ, filho), 'utf8').includes('Agent Harness')) pendentes.push(filho);
+    }
+  };
+  percorrer('');
+  assert.deepEqual(pendentes.filter(f => f !== 'teste/baia-textos.test.mjs'), []);
+});

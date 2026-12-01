@@ -1,8 +1,12 @@
-# agent-harness
+# Baia Harness
+
+**agent-harness**: um agent harness para equipes de agentes de código.
 
 Harness para várias sessões de agentes de código no mesmo repositório. Cada sessão trabalha numa frente própria, com ramo e worktree, e um conjunto de comandos coordena os ramos, as travas no gancho do agente, o estado local e os tickets no GitHub. Requer Node 22 ou mais novo e não tem dependências.
 
 Para começar a trabalhar com o método depois de instalar, leia o guia [Como começar](docs/guia/comecar.md).
+
+O nome (lê-se "BAI-a") junta três sentidos: no Rio Grande do Sul, baio (baia, no feminino) é o animal de pelo pardo, como o leão baio, nome gaúcho do puma; baia é também o compartimento onde cada animal fica, a ideia de organização e controle que o harness dá às sessões de agente; e a palavra termina em "ia". A mascote é a Baia, uma puma programadora que segura as rédeas dos agentes para que sigam as determinações e cheguem aos objetivos. Ela é do IFSul – Câmpus Passo Fundo, onde a disciplina acontece. A história completa está no [`docs/marca.md`](https://github.com/elderbernardiifsul/agent-harness-identidade/blob/main/docs/marca.md#o-nome-e-a-mascote) do repositório de identidade.
 
 ## Instalar num projeto (instruções para o agente)
 

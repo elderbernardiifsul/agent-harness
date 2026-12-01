@@ -18,7 +18,7 @@ A identidade mora num repositório próprio, separado da aplicação, porque tem
 
 ## O modelo e o que ele contém
 
-O modelo é https://github.com/elderbernardiifsul/agent-harness-identidade. Ele vem com uma identidade de exemplo (a marca Agent Harness), que o grupo troca pela do projeto. O que tem:
+O modelo é https://github.com/elderbernardiifsul/agent-harness-identidade. Ele vem com uma identidade de exemplo (a marca Baia Harness), que o grupo troca pela do projeto. O que tem:
 
 - `tokens/`: a fonte única (cores, tipografia, espaço, raio, sombra, medidas de tela, durações), primitivos e os papéis dos temas claro e escuro;
 - `marca/`: as partes do símbolo e as proporções do logotipo (o nome da marca fica em `identidade.config.json`); `clientes/`: o cliente da aplicação, quando houver (vazio no modelo);
