@@ -31,7 +31,7 @@ A tabela abaixo é da sondagem de 12/11. Os ensaios do projeto 2 conferiram, em 
 - Lê as skills de `.agents/skills/` e o `AGENTS.md`.
 - Resolve `superpowers:<nome>` para a skill local `<nome>`, sem instrução.
 - Skill que só o humano chama (`disable-model-invocation: true`) não entra na lista das que ele usa sozinho; o humano a chama com a menção `$<skill>` no pedido, pela documentação.
-- Com o sandbox `workspace-write`, o Node não consegue iniciar o git (`EPERM`), e o `tools/ah` falha (README, "Instalar num projeto", passo 5).
+- Com o sandbox `workspace-write`, o Node não consegue iniciar o git (`EPERM`), e o `tools/ah` falha; `.git`, `.agents` e `.codex` do projeto ficam somente leitura, e falham também o `git init`, os commits e a cópia das skills (ensaio de 01/12/2026; README, "Instalar num projeto", passo 5).
 
 **Claude Code 2.1.332.**
 - Lê as skills de `.claude/skills/`.
