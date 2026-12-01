@@ -114,6 +114,20 @@ Menores, do laboratório: o `gh` falso trata `issue comment --edit-last` como co
 
 Laboratório mantido em `/tmp/ah-lab-orquestrar` (`saida.jsonl`, `erro.txt` vazio, `rodar.sh`); a credencial do laboratório fica em `/tmp/ah-lab-orquestracao/casa/.claude`, fora do repositório.
 
+### Segunda rodada, depois dos consertos (01/12/2026)
+
+Mesmo laboratório, montado de novo a partir de `b992bec` (skill com os três consertos acima), mesmo comando e mesmo login. 3 min 21 s (18:37:38–18:40:59 UTC), 36 turnos, US$ 1,34, código 0.
+
+| Conserto | O que se viu |
+|---|---|
+| Envio depois do `close` | `git push origin dev:dev && tools/ah close …`, depois `git push origin dev:dev && gh issue close …`, nas duas frentes; no fim, remoto e `dev` local no mesmo commit (`8ac7a1e`, o fechamento da última frente) |
+| `cd` recusado | cada subagente tentou o `cd` uma vez, foi recusado e seguiu com `git -C <worktree>` e `node --test <worktree>/test/…`; o trabalho ficou no worktree |
+| Subagente em primeiro plano | os dois com `run_in_background: false`, sem nenhuma recusa de permissão por falta de quem aprovasse |
+
+O resto repetiu a primeira rodada: #12 e #13 integrados em sequência (#12 primeiro, porque destrava o #15), 6 de 6 testes, nenhuma frente aberta, #14, #15 e #16 no ticket de decisões com o motivo, nada em `stage` nem `main`. A orquestradora devolveu ao subagente do #13 uma mudança de formatação fora do ticket, e ele a desfez num commit à parte.
+
+Visto de novo, sem conserto: no Claude Code, `git -C <worktree> diff … -- <caminho>` também pode ser recusado por apontar para fora da pasta da sessão; a orquestradora conferiu o diff do checkout principal (`git diff dev...feat/<nome>`), o que vale porque os worktrees dividem o repositório. Do laboratório: o `gh` falso cria um ticket vazio com `gh issue create --help` e não tem `issue edit`.
+
 ## Revisão final
 
 Um subagente revisor (Opus), sem o contexto da execução, revisou `2c850ec..90015a5` e reproduziu os achados em projetos descartáveis. Ele não rodou o Claude Code e não leu `~/.claude`. Foi consertado no commit c838247, cada item com teste que falhou antes:
