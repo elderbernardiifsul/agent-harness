@@ -1,0 +1,18 @@
+{
+  "artifactDirectoryPath": "/tmp/agy/00000000-0000-4000-8000-000000000001",
+  "continuationActive": false,
+  "conversationId": "00000000-0000-4000-8000-000000000001",
+  "cwd": "/tmp/loja",
+  "error": "",
+  "executionNum": 0,
+  "fullyIdle": true,
+  "hookEventName": "Stop",
+  "lastUserInput": "Crie a nota da loja.",
+  "modelName": "gemini-4-neon-high",
+  "rootConversationId": "00000000-0000-4000-8000-000000000001",
+  "terminationReason": "NO_TOOL_CALL",
+  "transcriptPath": "/tmp/agy/00000000-0000-4000-8000-000000000001/transcript.jsonl",
+  "workspacePaths": [
+    "/tmp/loja"
+  ]
+}

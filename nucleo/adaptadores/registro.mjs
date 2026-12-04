@@ -2,8 +2,9 @@
 // Adaptador novo: escreva nucleo/adaptadores/<nome>.mjs e acrescente-o em ADAPTADORES
 // (roteiro: docs/agentes/escrever-um-adaptador.md).
 import * as claudeCode from './claude-code.mjs';
+import * as antigravity from './antigravity.mjs';
 
-export const ADAPTADORES = { 'claude-code': claudeCode };
+export const ADAPTADORES = { 'claude-code': claudeCode, antigravity };
 
 export const EVENTOS_DO_CONTRATO = ['inicio', 'sinal', 'antes', 'fim'];
 

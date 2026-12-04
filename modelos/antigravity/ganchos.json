@@ -1,0 +1,7 @@
+{
+  "agent-harness": {
+    "SessionStart": [{ "type": "command", "command": "../tools/ah gancho antigravity", "timeout": 60 }],
+    "PreToolUse": [{ "matcher": "^(run_command|write_file|edit_file)$", "hooks": [{ "type": "command", "command": "../tools/ah gancho antigravity", "timeout": 60 }] }],
+    "Stop": [{ "type": "command", "command": "../tools/ah gancho antigravity", "timeout": 60 }]
+  }
+}
