@@ -12,7 +12,7 @@ import {
   listaDoManifesto, listaInstalada, montarManifesto,
 } from '../lib/copia.mjs';
 import { LINHA_DO_CLAUDE, agentsComTrecho, claudeComLinha, claudeEhLinkParaAgents, passosDoCommit } from './init.mjs';
-import { mesclarGanchos } from '../lib/ganchos.mjs';
+import { INSTALACAO } from '../lib/ganchos.mjs';
 import { VERSAO } from '../versao.mjs';
 
 export const descricao = 'troca a cópia do núcleo (.harness/nucleo) pela de um clone do agent-harness';
@@ -109,13 +109,15 @@ function foraDoNucleo(amb) {
     try { atual = fs.readFileSync(path.join(amb.raiz, ...rel.split('/'))); } catch { /* falta: conta como diferente */ }
     if (!atual || !atual.equals(fs.readFileSync(path.join(RAIZ_DO_HARNESS, 'modelos', modelo)))) diferentes.push(rel);
   }
-  if (amb.config.agentes?.includes('claude-code')) {
-    const modelo = JSON.parse(fs.readFileSync(path.join(RAIZ_DO_HARNESS, 'modelos', 'claude-code', 'ganchos.json'), 'utf8'));
+  for (const agente of amb.config.agentes ?? []) {
+    if (!Object.hasOwn(INSTALACAO, agente)) continue; // nome que não é de agente suportado (ou chave do protótipo)
+    const { arquivo, modelo: relModelo, mesclar } = INSTALACAO[agente];
+    const modelo = JSON.parse(fs.readFileSync(path.join(RAIZ_DO_HARNESS, 'modelos', ...relModelo.split('/')), 'utf8'));
     try {
-      const atual = JSON.parse(fs.readFileSync(path.join(amb.raiz, '.claude', 'settings.json'), 'utf8'));
-      if (JSON.stringify(mesclarGanchos(atual, modelo)) !== JSON.stringify(atual)) diferentes.push('.claude/settings.json (ganchos)');
+      const atual = JSON.parse(fs.readFileSync(path.join(amb.raiz, ...arquivo.split('/')), 'utf8'));
+      if (JSON.stringify(mesclar(atual, modelo)) !== JSON.stringify(atual)) diferentes.push(`${arquivo} (ganchos)`);
     } catch {
-      diferentes.push('.claude/settings.json (ganchos)');
+      diferentes.push(`${arquivo} (ganchos)`);
     }
   }
   return diferentes;

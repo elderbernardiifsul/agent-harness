@@ -232,7 +232,7 @@ export async function executar(args, amb) {
     if (configExiste) agentesFinais = lerJson(path.join(raiz, '.harness', 'config.json'), {})?.agentes ?? cfg.agentes;
   } catch { /* configuração ilegível: valem as opções; o resto do init avisa */ }
   // Valida o arquivo de ganchos de todos os agentes antes de gravar qualquer coisa: um inválido recusa o init inteiro.
-  const ganchos = (Array.isArray(agentesFinais) ? agentesFinais : []).filter(a => a in INSTALACAO)
+  const ganchos = (Array.isArray(agentesFinais) ? agentesFinais : []).filter(a => Object.hasOwn(INSTALACAO, a))
     .map(agente => ({ arquivo: INSTALACAO[agente].arquivo, texto: ganchosMesclados(raiz, dirModelos, agente) }));
 
   const real = fs.realpathSync(raiz);

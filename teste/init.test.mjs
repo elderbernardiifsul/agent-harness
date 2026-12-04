@@ -633,3 +633,14 @@ test('init com os dois agentes: o arquivo inválido de um recusa antes de gravar
   assert.equal(fs.existsSync(path.join(p.raiz, '.claude')), false);
   assert.equal(fs.existsSync(path.join(p.raiz, '.harness')), false);
 });
+
+test('init ignora nome de agente que é chave do protótipo (agentes: ["constructor"]) sem quebrar', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  assert.equal(initLoja(p).codigo, 0);
+  const cfg = JSON.parse(ler(p, '.harness/config.json'));
+  cfg.agentes = ['constructor'];
+  gravar(p, '.harness/config.json', JSON.stringify(cfg));
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+});
