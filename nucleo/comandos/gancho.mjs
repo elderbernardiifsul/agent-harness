@@ -91,10 +91,11 @@ export async function executar(args, amb) {
     evento = adaptador.traduzirEntrada(json);
     if (!evento) throw new Error('a entrada do agente não é um objeto JSON');
 
-    // O evento pode vir de um worktree de frente; sem projeto do harness achado, não é conosco.
+    // O evento pode vir de um worktree de frente; sem projeto do harness achado, não é conosco e a ferramenta
+    // segue. A saída de "permite" é a do agente: no Antigravity, saída vazia no antes bloquearia a ferramenta.
     ctx = { raiz: null, cwd: evento.cwd };
     const raiz = acharRaiz(evento.cwd, amb);
-    if (!raiz) return 0;
+    if (!raiz) return escreverSaida(amb, adaptador.traduzirSaida(evento, evento.tipo === 'antes' ? { decisao: 'permite' } : {}));
     ctx = { raiz, cwd: evento.cwd };
     // `.harness` que é link simbólico traria configuração e núcleo de fora do projeto: cai na regra de quebra
     // (recusa no antes, com `tools/ah doctor` liberado; o doctor diz como trocar o link pela pasta).

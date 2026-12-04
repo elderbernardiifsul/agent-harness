@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as a from '../nucleo/adaptadores/antigravity.mjs';
+import { criarRepo } from './apoio/repo.mjs';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'eventos-gravados', 'antigravity');
 const CWD = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-agy-'));
@@ -99,4 +100,15 @@ test('sessaoNoAmbiente e superficie', () => {
   assert.equal(a.sessaoNoAmbiente({}), null);
   assert.equal(a.superficie({ ANTIGRAVITY_LS_VERSION: 'cli-1.5.24' }), 'cli-1.5.24');
   assert.equal(a.superficie({}), null);
+});
+
+test('fora de projeto do harness, o gancho permite com {"decision":"allow"}: saída vazia bloquearia a ferramenta', t => {
+  const p = criarRepo();
+  const fora = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-agy-fora-'));
+  t.after(() => { p.limpar(); fs.rmSync(fora, { recursive: true, force: true }); });
+  const gancho = nome => p.ah(['gancho', 'antigravity'], { cwd: fora, entrada: JSON.stringify(ler(nome, { cwd: fora, workspacePaths: [fora] })), env: { CLAUDE_PROJECT_DIR: '' } });
+  const antes = gancho('pre-run-command.json');
+  assert.deepEqual([antes.codigo, antes.saida.trim(), antes.erro], [0, '{"decision":"allow"}', '']);
+  const fim = gancho('stop.json');
+  assert.deepEqual([fim.codigo, fim.saida.trim(), fim.erro], [0, '{}', '']);
 });
