@@ -11,7 +11,8 @@ import {
   MANIFESTO, ancestralEstrito, arquivosDaCopia, citar, commitDoClone, compararVersoes, diferenca, eClone, lerManifesto, listaDoCommit,
   listaDoManifesto, listaInstalada, montarManifesto,
 } from '../lib/copia.mjs';
-import { LINHA_DO_CLAUDE, agentsComTrecho, claudeComLinha, claudeEhLinkParaAgents, mesclarGanchos, passosDoCommit } from './init.mjs';
+import { LINHA_DO_CLAUDE, agentsComTrecho, claudeComLinha, claudeEhLinkParaAgents, passosDoCommit } from './init.mjs';
+import { mesclarGanchos } from '../lib/ganchos.mjs';
 import { VERSAO } from '../versao.mjs';
 
 export const descricao = 'troca a cópia do núcleo (.harness/nucleo) pela de um clone do agent-harness';
