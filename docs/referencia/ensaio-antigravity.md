@@ -34,7 +34,7 @@ O `init` criou `.agents/hooks.json` com o conjunto `agent-harness` (`SessionStar
 FALHOU  Ganchos do Antigravity instalados: não achei o modelo dos ganchos (modelos/antigravity/ganchos.json) no núcleo; rode ah init
 ```
 
-A causa é um defeito do harness: `nucleo/lib/copia.mjs` copia para `.harness/nucleo/modelos/` só os arquivos de `MODELOS_COPIADOS` (`agents-trecho.md` e `claude-code/ganchos.json`), e o `doctor` procura o modelo do Antigravity ali. Rodar `ah init` de novo não resolve. Para seguir com o ensaio, o modelo foi copiado à mão para o laboratório:
+A causa é um defeito do harness: `nucleo/lib/copia.mjs` copia para `.harness/nucleo/modelos/` só os arquivos de `MODELOS_COPIADOS` (`agents-trecho.md` e `claude-code/ganchos.json`), e o `doctor` procura o modelo do Antigravity ali. Rodar `ah init` de novo não resolve. O defeito foi corrigido depois do ensaio, no commit 6d52ef9: a lista inclui `antigravity/ganchos.json`, e o contorno abaixo deixa de ser preciso. Para seguir com o ensaio, o modelo foi copiado à mão para o laboratório:
 
 ```
 mkdir -p .harness/nucleo/modelos/antigravity
@@ -251,7 +251,7 @@ Eventos do modo interativo:
 
 ## O que não funcionou
 
-- **Modelo do gancho fora da cópia do núcleo (defeito).** O `doctor` de um projeto recém-instalado com `--agentes antigravity` falha em `Ganchos do Antigravity instalados`, porque `MODELOS_COPIADOS` (`nucleo/lib/copia.mjs`) não inclui `antigravity/ganchos.json`. O `ah init` e o `ah atualizar` usam a mesma lista e não resolvem. O ensaio seguiu com o arquivo copiado à mão.
+- **Modelo do gancho fora da cópia do núcleo (defeito).** O `doctor` de um projeto recém-instalado com `--agentes antigravity` falha em `Ganchos do Antigravity instalados`, porque `MODELOS_COPIADOS` (`nucleo/lib/copia.mjs`) não inclui `antigravity/ganchos.json`. O `ah init` e o `ah atualizar` usam a mesma lista e não resolvem. O ensaio seguiu com o arquivo copiado à mão. Corrigido depois do ensaio, no commit 6d52ef9.
 - **`sessao-inicio` em dobro com `--add-dir` de um worktree.** Provável carga do `.agents/hooks.json` do worktree junto com o do projeto. Sem efeito nas travas.
 - **`UserPromptSubmit`** não disparou, nem no interativo.
 - **T0 sem evento**, porque a configuração ilegível impede achar o estado. É o comportamento do núcleo, não do adaptador.
