@@ -445,6 +445,17 @@ test('adaptador que existe mas não está ligado em agentes é aviso com o conse
   assert.match(linha, /^aviso\s+Adaptador do agente em uso: o adaptador claude-code existe mas não está ligado; acrescente "claude-code" em agentes no \.harness\/config\.json e rode ah init/);
 });
 
+test('Claude Code aberto dentro do Antigravity, num projeto só com claude-code: o doctor cita AH_AGENTE=claude-code', t => {
+  const p = projetoLimpo(t);
+  const env = { ...SEM_AGENTE, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'claude-1', ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' };
+  const linha = p.ah(['doctor'], { env }).saida.split('\n').find(l => /Adaptador do agente em uso/.test(l));
+  assert.match(linha, /^aviso\s+Adaptador do agente em uso: o adaptador antigravity existe mas não está ligado; acrescente "antigravity" em agentes/);
+  assert.match(linha, /AH_AGENTE=claude-code/);
+  // Sem as variáveis do Claude Code, o conserto é só o de ligar o adaptador.
+  const so = p.ah(['doctor'], { env: { ...SEM_AGENTE, ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' } }).saida;
+  assert.doesNotMatch(so.split('\n').find(l => /Adaptador do agente em uso/.test(l)), /AH_AGENTE/);
+});
+
 test('adaptador que não entrega todos os eventos: aviso com o que deixa de valer', async () => {
   const { situacaoDoAgente } = await import('../nucleo/comandos/doctor.mjs');
   const adaptadores = { parcial: { EVENTOS_ENTREGUES: ['inicio', 'antes'] } };

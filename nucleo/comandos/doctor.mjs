@@ -56,13 +56,19 @@ function caminhoDoRoteiro(raiz) {
 
 // Item do doctor para o agente em uso; null quando nenhum agente se identifica (terminal comum).
 // `ligados`: a lista `agentes` da configuração (null sem configuração legível).
-export function situacaoDoAgente({ agente, adaptadores, ligados, roteiro, semGancho = null }) {
+// O Claude Code aberto de dentro de outro agente (o terminal do IDE do Antigravity, por exemplo) herda as
+// variáveis dele, e o harness reconhece o outro (registro.mjs, INDICADORES): o conserto pode ser o AH_AGENTE.
+const dentroDoClaude = env => !env.AH_AGENTE && Boolean(env.CLAUDECODE || env.CLAUDE_CODE_SESSION_ID);
+
+export function situacaoDoAgente({ agente, adaptadores, ligados, roteiro, semGancho = null, env = {} }) {
   if (!agente) return null;
   if (semGancho) return aviso(ITEM_DO_AGENTE, `${semGancho.motivo}; ${semGancho.faca}`);
   const a = Object.hasOwn(adaptadores, agente) ? adaptadores[agente] : null;
   if (!a) return aviso(ITEM_DO_AGENTE, `o agente em uso (${agente}) não tem adaptador: as travas automáticas não valem e não há resumo no começo da sessão; para escrever um, leia ${roteiro}`);
   if (Array.isArray(ligados) && !ligados.includes(agente)) {
-    return aviso(ITEM_DO_AGENTE, `o adaptador ${agente} existe mas não está ligado; acrescente "${agente}" em agentes no .harness/config.json e rode ah init`);
+    const ligar = `o adaptador ${agente} existe mas não está ligado; acrescente "${agente}" em agentes no .harness/config.json e rode ah init`;
+    if (agente === 'claude-code' || !dentroDoClaude(env)) return aviso(ITEM_DO_AGENTE, ligar);
+    return aviso(ITEM_DO_AGENTE, `${ligar}. Se quem roda é o Claude Code, aberto de dentro do ${agente} (que deixa as variáveis dele no ambiente), rode os comandos com AH_AGENTE=claude-code`);
   }
   if (!Array.isArray(a.EVENTOS_ENTREGUES)) {
     return aviso(ITEM_DO_AGENTE, `o adaptador ${agente} não declara EVENTOS_ENTREGUES (os eventos do contrato que o agente entrega); declare-os como diz ${roteiro}`);
@@ -564,6 +570,7 @@ export const VERIFICACOES = [
   verificacao(ITEM_DO_AGENTE, amb => situacaoDoAgente({
     agente: agenteEmUso(amb.env ?? {}), adaptadores: ADAPTADORES, ligados: amb.config?.agentes ?? null, roteiro: caminhoDoRoteiro(amb.raiz),
     semGancho: avisoSemGancho({ env: amb.env ?? {}, config: amb.config, dirEstado: amb.dirEstado, sessaoId: amb.sessaoId }),
+    env: amb.env ?? {},
   })),
 ];
 

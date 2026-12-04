@@ -172,6 +172,8 @@ Anote a lista de nomes e o valor de `ANTIGRAVITY_LS_VERSION` (no CLI era `cli-1.
 
 Rode o pedido 1 também à mão, no terminal integrado do IDE, e anote a diferença. Se o terminal de uma pessoa tiver as mesmas variáveis do agente, o `tools/ah` rodado ali se apresentaria como o agente.
 
+O caso que mais importa é o do Claude Code rodado nesse terminal. Ele herda as `ANTIGRAVITY_*`, e o harness, que consulta o Antigravity antes do Claude Code, toma o comando como do Antigravity, com o id da conversa do `agy`. O `tools/ah` rodado pelo Claude Code cairia na sessão errada; num projeto só com `claude-code` em `agentes`, o `doctor` diria "o adaptador antigravity existe mas não está ligado" e, desde a revisão final, acrescenta `rode os comandos com AH_AGENTE=claude-code`. Para conferir: abra `claude` no terminal integrado do IDE e peça a ele para rodar `tools/ah whoami` e `tools/ah doctor`. Anote a sessão que o `whoami` mostra (se é o id do Claude Code ou o da conversa do `agy`) e o texto do item `Adaptador do agente em uso`. Depois repita com `AH_AGENTE=claude-code tools/ah whoami`, que deve mostrar a sessão do Claude Code.
+
 ### 5. Os ganchos rodam?
 
 Depois do primeiro pedido, no terminal de fora: `tail -n 5 $AH_ESTADO/loja/eventos.jsonl`. Com os ganchos rodando, há um `sessao-inicio` com `"agente":"antigravity"`.

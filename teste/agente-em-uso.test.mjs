@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ADAPTADORES, agenteEmUso, sessaoDoAmbiente, avisoSemGancho } from '../nucleo/adaptadores/registro.mjs';
 import * as antigravity from '../nucleo/adaptadores/antigravity.mjs';
+import * as claudeCode from '../nucleo/adaptadores/claude-code.mjs';
 import { tocarGancho } from '../nucleo/lib/sessao.mjs';
 import { criarProjeto } from './apoio/repo.mjs';
 
@@ -16,6 +17,17 @@ test('Antigravity é reconhecido pelas variáveis dele', () => {
 test('agy aberto dentro do Claude Code: vale o Antigravity, com o id dele', () => {
   const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'claude-1', ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' };
   assert.deepEqual([agenteEmUso(env), sessaoDoAmbiente(env)], ['antigravity', 'agy-1']);
+});
+
+test('Claude Code aberto dentro do agy: AH_AGENTE=claude-code dá o Claude Code e o id dele', () => {
+  const env = { AH_AGENTE: 'claude-code', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'claude-1', ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' };
+  assert.deepEqual([agenteEmUso(env), sessaoDoAmbiente(env)], ['claude-code', 'claude-1']);
+});
+
+test('claudeCode.sessaoNoAmbiente lê CLAUDE_CODE_SESSION_ID', () => {
+  assert.equal(claudeCode.sessaoNoAmbiente({ CLAUDE_CODE_SESSION_ID: 'claude-1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' }), 'claude-1');
+  assert.equal(claudeCode.sessaoNoAmbiente({ ANTIGRAVITY_CONVERSATION_ID: 'agy-1' }), null);
+  assert.equal(claudeCode.sessaoNoAmbiente({ CLAUDE_CODE_SESSION_ID: '' }), null);
 });
 
 test('comando do subagente cai na sessão-mãe', () => {
