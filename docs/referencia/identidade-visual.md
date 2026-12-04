@@ -1,6 +1,6 @@
 # Identidade visual: o repositório do grupo e a aplicação
 
-Para o agente de código que opera o projeto de um aluno, e para o aluno que quer entender o que o agente faz. No projeto, este documento está em `.harness/nucleo/docs/referencia/identidade-visual.md`.
+Para o agente de código que opera o projeto de um desenvolvedor, e para o desenvolvedor que quer entender o que o agente faz. No projeto, este documento está em `.harness/nucleo/docs/referencia/identidade-visual.md`.
 
 Este documento explica e ajuda a decidir; ele não traz o procedimento. Os comandos para criar ou referenciar a identidade estão num lugar só: o passo 6, "Identidade visual: criar ou referenciar (projeto com interface)", da seção "Instalar num projeto (instruções para o agente)" do README do agent-harness (onde achar o README: skill `preparar-projeto`). O trabalho de todo dia (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores) é da skill `identidade`. Opções, recusas e códigos de saída dos comandos: `comandos.md`, seção `identidade`, nesta mesma pasta.
 
@@ -45,11 +45,11 @@ O caminho é sempre o mesmo: tokens → `dist/` (gerado pelos testes e geradores
 
 O repositório do grupo nasce do modelo:
 
-- **Com o `gh` autenticado**, do modelo usado como template, no GitHub do aluno ou da organização do grupo (pergunte o dono). Esse caminho já vem sem as tags do modelo.
+- **Com o `gh` autenticado**, do modelo usado como template, no GitHub do desenvolvedor ou da organização do grupo (pergunte o dono). Esse caminho já vem sem as tags do modelo.
 - **Sem o `gh`**, de um clone do modelo, sem as tags e sem o remoto dele. O repositório fica local até o grupo ter um.
 - **Ao lado do projeto, nunca dentro dele**, numa pasta irmã `<pasta do projeto>-identidade`. Dentro, o git do projeto o registraria como repositório embutido (o clone dos colegas recebe a pasta vazia), os worktrees das frentes não o teriam, e o `tools/ah identidade cores` varreria os hex dos tokens dele.
 - **A primeira versão é a `v0.1.0` do grupo.** As tags do modelo são do modelo; as versões do grupo começam do zero, e o `mudanca.mjs` compara com a última tag do próprio repositório.
-- **Agora, só o nome.** O nome e a descrição do projeto em `identidade.config.json` (e a cor principal, se o aluno já quiser). As cores, o símbolo e as fontes vêm depois, pelo `docs/trocar-a-identidade.md` do repositório de identidade (skill `identidade`, "Trocar a marca"). Até lá, a aplicação mostra a marca do exemplo: diga isso ao aluno.
+- **Agora, só o nome.** O nome e a descrição do projeto em `identidade.config.json` (e a cor principal, se o desenvolvedor já quiser). As cores, o símbolo e as fontes vêm depois, pelo `docs/trocar-a-identidade.md` do repositório de identidade (skill `identidade`, "Trocar a marca"). Até lá, a aplicação mostra a marca do exemplo: diga isso ao desenvolvedor.
 
 ## Referenciar um repositório que já existe
 
@@ -65,11 +65,11 @@ Crie ou referencie a identidade no checkout principal, na `dev`, como na prepara
 
 Até o merge da frente, o `tools/ah doctor`, que confere só o checkout principal, continua conferindo a versão que está lá (item `ok`, sem número de versão), e não vê mudança à mão feita na frente: ali, quem confere é `tools/ah identidade conferir`.
 
-## O que perguntar ao aluno e quando pedir o "sim"
+## O que perguntar ao desenvolvedor e quando pedir o "sim"
 
 Pergunte, nesta ordem: se o projeto tem interface; se já há repositório de identidade e onde; para criar, o dono no GitHub (login dele ou organização do grupo) e se ele quer já escolher a cor principal.
 
-Peça o "sim", mostrando o que vai acontecer (sem ele, pare e diga ao aluno o que ficou por fazer), antes de:
+Peça o "sim", mostrando o que vai acontecer (sem ele, pare e diga ao desenvolvedor o que ficou por fazer), antes de:
 
 - **criar um repositório**, no GitHub ou numa pasta da máquina;
 - **executar o instalador baixado de uma origem nova**: `instalar`, `conferir` e `cores` executam código da tag; mostre a origem e a versão, uma vez por origem nova;

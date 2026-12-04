@@ -219,6 +219,19 @@ O critério de escolha fica escrito em forma de perguntas (muda contrato, dado o
 - Para cada etapa, a dor que ela resolve em uma linha. O princípio durável fica para o manual (projeto 4).
 - Acrescentados **[desenho, 27/11]**: a seção "Extensões opcionais", com uma linha por extensão e o modo de ligar uma depois da instalação (config, `metodo instalar`, commit, `doctor`); a convenção de escrita que torna as citações conferíveis (código inline de uma palavra só, em minúsculas, é nome de skill; `citadas.mjs`, usado pelo teste e pelo `doctor`); no trecho do `AGENTS.md`, as linhas "rode `tools/ah doctor` no começo da sessão" e a do `registros guardar`. O `metodo.md` é instalado em `docs/agents/metodo.md` com a proteção das skills (hash na trava, sem sobrescrever mudança à mão; fatia 2, `cd8ef8c`).
 
+### Revisão do texto pelo autor [autor, 01/12/2026]
+
+Mudam o que está acima (registro: `docs/superpowers/plans/2026-12-01-revisao-do-metodo.md`):
+
+- **Mais de uma skill por etapa é permitido.** O "uma etapa, uma skill" sai do texto; continua valendo uma etapa por skill.
+- **`grilling` antes do `brainstorming`** na trilha Spec e plano: o `brainstorming` parte das decisões registradas no ticket e pergunta só o que ficou em aberto. O "silêncio = padrão" sai da etapa de decisões: o `grilling` 1.3.2 espera a resposta do dev a cada rodada. Continua valendo no ticket de decisões da orquestração (seção 10).
+- **`wayfinder` por complexidade detectada.** O `grilling` não chama o `wayfinder`, e o `wayfinder` só o dev chama. Quando o agente percebe que o trabalho não cabe numa sessão, ou que o caminho depende de decisões abertas, ele para e pede ao dev que chame o `wayfinder`, em qualquer trilha.
+- **A identidade visual é sugerida pelo agente** e fica desligada até o dev aceitar. A tarefa no checkout principal é a exceção declarada à regra "frente antes do primeiro arquivo".
+- **"Desenvolvedor" para a pessoa [autor, 04/12/2026].** Os textos que o projeto recebe chamam de desenvolvedor quem conduz o projeto com o agente (antes, "humano" e "aluno"; "dev" foi descartado por ser também nome de ramo). O ramo onde as frentes entram é o "ramo de integração" (`git.base`).
+- **Estrutura.** A triagem vem antes da escolha da trilha; "Um dono por etapa" e "Por que cada etapa existe" viram uma tabela só ("Etapas, donos e motivos"); "Atritos resolvidos" vira "Ajustes do harness às skills", sem repetir o trecho do `AGENTS.md`.
+- **Requisitos e spec [autor, 04/12/2026].** `grilling` e `wayfinder` levantam requisitos; o `brainstorming` prepara a spec. O `grilling` não grava nada: o agente registra as decisões num comentário no ticket da frente (ajuste do harness), e o dev é avisado de que, sem esse registro, elas ficam só na conversa. O `to-tickets` não guarda decisões.
+- **O guia vai com o núcleo.** O `init` e o `atualizar` copiam `docs/guia/` para `.harness/nucleo/docs/guia/`, e o `metodo.md` aponta para essa cópia, na versão instalada.
+
 ## 8. Fatia 3: registros da execução por subagentes (extensão `registros`)
 
 O subagent-driven-development grava, por plano, o diário `progress.md`, as instruções e os relatórios em `.superpowers/sdd/<plano>/` dentro do worktree, numa pasta ignorada pelo git. Remover o worktree apaga tudo.

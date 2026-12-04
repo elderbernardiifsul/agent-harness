@@ -303,7 +303,7 @@ export function copiarHarness({ git = null } = {}) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'ah-teste-clone-')));
   PASTAS_A_LIMPAR.add(base);
   const raiz = join(base, 'agent-harness');
-  for (const rel of ['nucleo', 'modelos', 'docs/agentes', 'docs/referencia']) {
+  for (const rel of ['nucleo', 'modelos', 'docs/agentes', 'docs/guia', 'docs/referencia']) {
     cpSync(join(RAIZ_HARNESS, ...rel.split('/')), join(raiz, ...rel.split('/')), { recursive: true });
   }
   const gitDoClone = args => {

@@ -71,14 +71,15 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 - **Pedido.** Carla quer pagamento parcelado; muda o contrato com o meio de pagamento e o dado do pedido (ticket 20).
 - **O que dizer.** "Vamos desenhar o parcelamento do ticket 20."
-- **Sequência.** `tools/ah open parcelado --tickets 20` → `brainstorming`, com `grilling` (as decisões vão para o ticket; silêncio vale o padrão) e `domain-modeling` ("parcela" entra no `GLOSSARY.md`, a decisão vira ADR em `docs/adr/`) → spec → `writing-plans` → o resto como no cupom (`tools/ah handoff`, a linha de partida na sessão nova), até integrar e fechar (`tools/ah close`).
-- **Fica escrito.** A spec, o glossário, o ADR, o plano e os commits.
+- **Sequência.** `tools/ah open parcelado --tickets 20` → `grilling`, o levantamento de requisitos (perguntas em rodadas, cada uma com a resposta recomendada), e `domain-modeling` ("parcela" entra no `GLOSSARY.md`, a decisão vira ADR em `docs/adr/`) → o agente registra as decisões no ticket 20 → `brainstorming`, a preparação da spec, que parte do ticket, do glossário e do ADR e pergunta só o que ficou em aberto → spec → `writing-plans` → o resto como no cupom (`tools/ah handoff`, a linha de partida na sessão nova), até integrar e fechar (`tools/ah close`).
+- **Atenção.** O `grilling` não grava nada: as decisões ficam só na conversa. Se o agente não as registrou no ticket ou num documento antes do `brainstorming`, peça que registre. O que fica só na conversa se perde quando a sessão termina.
+- **Fica escrito.** As decisões no ticket, a spec, o glossário, o ADR, o plano e os commits.
 
 ### Investigação longa: vender também num marketplace
 
 - **Pedido.** Ana não sabe se vale vender num marketplace, nem em qual.
-- **O que dizer.** "Investigue se vale vender num marketplace; não escreva código ainda." O agente vai pedir que você chame o `wayfinder` (no Claude Code, `/wayfinder`), porque essa skill só o humano chama.
-- **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra na base) → `grilling` com Ana nas decisões. O relatório entra na base quando a frente dele é integrada e fechada (`tools/ah close`); os tickets que saem voltam à escolha da trilha.
+- **O que dizer.** "Investigue se vale vender num marketplace; não escreva código ainda." O agente vai pedir que você chame o `wayfinder` (no Claude Code, `/wayfinder`), porque essa skill só você chama. O agente faz o mesmo pedido no meio de qualquer trilha quando percebe que o trabalho não cabe numa sessão.
+- **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra no ramo de integração) → `grilling` com Ana nas decisões. O relatório entra no ramo de integração quando a frente dele é integrada e fechada (`tools/ah close`); os tickets que saem voltam à escolha da trilha.
 - **Fica escrito.** O mapa, o relatório em `docs/research/` e os tickets.
 
 ## 5. Ligar as extensões opcionais

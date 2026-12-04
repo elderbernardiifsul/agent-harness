@@ -93,7 +93,7 @@ test('o README: o parágrafo de "Iniciar um projeto" e o passo 6 apontam para o 
 test('o método sugere a tarefa antes da tela, sem recusar, e aponta para o documento no projeto', () => {
   const metodo = ler('nucleo/extensoes/metodo/modelos/metodo.md');
   const linhas = metodo.split('\n');
-  const i = linhas.indexOf('### Antes da trilha: triar');
+  const i = linhas.indexOf('## Antes da trilha: triar');
   const fim = linhas.findIndex((l, j) => j > i && l.startsWith('#'));
   const linha = linhas.slice(i, fim).find(l => l.includes('identidade'));
   assert.ok(linha, '"Antes da trilha" sem a linha da identidade');
