@@ -30,6 +30,16 @@ test('claudeCode.sessaoNoAmbiente lê CLAUDE_CODE_SESSION_ID', () => {
   assert.equal(claudeCode.sessaoNoAmbiente({ CLAUDE_CODE_SESSION_ID: '' }), null);
 });
 
+test('sessaoDoAmbiente só consulta adaptador do registro, nunca herdado do protótipo', () => {
+  Object.prototype.sessaoNoAmbiente = () => 'do-prototipo';
+  try {
+    assert.equal(sessaoDoAmbiente({ AH_AGENTE: 'constructor', CLAUDE_CODE_SESSION_ID: 'claude-1' }), 'claude-1');
+    assert.equal(sessaoDoAmbiente({ AH_AGENTE: 'toString', CLAUDE_CODE_SESSION_ID: 'claude-1' }), 'claude-1');
+  } finally {
+    delete Object.prototype.sessaoNoAmbiente;
+  }
+});
+
 test('comando do subagente cai na sessão-mãe', () => {
   const env = { ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'filha', ANTIGRAVITY_SOURCE_METADATA: JSON.stringify({ conversationId: 'filha', rootConversationId: 'mae' }) };
   assert.equal(sessaoDoAmbiente(env), 'mae');

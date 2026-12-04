@@ -37,11 +37,14 @@ export function agenteEmUso(env = {}) {
   return null;
 }
 
+// O adaptador registrado com esse nome, ou null (nome fora do registro, como `constructor`, não vale).
+const adaptadorDe = nome => (typeof nome === 'string' && Object.hasOwn(ADAPTADORES, nome) ? ADAPTADORES[nome] : null);
+
 // Id da sessão do comando: AH_SESSAO; senão o que o adaptador do agente em uso lê do ambiente;
 // senão CLAUDE_CODE_SESSION_ID, que mantém o comportamento de antes para agente sem adaptador.
 export function sessaoDoAmbiente(env = {}) {
   return env.AH_SESSAO
-    || ADAPTADORES[agenteEmUso(env)]?.sessaoNoAmbiente?.(env)
+    || adaptadorDe(agenteEmUso(env))?.sessaoNoAmbiente?.(env)
     || env.CLAUDE_CODE_SESSION_ID
     || null;
 }
@@ -55,7 +58,7 @@ export function sessaoDoAmbiente(env = {}) {
 export function avisoSemGancho({ env = {}, config, dirEstado, sessaoId, agora = Date.now() }) {
   if (env.AH_SESSAO || !sessaoId) return null;
   const agente = agenteEmUso(env);
-  const adaptador = agente && Object.hasOwn(ADAPTADORES, agente) ? ADAPTADORES[agente] : null;
+  const adaptador = adaptadorDe(agente);
   if (!adaptador || !Array.isArray(config?.agentes) || !config.agentes.includes(agente)) return null;
   if (!adaptador.EVENTOS_ENTREGUES?.includes('antes')) return null;
   const idade = idadeDoGanchoMs(dirEstado, sessaoId, agora);
