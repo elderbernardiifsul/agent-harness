@@ -22,6 +22,7 @@ export const O_QUE_SE_PERDE = {
 const INDICADORES = [
   ['opencode', ['OPENCODE_SESSION_ID', 'OPENCODE']],
   ['codex', ['CODEX_THREAD_ID', 'CODEX_SESSION_ID', 'CODEX_CI']],
+  ['antigravity', ['ANTIGRAVITY_AGENT', 'ANTIGRAVITY_CONVERSATION_ID']],
   ['claude-code', ['CLAUDE_CODE_SESSION_ID', 'CLAUDECODE']],
 ];
 
@@ -33,4 +34,13 @@ export function agenteEmUso(env = {}) {
     if (variaveis.some(v => typeof env[v] === 'string' && env[v] !== '')) return nome;
   }
   return null;
+}
+
+// Id da sessão do comando: AH_SESSAO; senão o que o adaptador do agente em uso lê do ambiente;
+// senão CLAUDE_CODE_SESSION_ID, que mantém o comportamento de antes para agente sem adaptador.
+export function sessaoDoAmbiente(env = {}) {
+  return env.AH_SESSAO
+    || ADAPTADORES[agenteEmUso(env)]?.sessaoNoAmbiente?.(env)
+    || env.CLAUDE_CODE_SESSION_ID
+    || null;
 }

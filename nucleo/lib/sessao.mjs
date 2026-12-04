@@ -6,10 +6,6 @@ import { ErroDeUso } from './caminhos.mjs';
 // Nome da variável em que o Claude Code expõe o id da sessão (confirmar na sondagem).
 export const VARIAVEL_SESSAO_CLAUDE = 'CLAUDE_CODE_SESSION_ID';
 
-export function idDaSessao(env) {
-  return env.AH_SESSAO || env[VARIAVEL_SESSAO_CLAUDE] || null;
-}
-
 export function idCurto(id) {
   return String(id).slice(0, 8);
 }

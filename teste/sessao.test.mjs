@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  idDaSessao, idCurto, registrarSessao, lerSessao, gravarSessao, tocarSinal, encerrarSessao, VARIAVEL_SESSAO_CLAUDE,
+  idCurto, registrarSessao, lerSessao, gravarSessao, tocarSinal, encerrarSessao,
   migrarSessao, idadeDoSinalMs, listarSessoes, apagarSessao,
 } from '../nucleo/lib/sessao.mjs';
 import { gravarJson } from '../nucleo/lib/estado.mjs';
@@ -14,12 +14,6 @@ function temp(t) {
   t.after(() => fs.rmSync(d, { recursive: true, force: true }));
   return d;
 }
-
-test('idDaSessao prefere AH_SESSAO', () => {
-  assert.equal(idDaSessao({ AH_SESSAO: 'a', [VARIAVEL_SESSAO_CLAUDE]: 'b' }), 'a');
-  assert.equal(idDaSessao({ [VARIAVEL_SESSAO_CLAUDE]: 'b' }), 'b');
-  assert.equal(idDaSessao({}), null);
-});
 
 test('idCurto devolve os 8 primeiros caracteres', () => {
   assert.equal(idCurto('0123456789abcdef'), '01234567');
