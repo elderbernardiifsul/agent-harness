@@ -18,7 +18,8 @@ Registro da execução do plano `docs/superpowers/plans/2026-12-04-adaptador-ant
 | 7 | `d771173` | ensaio com o `agy` 1.5.24 e coluna do Antigravity em `capacidades-por-agente.md` |
 | 7, conserto | `6d52ef9` | o `init` copia `modelos/antigravity/ganchos.json` para o núcleo instalado (defeito achado no ensaio; controlador) |
 | 7, conserto | `821b5bb` | o ensaio registra que o defeito da cópia foi corrigido (achado da revisão; controlador) |
-| 8 | (commit deste registro) | este registro, o roteiro do ensaio no IDE e no App e a correção do desenho (abaixo) |
+| 8 | `2875462` | este registro, o roteiro do ensaio no IDE e no App e a correção do desenho (abaixo) |
+| 8, conserto | `7024bad`, `64ef54a` | `idDaSessao` trocada por `sessaoDoAmbiente` nos guias, e o registro dá isso como tratado (controlador) |
 
 ## O que cada tarefa entregou
 
