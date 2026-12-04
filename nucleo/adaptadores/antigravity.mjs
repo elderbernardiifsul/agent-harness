@@ -11,6 +11,9 @@ export const AGENTE = 'antigravity';
 export const EVENTOS_ENTREGUES = ['inicio', 'sinal', 'antes'];
 // O que fazer quando o gancho não está ligado (usada pelo doctor).
 export const FACA_SEM_GANCHO = 'abra o projeto no agy (o CLI do Antigravity) ou confira os ganchos com /hooks; depois rode tools/ah doctor';
+// Todo comando de shell e toda edição do agente passam pelo PreToolUse, inclusive o `tools/ah`: marca do
+// gancho com mais de 2 minutos num comando do agente quer dizer que os ganchos pararam (registro.mjs, avisoSemGancho).
+export const JANELA_DO_GANCHO_MS = 2 * 60 * 1000;
 
 const LIMITE_ID = 128;
 const EVENTOS = { SessionStart: 'inicio', Stop: 'sinal', PreToolUse: 'antes' };

@@ -90,7 +90,7 @@ Decisões implementadas em `nucleo/adaptadores/antigravity.mjs` e `modelos/antig
 - **Saída:** `{"decision":"allow"}` no `antes` permitido; `{"decision":"deny","reason":"<mensagem>"}` com código 0 na recusa; `{}` nos demais. A T0 é a exceção: código 2 com a mensagem na saída de erro. No `Stop`, nunca `decision: "continue"`.
 - **Arquivo de ganchos:** conjunto `agent-harness` em `.agents/hooks.json`, com `../tools/ah gancho antigravity` (o gancho roda em `.agents/`) e tempo-limite de 60 s. O `init` troca só essa chave e mantém as demais.
 - **Agente em uso:** `ANTIGRAVITY_AGENT` ou `ANTIGRAVITY_CONVERSATION_ID`, conferidos antes dos do Claude Code (item 2 de "Detalhes que decidem código").
-- **Gancho que não roda:** o gancho toca a marca `sessoes/<id>.gancho` a cada evento. Sem marca dos últimos 2 minutos, o `doctor` e o `whoami` avisam que as travas não valem, com a superfície (`cli-1.5.24`). Ensaio: com `.agents/hooks.json` fora do lugar, o `whoami` rodado pelo `agy` mostrou o aviso.
+- **Gancho que não roda:** o gancho toca a marca `sessoes/<id>.gancho` a cada evento. Sem marca dos últimos 2 minutos (`JANELA_DO_GANCHO_MS`, do adaptador), o `doctor` e o `whoami` avisam que as travas não valem, com a superfície (`cli-1.5.24`). Ensaio: com `.agents/hooks.json` fora do lugar, o `whoami` rodado pelo `agy` mostrou o aviso.
 
 ## Proteção de ramo no GitHub
 

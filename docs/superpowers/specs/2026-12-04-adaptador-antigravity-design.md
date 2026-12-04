@@ -137,13 +137,13 @@ A recusa vai por JSON e não por código 2 porque o modelo recebe o motivo sem o
 
 ### 6.6 Aviso quando o gancho não roda **[desenho]**
 
-Condição: o agente em uso tem adaptador ligado em `.harness/config.json`, o adaptador entrega `antes`, a sessão do agente é conhecida pelo ambiente (seção 6.5) e **nenhum gancho dessa sessão chegou ao harness nos últimos 2 minutos**.
+Condição: o agente em uso tem adaptador ligado em `.harness/config.json`, o adaptador entrega `antes`, a sessão do agente é conhecida pelo ambiente (seção 6.5) e **nenhum gancho dessa sessão chegou ao harness nos últimos 2 minutos**. A janela vale só para o adaptador que a declara (`JANELA_DO_GANCHO_MS`, exportada pelo do Antigravity); nos outros, só a falta da marca avisa (correção da revisão final, abaixo).
 
 A marca é a hora do último gancho, gravada só pelo `tools/ah gancho` (em `inicio`, `sinal` e `antes`), nunca pelo `whoami`, pelo `open` ou por outro comando. Basta "sessão registrada" não serve: o `whoami` e o `open` registram a sessão que não existe, e o aviso sumiria no segundo comando. A janela curta funciona porque o próprio `tools/ah` que o agente roda passa antes pelo `PreToolUse`: com os ganchos rodando, a marca tem segundos. Isso também cobre a conversa começada no CLI e retomada no IDE, em que a sessão já existe mas os ganchos pararam. Se a marca for campo novo do registro da sessão, ele é opcional e não muda o esquema; se o sinal já for renovado só pelo gancho, o construtor pode usá-lo no lugar.
 
 - `tools/ah doctor`: o item "Adaptador do agente em uso" sai como aviso: `os ganchos do <agente> não rodaram nesta sessão: as travas automáticas não valem` e `Faça:` com o que cabe ao agente. No Antigravity, abrir o projeto no `agy` ou conferir os ganchos em `/hooks`. Quando `ANTIGRAVITY_LS_VERSION` existir, o aviso diz a superfície.
 - `tools/ah whoami`: a mesma linha de aviso antes da saída normal.
-- A condição é geral e não depende do Antigravity: vale também para o Claude Code com os ganchos desligados.
+- A condição é geral e não depende do Antigravity: vale também para o Claude Code com os ganchos desligados. Mas lá a janela de 2 minutos daria aviso falso: o modo `!` do usuário e a ferramenta Monitor (fora do seletor do `PreToolUse`) rodam o `tools/ah` sem passar pelo gancho, e o `Faça:` levaria a um laço. Decisão da revisão final: a janela é do adaptador que a exporta (`JANELA_DO_GANCHO_MS`, no Antigravity, onde todo comando do agente passa pelo `PreToolUse`); nos demais, só a ausência da marca avisa, porque o `SessionStart` do Claude Code sempre a cria.
 - Limite: se o IDE não puser nenhuma variável do Antigravity no ambiente dos comandos, o harness não reconhece o agente, e o aviso não aparece. O `doctor` já cobre esse caso com o aviso de agente sem adaptador (`AH_AGENTE=<nome>`). O ensaio no IDE decide se é preciso mais.
 
 ### 6.7 Método e instalação

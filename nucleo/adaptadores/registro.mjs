@@ -46,11 +46,12 @@ export function sessaoDoAmbiente(env = {}) {
     || null;
 }
 
-// O gancho do agente toca a marca a cada ferramenta, e o próprio `tools/ah` do agente passa por ele antes de rodar:
-// marca com mais de 2 minutos (ou ausente) num comando de agente quer dizer que o gancho não está rodando.
-export const JANELA_DO_GANCHO_MS = 2 * 60 * 1000;
-
-// { motivo, faca } quando o agente em uso deveria entregar o `antes` e a marca do gancho não está fresca; senão null.
+// O gancho do agente toca a marca `sessoes/<id>.gancho` em todo evento. Marca ausente num comando do
+// agente quer dizer que os ganchos não rodaram nesta sessão. Marca velha só conta para o adaptador que
+// exporta JANELA_DO_GANCHO_MS: nele, o próprio `tools/ah` passa antes pelo gancho, e a marca tem segundos.
+// No Claude Code há comandos que não passam pelo gancho (o modo `!` do usuário, o Monitor), e o
+// SessionStart sempre cria a marca: lá, só a ausência avisa.
+// { motivo, faca } quando o agente em uso deveria entregar o `antes` e a marca falta ou venceu; senão null.
 export function avisoSemGancho({ env = {}, config, dirEstado, sessaoId, agora = Date.now() }) {
   if (env.AH_SESSAO || !sessaoId) return null;
   const agente = agenteEmUso(env);
@@ -58,7 +59,8 @@ export function avisoSemGancho({ env = {}, config, dirEstado, sessaoId, agora = 
   if (!adaptador || !Array.isArray(config?.agentes) || !config.agentes.includes(agente)) return null;
   if (!adaptador.EVENTOS_ENTREGUES?.includes('antes')) return null;
   const idade = idadeDoGanchoMs(dirEstado, sessaoId, agora);
-  if (idade !== null && idade <= JANELA_DO_GANCHO_MS) return null;
+  const janela = adaptador.JANELA_DO_GANCHO_MS ?? Infinity;
+  if (idade !== null && idade <= janela) return null;
   const superficie = adaptador.superficie?.(env);
   return {
     motivo: `os ganchos do ${agente} não rodaram nesta sessão${superficie ? ` (${superficie})` : ''}: as travas automáticas não valem`,
