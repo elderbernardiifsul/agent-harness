@@ -9,8 +9,8 @@ const DIRS_IGNORADOS = new Set(['node_modules', 'teste', 'test', '__tests__']);
 const ARQUIVO_DE_TESTE = /\.(test|spec)\.[cm]?js$/;
 // Documentos do clone copiados para .harness/nucleo/docs/: o roteiro de adaptação e a referência que ele cita.
 const DOCS_COPIADOS = ['agentes', 'referencia'];
-// Modelos copiados para .harness/nucleo/modelos/: o trecho do AGENTS.md e o modelo dos ganchos (o doctor confere contra ele).
-const MODELOS_COPIADOS = ['agents-trecho.md', 'claude-code/ganchos.json'];
+// Modelos copiados para .harness/nucleo/modelos/: o trecho do AGENTS.md e os modelos dos ganchos de cada agente (o doctor confere contra eles).
+const MODELOS_COPIADOS = ['agents-trecho.md', 'claude-code/ganchos.json', 'antigravity/ganchos.json'];
 export const MANIFESTO = 'MANIFEST.json';
 
 export const sha256 = conteudo => createHash('sha256').update(conteudo).digest('hex');
