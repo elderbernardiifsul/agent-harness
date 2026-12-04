@@ -89,7 +89,6 @@ Cada um foi classificado como menor na revisão da tarefa: não muda o comportam
 - A célula "Tratamento" do começo de sessão em `docs/agentes/contrato.md` não remete à exceção do processo compartilhado, explicada mais abaixo no mesmo arquivo (Tarefa 2).
 - `whoami`, `papel`, `open` e `takeover` gravam a sessão criada por comando com agente `claude` ou `desconhecido`, pela `VARIAVEL_SESSAO_CLAUDE` (Tarefa 3). No `agy`, a sessão que nasce de um comando (sem gancho antes) fica `desconhecido`. Não alimenta o aviso, que usa `agenteEmUso`. No uso normal, o `SessionStart` registra a sessão antes de qualquer comando, com o agente certo; o caso aparece quando os ganchos não rodam. Proposta: usar `agenteEmUso` nos quatro comandos.
 - O comentário de `VARIAVEL_SESSAO_CLAUDE` em `nucleo/lib/sessao.mjs` ainda diz "confirmar na sondagem" (Tarefa 3). Código de produção, fora do escopo deste registro.
-- `docs/agentes/provar.md` (parágrafo "Herança") ainda cita `idDaSessao`; o nome certo hoje é `sessaoDoAmbiente`. Achado neste registro e não corrigido aqui, porque `provar.md` chega ao projeto instalado e a mudança pede o mesmo cuidado dos outros textos que o harness instala.
 - Faltam testes de `AH_AGENTE=claude-code` dentro do `agy` e de `claudeCode.sessaoNoAmbiente` direto (Tarefa 3).
 - Faltam testes de "sem aviso" no Claude Code com marca fresca e dos ramos nulos de `avisoSemGancho` (terminal comum, agente fora de `agentes`, adaptador sem `antes`) (Tarefa 4).
 - O `doctor` com o ambiente do Antigravity, de ponta a ponta, não é testado; a fiação (`doctor.mjs`, chamada de `situacaoDoAgente`) só é coberta pelos testes de unidade (Tarefa 4).
@@ -104,7 +103,7 @@ Cada um foi classificado como menor na revisão da tarefa: não muda o comportam
 - `comandos.md`, no `doctor`: "a última aparece apenas quando um agente se identifica"; os dois itens novos também são condicionais (só com `antigravity` em `agentes`) (Tarefa 6).
 - `atualizar.mjs` lê o modelo fora do `try` (pré-existente, igual no Claude Code) (Tarefa 6).
 
-Tratados durante a execução: o teste de metadado JSON válido sem `rootConversationId` (Tarefa 1, coberto na Tarefa 3); a linha da `AH_AGENTE` em `comandos.md` (Tarefa 3, feito na Tarefa 4); `a in INSTALACAO` (Tarefa 5, feito na Tarefa 6); `idDaSessao` no desenho (Tarefa 3, feito neste registro).
+Tratados durante a execução: o teste de metadado JSON válido sem `rootConversationId` (Tarefa 1, coberto na Tarefa 3); a linha da `AH_AGENTE` em `comandos.md` (Tarefa 3, feito na Tarefa 4); `a in INSTALACAO` (Tarefa 5, feito na Tarefa 6); `idDaSessao` no desenho (Tarefa 3, feito neste registro); `idDaSessao` em `docs/agentes/provar.md`, `docs/agentes/escrever-um-adaptador.md` e `docs/extensoes/interface.md`, com o passo do `init` do guia de adaptador apontando para `INSTALACAO` e `MODELOS_COPIADOS` (achado neste registro, feito em `7024bad`).
 
 ## Verificação
 
