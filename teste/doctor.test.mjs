@@ -623,6 +623,26 @@ test('doctor com antigravity: ganchos instalados e ensaio do push passam, sem su
   assert.equal(fs.existsSync(path.join(dirDoTeste(p), 'sessoes', 'ah-doctor-ensaio.json')), false);
 });
 
+// O doctor de verdade roda da cópia em .harness/nucleo/, onde não há ../modelos do clone: o modelo dos ganchos
+// tem de ter sido copiado (defeito de MODELOS_COPIADOS achado no ensaio, commit 6d52ef9).
+test('doctor rodado do núcleo instalado, sem o clone ao lado, acha os modelos dos ganchos dos dois agentes', () => {
+  const p = criarRepo();
+  try {
+    const r0 = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'claude-code,antigravity', '--sem-protecao']);
+    assert.equal(r0.codigo, 0, r0.erro);
+    for (const args of [['add', '-A'], ['commit', '-q', '-m', 'chore: instala o harness']]) assert.equal(p.git(args).codigo, 0);
+    const instalado = path.join(p.raiz, '.harness', 'nucleo', 'bin', 'ah.mjs');
+    assert.equal(fs.existsSync(path.join(p.raiz, '.harness', 'modelos')), false, 'não há modelos ao lado da cópia');
+    const r = spawnSync(process.execPath, [instalado, 'doctor'], { cwd: p.raiz, env: p.env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^ok\s+Ganchos do Claude Code instalados/m);
+    assert.match(r.stdout, /^ok\s+Ganchos do Antigravity instalados/m);
+    assert.match(r.stdout, /^ok\s+Gancho do Antigravity recusa push para main/m);
+  } finally {
+    p.limpar();
+  }
+});
+
 test('doctor acusa o agent-harness apagado do .agents/hooks.json', () => {
   const p = projetoAgy();
   const arq = path.join(p.raiz, '.agents', 'hooks.json');
