@@ -16,7 +16,7 @@ import { aberturaParada, frenteOrfa, inicioDoProcesso, vidaDaDona } from '../lib
 import { existeRamo, git } from '../lib/git.mjs';
 import { gh, protecaoDoRamo, repoAtual } from '../lib/github.mjs';
 import { LINHA_DO_CLAUDE, claudeEhLinkParaAgents, mesclarGanchos } from './init.mjs';
-import { ADAPTADORES, O_QUE_SE_PERDE, agenteEmUso } from '../adaptadores/registro.mjs';
+import { ADAPTADORES, O_QUE_SE_PERDE, agenteEmUso, avisoSemGancho } from '../adaptadores/registro.mjs';
 import { dirDaFila, retratoDaFila } from '../lib/fila.mjs';
 import { arquivosDaCopia, citar, diferenca, eClone, lerManifesto, listaDoManifesto, versaoDoClone } from '../lib/copia.mjs';
 import { itensDoDoctor } from '../lib/extensoes.mjs';
@@ -54,8 +54,9 @@ function caminhoDoRoteiro(raiz) {
 
 // Item do doctor para o agente em uso; null quando nenhum agente se identifica (terminal comum).
 // `ligados`: a lista `agentes` da configuração (null sem configuração legível).
-export function situacaoDoAgente({ agente, adaptadores, ligados, roteiro }) {
+export function situacaoDoAgente({ agente, adaptadores, ligados, roteiro, semGancho = null }) {
   if (!agente) return null;
+  if (semGancho) return aviso(ITEM_DO_AGENTE, `${semGancho.motivo}; ${semGancho.faca}`);
   const a = Object.hasOwn(adaptadores, agente) ? adaptadores[agente] : null;
   if (!a) return aviso(ITEM_DO_AGENTE, `o agente em uso (${agente}) não tem adaptador: as travas automáticas não valem e não há resumo no começo da sessão; para escrever um, leia ${roteiro}`);
   if (Array.isArray(ligados) && !ligados.includes(agente)) {
@@ -513,6 +514,7 @@ export const VERIFICACOES = [
   // Fatia 4: o agente em uso (AH_AGENTE ou as variáveis que ele põe no ambiente) tem adaptador?
   verificacao(ITEM_DO_AGENTE, amb => situacaoDoAgente({
     agente: agenteEmUso(amb.env ?? {}), adaptadores: ADAPTADORES, ligados: amb.config?.agentes ?? null, roteiro: caminhoDoRoteiro(amb.raiz),
+    semGancho: avisoSemGancho({ env: amb.env ?? {}, config: amb.config, dirEstado: amb.dirEstado, sessaoId: amb.sessaoId }),
   })),
 ];
 

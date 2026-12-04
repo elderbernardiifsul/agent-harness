@@ -30,7 +30,7 @@ import { aninhamentoConferido, dirDaFila, retratoDaFila } from '../lib/fila.mjs'
 import { textoDaRecusa } from '../lib/recusa.mjs';
 import { comandosSimples } from '../lib/shell.mjs';
 import { registrarEvento, comTrava, lerJson, gravarJson } from '../lib/estado.mjs';
-import { registrarSessao, tocarSinal, encerrarSessao, lerSessao, gravarSessao, idCurto } from '../lib/sessao.mjs';
+import { registrarSessao, tocarSinal, tocarGancho, encerrarSessao, lerSessao, gravarSessao, idCurto } from '../lib/sessao.mjs';
 import { listarFrentesTolerante } from '../lib/frente.mjs';
 import { continuarSessao } from '../lib/heranca.mjs';
 import {
@@ -366,6 +366,8 @@ const TRATADORES = { inicio, sinal, antes, fim };
 export async function tratar(evento, amb) {
   const fn = Object.hasOwn(TRATADORES, evento?.tipo) ? TRATADORES[evento.tipo] : null;
   if (!fn) throw new TypeError(`tratar: tipo de evento desconhecido: ${String(evento?.tipo).slice(0, 40)}`);
+  // A marca diz ao whoami e ao doctor que o gancho do agente roda; ela não decide nada aqui.
+  try { tocarGancho(amb.dirEstado, evento.sessao); } catch { /* sessão sem id válido ou pasta sem escrita */ }
   return fn(evento, amb);
 }
 

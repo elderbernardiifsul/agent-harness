@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   idCurto, registrarSessao, lerSessao, gravarSessao, tocarSinal, encerrarSessao,
-  migrarSessao, idadeDoSinalMs, listarSessoes, apagarSessao,
+  migrarSessao, idadeDoSinalMs, listarSessoes, apagarSessao, tocarGancho, idadeDoGanchoMs,
 } from '../nucleo/lib/sessao.mjs';
 import { gravarJson } from '../nucleo/lib/estado.mjs';
 
@@ -139,4 +139,14 @@ test('id de sessão com caminho é recusado', t => {
     assert.throws(() => registrarSessao(d, { id, agente: 'claude-code', pid: 1 }), e => e.name === 'ErroDeEstado');
     assert.throws(() => lerSessao(d, id), e => e.name === 'ErroDeEstado');
   }
+});
+
+test('tocarGancho cria a marca mesmo sem sessão registrada, e apagarSessao a remove', t => {
+  const dir = temp(t);
+  assert.equal(idadeDoGanchoMs(dir, 'g1'), null);
+  tocarGancho(dir, 'g1');
+  assert.ok(idadeDoGanchoMs(dir, 'g1') < 1000);
+  assert.equal(lerSessao(dir, 'g1'), null);
+  apagarSessao(dir, 'g1');
+  assert.equal(idadeDoGanchoMs(dir, 'g1'), null);
 });

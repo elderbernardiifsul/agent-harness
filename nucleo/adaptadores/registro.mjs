@@ -3,6 +3,7 @@
 // (roteiro: docs/agentes/escrever-um-adaptador.md).
 import * as claudeCode from './claude-code.mjs';
 import * as antigravity from './antigravity.mjs';
+import { idadeDoGanchoMs } from '../lib/sessao.mjs';
 
 export const ADAPTADORES = { 'claude-code': claudeCode, antigravity };
 
@@ -43,4 +44,24 @@ export function sessaoDoAmbiente(env = {}) {
     || ADAPTADORES[agenteEmUso(env)]?.sessaoNoAmbiente?.(env)
     || env.CLAUDE_CODE_SESSION_ID
     || null;
+}
+
+// O gancho do agente toca a marca a cada ferramenta, e o próprio `tools/ah` do agente passa por ele antes de rodar:
+// marca com mais de 2 minutos (ou ausente) num comando de agente quer dizer que o gancho não está rodando.
+export const JANELA_DO_GANCHO_MS = 2 * 60 * 1000;
+
+// { motivo, faca } quando o agente em uso deveria entregar o `antes` e a marca do gancho não está fresca; senão null.
+export function avisoSemGancho({ env = {}, config, dirEstado, sessaoId, agora = Date.now() }) {
+  if (env.AH_SESSAO || !sessaoId) return null;
+  const agente = agenteEmUso(env);
+  const adaptador = agente && Object.hasOwn(ADAPTADORES, agente) ? ADAPTADORES[agente] : null;
+  if (!adaptador || !Array.isArray(config?.agentes) || !config.agentes.includes(agente)) return null;
+  if (!adaptador.EVENTOS_ENTREGUES?.includes('antes')) return null;
+  const idade = idadeDoGanchoMs(dirEstado, sessaoId, agora);
+  if (idade !== null && idade <= JANELA_DO_GANCHO_MS) return null;
+  const superficie = adaptador.superficie?.(env);
+  return {
+    motivo: `os ganchos do ${agente} não rodaram nesta sessão${superficie ? ` (${superficie})` : ''}: as travas automáticas não valem`,
+    faca: adaptador.FACA_SEM_GANCHO ?? 'confira os ganchos do agente (ah init os instala) e rode tools/ah doctor',
+  };
 }

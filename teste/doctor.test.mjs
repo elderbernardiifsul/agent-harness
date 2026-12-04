@@ -580,3 +580,11 @@ test('doctor: sem claude-code em agentes, o item do CLAUDE.md não aparece', () 
     assert.doesNotMatch(p.ah(['doctor']).saida, /CLAUDE\.md aponta/);
   } finally { p.limpar(); }
 });
+
+test('semGancho vira aviso do item do agente, antes das outras checagens', async () => {
+  const { situacaoDoAgente } = await import('../nucleo/comandos/doctor.mjs');
+  const { ADAPTADORES } = await import('../nucleo/adaptadores/registro.mjs');
+  const r = situacaoDoAgente({ agente: 'antigravity', adaptadores: ADAPTADORES, ligados: ['antigravity'], roteiro: 'x', semGancho: { motivo: 'm', faca: 'f' } });
+  assert.equal(r.estado, 'aviso');
+  assert.match(r.fazer, /m; f/);
+});
