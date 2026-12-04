@@ -15,7 +15,7 @@ Todo evento traz `tipo`, `sessao` (o id da sessão do agente) e `cwd` (a pasta d
 
 | Evento | Entrada | Tratamento no núcleo | Saída |
 |---|---|---|---|
-| Começo de sessão | `{tipo: 'inicio', sessao, agente, cwd, origem: 'novo' \| 'continuacao', modelo?, processoCompartilhado?}` | Registra a sessão com o pid e a hora de início do processo do agente; na continuação do mesmo processo, a sessão nova substitui a anterior e herda a frente dela; monta o resumo (até 1200 caracteres) | `{contexto}`: o resumo, que o agente deve inserir no contexto do modelo |
+| Começo de sessão | `{tipo: 'inicio', sessao, agente, cwd, origem: 'novo' \| 'continuacao', modelo?, processoCompartilhado?}` | Registra a sessão com o pid e a hora de início do processo do agente; na continuação do mesmo processo, a sessão nova substitui a anterior e herda a frente dela (exceção: com `processoCompartilhado: true`, nada é substituído nem herdado; veja "Processo que abriga várias conversas", abaixo); monta o resumo (até 1200 caracteres) | `{contexto}`: o resumo, que o agente deve inserir no contexto do modelo |
 | Sinal de vida | `{tipo: 'sinal', sessao, agente?, cwd}` | Atualiza a data do sinal; se a sessão não existe e o evento traz `agente`, registra a sessão | `{}` |
 | Antes de ferramenta | `{tipo: 'antes', sessao, cwd, acao}` | Renova o sinal e aplica as travas à ação; cada recusa é gravada em `eventos.jsonl` | `{decisao: 'permite'}` ou `{decisao: 'recusa', mensagem}` |
 | Fim de sessão | `{tipo: 'fim', sessao, cwd, motivo?, continuacao?}` | Marca a sessão como encerrada; com `continuacao: true`, não a encerra (ver adiante) | `{}` |
