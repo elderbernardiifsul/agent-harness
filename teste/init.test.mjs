@@ -644,3 +644,16 @@ test('init ignora nome de agente que é chave do protótipo (agentes: ["construc
   const r = initLoja(p);
   assert.equal(r.codigo, 0, r.erro);
 });
+
+test('projeto só com claude-code e um .agents/hooks.json próprio: o commit impresso não leva o arquivo', t => {
+  const p = criarRepo({ ramos: ['main'] });
+  t.after(() => p.limpar());
+  fs.mkdirSync(path.join(p.raiz, '.agents'));
+  gravar(p, '.agents/hooks.json', JSON.stringify({ 'lint-da-ana': { Stop: [{ command: './lint.sh' }] } }));
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  const add = passosImpressos(r.saida).find(a => a[0] === 'add');
+  assert.ok(add, r.saida);
+  assert.ok(add.includes('.claude/settings.json'), r.saida);
+  assert.ok(!add.includes('.agents/hooks.json'), r.saida);
+});

@@ -408,12 +408,13 @@ export async function executar(args, amb) {
     amb.avisar(`Não sobrescrevi:\n${conflitos.map(r => `  ${r}`).join('\n')}\nFaça: confira a diferença e rode ah init --sobrescrever se quiser trocar esses arquivos\n`);
     return 1;
   }
-  amb.escrever(passosDoCommit(raiz, configFinal.git.base, amb.env));
+  amb.escrever(passosDoCommit(raiz, configFinal.git.base, amb.env, { caminhos: [...CAMINHOS_DO_COMMIT, ...ganchos.map(g => g.arquivo)] }));
   return 0;
 }
 
-// Caminhos que o init grava e que entram no commit do harness.
-const CAMINHOS_DO_COMMIT = ['.harness', 'tools/ah', 'tools/ah.cmd', ARQUIVO_AGENTS, ARQUIVO_CLAUDE_MD, 'docs/agents/sessoes-paralelas.md', 'docs/agents/historico-das-frentes.md', ...Object.values(INSTALACAO).map(i => i.arquivo), ARQUIVO_CI];
+// Caminhos que o init grava e que entram no commit do harness. Os arquivos de ganchos entram à parte, só os
+// dos agentes instalados: o .agents/hooks.json próprio de um projeto sem o Antigravity não é do harness.
+const CAMINHOS_DO_COMMIT = ['.harness', 'tools/ah', 'tools/ah.cmd', ARQUIVO_AGENTS, ARQUIVO_CLAUDE_MD, 'docs/agents/sessoes-paralelas.md', 'docs/agents/historico-das-frentes.md', ARQUIVO_CI];
 const MENSAGEM_DO_COMMIT = 'chore: instala o agent-harness';
 
 // As frentes partem do ramo base: o commit do harness tem de ir para lá, senão o worktree
