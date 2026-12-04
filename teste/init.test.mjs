@@ -657,3 +657,16 @@ test('projeto só com claude-code e um .agents/hooks.json próprio: o commit imp
   assert.ok(add.includes('.claude/settings.json'), r.saida);
   assert.ok(!add.includes('.agents/hooks.json'), r.saida);
 });
+
+test('init de novo com agentes ["claude-code","antigravity"] na configuração: nada muda e nada é "mantido"', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  assert.equal(initLoja(p, '--agentes', 'claude-code,antigravity').codigo, 0);
+  for (const args of [['add', '-A'], ['commit', '-q', '-m', 'chore: instala o harness']]) assert.equal(p.git(args).codigo, 0);
+  const antes = ler(p, '.agents/hooks.json');
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(ler(p, '.agents/hooks.json'), antes);
+  assert.doesNotMatch(r.saida, /Mantive|Acrescentei|Atualizei|Sobrescrevi/, r.saida);
+  assert.equal(p.git(['status', '--porcelain']).saida, '');
+});

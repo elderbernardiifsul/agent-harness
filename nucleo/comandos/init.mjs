@@ -222,6 +222,9 @@ export async function executar(args, amb) {
       throw new ErroDeUso(`a configuração já existe e o init não a reescreve: --agentes ${cfg.agentes.join(',')} não seria aplicado (agentes atuais: ${atuais.length ? atuais.join(',').slice(0, 80) : 'nenhum'})\nPróximo passo: ponha a lista em agentes no .harness/config.json e rode ah init de novo; o init instala os ganchos dos agentes de lá`);
     }
   }
+  // Os agentes que valem são os da configuração: comparada com a lista padrão, uma instalação feita com
+  // --agentes sairia como "Mantive como estavam: .harness/config.json" a cada init, sem ninguém ter mexido nela.
+  if (configExiste && Array.isArray(configLida?.agentes)) cfg.agentes = configLida.agentes;
   const configFinal = configExiste
     ? { git: { ...PADROES.git, ...(configLida?.git ?? {}) }, github: { ...PADROES.github, ...(configLida?.github ?? {}) }, ci: { ...PADROES.ci, ...(configLida?.ci ?? {}) } }
     : cfg;
