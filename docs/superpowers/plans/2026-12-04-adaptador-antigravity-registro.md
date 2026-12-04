@@ -46,6 +46,7 @@ Registro da execução do plano `docs/superpowers/plans/2026-12-04-adaptador-ant
 - **Ordem dos itens do `doctor`** (Tarefa 6). Os dois itens novos ficam antes de `Adaptador do agente em uso`, que continua o último. O teste C1, que fixa a ordem, mudou só na contagem (26 para 28).
 - **Modelo dos ganchos fora da cópia do núcleo** (Tarefa 7). O plano não previa mexer em `copia.mjs`; o defeito só apareceu no ensaio, porque os testes rodam o `doctor` a partir do clone, onde `../modelos` existe. O conserto (`6d52ef9`) veio depois do commit do ensaio; o ensaio diz que o contorno do laboratório deixou de ser preciso.
 - **Rótulo do item do adaptador** (Tarefa 7). O plano esperava `Adaptador do agente em uso (antigravity)` no `doctor` dentro do agente. Esse rótulo só sai com `ok`; com aviso (o do Antigravity sempre tem o da falta do `fim`), sai sem o nome entre parênteses, que aparece no texto. É o comportamento do Claude Code e não foi mudado.
+- **O `atualizar` acusa e não reaplica** (Tarefa 6). O desenho (6.4) dizia que o `atualizar` reaplicava os ganchos do `.claude/settings.json` e que passaria a reaplicar a mescla do `.agents/hooks.json`. O código, desde antes deste trabalho, não grava fora do núcleo: acusa o arquivo de ganchos que difere do modelo e manda rodar o `init`. A Tarefa 6 seguiu o código; o desenho foi corrigido na revisão final.
 - **Retomada com `-c` no interativo, IDE e App** (Tarefa 7). Ficaram para o autor, como o plano previa para o IDE e o App. A retomada foi conferida com `agy -p --conversation`.
 
 ## Correção do desenho
