@@ -15,7 +15,7 @@ Todo evento traz `tipo`, `sessao` (o id da sessão do agente) e `cwd` (a pasta d
 
 | Evento | Entrada | Tratamento no núcleo | Saída |
 |---|---|---|---|
-| Começo de sessão | `{tipo: 'inicio', sessao, agente, cwd, origem: 'novo' \| 'continuacao', modelo?}` | Registra a sessão com o pid e a hora de início do processo do agente; na continuação do mesmo processo, a sessão nova substitui a anterior e herda a frente dela; monta o resumo (até 1200 caracteres) | `{contexto}`: o resumo, que o agente deve inserir no contexto do modelo |
+| Começo de sessão | `{tipo: 'inicio', sessao, agente, cwd, origem: 'novo' \| 'continuacao', modelo?, processoCompartilhado?}` | Registra a sessão com o pid e a hora de início do processo do agente; na continuação do mesmo processo, a sessão nova substitui a anterior e herda a frente dela; monta o resumo (até 1200 caracteres) | `{contexto}`: o resumo, que o agente deve inserir no contexto do modelo |
 | Sinal de vida | `{tipo: 'sinal', sessao, agente?, cwd}` | Atualiza a data do sinal; se a sessão não existe e o evento traz `agente`, registra a sessão | `{}` |
 | Antes de ferramenta | `{tipo: 'antes', sessao, cwd, acao}` | Renova o sinal e aplica as travas à ação; cada recusa é gravada em `eventos.jsonl` | `{decisao: 'permite'}` ou `{decisao: 'recusa', mensagem}` |
 | Fim de sessão | `{tipo: 'fim', sessao, cwd, motivo?, continuacao?}` | Marca a sessão como encerrada; com `continuacao: true`, não a encerra (ver adiante) | `{}` |
@@ -62,6 +62,8 @@ O `tools/ah` termina em `exec node …`, de modo que o pai do `node` é o proces
 Uma sessão nova **herda** a frente da anterior somente quando as duas pertencem ao **mesmo processo** (mesmo pid e mesma hora de início, conhecida dos dois lados) e o começo traz `origem: 'continuacao'`. Sem a hora de início (Windows, ou falha do `ps`), não há herança. Um começo `novo` no mesmo processo encerra a sessão anterior e libera a frente dela.
 
 Alguns agentes avisam o fim da conversa antiga **antes** do começo da nova, no mesmo processo (caso do `/clear` do Claude Code). Se esse fim encerrasse a sessão, a sessão nova não teria de quem herdar. Por isso, nesses casos, o fim traz `continuacao: true`, e o núcleo, em vez de encerrar a sessão, marca-a como `aguardandoContinuacao`; o começo seguinte no mesmo processo a substitui. Se o começo não chegar, a sessão continua sem fim registrado, com a vida determinada pelo processo e pelo sinal. Marque `continuacao: true` somente quando o motivo do fim indica, sem ambiguidade, que uma sessão nova virá em seguida no mesmo processo.
+
+**Processo que abriga várias conversas.** Alguns agentes rodam várias conversas ao mesmo tempo num único processo (o IDE do Antigravity, por exemplo). Para eles, o adaptador marca o `inicio` com `processoCompartilhado: true` (campo opcional; ausente vale `false`). Com a marca, o começo não encerra, não substitui nem solta a frente das outras sessões do mesmo processo, e nunca há herança. O que se perde: depois de uma conversa nova que substitui a anterior (um `/clear`, por exemplo), a sessão antiga continua com a frente até o processo fechar ou o sinal vencer (`sessoes.prazoDoSinalMin`); a frente volta com `ah takeover`.
 
 ## Quando o gancho quebra
 
