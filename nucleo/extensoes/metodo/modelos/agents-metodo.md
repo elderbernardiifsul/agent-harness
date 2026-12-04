@@ -1,7 +1,7 @@
 <!-- agent-harness/metodo: início (o tools/ah metodo instalar reescreve este trecho; escreva fora das marcas) -->
 ## Método de trabalho
 
-As skills do método ficam na pasta de cada agente: `.claude/skills/` (Claude Code) e `.agents/skills/` (Codex e OpenCode). A trava `.harness/skills.lock.json` registra de que coleção e commit veio cada skill e o hash de cada arquivo. Skill mudada à mão faz o `tools/ah doctor` avisar, e a próxima instalação recusa sobrescrevê-la.
+As skills do método ficam na pasta de cada agente: `.claude/skills/` (Claude Code) e `.agents/skills/` (Codex, OpenCode e Antigravity). A trava `.harness/skills.lock.json` registra de que coleção e commit veio cada skill e o hash de cada arquivo. Skill mudada à mão faz o `tools/ah doctor` avisar, e a próxima instalação recusa sobrescrevê-la.
 
 - **Escolha a trilha antes de começar.** O método (trilhas, quem cuida de cada etapa, nível de modelo, quando guardar os registros) está em `docs/agents/metodo.md`.
 - **Começo da sessão.** Rode `tools/ah doctor` no começo da sessão e siga o "Faça" de cada aviso.

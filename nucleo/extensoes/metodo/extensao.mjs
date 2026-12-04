@@ -1,6 +1,6 @@
 // Extensão `metodo`: instala no projeto o método de trabalho (skills de coleções fixadas e skills do próprio
 // harness) nas pastas de cada agente, grava a trava .harness/skills.lock.json e o trecho do método no AGENTS.md.
-// Configuração: `{"agentes": ["claude-code", "codex", "opencode"]}`. O trabalho fica em sincronizar.mjs.
+// Configuração: `{"agentes": ["claude-code", "codex", "opencode", "antigravity"]}`. O trabalho fica em sincronizar.mjs.
 import { AGENTES } from './colecoes.mjs';
 import { verificacoes } from './doctor.mjs';
 import { sincronizar } from './sincronizar.mjs';

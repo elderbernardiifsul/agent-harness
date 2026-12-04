@@ -92,7 +92,7 @@ As extensões são wiki, orquestracao, ambiente, migracao, prova e identidade. A
 Primeiro, `tools/ah doctor`: cada aviso e cada falha traz o "Faça". Cada recusa do harness diz o motivo e o próximo passo; siga-o.
 
 - **Skill mudada à mão ou ausente:** `tools/ah metodo instalar`; o `--forcar` descarta a mudança, então use só sabendo o que vai perder.
-- **O agente não acha uma skill:** confira a pasta do agente (`.claude/skills/` no Claude Code, `.agents/skills/` no Codex e no OpenCode) e peça a skill `preparar-projeto`, que repara a instalação.
+- **O agente não acha uma skill:** confira a pasta do agente (`.claude/skills/` no Claude Code, `.agents/skills/` no Codex, no OpenCode e no Antigravity) e peça a skill `preparar-projeto`, que repara a instalação.
 - **O `tools/ah close` recusa item ignorado e a recusa aponta o `tools/ah registros guardar`:** é o diário da execução por subagentes; rode o guardar e o `tools/ah close` de novo.
 - **Uma trava recusou um comando:** o motivo está na recusa; as travas estão em `docs/agents/sessoes-paralelas.md`.
 

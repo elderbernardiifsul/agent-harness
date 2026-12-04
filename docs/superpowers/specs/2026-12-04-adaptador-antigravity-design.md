@@ -148,7 +148,7 @@ A marca é a hora do último gancho, gravada só pelo `tools/ah gancho` (em `ini
 
 ### 6.7 Método e instalação
 
-Nada muda no método: o `agy` lê o `AGENTS.md` e as skills de `.agents/skills/`, o mesmo lugar que o README já usa para o Codex. O README, em "Instalar num projeto", passa a citar o Antigravity entre os agentes com adaptador, com `--agentes antigravity`.
+O `agy` lê o `AGENTS.md` e as skills de `.agents/skills/`, o mesmo lugar que o README já usa para o Codex. O método só ganha o nome: `PASTA_DO_AGENTE` (`nucleo/extensoes/metodo/colecoes.mjs`) passa a ter `antigravity: '.agents/skills'`, e `extensoes.metodo.agentes` aceita `antigravity`. O texto anterior dizia que nada mudava no método; sem o nome na tabela, a extensão recusava `antigravity` em `agentes`, e o aluno que só usa o Antigravity não tinha o que pôr na lista (correção da revisão final). O README, em "Instalar num projeto", cita o Antigravity entre os agentes com adaptador (passo 4, `init --agentes claude-code,antigravity`) e entre os agentes do método (passo 5).
 
 ### 6.8 Testes
 
