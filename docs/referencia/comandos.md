@@ -68,7 +68,7 @@ Recusas e ações correspondentes:
 | `A opção <opção> precisa de um valor.` | escreva `<opção> <valor>` |
 | `Sigla inválida: <sigla>` | use de 2 a 4 letras minúsculas, como `--sigla as` |
 | `Não consegui decidir a sigla` | rode `ah init --sigla <sigla>` |
-| `Agente não suportado: <nome>` | use `--agentes claude-code` |
+| `Agente não suportado: <nome>` | use `--agentes claude-code,antigravity` |
 | `Este é o próprio clone do agent-harness, não um projeto de destino.` | execute o `init` a partir da pasta do projeto |
 | `Este núcleo é a cópia instalada no projeto, não o clone do agent-harness.` | rode `node <clone>/nucleo/bin/ah.mjs init` |
 | `.claude/settings.json … não mexi nele` ou `.agents/hooks.json … não mexi nele` | conserte (ou apague) o arquivo e rode o `init` de novo |
