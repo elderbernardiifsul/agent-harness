@@ -131,7 +131,7 @@ comandos: {
 
 ### Sessão e as duas recusas sem frente
 
-A sessão vem de `AH_SESSAO` ou, na falta dela, de `CLAUDE_CODE_SESSION_ID` (`idDaSessao`, `nucleo/lib/sessao.mjs`). Dentro de um agente Claude Code, a segunda variável já está definida, de modo que um `tools/ah <comando>` executado pelo agente usa a sessão real dele; num terminal comum, a sessão é informada à mão: `AH_SESSAO=ana-terminal tools/ah idade`.
+A sessão vem de `AH_SESSAO` ou, na falta dela, da variável do agente em uso (`CLAUDE_CODE_SESSION_ID` no Claude Code; `sessaoDoAmbiente`, `nucleo/adaptadores/registro.mjs`). Dentro do agente, a variável já está definida, de modo que um `tools/ah <comando>` executado pelo agente usa a sessão real dele; num terminal comum, a sessão é informada à mão: `AH_SESSAO=ana-terminal tools/ah idade`.
 
 Há duas recusas distintas para "sem frente":
 
