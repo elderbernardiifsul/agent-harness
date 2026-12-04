@@ -229,6 +229,7 @@ Mudam o que está acima (registro: `docs/superpowers/plans/2026-12-01-revisao-do
 - **A identidade visual é sugerida pelo agente** e fica desligada até o dev aceitar. A tarefa no checkout principal é a exceção declarada à regra "frente antes do primeiro arquivo".
 - **"Dev" para a pessoa.** O `metodo.md` chama de dev quem conduz o projeto com o agente (antes, "humano" e "aluno").
 - **Estrutura.** A triagem vem antes da escolha da trilha; "Um dono por etapa" e "Por que cada etapa existe" viram uma tabela só ("Etapas, donos e motivos"); "Atritos resolvidos" vira "Ajustes do harness às skills", sem repetir o trecho do `AGENTS.md`.
+- **Requisitos e spec [autor, 04/12/2026].** `grilling` e `wayfinder` levantam requisitos; o `brainstorming` prepara a spec. O `grilling` não grava nada: o agente registra as decisões num comentário no ticket da frente (ajuste do harness), e o dev é avisado de que, sem esse registro, elas ficam só na conversa. O `to-tickets` não guarda decisões.
 - **O guia vai com o núcleo.** O `init` e o `atualizar` copiam `docs/guia/` para `.harness/nucleo/docs/guia/`, e o `metodo.md` aponta para essa cópia, na versão instalada.
 
 ## 8. Fatia 3: registros da execução por subagentes (extensão `registros`)

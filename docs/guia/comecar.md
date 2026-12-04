@@ -71,8 +71,9 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 - **Pedido.** Carla quer pagamento parcelado; muda o contrato com o meio de pagamento e o dado do pedido (ticket 20).
 - **O que dizer.** "Vamos desenhar o parcelamento do ticket 20."
-- **Sequência.** `tools/ah open parcelado --tickets 20` → `grilling` (perguntas em rodadas, cada uma com a resposta recomendada; as decisões vão para o ticket) e `domain-modeling` ("parcela" entra no `GLOSSARY.md`, a decisão vira ADR em `docs/adr/`) → `brainstorming`, que parte das decisões do ticket e pergunta só o que ficou em aberto → spec → `writing-plans` → o resto como no cupom (`tools/ah handoff`, a linha de partida na sessão nova), até integrar e fechar (`tools/ah close`).
-- **Fica escrito.** A spec, o glossário, o ADR, o plano e os commits.
+- **Sequência.** `tools/ah open parcelado --tickets 20` → `grilling`, o levantamento de requisitos (perguntas em rodadas, cada uma com a resposta recomendada), e `domain-modeling` ("parcela" entra no `GLOSSARY.md`, a decisão vira ADR em `docs/adr/`) → o agente registra as decisões no ticket 20 → `brainstorming`, a preparação da spec, que parte do ticket, do glossário e do ADR e pergunta só o que ficou em aberto → spec → `writing-plans` → o resto como no cupom (`tools/ah handoff`, a linha de partida na sessão nova), até integrar e fechar (`tools/ah close`).
+- **Atenção.** O `grilling` não grava nada: as decisões ficam só na conversa. Se o agente não as registrou no ticket ou num documento antes do `brainstorming`, peça que registre. O que fica só na conversa se perde quando a sessão termina.
+- **Fica escrito.** As decisões no ticket, a spec, o glossário, o ADR, o plano e os commits.
 
 ### Investigação longa: vender também num marketplace
 

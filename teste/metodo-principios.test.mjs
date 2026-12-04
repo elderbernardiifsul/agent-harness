@@ -324,3 +324,39 @@ test('a identidade é exceção declarada à frente e fica desligada até o dev 
   assert.match(secao(texto, '## Antes da trilha: triar'), /desligada até o dev aceitar/);
   assert.match(secao(texto, '## Escolha a trilha'), /exceção/);
 });
+
+// O grilling não grava nada: as decisões ficam na conversa até o agente registrá-las (decisão do autor, 04/12/2026).
+test('o grilling e o wayfinder levantam requisitos, e o brainstorming prepara a spec', () => {
+  const tabela = secao(ler(METODO), '## Etapas, donos e motivos');
+  const linha = nome => tabela.split('\n').find(l => l.startsWith('|') && l.split('|')[2].includes(`\`${nome}\``));
+  assert.match(linha('grilling'), /levantamento de requisitos/i);
+  assert.match(linha('wayfinder'), /levantamento de requisitos/i);
+  assert.match(linha('brainstorming'), /preparação da spec/i);
+});
+
+test('as decisões do grilling são registradas pelo agente, e o dev sabe que elas ficam só na conversa', () => {
+  const texto = ler(METODO);
+  const spec = secao(texto, '### Spec e plano');
+  assert.match(spec, /`grilling` não grava nada/);
+  assert.match(spec, /ticket da frente/);
+  const ajustes = secao(texto, '## Ajustes do harness às skills');
+  assert.match(ajustes, /`grilling`[^\n]*não grava nada/);
+  const tabela = secao(texto, '## Etapas, donos e motivos');
+  const linhaGrilling = tabela.split('\n').find(l => l.startsWith('|') && l.split('|')[2].includes('`grilling`'));
+  assert.match(linhaGrilling, /só na conversa/);
+  const guia = secao(ler(GUIA), '### Spec e plano: pagamento parcelado');
+  assert.match(guia, /só na conversa/);
+});
+
+test('o to-tickets não serve para gravar as decisões do grilling', () => {
+  const texto = ler(METODO);
+  assert.match(secao(texto, '## Antes da trilha: triar'), /`to-tickets`[^\n]*não grava decisões/);
+  assert.match(secao(texto, '### Spec e plano'), /não do `to-tickets`/);
+});
+
+test('o brainstorming recebe a lista dos lugares onde estão as decisões', () => {
+  const passo = secao(ler(METODO), '### Spec e plano').split('\n').find(l => l.includes('`brainstorming`'));
+  for (const lugar of ['ticket da frente', '`wayfinder`', '`docs/adr/`', '`GLOSSARY.md`', '`docs/research/`']) {
+    assert.ok(passo.includes(lugar), `o passo do brainstorming não cita ${lugar}`);
+  }
+});

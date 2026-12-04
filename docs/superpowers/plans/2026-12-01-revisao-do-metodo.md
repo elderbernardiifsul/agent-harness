@@ -19,6 +19,12 @@ Redação: público duplo e "humano"/"aluno" (16); parágrafos sobrecarregados (
 - 16: todos viram dev.
 - Os demais: corrigir.
 
+## Leitura do autor (04/12/2026)
+
+- `grilling` e `wayfinder` servem ao levantamento de requisitos; o `brainstorming`, à preparação da spec.
+- Conferido na 1.3.2: o `grilling` não grava nada (termina quando o dev confirma o entendimento), o `wayfinder` grava as respostas nos tickets dele e o `to-tickets` divide spec, plano ou conversa em tickets de trabalho, sem guardar decisões. O "as decisões vão para o ticket" não dizia quem grava.
+- Decisão: o agente registra as decisões do `grilling` num comentário no ticket da frente (novo item em "Ajustes do harness às skills"); o passo do `brainstorming` lista onde estão as decisões (ticket da frente, `wayfinder`, `docs/adr/`, `GLOSSARY.md`, `docs/research/`); a tabela e o guia avisam o dev de que as decisões ficam só na conversa até o registro, e que ele deve pedi-lo quando faltar.
+
 ## Escolhas desta sessão (o autor pode corrigir)
 
 - **Um documento só**, escrito para o agente; o motivo de cada etapa fica na coluna "Por que existe", para o dev.
