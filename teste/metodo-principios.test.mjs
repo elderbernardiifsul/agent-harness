@@ -87,7 +87,7 @@ test('cada trilha diz as skills que entram nela', () => {
     '### Investigação longa': ['grilling', 'prototype', 'research', 'wayfinder'],
   };
   for (const [titulo, skills] of Object.entries(esperadas)) {
-    const linha = secao(texto, titulo).split('\n').find(l => /^(- )?\*\*Skills( \(o dev chama\))?:\*\*/.test(l.trim()));
+    const linha = secao(texto, titulo).split('\n').find(l => /^(- )?\*\*Skills( \(o desenvolvedor chama\))?:\*\*/.test(l.trim()));
     assert.ok(linha, `${titulo} sem a linha **Skills:**`);
     assert.deepEqual(skillsCitadas(linha), skills, titulo);
   }
@@ -122,7 +122,7 @@ test('o metodo.md usa GLOSSARY.md, aponta em vez de repetir e é curto', () => {
   assert.ok(texto.includes('docs/agents/sessoes-paralelas.md'));
   assert.ok(texto.includes('`tools/ah modelo <nível>`'));
   assert.match(texto, /Antes do primeiro arquivo do projeto .* abra a frente/);
-  assert.match(texto, /só o dev chama/);
+  assert.match(texto, /só o desenvolvedor chama/);
   assert.ok(texto.split('\n').length <= 160, `metodo.md com ${texto.split('\n').length} linhas`);
 });
 
@@ -273,12 +273,12 @@ test('integrar e fechar aponta para a sessoes-paralelas em vez de repetir', () =
   for (const arquivo of [METODO, GUIA]) assert.ok(ler(arquivo).includes('docs/agents/sessoes-paralelas.md`, passos 4 e 5'), arquivo);
 });
 
-test('o metodo.md diz como o Codex chama as skills que só o dev chama', () => {
+test('o metodo.md diz como o Codex chama as skills que só o desenvolvedor chama', () => {
   assert.ok(secao(ler(METODO), '## Antes da trilha: triar').includes('`$triage`'));
 });
 
-test('o protótipo vai numa frente própria que nunca entra na base', () => {
-  assert.match(secao(ler(METODO), '## Ajustes do harness às skills'), /protótipo.*frente própria.*nunca entra na base/s);
+test('o protótipo vai numa frente própria que nunca entra no ramo de integração', () => {
+  assert.match(secao(ler(METODO), '## Ajustes do harness às skills'), /protótipo.*frente própria.*nunca entra no ramo de integração/s);
 });
 
 test('o trecho do AGENTS.md manda rodar o doctor no começo da sessão', () => {
@@ -286,11 +286,28 @@ test('o trecho do AGENTS.md manda rodar o doctor no começo da sessão', () => {
 });
 
 // ---------------------------------------------------------------- revisão do texto pelo autor (01/12)
-test('o metodo.md chama a pessoa de dev, sem humano nem aluno', () => {
-  assert.doesNotMatch(ler(METODO), /\bhumano|\baluno/i);
+// "Desenvolvedor", e não "dev", que também é nome de ramo (decisão do autor, 04/12/2026).
+const TEXTOS_DO_PROJETO = () => [
+  METODO, GUIA, 'docs/referencia/identidade-visual.md',
+  ...fs.readdirSync(path.join(EXT, 'skills'), { recursive: true })
+    .filter(f => f.endsWith('.md')).map(f => `nucleo/extensoes/metodo/skills/${f.split(path.sep).join('/')}`),
+];
+test('os textos que o projeto recebe chamam a pessoa de desenvolvedor, sem dev, humano nem aluno', () => {
+  for (const arquivo of TEXTOS_DO_PROJETO()) {
+    const prosa = ler(arquivo).replace(/`[^`\n]*`/g, '');
+    assert.doesNotMatch(prosa, /\bhumano|\baluno|(?<![\/\w-])dev(?![\/\w-])/i, arquivo);
+  }
+  const instalar = secao(ler('README.md'), '## Instalar num projeto (instruções para o agente)');
+  assert.doesNotMatch(instalar.replace(/`[^`\n]*`/g, ''), /\bhumano|\baluno/i, 'README, Instalar num projeto');
 });
 
-test('o metodo.md diz como o OpenCode chama as skills que só o dev chama', () => {
+test('o metodo.md chama de ramo de integração o ramo onde as frentes entram', () => {
+  const texto = ler(METODO);
+  assert.match(texto, /ramo de integração[^\n]*`git\.base`/);
+  assert.doesNotMatch(texto.replace(/`[^`\n]*`/g, ''), /\bramo base\b|\b(na|da|a|à) base\b/i);
+});
+
+test('o metodo.md diz como o OpenCode chama as skills que só o desenvolvedor chama', () => {
   assert.match(secao(ler(METODO), '## Antes da trilha: triar'), /OpenCode/);
 });
 
@@ -319,9 +336,9 @@ test('o guia citado pelo metodo.md é a cópia instalada no projeto', () => {
   assert.doesNotMatch(texto, /github\.com/);
 });
 
-test('a identidade é exceção declarada à frente e fica desligada até o dev aceitar', () => {
+test('a identidade é exceção declarada à frente e fica desligada até o desenvolvedor aceitar', () => {
   const texto = ler(METODO);
-  assert.match(secao(texto, '## Antes da trilha: triar'), /desligada até o dev aceitar/);
+  assert.match(secao(texto, '## Antes da trilha: triar'), /desligada até o desenvolvedor aceitar/);
   assert.match(secao(texto, '## Escolha a trilha'), /exceção/);
 });
 
@@ -334,7 +351,7 @@ test('o grilling e o wayfinder levantam requisitos, e o brainstorming prepara a 
   assert.match(linha('brainstorming'), /preparação da spec/i);
 });
 
-test('as decisões do grilling são registradas pelo agente, e o dev sabe que elas ficam só na conversa', () => {
+test('as decisões do grilling são registradas pelo agente, e o desenvolvedor sabe que elas ficam só na conversa', () => {
   const texto = ler(METODO);
   const spec = secao(texto, '### Spec e plano');
   assert.match(spec, /`grilling` não grava nada/);

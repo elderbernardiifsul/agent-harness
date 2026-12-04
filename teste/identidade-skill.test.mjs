@@ -30,7 +30,7 @@ test('a skill aponta para os documentos do repositório de identidade, sem repet
   assert.doesNotMatch(skill, /npm run gerar/);
 });
 
-test('a skill pede o "sim" do aluno antes de rodar o instalador de uma origem nova e recomenda URL', () => {
+test('a skill pede o "sim" do desenvolvedor antes de rodar o instalador de uma origem nova e recomenda URL', () => {
   const skill = ler(SKILL);
   // Os momentos de pedir o "sim" moram no documento da identidade; a skill aponta para ele.
   assert.match(skill, /instalador[^\n]*origem nova[^\n]*"sim"[^\n]*`\.harness\/nucleo\/docs\/referencia\/identidade-visual\.md`/);

@@ -18,8 +18,8 @@ Frente <frente>: atribuição da orquestração.
 4. git add só com os caminhos que você mudou (nunca git add -A nem git add .), e commit no ramo da frente.
 5. Comando pesado (suíte longa, build) vai pela fila: tools/ah pesado -- <comando>, com o comando apontando
    para o worktree como no item 2.
-6. Merge na base, push e fechamento da frente ficam com a orquestradora. Não faça.
-7. Decisão que é do humano (desenho, custo, dado, publicação): não decida sozinho. Aplique o padrão mais
+6. Merge no ramo de integração, push e fechamento da frente ficam com a orquestradora. Não faça.
+7. Decisão que é do desenvolvedor (desenho, custo, dado, publicação): não decida sozinho. Aplique o padrão mais
    conservador, siga, e escreva a pergunta com o padrão aplicado no ticket de decisões (<ticket de decisões>).
 8. Achado fora do escopo: anote no ticket da frente e não conserte aqui.
 9. Executando um plano por subagentes, com a extensão registros ligada: antes de a skill de execução apagar o

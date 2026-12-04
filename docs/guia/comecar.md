@@ -79,7 +79,7 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 - **Pedido.** Ana não sabe se vale vender num marketplace, nem em qual.
 - **O que dizer.** "Investigue se vale vender num marketplace; não escreva código ainda." O agente vai pedir que você chame o `wayfinder` (no Claude Code, `/wayfinder`), porque essa skill só você chama. O agente faz o mesmo pedido no meio de qualquer trilha quando percebe que o trabalho não cabe numa sessão.
-- **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra na base) → `grilling` com Ana nas decisões. O relatório entra na base quando a frente dele é integrada e fechada (`tools/ah close`); os tickets que saem voltam à escolha da trilha.
+- **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra no ramo de integração) → `grilling` com Ana nas decisões. O relatório entra no ramo de integração quando a frente dele é integrada e fechada (`tools/ah close`); os tickets que saem voltam à escolha da trilha.
 - **Fica escrito.** O mapa, o relatório em `docs/research/` e os tickets.
 
 ## 5. Ligar as extensões opcionais

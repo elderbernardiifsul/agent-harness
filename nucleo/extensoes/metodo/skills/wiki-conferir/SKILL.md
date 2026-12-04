@@ -25,7 +25,7 @@ São três categorias, com autoridades diferentes.
 Rode `tools/ah wiki conferir --pendentes` (ou com caminhos de artigos, para limitar).
 
 - **Suspeitos de fidelidade** são candidatos, não veredito: valor derivado e paráfrase aparecem. Julgue cada um contra a fonte e relate só as divergências reais. Literal que sumiu da fonte indica fonte alterada: proponha atualizar o artigo, com bloco Superado se a mudança for uma decisão.
-- **Erros de evidência** (sem Fontes, link fora das fontes, que não resolve, fonte que não é texto) sempre pedem decisão do humano.
+- **Erros de evidência** (sem Fontes, link fora das fontes, que não resolve, fonte que não é texto) sempre pedem decisão do desenvolvedor.
 - **Cobertura** e fontes ainda não citadas são lembrete de trabalho pendente, não erro: ofereça a ingestão (skill wiki-ingerir).
 
 ## 3. Relatório de julgamento (não corrija)
@@ -42,7 +42,7 @@ Acrescente ao log a entrada `lint` do formato, com quantos problemas achou e qua
 
 ## Pronto quando
 
-As correções seguras estão feitas, `tools/ah wiki conferir` foi rodado e cada suspeito ou erro está corrigido ou relatado ao humano com o julgamento.
+As correções seguras estão feitas, `tools/ah wiki conferir` foi rodado e cada suspeito ou erro está corrigido ou relatado ao desenvolvedor com o julgamento.
 
 ---
 

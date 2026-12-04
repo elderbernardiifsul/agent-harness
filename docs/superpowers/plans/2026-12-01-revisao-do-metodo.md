@@ -25,13 +25,20 @@ Redação: público duplo e "humano"/"aluno" (16); parágrafos sobrecarregados (
 - Conferido na 1.3.2: o `grilling` não grava nada (termina quando o dev confirma o entendimento), o `wayfinder` grava as respostas nos tickets dele e o `to-tickets` divide spec, plano ou conversa em tickets de trabalho, sem guardar decisões. O "as decisões vão para o ticket" não dizia quem grava.
 - Decisão: o agente registra as decisões do `grilling` num comentário no ticket da frente (novo item em "Ajustes do harness às skills"); o passo do `brainstorming` lista onde estão as decisões (ticket da frente, `wayfinder`, `docs/adr/`, `GLOSSARY.md`, `docs/research/`); a tabela e o guia avisam o dev de que as decisões ficam só na conversa até o registro, e que ele deve pedi-lo quando faltar.
 
-## Escolhas desta sessão (o autor pode corrigir)
+## Escolhas desta sessão (aprovadas pelo autor em 04/12/2026)
 
 - **Um documento só**, escrito para o agente; o motivo de cada etapa fica na coluna "Por que existe", para o dev.
 - **"Silêncio = padrão" sai da etapa de decisões.** O `grilling` espera a resposta do dev a cada rodada; manter o padrão por silêncio contrariava a skill. A regra continua no ticket de decisões da skill `orquestrar`.
 - **Guia copiado para o núcleo** (`DOCS_COPIADOS` em `nucleo/lib/copia.mjs`), em vez de um link para o GitHub: o projeto lê o guia da versão instalada.
 - **Ramo base** no lugar do nome do ramo, para "dev" não ter dois sentidos no `metodo.md`.
 - **OpenCode:** a forma de chamar uma skill com `disable-model-invocation` não foi conferida; o texto diz isso e manda o dev pedir a skill pelo nome.
+
+## Respostas do autor às escolhas (04/12/2026)
+
+- Um documento só, para o agente; "silêncio = padrão" fora da etapa de decisões; guia copiado para o núcleo; OpenCode como está, a conferir no próximo ensaio: aprovados.
+- **Pessoa:** "desenvolvedor", e não "dev", que também é nome de ramo. Vale para o `metodo.md`, o guia, as skills do harness, `docs/referencia/identidade-visual.md` e a seção "Instalar num projeto" do README (antes "dev", "aluno" e "humano").
+- **Ramo:** os textos dizem "ramo de integração" para o ramo onde as frentes entram (`git.base`; `<base>` nos comandos). Para o autor, "base" é a `main`, e o termo antigo confundia.
+- **Nomes dos ramos: git-flow.** O padrão de `git.base` passa a `develop` e o prefixo das frentes a `feature/`; `main` fica. O `stage` fica, protegido, antes da `main` (o git-flow não o tem). `release/*` e `hotfix/*` não são criados agora. Este repositório continua com `dev`, `stage` e `main` até o autor decidir. A troca vai num ramo próprio a partir da `dev`, depois do merge deste ramo e do `adaptador-antigravity`, que tocam os mesmos testes e documentos.
 
 ## Feito
 
@@ -43,6 +50,7 @@ Redação: público duplo e "humano"/"aluno" (16); parágrafos sobrecarregados (
 
 ## Pendências
 
+- **Nomes do git-flow** (ramo próprio, acima): o padrão de `git.base` e do prefixo em `nucleo/lib/config.mjs` e `modelos/config.json`, os testes, `modelos/sessoes-paralelas.md`, o README e `docs/referencia/comandos.md`, inclusive as mensagens do harness que dizem "ramo base dev", que passam a "ramo de integração". Ficaram fora deste ramo porque mudam código e a saída dos comandos.
+- **"Aluno" fora dos textos do projeto:** o restante do README, `docs/estudo/`, `docs/aula/` e os nomes de testes falam do aluno no contexto da aula; não foram trocados.
+
 - **OpenCode e as skills do dev:** ensaiar como o dev chama `triage`, `to-tickets` e `wayfinder` no OpenCode e trocar a frase do `metodo.md` e do guia.
-- **"Aluno" e "humano" fora do `metodo.md`:** o guia, o README, as skills do harness (`preparar-projeto`, `orquestrar`, `identidade`, wiki) e o trecho do `AGENTS.md` ainda usam os dois termos. A decisão 16 foi aplicada ao `metodo.md`; estender aos outros textos é decisão do autor.
-- **O README (linha 72)** ainda diz que o texto espera a revisão do autor; sai quando o autor aprovar esta versão.

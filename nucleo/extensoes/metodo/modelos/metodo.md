@@ -1,19 +1,19 @@
 # Método de trabalho
 
-Como o agente trabalha num projeto com o harness, da triagem do pedido ao fechamento da frente. Uma frente é um trabalho com nome, tickets, ramo e worktree próprios, aberta e fechada pelo `tools/ah` (`docs/agents/sessoes-paralelas.md`). O documento é escrito para o agente. O dev, a pessoa que conduz o projeto com o agente, encontra o motivo de cada etapa em "Etapas, donos e motivos".
+Como o agente trabalha num projeto com o harness, da triagem do pedido ao fechamento da frente. Uma frente é um trabalho com nome, tickets, ramo e worktree próprios, aberta e fechada pelo `tools/ah` (`docs/agents/sessoes-paralelas.md`). O documento é escrito para o agente. O desenvolvedor, a pessoa que conduz o projeto com o agente, encontra o motivo de cada etapa em "Etapas, donos e motivos".
 
 O método sugere; quem recusa são as travas do harness. Exemplos com a loja, um por trilha, estão no guia Como começar, em `.harness/nucleo/docs/guia/comecar.md`.
 
-Convenções: código inline de uma palavra só, em minúsculas, é nome de skill (como `writing-plans`); comandos e arquivos levam barra ou ponto. A base é o ramo de integração do projeto (`git.base` no `.harness/config.json`).
+Convenções: código inline de uma palavra só, em minúsculas, é nome de skill (como `writing-plans`); comandos e arquivos levam barra ou ponto. O ramo de integração é o ramo onde as frentes entram por merge (`git.base` no `.harness/config.json`; `<base>` nos comandos).
 
 ## Antes da trilha: triar
 
-- **Pedido sem ticket, vago ou externo** (issue ou PR de outra pessoa): peça ao dev que chame `triage`. Sai um ticket com rótulo (rótulos em `docs/agents/triage-labels.md`).
-- **Spec ou plano que precisa virar vários tickets:** peça ao dev que chame `to-tickets`, que divide o trabalho em tickets e não grava decisões (as do `grilling` ficam com você: "Ajustes do harness às skills").
-- **Complexidade detectada:** o trabalho não cabe numa sessão, ou o caminho até o resultado depende de decisões ainda abertas. Pare e peça ao dev que chame `wayfinder`, que monta o mapa de decisões em tickets. Vale também no meio de uma trilha. O `grilling` não chama o `wayfinder`: perceber a complexidade e pedir a chamada cabem a você.
-- **Como o dev chama essas skills:** `triage`, `to-tickets` e `wayfinder` só o dev chama. Diga qual chamar e por quê, e siga depois da chamada. No Claude Code, `/triage`, `/to-tickets` e `/wayfinder`; no Codex, a menção `$triage`, `$to-tickets` ou `$wayfinder` no pedido (ou a lista de `/skills`); no OpenCode, a forma ainda não foi conferida, e o dev pede a skill pelo nome no pedido.
-- **Tela sem identidade visual:** trabalho que cria ou muda uma tela num projeto sem a extensão identidade ligada (`extensoes.identidade` ausente ou desligada no `.harness/config.json`). Sugira ao dev começar pela tarefa de criar ou referenciar a identidade, com a skill `preparar-projeto`, que liga a extensão identidade; ligada, a skill `identidade` orienta o uso. A extensão fica desligada até o dev aceitar. A tarefa é feita no checkout principal, no ramo base, mesmo com uma frente aberta (o motivo, os critérios e "Onde fazer a tarefa" estão em `.harness/nucleo/docs/referencia/identidade-visual.md`). Registre a resposta do dev no ticket do trabalho; com o "não" registrado, a sugestão não volta nas telas desse ticket.
-- **Skills (o dev chama):** `triage`, `to-tickets`.
+- **Pedido sem ticket, vago ou externo** (issue ou PR de outra pessoa): peça ao desenvolvedor que chame `triage`. Sai um ticket com rótulo (rótulos em `docs/agents/triage-labels.md`).
+- **Spec ou plano que precisa virar vários tickets:** peça ao desenvolvedor que chame `to-tickets`, que divide o trabalho em tickets e não grava decisões (as do `grilling` ficam com você: "Ajustes do harness às skills").
+- **Complexidade detectada:** o trabalho não cabe numa sessão, ou o caminho até o resultado depende de decisões ainda abertas. Pare e peça ao desenvolvedor que chame `wayfinder`, que monta o mapa de decisões em tickets. Vale também no meio de uma trilha. O `grilling` não chama o `wayfinder`: perceber a complexidade e pedir a chamada cabem a você.
+- **Como o desenvolvedor chama essas skills:** `triage`, `to-tickets` e `wayfinder` só o desenvolvedor chama. Diga qual chamar e por quê, e siga depois da chamada. No Claude Code, `/triage`, `/to-tickets` e `/wayfinder`; no Codex, a menção `$triage`, `$to-tickets` ou `$wayfinder` no pedido (ou a lista de `/skills`); no OpenCode, a forma ainda não foi conferida, e o desenvolvedor pede a skill pelo nome no pedido.
+- **Tela sem identidade visual:** trabalho que cria ou muda uma tela num projeto sem a extensão identidade ligada (`extensoes.identidade` ausente ou desligada no `.harness/config.json`). Sugira ao desenvolvedor começar pela tarefa de criar ou referenciar a identidade, com a skill `preparar-projeto`, que liga a extensão identidade; ligada, a skill `identidade` orienta o uso. A extensão fica desligada até o desenvolvedor aceitar. A tarefa é feita no checkout principal, no ramo de integração, mesmo com uma frente aberta (o motivo, os critérios e "Onde fazer a tarefa" estão em `.harness/nucleo/docs/referencia/identidade-visual.md`). Registre a resposta do desenvolvedor no ticket do trabalho; com o "não" registrado, a sugestão não volta nas telas desse ticket.
+- **Skills (o desenvolvedor chama):** `triage`, `to-tickets`.
 
 ## Escolha a trilha
 
@@ -24,7 +24,7 @@ Responda em ordem; a primeira resposta que decide vale:
 3. Cabe num commit (um comportamento, sem decisão de desenho)? Sim → Um commit.
 4. Senão → Plano de partida.
 
-Na dúvida entre duas trilhas, fique com a mais leve. Da mais leve para a mais pesada: Um commit, Plano de partida, Spec e plano. Diga ao dev a trilha escolhida, em uma linha, antes de começar. Trocar de trilha no meio é normal: registre o motivo no ticket.
+Na dúvida entre duas trilhas, fique com a mais leve. Da mais leve para a mais pesada: Um commit, Plano de partida, Spec e plano. Diga ao desenvolvedor a trilha escolhida, em uma linha, antes de começar. Trocar de trilha no meio é normal: registre o motivo no ticket.
 
 Antes do primeiro arquivo do projeto (spec, plano, relatório ou código), abra a frente: `tools/ah open <nome> --tickets <n>`. A única exceção é a tarefa da identidade visual, em "Antes da trilha: triar".
 
@@ -62,7 +62,7 @@ A linha **Skills:** de cada trilha lista as skills que entram nela; carregue cad
 - Quando: muda contrato, dado ou fronteira.
 - Sequência:
   1. `tools/ah open <nome> --tickets <n>`.
-  2. Levantamento de requisitos com o dev (`grilling`): perguntas em rodadas, cada uma com a resposta recomendada. Junto, vocabulário e decisões de arquitetura (`domain-modeling`: `GLOSSARY.md` e `docs/adr/`). O `grilling` não grava nada: quando o dev confirmar o entendimento, registre as decisões num comentário no ticket da frente, cada pergunta com a resposta. O registro é seu, não do `to-tickets`.
+  2. Levantamento de requisitos com o desenvolvedor (`grilling`): perguntas em rodadas, cada uma com a resposta recomendada. Junto, vocabulário e decisões de arquitetura (`domain-modeling`: `GLOSSARY.md` e `docs/adr/`). O `grilling` não grava nada: quando o desenvolvedor confirmar o entendimento, registre as decisões num comentário no ticket da frente, cada pergunta com a resposta. O registro é seu, não do `to-tickets`.
   3. Preparação da spec (`brainstorming`) a partir das decisões registradas, perguntando só o que ficou em aberto. Aponte à skill onde elas estão: o comentário no ticket da frente, o mapa do `wayfinder` e os tickets fechados dele (se houver), `docs/adr/`, o `GLOSSARY.md` e `docs/research/`. Sai a spec, com commit no ramo da frente.
   4. Do plano em diante, o Plano de partida a partir do passo 2, porque a frente já está aberta.
 - **Skills:** `grilling`, `domain-modeling`, `brainstorming`, `writing-plans`; depois, as do Plano de partida.
@@ -71,20 +71,20 @@ A linha **Skills:** de cada trilha lista as skills que entram nela; carregue cad
 
 - Quando: o ticket existe, mas ainda não se sabe o que fazer. Trabalho maior que uma sessão é caso do `wayfinder` ("Antes da trilha: triar").
 - Sequência, conforme a pergunta:
-  - mapa de decisões em tickets: `wayfinder`, que o dev chama;
+  - mapa de decisões em tickets: `wayfinder`, que o desenvolvedor chama;
   - fato em documentação, API ou fonte de fora do repositório: `research`, com relatório em `docs/research/`;
   - pergunta de desenho que pede algo concreto para reagir: `prototype`, numa frente própria ("Ajustes do harness às skills");
-  - decisão do dev: `grilling`, com as decisões registradas por você ("Ajustes do harness às skills").
+  - decisão do desenvolvedor: `grilling`, com as decisões registradas por você ("Ajustes do harness às skills").
 - Sai um mapa ou uma resposta, mais tickets; cada ticket volta a "Escolha a trilha". Mapa e tickets ficam no rastreador e dispensam frente; relatório e protótipo são arquivos e pedem a frente antes.
-- **Skills:** `research`, `prototype`, `grilling`; o dev chama `wayfinder`.
+- **Skills:** `research`, `prototype`, `grilling`; o desenvolvedor chama `wayfinder`.
 
 ## Etapas, donos e motivos
 
 | Etapa | Skills | O que fica escrito | Por que existe |
 |---|---|---|---|
 | Triagem | `triage`, `to-tickets` | Ticket com rótulo | Pedido vago vira trabalho errado; o rótulo diz se o ticket está pronto para começar. |
-| Investigação | `wayfinder`, `research`, `prototype` | Mapa e tickets filhos, com as respostas gravadas pelo `wayfinder`; relatório em `docs/research/`; protótipo num ramo fora da base | Levantamento de requisitos de um trabalho grande ou incerto. Codar sem saber o que fazer gasta sessões; o mapa mostra o próximo passo. |
-| Decisões com o dev | `grilling` | Decisões no ticket da frente, registradas pelo agente | Levantamento de requisitos com o dev. Pergunta sem resposta trava o trabalho; a decisão registrada vale para as sessões seguintes. O `grilling` não grava nada: as decisões ficam só na conversa até o agente registrá-las no ticket ou num documento. Sem esse registro, o dev pede ao agente que o faça antes da etapa seguinte. |
+| Investigação | `wayfinder`, `research`, `prototype` | Mapa e tickets filhos, com as respostas gravadas pelo `wayfinder`; relatório em `docs/research/`; protótipo num ramo fora do ramo de integração | Levantamento de requisitos de um trabalho grande ou incerto. Codar sem saber o que fazer gasta sessões; o mapa mostra o próximo passo. |
+| Decisões com o desenvolvedor | `grilling` | Decisões no ticket da frente, registradas pelo agente | Levantamento de requisitos com o desenvolvedor. Pergunta sem resposta trava o trabalho; a decisão registrada vale para as sessões seguintes. O `grilling` não grava nada: as decisões ficam só na conversa até o agente registrá-las no ticket ou num documento. Sem esse registro, o desenvolvedor pede ao agente que o faça antes da etapa seguinte. |
 | Vocabulário e arquitetura | `domain-modeling` | `GLOSSARY.md`, `docs/adr/` | O mesmo nome com dois sentidos gera erro; o glossário e o ADR (registro de uma decisão de arquitetura) fixam um sentido. |
 | Desenho | `brainstorming` | Spec | Preparação da spec a partir dos requisitos levantados. Mudança de contrato descoberta no meio do código custa caro; a spec a decide antes. |
 | Plano | `writing-plans` | Plano com o nível de cada tarefa e a linha de partida | A sessão nova não sabe o que a anterior decidiu; o plano leva as decisões. |
@@ -99,26 +99,26 @@ A linha **Skills:** de cada trilha lista as skills que entram nela; carregue cad
 ## Ajustes do harness às skills
 
 - **Worktree, encerramento de ramo e nomes com prefixo de coleção:** valem o trecho do método no `AGENTS.md` e a tabela das skills citadas que ele traz.
-- **Decisões do `grilling`.** O `grilling` não grava nada: termina quando o dev confirma o entendimento, e as decisões ficam só na conversa. Antes da etapa seguinte, registre-as num comentário no ticket da frente, cada pergunta com a resposta. Vale em qualquer trilha que use o `grilling`. O `wayfinder` grava as respostas nos tickets dele.
+- **Decisões do `grilling`.** O `grilling` não grava nada: termina quando o desenvolvedor confirma o entendimento, e as decisões ficam só na conversa. Antes da etapa seguinte, registre-as num comentário no ticket da frente, cada pergunta com a resposta. Vale em qualquer trilha que use o `grilling`. O `wayfinder` grava as respostas nos tickets dele.
 - **Um TDD e um revisor.** O TDD (teste antes do código) é o `test-driven-development`; a revisão é o `requesting-code-review`. As coleções trazem outras skills de TDD e de revisão, deixadas de fora de propósito.
-- **Protótipo.** O `prototype` pede um ramo descartável, fora da base. O protótipo vai numa frente própria, que nunca entra na base:
-  1. empurre o ramo da frente (`git push -u origin <ramo>`), o que não é publicar: publicar é levar a base à stage ou à main;
+- **Protótipo.** O `prototype` pede um ramo descartável, fora do ramo de integração. O protótipo vai numa frente própria, que nunca entra no ramo de integração:
+  1. empurre o ramo da frente (`git push -u origin <ramo>`), o que não é publicar: publicar é levar o ramo de integração à stage ou à main;
   2. cite o commit no ticket;
   3. com a resposta registrada no ticket, feche com `tools/ah close`; o ramo fica no remoto.
 
-  Sem remoto, o `tools/ah close` recusa, porque os commits do protótipo ficariam fora da base e de qualquer remoto. Nesse caso, passe a frente com `tools/ah handoff`, deixe uma `tools/ah nota` dizendo que é protótipo encerrado e cite o commit no ticket ou no plano.
+  Sem remoto, o `tools/ah close` recusa, porque os commits do protótipo ficariam fora do ramo de integração e de qualquer remoto. Nesse caso, passe a frente com `tools/ah handoff`, deixe uma `tools/ah nota` dizendo que é protótipo encerrado e cite o commit no ticket ou no plano.
 
 ## Paralelismo em dois níveis
 
 - **Dentro de uma frente, subagentes** (`subagent-driven-development`): um subagente novo por tarefa e um revisor novo depois de cada uma. Custo: um contexto novo por tarefa e por revisão, com mais tokens e mais tempo de modelo. Ganho: revisão independente. Na conversa (`executing-plans`), o custo é menor, e a revisão independente fica para o fim.
-- **Entre frentes, várias sessões**, cada uma na sua frente (`docs/agents/sessoes-paralelas.md`). Custo: o dev acompanha várias sessões, a base muda sob cada frente e o merge pode ter conflito. Serve para tickets que tocam arquivos diferentes; com as frentes abertas, `tools/ah board` mostra os arquivos em comum.
+- **Entre frentes, várias sessões**, cada uma na sua frente (`docs/agents/sessoes-paralelas.md`). Custo: o desenvolvedor acompanha várias sessões, o ramo de integração muda sob cada frente e o merge pode ter conflito. Serve para tickets que tocam arquivos diferentes; com as frentes abertas, `tools/ah board` mostra os arquivos em comum.
 - Comece por um nível só. Para distribuir tickets entre frentes, veja a orquestração em "Extensões opcionais".
 
 ## Nível de modelo
 
 Cada tarefa do plano traz `Nível: alto`, `Nível: medio` ou `Nível: leve` (sem acento, que é o valor que o comando aceita):
 
-- alto: decisão de desenho, algoritmo que os testes não determinam, peça que protege dados ou trabalho, depuração difícil, ensaio com agente real, revisão final, texto que o dev revisa;
+- alto: decisão de desenho, algoritmo que os testes não determinam, peça que protege dados ou trabalho, depuração difícil, ensaio com agente real, revisão final, texto que o desenvolvedor revisa;
 - medio: código com interface e testes dados no plano, integração entre arquivos, tarefa descrita em prosa;
 - leve: tarefa com o código inteiro no plano, ajuste mecânico num arquivo, renomeação, texto curto, conferência.
 
@@ -135,7 +135,7 @@ O `subagent-driven-development` e o `executing-plans` gravam o diário de cada p
 
 ## Extensões opcionais
 
-Ficam desligadas até o dev pedir ou aceitar a sugestão. Para ligar uma depois da instalação: acrescente `extensoes.<nome>` no `.harness/config.json`, com o valor true ou com o objeto de configuração que a extensão pede; rode `tools/ah metodo instalar`, que traz as skills dela; faça o commit que ele indica; rode `tools/ah doctor`. Cada linha diz o problema e o que a extensão faz:
+Ficam desligadas até o desenvolvedor pedir ou aceitar a sugestão. Para ligar uma depois da instalação: acrescente `extensoes.<nome>` no `.harness/config.json`, com o valor true ou com o objeto de configuração que a extensão pede; rode `tools/ah metodo instalar`, que traz as skills dela; faça o commit que ele indica; rode `tools/ah doctor`. Cada linha diz o problema e o que a extensão faz:
 
 - **Wiki e reunião** (extensão wiki): conhecimento espalhado e resposta sem fonte. A wiki do projeto guarda o conhecimento com a fonte de cada afirmação; as skills `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir` (que leva uma gravação até a wiki) cuidam dela, e `tools/ah wiki conferir` confere a evidência.
 - **Orquestração** (extensão orquestracao): tickets distribuídos entre subagentes e sessões sem perder o fio. A skill `orquestrar` conduz a distribuição; `tools/ah candidatos` lista o que está livre para começar.

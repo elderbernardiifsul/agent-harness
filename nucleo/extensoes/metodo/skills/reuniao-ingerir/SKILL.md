@@ -1,6 +1,6 @@
 ---
 name: reuniao-ingerir
-description: "Transforma a gravação de uma reunião (com vídeo e áudio, ou só áudio) numa pasta de material conferível: transcrição com o instante e o falante de cada fala, blocos de fatos com tempo, capturas de tela, sobras para o humano decidir, e os fatos ingeridos na wiki. Use para ingerir reunião, transcrever reunião, analisar gravação, ata da reunião com o cliente."
+description: "Transforma a gravação de uma reunião (com vídeo e áudio, ou só áudio) numa pasta de material conferível: transcrição com o instante e o falante de cada fala, blocos de fatos com tempo, capturas de tela, sobras para o desenvolvedor decidir, e os fatos ingeridos na wiki. Use para ingerir reunião, transcrever reunião, analisar gravação, ata da reunião com o cliente."
 ---
 
 # Ingerir uma reunião
@@ -16,9 +16,9 @@ Esta skill diz **o que precisa sair**. As ferramentas são escolha sua, conforme
 
 ## Antes de começar
 
-1. **Dado de terceiros.** A gravação tem a voz e, às vezes, a tela de outras pessoas. Pergunte se o arquivo entra no repositório (o padrão é **não** entrar: o README da reunião diz onde ele está) e lembre o aluno do **consentimento** dos participantes para gravar e transcrever.
-2. **Pasta.** Proponha `docs/reunioes/<AAAA-MM-DD>-<assunto>/` e espere a confirmação. Ela precisa ficar entre as fontes da wiki (confira com `tools/ah wiki fontes` depois de criar o primeiro arquivo); se não ficar, diga ao aluno.
-3. **Ferramentas.** Confira o que a máquina já tem para: extrair o áudio, reconhecer fala com o instante de cada trecho, ler a faixa de legenda embutida na gravação (quando há) e tirar quadros do vídeo num instante dado. Para o que faltar, diga o que instalaria, de onde e onde ficaria, e **só instale com o "sim" do aluno**. Pode trocar uma ferramenta por outra equivalente. Sem como lidar com vídeo, siga só com o áudio e registre no README o que deixou de fazer (capturas, legenda).
+1. **Dado de terceiros.** A gravação tem a voz e, às vezes, a tela de outras pessoas. Pergunte se o arquivo entra no repositório (o padrão é **não** entrar: o README da reunião diz onde ele está) e lembre o desenvolvedor do **consentimento** dos participantes para gravar e transcrever.
+2. **Pasta.** Proponha `docs/reunioes/<AAAA-MM-DD>-<assunto>/` e espere a confirmação. Ela precisa ficar entre as fontes da wiki (confira com `tools/ah wiki fontes` depois de criar o primeiro arquivo); se não ficar, diga ao desenvolvedor.
+3. **Ferramentas.** Confira o que a máquina já tem para: extrair o áudio, reconhecer fala com o instante de cada trecho, ler a faixa de legenda embutida na gravação (quando há) e tirar quadros do vídeo num instante dado. Para o que faltar, diga o que instalaria, de onde e onde ficaria, e **só instale com o "sim" do desenvolvedor**. Pode trocar uma ferramenta por outra equivalente. Sem como lidar com vídeo, siga só com o áudio e registre no README o que deixou de fazer (capturas, legenda).
 
 ## Leituras do áudio
 
@@ -33,7 +33,7 @@ Use todas as que houver: a transcrição da plataforma, a faixa de legenda da gr
 - **`transcricao.md`**: toda fala com o instante `[H:MM:SS]`; o falante quando a fonte o traz, e `(inferido)` ao lado do nome quando é você quem atribui pelo contexto.
 - **`blocos/bloco-NN.md`**: blocos de cerca de 10 minutos, cortados onde o assunto muda. Em cada um: o intervalo, um resumo curto e os **fatos**, cada um com o instante `[H:MM:SS]` e de onde vem (dito por quem, ou mostrado na tela). Separe o fato da hipótese ("acho que", "deve ser") e da decisão (quem decidiu o quê); o que uma pessoa afirma sem certeza não vira fato.
 - **`capturas/`** (com vídeo): quadros no instante dos fatos que dependem da tela, com o nome começando pelo instante (`0h12m40s-carrinho.png`) e citados no bloco. Recorte ou amplie quando o texto da tela ficar pequeno.
-- **`sobras.md`**: o que você não decidiu e o humano precisa decidir (trecho incerto, falante duvidoso, contradição entre falas, pergunta que ficou sem resposta), cada item com o instante.
+- **`sobras.md`**: o que você não decidiu e o desenvolvedor precisa decidir (trecho incerto, falante duvidoso, contradição entre falas, pergunta que ficou sem resposta), cada item com o instante.
 
 ## Cuidados
 

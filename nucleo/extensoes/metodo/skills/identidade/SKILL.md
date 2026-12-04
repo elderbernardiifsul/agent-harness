@@ -12,7 +12,7 @@ Cada caso abaixo diz o **resultado** que precisa existir ao fim. Os comandos `to
 ## Antes de qualquer caso
 
 - **Configuração.** No `.harness/config.json`, `"identidade": { "origem": "<URL do repositório de identidade>", "versao": "vX.Y.Z" }`, com `destino` opcional (padrão `identidade`). A `versao` quem grava é o `tools/ah identidade instalar`. Prefira a URL a um caminho local na `origem`: o caminho local só vale na máquina de quem o gravou, e o `tools/ah doctor` dos colegas avisa.
-- **Código baixado.** Rodar `tools/ah identidade instalar`, `conferir` ou `cores` é executar código da tag (o instalador ou o conferidor de cores), baixado da origem: antes da primeira execução de cada origem nova, e nos outros momentos de pedir o "sim" do aluno, siga a lista de `.harness/nucleo/docs/referencia/identidade-visual.md`.
+- **Código baixado.** Rodar `tools/ah identidade instalar`, `conferir` ou `cores` é executar código da tag (o instalador ou o conferidor de cores), baixado da origem: antes da primeira execução de cada origem nova, e nos outros momentos de pedir o "sim" do desenvolvedor, siga a lista de `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Onde age.** Em que worktree cada comando age, o que o `tools/ah doctor` confere, as opções, as recusas e os códigos de saída: `.harness/nucleo/docs/referencia/comandos.md`, seção `identidade`.
 
 ## Trocar a marca
@@ -22,7 +22,7 @@ Quando: o nome, a cor principal, a letra ou o logotipo do grupo mudam.
 Resultado:
 
 - a mudança foi feita no repositório de identidade, seguindo o `docs/trocar-a-identidade.md` e as regras do `AGENTS.md` de lá, e nada mudou à mão na pasta da identidade da aplicação;
-- os testes do repositório de identidade passam, com o comando e a saída mostrados ao aluno;
+- os testes do repositório de identidade passam, com o comando e a saída mostrados ao desenvolvedor;
 - a aplicação só vê a troca depois de uma versão nova (próximo caso) e da atualização (último caso).
 
 ## Lançar uma versão
@@ -31,7 +31,7 @@ Resultado:
 
 - existe uma tag `vX.Y.Z` nova no repositório de identidade, com o nível (maior, menor ou correção) que o `docs/versoes.md` de lá pede para a mudança, e as regras de tag do `AGENTS.md` de lá foram seguidas;
 - as versões são do grupo e começam da `v0.1.0` dele: o modelo não passa as tags dele adiante;
-- com a origem numa URL, a tag está no remoto, porque a aplicação baixa de lá; enviá-la é publicar a versão, e só acontece com o "sim" do aluno.
+- com a origem numa URL, a tag está no remoto, porque a aplicação baixa de lá; enviá-la é publicar a versão, e só acontece com o "sim" do desenvolvedor.
 
 ## Aplicar na aplicação
 
@@ -50,7 +50,7 @@ Resultado:
 
 - `tools/ah identidade instalar --versao <nova>` saiu com 0, e o commit que ele indicou está feito;
 - numa versão maior, cada token ou arquivo de `dist/` que saiu, mudou de nome ou de `viewBox` foi ajustado na aplicação (o `docs/versoes.md` de lá diz o que conta como maior), e os testes da aplicação passam;
-- arquivo da identidade mudado à mão na aplicação não é sobrescrito por conta sua: a mudança vai para os tokens do repositório de identidade, e o `--forcar` só com o "sim" do aluno.
+- arquivo da identidade mudado à mão na aplicação não é sobrescrito por conta sua: a mudança vai para os tokens do repositório de identidade, e o `--forcar` só com o "sim" do desenvolvedor.
 
 ## Conferir cores
 

@@ -12,8 +12,8 @@ Antes de escrever, leia o formato: `.harness/nucleo/extensoes/wiki/formato.md` (
 ## O que é fonte
 
 - Fonte é o que `tools/ah wiki fontes` lista (a lista vem de `extensoes.wiki` no `.harness/config.json`; não a repita, não a adivinhe). A pasta da própria wiki nunca é fonte.
-- A wiki lê a fonte onde ela está e **nunca a edita**. Fonte que parece errada ou desatualizada: relate ao humano; a correção é na fonte, fora da wiki.
-- **Fonte externa** (URL, PDF, texto colado na conversa) entra no repositório antes: proponha a pasta que lhe cabe entre as fontes e só grave com o "sim" do humano.
+- A wiki lê a fonte onde ela está e **nunca a edita**. Fonte que parece errada ou desatualizada: relate ao desenvolvedor; a correção é na fonte, fora da wiki.
+- **Fonte externa** (URL, PDF, texto colado na conversa) entra no repositório antes: proponha a pasta que lhe cabe entre as fontes e só grave com o "sim" do desenvolvedor.
 
 ## Primeira vez
 
@@ -31,12 +31,12 @@ Se a pasta da wiki não existe, crie só o que falta, sem sobrescrever: `index.m
    - Use os termos do glossário do projeto e linke o glossário em vez de redefinir.
 4. **Cascata.** Busque na wiki inteira (não só no índice) as entidades e afirmações que a fonte toca e atualize cada artigo afetado, com nova data em Atualizado. Página arquivada nunca entra na cascata.
 5. **Índice e log.** Uma linha por artigo tocado no índice; tema novo ganha a linha de descrição. Uma entrada de ingestão no log.
-6. **Conferência.** Rode `tools/ah wiki conferir <artigos tocados>`. Cada suspeito é corrigido (achar na fonte, mostrar componentes, tirar) ou explicado ao humano. Nenhum erro de evidência fica.
+6. **Conferência.** Rode `tools/ah wiki conferir <artigos tocados>`. Cada suspeito é corrigido (achar na fonte, mostrar componentes, tirar) ou explicado ao desenvolvedor. Nenhum erro de evidência fica.
 7. **Commit** dos artigos, do índice e do log juntos: o commit que acrescenta a entrada de ingestão ao log marca a última ingestão, e é por ele que o harness deixa de lembrar desta fonte.
 
 ## Em lote
 
-Só quando o humano pede uma pasta ou um tema inteiro. Ler pode ser em paralelo; compilar, não: uma fonte por vez, porque índice, log e cascata são estado compartilhado. Comece pelo que decide e termine pelo que é histórico: glossário e ADRs, decisões em ticket, specs e planos, reuniões, e por último pesquisas e análises. Assim o que foi superado já entra marcado.
+Só quando o desenvolvedor pede uma pasta ou um tema inteiro. Ler pode ser em paralelo; compilar, não: uma fonte por vez, porque índice, log e cascata são estado compartilhado. Comece pelo que decide e termine pelo que é histórico: glossário e ADRs, decisões em ticket, specs e planos, reuniões, e por último pesquisas e análises. Assim o que foi superado já entra marcado.
 
 ## Mover um artigo
 
@@ -44,7 +44,7 @@ Só a pedido, ou quando uma ingestão abre um tema que o artigo passa a integrar
 
 1. `git mv` para a pasta nova (um nível só), para o histórico seguir o arquivo.
 2. Reescreva os links relativos de dentro do artigo (Fontes, corpo, Veja também) que a mudança quebrou.
-3. Busque o nome do arquivo na wiki inteira e corrija cada link de entrada, inclusive em páginas arquivadas. Link de fonte fora da wiki para o caminho antigo: relate ao humano (a wiki não edita fontes).
+3. Busque o nome do arquivo na wiki inteira e corrija cada link de entrada, inclusive em páginas arquivadas. Link de fonte fora da wiki para o caminho antigo: relate ao desenvolvedor (a wiki não edita fontes).
 4. Índice: a linha sai do tema antigo e entra no novo. Log: a entrada `mover` do formato.
 5. `tools/ah wiki conferir`: nenhum erro de evidência pode aparecer por causa do movimento.
 

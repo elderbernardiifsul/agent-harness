@@ -96,5 +96,5 @@ test('reuniao-ingerir: saídas, eixo de tempo e a passagem para a wiki', () => {
 test('reuniao-ingerir diz o resultado, não a ferramenta', () => {
   const t = ler('reuniao-ingerir');
   assert.doesNotMatch(t, /ffmpeg|whisper|piper|vosk|yt-dlp|\bapt\b|\bbrew\b|pip install|npm install/i);
-  assert.match(t, /"sim" do aluno/);
+  assert.match(t, /"sim" do desenvolvedor/);
 });
