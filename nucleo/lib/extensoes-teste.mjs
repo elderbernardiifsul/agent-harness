@@ -114,7 +114,7 @@ principal=$(git -C "$(dirname "$0")" worktree list --porcelain | sed -n 's/^work
 exec node "$principal/.harness/nucleo/bin/ah.mjs" "$@"
 `;
 
-// Projeto git descartável (ramos main, o de integração — `develop`, salvo git.base na configuração — e stage, remoto local, checkout no de integração, tools/ah) com uma cópia deste
+// Projeto git descartável (ramos main, o de integração — `develop`, salvo git.base na configuração — e stage, remoto local, checkout no ramo de integração, tools/ah) com uma cópia deste
 // núcleo em .harness/nucleo/, a configuração `{projeto: 'loja', ...config, extensoes}`, as pastas de extensão dadas em
 // `pastas` ({nome: pasta}) copiadas para .harness/extensoes/<nome>/ e tudo commitado. Estado, worktrees e gh são
 // do teste: nada toca o estado real da máquina. A sessão padrão é `sessao-teste-0001`; a sigla da máquina é `as`.

@@ -306,7 +306,10 @@ test('I2: sessoes-paralelas.md descreve só as travas que existem nesta fatia', 
   assert.ok(!t.includes('T7'));
   assert.match(t, /tools\/ah pesado -- <comando>/);
   assert.doesNotMatch(t, /não grava arquivos fora do worktree da própria frente|só por uma vez|pull request: `feature/);
-  assert.match(t, /git merge --no-ff feature\/<nome>/);
+  assert.match(t, /git merge --no-ff <prefixo><nome>/);
+  // Os nomes dos ramos vêm da configuração: o texto não fixa os padrões, que valem só para quem não os mudou.
+  assert.match(t, /`<base>` é o ramo de integração \(`git\.base` no `\.harness\/config\.json`, `develop` no padrão\)/);
+  assert.doesNotMatch(t.replace(/`develop` no padrão|`feature\/` no padrão/g, ''), /\bdevelop\b|feature\//);
   assert.match(t, /a T0 nunca é liberada/);
 });
 test('M3: o cabeçalho do histórico descreve a linha que o close grava, sem confundir o doctor', async () => {

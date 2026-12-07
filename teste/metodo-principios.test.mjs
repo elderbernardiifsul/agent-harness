@@ -286,13 +286,13 @@ test('o trecho do AGENTS.md manda rodar o doctor no começo da sessão', () => {
 });
 
 // ---------------------------------------------------------------- revisão do texto pelo autor (01/12)
-// "Desenvolvedor", e não "develop", que também é nome de ramo (decisão do autor, 04/12/2026).
+// "Desenvolvedor", e não "dev", que também é nome de ramo (decisão do autor, 04/12/2026).
 const TEXTOS_DO_PROJETO = () => [
-  METODO, GUIA, 'docs/referencia/identidade-visual.md',
+  METODO, GUIA, 'docs/referencia/identidade-visual.md', 'modelos/sessoes-paralelas.md', 'modelos/agents-trecho.md',
   ...fs.readdirSync(path.join(EXT, 'skills'), { recursive: true })
     .filter(f => f.endsWith('.md')).map(f => `nucleo/extensoes/metodo/skills/${f.split(path.sep).join('/')}`),
 ];
-test('os textos que o projeto recebe chamam a pessoa de desenvolvedor, sem develop, humano nem aluno', () => {
+test('os textos que o projeto recebe chamam a pessoa de desenvolvedor, sem dev, humano nem aluno', () => {
   for (const arquivo of TEXTOS_DO_PROJETO()) {
     const prosa = ler(arquivo).replace(/`[^`\n]*`/g, '');
     assert.doesNotMatch(prosa, /\bhumano|\baluno|(?<![\/\w-])dev(?![\/\w-])/i, arquivo);

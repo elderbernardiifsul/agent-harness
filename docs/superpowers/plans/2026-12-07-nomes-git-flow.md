@@ -18,4 +18,12 @@ Desenho: `docs/superpowers/specs/2026-12-07-nomes-git-flow-design.md`. Ramo: `no
 
 ## Registro
 
-(preenchido durante a execução)
+- 07/12/2026. Testes trocados primeiro (`dev` → `develop`, `feat/` → `feature/`, "ramo base" → "ramo de integração", por substituição em massa em `teste/`) e o teste novo de compatibilidade em `teste/config.test.mjs`: 402 de 1526 falharam com o código antigo. Uma asserção negativa saiu invertida pela substituição (`metodo-principios.test.mjs`, proibia "ramo de integração") e foi desfeita. Código trocado: 1525 passam.
+- Textos instalados e documentação trocados; "aluno" → "desenvolvedor" também nos comentários do núcleo (o projeto recebe o código). Commit `3542599`.
+- Revisão independente (subagente, sem alterar arquivos): 3 achados importantes e 4 menores, todos tratados: `sessoes-paralelas.md` tinha ficado com `develop` por extenso, contra o desenho (agora usa `<base>` e `<prefixo>`, com teste); `origin/dev` restante em `comandos.md`; falta do parágrafo dos nomes dos ramos e da compatibilidade em `comandos.md` (seção `init`); nome e comentário do teste de termos trocados por engano; `modelos/sessoes-paralelas.md` e `modelos/agents-trecho.md` entraram na lista dos textos sem "aluno"; comentário truncado em `extensoes-teste.mjs`.
+
+## Pendências registradas
+
+- Repositório que já tem `dev` e recebe o harness pela primeira vez ganha `develop` ao lado (documentado em `comandos.md`, seção `init`). Detectar e adotar a `dev` fica para decisão do autor.
+- Configuração escrita à mão sem `git.base` passa a cair em `develop`. Todas as versões de `modelos/config.json` gravaram `git` por extenso, então o risco é de configuração editada à mão.
+- `docs/estudo/README.md` (passo da demonstração com `git push origin dev:main`) e as capturas de `docs/video/` continuam com `dev`: registram a demonstração gravada.
