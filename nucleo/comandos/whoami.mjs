@@ -1,6 +1,7 @@
 import { comTrava } from '../lib/estado.mjs';
 import { lerFrente } from '../lib/frente.mjs';
 import { registrarSessao, lerSessao, tocarSinal, idCurto, VARIAVEL_SESSAO_CLAUDE } from '../lib/sessao.mjs';
+import { avisoSemGancho } from '../adaptadores/registro.mjs';
 import { pidDeComando, inicioDoProcesso } from '../lib/vida.mjs';
 
 export const descricao = 'mostra quem sou eu: a sessão, o papel e a frente';
@@ -28,6 +29,8 @@ export async function executar(args, amb) {
   } else {
     tocarSinal(amb.dirEstado, amb.sessaoId);
   }
+  const semGancho = avisoSemGancho({ env: amb.env ?? {}, config: amb.config, dirEstado: amb.dirEstado, sessaoId: amb.sessaoId });
+  if (semGancho && !args.includes('--json')) amb.avisar(`Aviso: ${semGancho.motivo}.\nFaça: ${semGancho.faca}\n`);
   if (args.includes('--json')) {
     amb.escrever(`${JSON.stringify({ sessao: sessao.id, papel: sessao.papel, frente: sessao.frente })}\n`);
     return 0;

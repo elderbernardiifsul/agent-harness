@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import metodo from '../nucleo/extensoes/metodo/extensao.mjs';
+import { AGENTES } from '../nucleo/extensoes/metodo/colecoes.mjs';
 import { CAMINHOS_DO_METODO } from '../nucleo/extensoes/metodo/sincronizar.mjs';
 import { uso as usoDoInit } from '../nucleo/comandos/init.mjs';
 
@@ -89,6 +90,21 @@ test('o passo 6 é a identidade visual, criar ou referenciar, depois de ligar o 
 test('o passo 4 usa uma opção que o init tem', () => {
   assert.match(passo(secaoDoReadme().secao, 4), /--sigla/);
   assert.ok(usoDoInit.includes('--sigla'), 'o uso do init tem --sigla');
+});
+
+test('o passo 4 instala os ganchos do Antigravity com --agentes, e o passo 5 não manda editar agentes à mão', () => {
+  const { secao } = secaoDoReadme();
+  assert.match(passo(secao, 4), /init --agentes claude-code,antigravity/);
+  assert.ok(usoDoInit.includes('--agentes'), 'o uso do init tem --agentes');
+  // O init não reescreve a configuração: acrescentar antigravity em agentes sem rodar o init deixaria o projeto sem .agents/hooks.json.
+  assert.doesNotMatch(passo(secao, 5), /acrescente `antigravity`/);
+});
+
+test('o passo 5 lista os agentes que o método suporta', () => {
+  const passo5 = passo(secaoDoReadme().secao, 5);
+  const lista = passo5.match(/entre os que o método suporta: ([^.]*)\./);
+  assert.ok(lista, 'o passo 5 lista os agentes do método');
+  for (const agente of AGENTES) assert.match(lista[1], new RegExp(`\`${agente}\``), `falta ${agente}`);
 });
 
 test('o passo 5: o JSON é válido e o metodo passa na validação da extensão; avisa das coleções de terceiros e do agente sem suporte', () => {

@@ -1,0 +1,23 @@
+{
+  "artifactDirectoryPath": "/tmp/agy/00000000-0000-4000-8000-000000000001",
+  "conversationId": "00000000-0000-4000-8000-000000000001",
+  "cwd": "/tmp/loja",
+  "hookEventName": "PreToolUse",
+  "lastUserInput": "Crie a nota da loja.",
+  "modelName": "gemini-4-neon-high",
+  "rootConversationId": "00000000-0000-4000-8000-000000000001",
+  "stepIdx": 5,
+  "toolCall": {
+    "args": {
+      "Content": "oi",
+      "Overwrite": true,
+      "Path": "/tmp/loja/nota.txt"
+    },
+    "id": "call_1",
+    "name": "write_file"
+  },
+  "transcriptPath": "/tmp/agy/00000000-0000-4000-8000-000000000001/transcript.jsonl",
+  "workspacePaths": [
+    "/tmp/loja"
+  ]
+}

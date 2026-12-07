@@ -15,8 +15,9 @@ import { idCurto, lerSessao } from '../lib/sessao.mjs';
 import { aberturaParada, frenteOrfa, inicioDoProcesso, vidaDaDona } from '../lib/vida.mjs';
 import { existeRamo, git } from '../lib/git.mjs';
 import { gh, protecaoDoRamo, repoAtual } from '../lib/github.mjs';
-import { LINHA_DO_CLAUDE, claudeEhLinkParaAgents, mesclarGanchos } from './init.mjs';
-import { ADAPTADORES, O_QUE_SE_PERDE, agenteEmUso } from '../adaptadores/registro.mjs';
+import { LINHA_DO_CLAUDE, claudeEhLinkParaAgents } from './init.mjs';
+import { INSTALACAO, mesclarGanchos } from '../lib/ganchos.mjs';
+import { ADAPTADORES, O_QUE_SE_PERDE, agenteEmUso, avisoSemGancho } from '../adaptadores/registro.mjs';
 import { dirDaFila, retratoDaFila } from '../lib/fila.mjs';
 import { arquivosDaCopia, citar, diferenca, eClone, lerManifesto, listaDoManifesto, versaoDoClone } from '../lib/copia.mjs';
 import { itensDoDoctor } from '../lib/extensoes.mjs';
@@ -34,6 +35,7 @@ const eObjeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const ok = item => ({ item, estado: 'ok' });
 const aviso = (item, fazer) => ({ item, estado: 'aviso', fazer });
 const falha = (item, fazer) => ({ item, estado: 'falha', fazer });
+const usaAntigravity = amb => amb.config?.agentes?.includes('antigravity') ?? false;
 const usaClaude = amb => amb.config?.agentes?.includes('claude-code') ?? false;
 const comparar = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
 const versao = t => String(t).split('.').map(Number);
@@ -54,12 +56,19 @@ function caminhoDoRoteiro(raiz) {
 
 // Item do doctor para o agente em uso; null quando nenhum agente se identifica (terminal comum).
 // `ligados`: a lista `agentes` da configuração (null sem configuração legível).
-export function situacaoDoAgente({ agente, adaptadores, ligados, roteiro }) {
+// O Claude Code aberto de dentro de outro agente (o terminal do IDE do Antigravity, por exemplo) herda as
+// variáveis dele, e o harness reconhece o outro (registro.mjs, INDICADORES): o conserto pode ser o AH_AGENTE.
+const dentroDoClaude = env => !env.AH_AGENTE && Boolean(env.CLAUDECODE || env.CLAUDE_CODE_SESSION_ID);
+
+export function situacaoDoAgente({ agente, adaptadores, ligados, roteiro, semGancho = null, env = {} }) {
   if (!agente) return null;
+  if (semGancho) return aviso(ITEM_DO_AGENTE, `${semGancho.motivo}; ${semGancho.faca}`);
   const a = Object.hasOwn(adaptadores, agente) ? adaptadores[agente] : null;
   if (!a) return aviso(ITEM_DO_AGENTE, `o agente em uso (${agente}) não tem adaptador: as travas automáticas não valem e não há resumo no começo da sessão; para escrever um, leia ${roteiro}`);
   if (Array.isArray(ligados) && !ligados.includes(agente)) {
-    return aviso(ITEM_DO_AGENTE, `o adaptador ${agente} existe mas não está ligado; acrescente "${agente}" em agentes no .harness/config.json e rode ah init`);
+    const ligar = `o adaptador ${agente} existe mas não está ligado; acrescente "${agente}" em agentes no .harness/config.json e rode ah init`;
+    if (agente === 'claude-code' || !dentroDoClaude(env)) return aviso(ITEM_DO_AGENTE, ligar);
+    return aviso(ITEM_DO_AGENTE, `${ligar}. Se quem roda é o Claude Code, aberto de dentro do ${agente} (que deixa as variáveis dele no ambiente), rode os comandos com AH_AGENTE=claude-code`);
   }
   if (!Array.isArray(a.EVENTOS_ENTREGUES)) {
     return aviso(ITEM_DO_AGENTE, `o adaptador ${agente} não declara EVENTOS_ENTREGUES (os eventos do contrato que o agente entrega); declare-os como diz ${roteiro}`);
@@ -95,10 +104,10 @@ function lerSettings(raiz) {
 }
 
 // O modelo mora em modelos/ no clone (fonte) e em .harness/nucleo/modelos/ na cópia instalada pelo init.
-function lerModelo() {
+function lerModelo(rel = 'claude-code/ganchos.json') {
   for (const base of [path.join(NUCLEO, 'modelos'), path.join(NUCLEO, '..', 'modelos')]) {
     try {
-      return JSON.parse(fs.readFileSync(path.join(base, 'claude-code', 'ganchos.json'), 'utf8'));
+      return JSON.parse(fs.readFileSync(path.join(base, ...rel.split('/')), 'utf8'));
     } catch { /* tenta o outro lugar */ }
   }
   return null;
@@ -125,6 +134,16 @@ function seletorPega(matcher, ferramenta) {
   try { return new RegExp(`^(?:${matcher})$`).test(ferramenta); } catch { return false; }
 }
 
+// Roda `fn(env)` com um estado temporário e uma sessão de ensaio: o ensaio de um gancho não suja o estado real.
+function comEstadoIsolado(amb, sessao, fn) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-doctor-'));
+  try {
+    return fn({ ...amb.env, CLAUDE_PROJECT_DIR: amb.raiz, AH_ESTADO: tmp, AH_SESSAO: sessao });
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 // Roda o gancho PreToolUse instalado com um evento de Bash, num estado temporário (o real fica intacto).
 // Devolve {comando} quando não há gancho a ensaiar, senão o resultado do spawnSync.
 function ensaiarGancho(amb, comandoBash) {
@@ -135,16 +154,22 @@ function ensaiarGancho(amb, comandoBash) {
     hook_event_name: 'PreToolUse', session_id: 'doctor-ensaio', cwd: amb.raiz, tool_name: 'Bash',
     tool_input: { command: comandoBash },
   };
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-doctor-'));
-  try {
-    const env = { ...amb.env, CLAUDE_PROJECT_DIR: amb.raiz, AH_ESTADO: tmp, AH_SESSAO: 'doctor-ensaio' };
-    return process.platform === 'win32'
-      // Windows não tem sh: ali roda o ah.mjs instalado direto, que é o que tools/ah.cmd executa.
-      ? spawnSync(process.execPath, [path.join(amb.raiz, '.harness', 'nucleo', 'bin', 'ah.mjs'), 'gancho', 'claude-code'], { cwd: amb.raiz, env, input: JSON.stringify(evento), encoding: 'utf8', timeout: 30000 })
-      : spawnSync('sh', ['-c', comando], { cwd: amb.raiz, env, input: JSON.stringify(evento), encoding: 'utf8', timeout: 30000 });
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+  return comEstadoIsolado(amb, 'doctor-ensaio', env => (process.platform === 'win32'
+    // Windows não tem sh: ali roda o ah.mjs instalado direto, que é o que tools/ah.cmd executa.
+    ? spawnSync(process.execPath, [path.join(amb.raiz, '.harness', 'nucleo', 'bin', 'ah.mjs'), 'gancho', 'claude-code'], { cwd: amb.raiz, env, input: JSON.stringify(evento), encoding: 'utf8', timeout: 30000 })
+    : spawnSync('sh', ['-c', comando], { cwd: amb.raiz, env, input: JSON.stringify(evento), encoding: 'utf8', timeout: 30000 })));
+}
+
+// Ensaio do gancho do Antigravity: um `run_command` de push para o ramo protegido, com o evento no formato
+// gravado do agy. Roda o ah.mjs instalado direto (o `tools/ah` do gancho depende do cwd do agy).
+function ensaiarGanchoAntigravity(amb, comandoBash) {
+  const evento = {
+    hookEventName: 'PreToolUse', conversationId: 'ah-doctor-ensaio', rootConversationId: 'ah-doctor-ensaio',
+    cwd: amb.raiz, workspacePaths: [amb.raiz], toolCall: { id: 'ensaio', name: 'run_command', args: { CommandLine: comandoBash } },
+  };
+  return comEstadoIsolado(amb, 'ah-doctor-ensaio', env => spawnSync(process.execPath,
+    [path.join(amb.raiz, '.harness', 'nucleo', 'bin', 'ah.mjs'), 'gancho', 'antigravity'],
+    { cwd: amb.raiz, env, input: JSON.stringify(evento), encoding: 'utf8', timeout: 30000 }));
 }
 
 // O gancho recusou com a trava esperada? ok, ou falha com o que se viu.
@@ -510,9 +535,42 @@ export const VERIFICACOES = [
     return ok(nome);
   }),
 
+  verificacao('Ganchos do Antigravity instalados', amb => {
+    const nome = 'Ganchos do Antigravity instalados';
+    if (!amb.config || !usaAntigravity(amb)) return null;
+    const { arquivo, modelo: relModelo, mesclar } = INSTALACAO.antigravity;
+    let atual;
+    try { atual = JSON.parse(fs.readFileSync(path.join(amb.raiz, ...arquivo.split('/')), 'utf8')); } catch (e) {
+      return falha(nome, `${arquivo} ${e.code === 'ENOENT' ? 'não existe' : 'não pôde ser lido como JSON'}; rode ah init`);
+    }
+    if (!eObjeto(atual)) return falha(nome, `${arquivo} não é um objeto JSON; rode ah init`);
+    const modelo = lerModelo(relModelo);
+    if (!modelo) return falha(nome, `não achei o modelo dos ganchos (modelos/${relModelo}) no núcleo; rode ah init`);
+    return JSON.stringify(mesclar(atual, modelo)) === JSON.stringify(atual) ? ok(nome)
+      : falha(nome, `falta o conjunto agent-harness em ${arquivo}, ou ele difere do que o init instala; rode ah init`);
+  }),
+
+  verificacao('Gancho do Antigravity recusa push para main', amb => {
+    const nome = 'Gancho do Antigravity recusa push para main';
+    if (!amb.config || !usaAntigravity(amb)) return null;
+    // Como no ensaio do Claude Code: o alvo é o primeiro ramo protegido (o base, `dev`, aceita push).
+    const alvo = amb.config.git.protegidos[0];
+    if (!alvo) return aviso(nome, 'não há ramo protegido para ensaiar o gancho; defina git.protegidos em .harness/config.json');
+    const comando = `git push ${amb.config.git.remoto} ${alvo}`;
+    const r = ensaiarGanchoAntigravity(amb, comando);
+    const fazer = 'rode ah init --sobrescrever e confira tools/ah';
+    let resposta = null;
+    try { resposta = JSON.parse(r.stdout ?? ''); } catch { /* sem JSON: não recusou */ }
+    if (resposta?.decision === 'deny' && /Recusado \(T5\)/.test(String(resposta.reason ?? ''))) return ok(nome);
+    const motivo = r.error ? String(r.error.message) : `saiu com código ${r.status}`;
+    return falha(nome, `o gancho não recusou \`${comando}\` (${motivo}); ${fazer}`);
+  }),
+
   // Fatia 4: o agente em uso (AH_AGENTE ou as variáveis que ele põe no ambiente) tem adaptador?
   verificacao(ITEM_DO_AGENTE, amb => situacaoDoAgente({
     agente: agenteEmUso(amb.env ?? {}), adaptadores: ADAPTADORES, ligados: amb.config?.agentes ?? null, roteiro: caminhoDoRoteiro(amb.raiz),
+    semGancho: avisoSemGancho({ env: amb.env ?? {}, config: amb.config, dirEstado: amb.dirEstado, sessaoId: amb.sessaoId }),
+    env: amb.env ?? {},
   })),
 ];
 

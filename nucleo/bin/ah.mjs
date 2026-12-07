@@ -6,7 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ErroDeUso, raizPrincipal, dirEstado as caminhoDoEstado } from '../lib/caminhos.mjs';
 import { ErroDeConfig, carregarConfig, configAusente } from '../lib/config.mjs';
 import { ErroDeEstado, registrarEvento } from '../lib/estado.mjs';
-import { idDaSessao, lerSessao } from '../lib/sessao.mjs';
+import { lerSessao } from '../lib/sessao.mjs';
+import { sessaoDoAmbiente } from '../adaptadores/registro.mjs';
 import { carregarExtensoes, comandosDasExtensoes, frenteDaSessao, mensagemDe, montarCtx, CONSERTO_PADRAO } from '../lib/extensoes.mjs';
 
 const DIR_COMANDOS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'comandos');
@@ -131,7 +132,7 @@ export async function despachar(argv, {
       }
     }
 
-    const sessaoId = idDaSessao(env);
+    const sessaoId = sessaoDoAmbiente(env);
     if (req.sessao && !sessaoId) {
       return recusar(avisar, 'não sei qual é a sessão', 'defina AH_SESSAO ou ligue o adaptador do agente');
     }

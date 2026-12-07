@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, utimesSync, statSync } from 'node:fs';
 import { criarRepo, criarProjeto, escreverConfig, dirDoTeste } from './apoio/repo.mjs';
-import { lerSessao, idadeDoSinalMs } from '../nucleo/lib/sessao.mjs';
+import { lerSessao, idadeDoSinalMs, tocarGancho } from '../nucleo/lib/sessao.mjs';
 import { despachar } from '../nucleo/bin/ah.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -224,4 +224,26 @@ test('whoami com AH_PID_AGENTE não desfaz a frente gravada pelo open', () => {
   } finally {
     p.limpar();
   }
+});
+
+test('whoami avisa quando os ganchos do Antigravity não rodaram, sem mudar saída nem código', () => {
+  const q = criarRepo();
+  escreverConfig(q, { projeto: 'loja', agentes: ['antigravity'] });
+  const env = { AH_SESSAO: '', ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1', ANTIGRAVITY_LS_VERSION: 'cli-1.5.24' };
+  const aviso = /os ganchos do antigravity não rodaram nesta sessão \(cli-1\.5\.24\)[^]*Faça: abra o projeto no agy/;
+  // A segunda chamada pega o caso em que a sessão já existe porque o whoami a criou.
+  for (let i = 0; i < 2; i++) {
+    const r = q.ah(['whoami'], { env });
+    assert.equal(r.codigo, 0);
+    assert.match(r.erro, aviso);
+    assert.match(r.saida, /^Sessão agy-1/);
+  }
+  assert.doesNotMatch(q.ah(['whoami', '--json'], { env }).erro, /ganchos/);
+  const dir = dirDoTeste(q);
+  tocarGancho(dir, 'agy-1');
+  assert.doesNotMatch(q.ah(['whoami'], { env }).erro, /ganchos/);
+  const velho = new Date(Date.now() - 3 * 60 * 1000);
+  utimesSync(path.join(dir, 'sessoes', 'agy-1.gancho'), velho, velho);
+  assert.match(q.ah(['whoami'], { env }).erro, aviso);
+  assert.doesNotMatch(q.ah(['whoami'], { env: { ...env, AH_SESSAO: 'agy-1' } }).erro, /ganchos/);
 });

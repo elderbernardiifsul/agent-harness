@@ -68,6 +68,9 @@ test('destinosDe junta as pastas sem repetir', () => {
   assert.deepEqual(destinosDe(['claude-code']), ['.claude/skills']);
   assert.deepEqual(destinosDe(['codex', 'opencode']), ['.agents/skills']);
   assert.deepEqual(destinosDe(['codex', 'claude-code', 'opencode']), ['.agents/skills', '.claude/skills']);
+  // O agy lê as skills de .agents/skills, como o Codex e o OpenCode (sondagem de 04/12/2026).
+  assert.deepEqual(destinosDe(['antigravity']), ['.agents/skills']);
+  assert.deepEqual(destinosDe(['claude-code', 'antigravity', 'codex']), ['.claude/skills', '.agents/skills']);
 });
 
 test('dirDoCache respeita AH_CACHE e o cache da máquina', () => {
@@ -151,6 +154,7 @@ test('validarConfig recusa agente desconhecido, lista vazia e repetição', asyn
   assert.match(ext.validarConfig({}), /agentes/);
   assert.match(ext.validarConfig({ agentes: ['codex'], outro: 1 }), /outro/);
   assert.equal(ext.validarConfig({ agentes: ['claude-code'] }), null);
+  assert.equal(ext.validarConfig({ agentes: ['claude-code', 'antigravity'] }), null);
 });
 
 test('subcomando faltando recusa, com próximo passo', async () => {

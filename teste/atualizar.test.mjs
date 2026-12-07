@@ -426,3 +426,22 @@ test('atualizar: CLAUDE.md link para o AGENTS.md e CLAUDE.md pasta não geram re
   assert.equal(r.codigo, 0, r.erro);
   assert.ok(fs.statSync(claude).isDirectory());
 });
+
+test('gancho do Antigravity alterado à mão: o atualizar acusa .agents/hooks.json (ganchos)', t => {
+  const p = criarRepo();
+  const clone = copiarHarness();
+  t.after(() => { p.limpar(); clone.limpar(); });
+  const i = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'antigravity', '--sem-protecao']);
+  assert.equal(i.codigo, 0, i.erro);
+  for (const args of [['add', '--', '.harness', 'tools', 'docs/agents', '.agents', '.github', 'AGENTS.md'], ['commit', '-m', 'chore: instala o harness']]) {
+    assert.equal(p.git(args).codigo, 0);
+  }
+  const arq = path.join(p.raiz, '.agents', 'hooks.json');
+  const j = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  j['agent-harness'].Stop[0].timeout = 5;
+  fs.writeFileSync(arq, JSON.stringify(j));
+  const r = clone.ah(p, ['atualizar']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /Fora do núcleo, diferentes do que o init deste clone grava \(não mexi\):\n {2}\.agents\/hooks\.json \(ganchos\)\n/);
+  assert.doesNotMatch(r.saida, /settings\.json/);
+});

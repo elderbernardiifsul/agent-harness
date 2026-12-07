@@ -6,10 +6,6 @@ import { ErroDeUso } from './caminhos.mjs';
 // Nome da variável em que o Claude Code expõe o id da sessão (confirmar na sondagem).
 export const VARIAVEL_SESSAO_CLAUDE = 'CLAUDE_CODE_SESSION_ID';
 
-export function idDaSessao(env) {
-  return env.AH_SESSAO || env[VARIAVEL_SESSAO_CLAUDE] || null;
-}
-
 export function idCurto(id) {
   return String(id).slice(0, 8);
 }
@@ -47,6 +43,9 @@ const pastaDasSessoes = dirEstado => path.join(dirEstado, 'sessoes');
 const arquivoDaSessao = (dirEstado, id) => path.join(pastaDasSessoes(dirEstado), `${validarNomeSeguro(id, 'Id da sessão')}.json`);
 // A data de modificação deste arquivo é o sinal de vida; os ganchos tocam só ele.
 const arquivoDoSinal = (dirEstado, id) => path.join(pastaDasSessoes(dirEstado), `${validarNomeSeguro(id, 'Id da sessão')}.sinal`);
+// A data de modificação deste é a marca de que um gancho do agente rodou nesta sessão. É à parte do sinal
+// porque o whoami e o open também tocam o sinal, e a marca só pode vir do gancho.
+const arquivoDoGancho = (dirEstado, id) => path.join(pastaDasSessoes(dirEstado), `${validarNomeSeguro(id, 'Id da sessão')}.gancho`);
 
 export function lerSessao(dirEstado, id) {
   const arquivo = arquivoDaSessao(dirEstado, id);
@@ -113,6 +112,29 @@ export function idadeDoSinalMs(dirEstado, id, agora = Date.now()) {
   return null;
 }
 
+// Como tocarSinal, mas não exige a sessão registrada: o gancho pode rodar antes de ela existir.
+export function tocarGancho(dirEstado, id) {
+  const arquivo = arquivoDoGancho(dirEstado, id);
+  const agora = new Date();
+  try {
+    fs.utimesSync(arquivo, agora, agora);
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+    fs.mkdirSync(path.dirname(arquivo), { recursive: true });
+    fs.writeFileSync(arquivo, '');
+    fs.utimesSync(arquivo, agora, agora);
+  }
+}
+
+export function idadeDoGanchoMs(dirEstado, id, agora = Date.now()) {
+  try {
+    return Math.max(0, agora - fs.statSync(arquivoDoGancho(dirEstado, id)).mtimeMs);
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+    return null;
+  }
+}
+
 export function encerrarSessao(dirEstado, id, motivo = null) {
   const s = lerSessao(dirEstado, id);
   if (!s) return null;
@@ -151,6 +173,7 @@ export function listarSessoes(dirEstado) {
 export function apagarSessao(dirEstado, id) {
   fs.rmSync(arquivoDaSessao(dirEstado, id), { force: true });
   fs.rmSync(arquivoDoSinal(dirEstado, id), { force: true });
+  fs.rmSync(arquivoDoGancho(dirEstado, id), { force: true });
 }
 
 // A sessão pelo id curto (prefixo do id; o id inteiro vale mesmo que seja prefixo de outro). Nenhuma ou mais de

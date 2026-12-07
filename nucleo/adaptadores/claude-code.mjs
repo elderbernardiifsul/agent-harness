@@ -9,6 +9,11 @@ export const AGENTE = 'claude-code';
 // Os quatro eventos do contrato chegam (registro.mjs, EVENTOS_DO_CONTRATO).
 export const EVENTOS_ENTREGUES = ['inicio', 'sinal', 'antes', 'fim'];
 
+// Sessão do comando rodado pelo agente: o Claude Code a expõe nesta variável.
+export function sessaoNoAmbiente(env) {
+  return env.CLAUDE_CODE_SESSION_ID || null;
+}
+
 const LIMITE_ID = 128;
 const EVENTOS = { SessionStart: 'inicio', UserPromptSubmit: 'sinal', Stop: 'sinal', PreToolUse: 'antes', SessionEnd: 'fim' };
 const ORIGENS = { startup: 'novo', clear: 'continuacao', resume: 'continuacao', compact: 'continuacao', fork: 'continuacao' };

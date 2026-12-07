@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  idDaSessao, idCurto, registrarSessao, lerSessao, gravarSessao, tocarSinal, encerrarSessao, VARIAVEL_SESSAO_CLAUDE,
-  migrarSessao, idadeDoSinalMs, listarSessoes, apagarSessao,
+  idCurto, registrarSessao, lerSessao, gravarSessao, tocarSinal, encerrarSessao,
+  migrarSessao, idadeDoSinalMs, listarSessoes, apagarSessao, tocarGancho, idadeDoGanchoMs,
 } from '../nucleo/lib/sessao.mjs';
 import { gravarJson } from '../nucleo/lib/estado.mjs';
 
@@ -14,12 +14,6 @@ function temp(t) {
   t.after(() => fs.rmSync(d, { recursive: true, force: true }));
   return d;
 }
-
-test('idDaSessao prefere AH_SESSAO', () => {
-  assert.equal(idDaSessao({ AH_SESSAO: 'a', [VARIAVEL_SESSAO_CLAUDE]: 'b' }), 'a');
-  assert.equal(idDaSessao({ [VARIAVEL_SESSAO_CLAUDE]: 'b' }), 'b');
-  assert.equal(idDaSessao({}), null);
-});
 
 test('idCurto devolve os 8 primeiros caracteres', () => {
   assert.equal(idCurto('0123456789abcdef'), '01234567');
@@ -145,4 +139,14 @@ test('id de sessão com caminho é recusado', t => {
     assert.throws(() => registrarSessao(d, { id, agente: 'claude-code', pid: 1 }), e => e.name === 'ErroDeEstado');
     assert.throws(() => lerSessao(d, id), e => e.name === 'ErroDeEstado');
   }
+});
+
+test('tocarGancho cria a marca mesmo sem sessão registrada, e apagarSessao a remove', t => {
+  const dir = temp(t);
+  assert.equal(idadeDoGanchoMs(dir, 'g1'), null);
+  tocarGancho(dir, 'g1');
+  assert.ok(idadeDoGanchoMs(dir, 'g1') < 1000);
+  assert.equal(lerSessao(dir, 'g1'), null);
+  apagarSessao(dir, 'g1');
+  assert.equal(idadeDoGanchoMs(dir, 'g1'), null);
 });

@@ -127,6 +127,8 @@ export function criarRepo({ ramos = ['main', 'dev', 'stage'], remoto = true, suf
     GH_FALSO_TICKETS: join(base, 'gh-tickets.json'),
   };
   delete env.CLAUDE_CODE_SESSION_ID;
+  // Isola a suíte do agente que a roda (por exemplo, dentro do agy).
+  for (const v of ['ANTIGRAVITY_AGENT', 'ANTIGRAVITY_CONVERSATION_ID', 'ANTIGRAVITY_SOURCE_METADATA', 'ANTIGRAVITY_LS_VERSION', 'AH_AGENTE']) delete env[v];
   delete env.AH_PID_AGENTE;
   delete env.AH_BAIA;
   delete env.GH_FALSO_FORA;

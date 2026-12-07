@@ -1,0 +1,13 @@
+{
+  "artifactDirectoryPath": "/tmp/agy/00000000-0000-4000-8000-000000000002",
+  "conversationId": "00000000-0000-4000-8000-000000000002",
+  "cwd": "/tmp/loja",
+  "hookEventName": "SessionStart",
+  "lastUserInput": "",
+  "modelName": "gemini-4-neon-high",
+  "rootConversationId": "00000000-0000-4000-8000-000000000001",
+  "transcriptPath": "/tmp/agy/00000000-0000-4000-8000-000000000002/transcript.jsonl",
+  "workspacePaths": [
+    "/tmp/loja"
+  ]
+}

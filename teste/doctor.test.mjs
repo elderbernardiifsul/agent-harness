@@ -207,14 +207,14 @@ test('sem ramos protegidos a proteção no servidor é aviso', () => {
   assert.match(p.ah(['doctor']).saida, /^aviso\s+Proteção no servidor: .*protegido/m);
 });
 
-test('C1: o doctor tem 26 itens, com "Harness no ramo base" antes de "Gancho responde" e os da fatia 2 depois dele', async () => {
+test('C1: o doctor tem 28 itens, com "Harness no ramo base" antes de "Gancho responde" e os da fatia 2 depois dele', async () => {
   const { VERIFICACOES } = await import('../nucleo/comandos/doctor.mjs');
   const nomes = VERIFICACOES.map(v => v.item);
   // 16 da fatia 1 e da tarefa 5, menos "Fila de pendentes" (virou "Comentários pendentes"), mais 5 da tarefa 14,
   // mais "Fila de pesado" (fatia 3), "Adaptador do agente em uso" (fatia 4), "Núcleo igual ao clone de origem" (fatia 5)
   // e ".harness é uma pasta do projeto" (pendências), logo antes da configuração, mais "CLAUDE.md aponta para o AGENTS.md" (método)
   // e "gh traz o authorAssociation nos comentários" (P7), logo depois do gh.
-  assert.equal(nomes.length, 26);
+  assert.equal(nomes.length, 28); // mais os dois do Antigravity, antes do adaptador do agente em uso
   assert.equal(nomes.indexOf('gh traz o authorAssociation nos comentários'), nomes.indexOf('gh presente e autenticado') + 1);
   assert.equal(nomes.indexOf('.harness/config.json válido'), nomes.indexOf('.harness é uma pasta do projeto') + 1);
   assert.equal(nomes.indexOf('Núcleo igual ao clone de origem'), nomes.indexOf('Cópia do núcleo (MANIFEST.json)') + 1);
@@ -445,6 +445,17 @@ test('adaptador que existe mas não está ligado em agentes é aviso com o conse
   assert.match(linha, /^aviso\s+Adaptador do agente em uso: o adaptador claude-code existe mas não está ligado; acrescente "claude-code" em agentes no \.harness\/config\.json e rode ah init/);
 });
 
+test('Claude Code aberto dentro do Antigravity, num projeto só com claude-code: o doctor cita AH_AGENTE=claude-code', t => {
+  const p = projetoLimpo(t);
+  const env = { ...SEM_AGENTE, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'claude-1', ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' };
+  const linha = p.ah(['doctor'], { env }).saida.split('\n').find(l => /Adaptador do agente em uso/.test(l));
+  assert.match(linha, /^aviso\s+Adaptador do agente em uso: o adaptador antigravity existe mas não está ligado; acrescente "antigravity" em agentes/);
+  assert.match(linha, /AH_AGENTE=claude-code/);
+  // Sem as variáveis do Claude Code, o conserto é só o de ligar o adaptador.
+  const so = p.ah(['doctor'], { env: { ...SEM_AGENTE, ANTIGRAVITY_AGENT: '1', ANTIGRAVITY_CONVERSATION_ID: 'agy-1' } }).saida;
+  assert.doesNotMatch(so.split('\n').find(l => /Adaptador do agente em uso/.test(l)), /AH_AGENTE/);
+});
+
 test('adaptador que não entrega todos os eventos: aviso com o que deixa de valer', async () => {
   const { situacaoDoAgente } = await import('../nucleo/comandos/doctor.mjs');
   const adaptadores = { parcial: { EVENTOS_ENTREGUES: ['inicio', 'antes'] } };
@@ -579,4 +590,66 @@ test('doctor: sem claude-code em agentes, o item do CLAUDE.md não aparece', () 
     fs.rmSync(path.join(p.raiz, 'CLAUDE.md'));
     assert.doesNotMatch(p.ah(['doctor']).saida, /CLAUDE\.md aponta/);
   } finally { p.limpar(); }
+});
+
+test('semGancho vira aviso do item do agente, antes das outras checagens', async () => {
+  const { situacaoDoAgente } = await import('../nucleo/comandos/doctor.mjs');
+  const { ADAPTADORES } = await import('../nucleo/adaptadores/registro.mjs');
+  const r = situacaoDoAgente({ agente: 'antigravity', adaptadores: ADAPTADORES, ligados: ['antigravity'], roteiro: 'x', semGancho: { motivo: 'm', faca: 'f' } });
+  assert.equal(r.estado, 'aviso');
+  assert.match(r.fazer, /m; f/);
+});
+
+// ---- Antigravity: ganchos em .agents/hooks.json
+function projetoAgy() {
+  const p = criarRepo();
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'antigravity', '--sem-protecao']);
+  if (r.codigo !== 0) throw new Error(`ah init falhou: ${r.erro}`);
+  for (const args of [['add', '--', '.harness', 'tools', 'docs/agents', '.agents', '.github', 'AGENTS.md'], ['commit', '-m', 'chore: instala o harness']]) {
+    const g = p.git(args);
+    if (g.codigo !== 0) throw new Error(`git ${args.join(' ')} falhou: ${g.erro}`);
+  }
+  return p;
+}
+
+test('doctor com antigravity: ganchos instalados e ensaio do push passam, sem sujar o estado real', () => {
+  const p = projetoAgy();
+  const r = p.ah(['doctor']);
+  assert.equal(r.codigo, 0, r.saida + r.erro);
+  assert.match(r.saida, /^ok\s+Ganchos do Antigravity instalados/m);
+  assert.match(r.saida, /^ok\s+Gancho do Antigravity recusa push para main/m);
+  assert.doesNotMatch(r.saida, /Ganchos do Claude Code/);
+  assert.equal(fs.existsSync(path.join(dirDoTeste(p), 'eventos.jsonl')), false);
+  assert.equal(fs.existsSync(path.join(dirDoTeste(p), 'sessoes', 'ah-doctor-ensaio.json')), false);
+});
+
+// O doctor de verdade roda da cópia em .harness/nucleo/, onde não há ../modelos do clone: o modelo dos ganchos
+// tem de ter sido copiado (defeito de MODELOS_COPIADOS achado no ensaio, commit 6d52ef9).
+test('doctor rodado do núcleo instalado, sem o clone ao lado, acha os modelos dos ganchos dos dois agentes', () => {
+  const p = criarRepo();
+  try {
+    const r0 = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'claude-code,antigravity', '--sem-protecao']);
+    assert.equal(r0.codigo, 0, r0.erro);
+    for (const args of [['add', '-A'], ['commit', '-q', '-m', 'chore: instala o harness']]) assert.equal(p.git(args).codigo, 0);
+    const instalado = path.join(p.raiz, '.harness', 'nucleo', 'bin', 'ah.mjs');
+    assert.equal(fs.existsSync(path.join(p.raiz, '.harness', 'modelos')), false, 'não há modelos ao lado da cópia');
+    const r = spawnSync(process.execPath, [instalado, 'doctor'], { cwd: p.raiz, env: p.env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^ok\s+Ganchos do Claude Code instalados/m);
+    assert.match(r.stdout, /^ok\s+Ganchos do Antigravity instalados/m);
+    assert.match(r.stdout, /^ok\s+Gancho do Antigravity recusa push para main/m);
+  } finally {
+    p.limpar();
+  }
+});
+
+test('doctor acusa o agent-harness apagado do .agents/hooks.json', () => {
+  const p = projetoAgy();
+  const arq = path.join(p.raiz, '.agents', 'hooks.json');
+  const j = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  delete j['agent-harness'];
+  fs.writeFileSync(arq, JSON.stringify(j));
+  const r = p.ah(['doctor']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.saida, /^FALHOU\s+Ganchos do Antigravity instalados.*ah init/m);
 });

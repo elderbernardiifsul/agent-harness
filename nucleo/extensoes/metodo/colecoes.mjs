@@ -4,17 +4,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Pasta onde cada agente procura as skills do projeto (sondagem dos três agentes).
+// Pasta onde cada agente procura as skills do projeto (sondagem dos três agentes; a do Antigravity, de 04/12/2026).
 const PASTA_DO_AGENTE = {
   'claude-code': '.claude/skills',
   codex: '.agents/skills',
   opencode: '.agents/skills',
+  antigravity: '.agents/skills',
 };
 export const AGENTES = Object.keys(PASTA_DO_AGENTE);
 // As pastas possíveis: a trava só pode apontar para elas (o que a trava lista pode ser apagado).
 export const PASTAS = [...new Set(Object.values(PASTA_DO_AGENTE))];
 
-// Pastas de destino dos agentes dados, sem repetir (Codex e OpenCode dividem a mesma), na ordem dos agentes.
+// Pastas de destino dos agentes dados, sem repetir (Codex, OpenCode e Antigravity dividem a mesma), na ordem dos agentes.
 export function destinosDe(agentes) {
   return [...new Set(agentes.map(a => PASTA_DO_AGENTE[a]).filter(Boolean))];
 }

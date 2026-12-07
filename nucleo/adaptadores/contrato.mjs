@@ -1,10 +1,13 @@
 // Contrato neutro entre os adaptadores de agente e o núcleo. O adaptador traduz o
 // evento do agente para um destes quatro e devolve a resposta no formato dele:
 //
-//   {tipo: 'inicio', sessao, agente, cwd, origem: 'novo'|'continuacao', modelo?} -> {contexto}
+//   {tipo: 'inicio', sessao, agente, cwd, origem: 'novo'|'continuacao', modelo?, processoCompartilhado?} -> {contexto}
 //   {tipo: 'sinal', sessao, agente?}                                             -> {}
 //   {tipo: 'antes', sessao, cwd, acao}                                           -> {decisao: 'permite'} | {decisao: 'recusa', mensagem}
 //   {tipo: 'fim', sessao, motivo?, continuacao?}                                 -> {}
+//
+// `processoCompartilhado: true` no `inicio` diz que o processo abriga várias conversas ao mesmo tempo: o começo
+// não encerra, substitui nem solta a frente das outras sessões do pid (ausente vale false).
 //
 // No `fim` com `continuacao: true` (o agente anuncia uma sessão nova no mesmo processo, como o /clear do
 // Claude Code, cujo fim chega antes do início da nova), a sessão não é encerrada: fica com
@@ -27,7 +30,7 @@ import { aninhamentoConferido, dirDaFila, retratoDaFila } from '../lib/fila.mjs'
 import { textoDaRecusa } from '../lib/recusa.mjs';
 import { comandosSimples } from '../lib/shell.mjs';
 import { registrarEvento, comTrava, lerJson, gravarJson } from '../lib/estado.mjs';
-import { registrarSessao, tocarSinal, encerrarSessao, lerSessao, gravarSessao, idCurto } from '../lib/sessao.mjs';
+import { registrarSessao, tocarSinal, tocarGancho, encerrarSessao, lerSessao, gravarSessao, idCurto } from '../lib/sessao.mjs';
 import { listarFrentesTolerante } from '../lib/frente.mjs';
 import { continuarSessao } from '../lib/heranca.mjs';
 import {
@@ -239,7 +242,11 @@ async function inicio(evento, amb) {
   registrarEvento(amb.dirEstado, {
     tipo: 'sessao-inicio', sessao: id, agente: evento.agente, origem: evento.origem, modelo: evento.modelo ?? null,
   });
-  const continuacao = await continuarSessao(amb.dirEstado, { sessao: id, pid, pidInicio, origem: evento.origem });
+  // Processo que abriga várias conversas em paralelo (o IDE do Antigravity): um começo não é o fim das outras
+  // sessões do mesmo pid, então nada é encerrado, substituído nem solto (desenho do Antigravity, seção 6.3).
+  const continuacao = evento.processoCompartilhado === true
+    ? { substituidas: [], herdadas: [], soltas: [], passadas: [], emFechamento: [] }
+    : await continuarSessao(amb.dirEstado, { sessao: id, pid, pidInicio, origem: evento.origem });
 
   const { frentes } = listarFrentesTolerante(amb.dirEstado);
   const avisos = [
@@ -359,6 +366,8 @@ const TRATADORES = { inicio, sinal, antes, fim };
 export async function tratar(evento, amb) {
   const fn = Object.hasOwn(TRATADORES, evento?.tipo) ? TRATADORES[evento.tipo] : null;
   if (!fn) throw new TypeError(`tratar: tipo de evento desconhecido: ${String(evento?.tipo).slice(0, 40)}`);
+  // A marca diz ao whoami e ao doctor que o gancho do agente roda; ela não decide nada aqui.
+  try { tocarGancho(amb.dirEstado, evento.sessao); } catch { /* sessão sem id válido ou pasta sem escrita */ }
   return fn(evento, amb);
 }
 

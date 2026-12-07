@@ -7,7 +7,7 @@ import { criarProjeto, amb, dirDoTeste } from './apoio/repo.mjs';
 import { tratar, passaNaQuebra, respostaNaQuebra } from '../nucleo/adaptadores/contrato.mjs';
 import { linhaDoPesado, montarResumo } from '../nucleo/lib/resumo.mjs';
 import { dirDaFila } from '../nucleo/lib/fila.mjs';
-import { lerSessao, idadeDoSinalMs } from '../nucleo/lib/sessao.mjs';
+import { lerSessao, idadeDoSinalMs, idadeDoGanchoMs } from '../nucleo/lib/sessao.mjs';
 import { lerEventos } from '../nucleo/lib/estado.mjs';
 import { gravarFrente } from '../nucleo/lib/frente.mjs';
 import { aplicarPadroes } from '../nucleo/lib/config.mjs';
@@ -281,4 +281,12 @@ test('resposta na quebra: recusa T0 no antes, aviso nos outros', async () => {
   assert.deepEqual(respostaNaQuebra({ tipo: 'antes', acao: cmd('tools/ah doctor') }, 'x', { raiz: R, cwd: R }), { decisao: 'permite' });
   const s = respostaNaQuebra({ tipo: 'sinal' }, 'x', { raiz: R, cwd: R });
   assert.match(s.aviso, /^Aviso: o harness não conseguiu tratar o evento \(x\)\. Rode tools\/ah doctor\.$/);
+});
+
+test('antes e sinal tocam a marca do gancho, que o whoami e o open não tocam', async () => {
+  assert.equal(idadeDoGanchoMs(dirDoTeste(p), 'marca-1'), null);
+  await tratar({ tipo: 'antes', sessao: 'marca-1', cwd: p.raiz, acao: { tipo: 'comando', comando: 'git status' } }, amb(p));
+  assert.ok(idadeDoGanchoMs(dirDoTeste(p), 'marca-1') < 5000);
+  await tratar({ tipo: 'sinal', sessao: 'marca-2' }, amb(p));
+  assert.ok(idadeDoGanchoMs(dirDoTeste(p), 'marca-2') < 5000);
 });

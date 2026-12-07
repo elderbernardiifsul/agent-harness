@@ -570,3 +570,103 @@ test('init: sem claude-code em agentes (configuração já existente), não mexe
   assert.equal(initLoja(p).codigo, 0);
   assert.equal(fs.existsSync(path.join(p.raiz, 'CLAUDE.md')), false);
 });
+
+// ---- Antigravity: ganchos em .agents/hooks.json
+const modeloAgy = () => fs.readFileSync(fileURLToPath(new URL('../modelos/antigravity/ganchos.json', import.meta.url)), 'utf8');
+
+test('init --agentes antigravity cria .agents/hooks.json e não mexe no Claude Code', t => {
+  const p = criarRepo({ ramos: ['main'] });
+  t.after(() => p.limpar());
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'antigravity', '--sem-protecao']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.deepEqual(JSON.parse(ler(p, '.agents/hooks.json')), JSON.parse(modeloAgy()));
+  assert.equal(fs.existsSync(path.join(p.raiz, '.claude/settings.json')), false);
+  assert.equal(fs.existsSync(path.join(p.raiz, 'CLAUDE.md')), false);
+  assert.ok(passosImpressos(r.saida).some(a => a[0] === 'add' && a.includes('.agents/hooks.json')), r.saida);
+});
+
+test('init --agentes claude-code,antigravity instala os dois arquivos de ganchos', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'claude-code,antigravity']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.ok(fs.existsSync(path.join(p.raiz, '.claude/settings.json')));
+  assert.ok(fs.existsSync(path.join(p.raiz, '.agents/hooks.json')));
+});
+
+test('init mantém o gancho de terceiros em .agents/hooks.json e acrescenta o agent-harness', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  fs.mkdirSync(path.join(p.raiz, '.agents'));
+  const lint = { Stop: [{ command: './lint.sh' }] };
+  gravar(p, '.agents/hooks.json', JSON.stringify({ 'lint-da-ana': lint }));
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'antigravity']);
+  assert.equal(r.codigo, 0, r.erro);
+  const h = JSON.parse(ler(p, '.agents/hooks.json'));
+  assert.deepEqual(h['lint-da-ana'], lint);
+  assert.deepEqual(h['agent-harness'], JSON.parse(modeloAgy())['agent-harness']);
+});
+
+test('init recusa .agents/hooks.json inválido sem criar nada', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  fs.mkdirSync(path.join(p.raiz, '.agents'));
+  const casos = [['{ quebrado', /\.agents\/hooks\.json não é JSON válido; não mexi nele/], ['{"agent-harness": []}', /\.agents\/hooks\.json tem "agent-harness" que não é um objeto; não mexi nele/]];
+  for (const [texto, esperado] of casos) {
+    gravar(p, '.agents/hooks.json', texto);
+    const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'antigravity']);
+    assert.equal(r.codigo, 1, texto);
+    assert.match(r.erro, esperado);
+    assert.match(r.erro, /Faça: conserte \.agents\/hooks\.json \(ou apague-o\) e rode ah init de novo/);
+    assert.equal(ler(p, '.agents/hooks.json'), texto);
+    assert.equal(fs.existsSync(path.join(p.raiz, '.harness')), false, texto);
+  }
+});
+
+test('init com os dois agentes: o arquivo inválido de um recusa antes de gravar o do outro', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  fs.mkdirSync(path.join(p.raiz, '.agents'));
+  gravar(p, '.agents/hooks.json', '[]');
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--agentes', 'claude-code,antigravity']);
+  assert.equal(r.codigo, 1);
+  assert.equal(fs.existsSync(path.join(p.raiz, '.claude')), false);
+  assert.equal(fs.existsSync(path.join(p.raiz, '.harness')), false);
+});
+
+test('init ignora nome de agente que é chave do protótipo (agentes: ["constructor"]) sem quebrar', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  assert.equal(initLoja(p).codigo, 0);
+  const cfg = JSON.parse(ler(p, '.harness/config.json'));
+  cfg.agentes = ['constructor'];
+  gravar(p, '.harness/config.json', JSON.stringify(cfg));
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+});
+
+test('projeto só com claude-code e um .agents/hooks.json próprio: o commit impresso não leva o arquivo', t => {
+  const p = criarRepo({ ramos: ['main'] });
+  t.after(() => p.limpar());
+  fs.mkdirSync(path.join(p.raiz, '.agents'));
+  gravar(p, '.agents/hooks.json', JSON.stringify({ 'lint-da-ana': { Stop: [{ command: './lint.sh' }] } }));
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  const add = passosImpressos(r.saida).find(a => a[0] === 'add');
+  assert.ok(add, r.saida);
+  assert.ok(add.includes('.claude/settings.json'), r.saida);
+  assert.ok(!add.includes('.agents/hooks.json'), r.saida);
+});
+
+test('init de novo com agentes ["claude-code","antigravity"] na configuração: nada muda e nada é "mantido"', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  assert.equal(initLoja(p, '--agentes', 'claude-code,antigravity').codigo, 0);
+  for (const args of [['add', '-A'], ['commit', '-q', '-m', 'chore: instala o harness']]) assert.equal(p.git(args).codigo, 0);
+  const antes = ler(p, '.agents/hooks.json');
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(ler(p, '.agents/hooks.json'), antes);
+  assert.doesNotMatch(r.saida, /Mantive|Acrescentei|Atualizei|Sobrescrevi/, r.saida);
+  assert.equal(p.git(['status', '--porcelain']).saida, '');
+});

@@ -50,6 +50,18 @@ test('/clear no mesmo processo herda a frente e o papel', async () => {
 });
 
 for (const origem of ['novo', 'continuacao']) {
+  test(`processo compartilhado: começo ${origem} no mesmo pid não encerra a outra sessão nem solta a frente dela`, async () => {
+    const a = { ...amb(p), pid: proc.pid, ...comHora };
+    await tratar({ ...inicio('s-a', 'novo'), processoCompartilhado: true }, a);
+    gravarFrente(dir, frenteDe('s-a')); gravarSessao(dir, { ...lerSessao(dir, 's-a'), frente: 'carrinho' });
+    await tratar({ ...inicio('s-b', origem), processoCompartilhado: true }, a);
+    assert.equal(lerSessao(dir, 's-a').fim, null);
+    assert.deepEqual([lerFrente(dir, 'carrinho').estado, lerFrente(dir, 'carrinho').dona], ['ativa', 's-a']);
+    assert.ok(!lerEventos(dir).some(e => ['substituida', 'heranca', 'frente-solta'].includes(e.tipo)));
+  });
+}
+
+for (const origem of ['novo', 'continuacao']) {
   test(`hora de início desconhecida: começo ${origem} com o mesmo pid não substitui nem solta a frente`, async () => {
     const a = { ...amb(p), pid: proc.pid, inicioDoProcesso: () => null };
     await tratar(inicio('s-a', 'novo'), a); gravarFrente(dir, frenteDe('s-a'));
