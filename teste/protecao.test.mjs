@@ -71,7 +71,7 @@ test('--sem-protecao não chama a API', () => {
 });
 
 test('os ramos protegidos vêm da configuração', () => {
-  const p = criarRepo({ ramos: ['main', 'dev', 'release'] });
+  const p = criarRepo({ ramos: ['main', 'develop', 'release'] });
   escreverConfig(p, { git: { protegidos: ['release'] } });
   p.git(['push', 'origin', 'main', 'release']);
   semProtecao(p, [], ['release']);
@@ -105,7 +105,7 @@ test('CI com comando de teste', () => {
   const y = ler(p, ARQ);
   assert.match(y, /run: 'npm test'/);
   assert.doesNotMatch(y, /if: false/);
-  assert.match(y, /branches: \[ ?'dev' ?\]/);
+  assert.match(y, /branches: \[ ?'develop' ?\]/);
   assert.match(y, /pull_request/);
   assert.match(y, /permissions:\n  contents: read/);
   assert.match(y, /runs-on: ubuntu-latest/);

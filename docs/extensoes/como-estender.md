@@ -36,7 +36,7 @@ git config user.name ana-souza
 git config user.email ana@exemplo.test
 git commit --allow-empty -m "começo"
 node <clone>/nucleo/bin/ah.mjs init --sigla as --sem-protecao
-git switch dev
+git switch develop
 git add -- .harness tools/ah tools/ah.cmd AGENTS.md docs/agents .claude/settings.json .github/workflows/ah-ci.yml
 git commit -m "chore: instala o agent-harness"
 tools/ah doctor
@@ -44,7 +44,7 @@ tools/ah doctor
 
 - O `init` recusa repositório sem commit; o commit vazio atende.
 - `--sigla` é necessária quando o `gh` não propõe sigla (sem `gh`, sem login ou com `AH_GH` apontando para um `gh` que não responde o login). `--sem-protecao` omite a consulta à proteção de ramo no servidor, que não existe num repositório sem remoto.
-- O `init` cria os ramos `dev` e `stage` e não faz commit; o commit do harness vai para a `dev`, de onde as frentes partem. A lista exata do `git add` é a que o `init` imprime.
+- O `init` cria os ramos `develop` e `stage` e não faz commit; o commit do harness vai para a `develop`, de onde as frentes partem. A lista exata do `git add` é a que o `init` imprime.
 - A identidade do git (`user.name`, `user.email`) é necessária para os commits; no repositório descartável, ela fica na configuração local.
 - O `doctor` de um repositório sem remoto termina com avisos (proteção de ramo, CI) e sem falha. O `open` funciona sem remoto quando a frente não tem ticket.
 

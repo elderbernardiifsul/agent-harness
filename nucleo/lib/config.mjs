@@ -14,7 +14,7 @@ export const PADROES = Object.freeze({
   versaoDoEsquema: 1,
   harnessMinimo: '0.1.0',
   projeto: undefined,
-  git: { base: 'dev', prefixo: 'feat/', protegidos: ['stage', 'main'], remoto: 'origin' },
+  git: { base: 'develop', prefixo: 'feature/', protegidos: ['stage', 'main'], remoto: 'origin' },
   github: { repo: null, rotuloDeReserva: 'em-andamento' },
   worktrees: { dir: null },
   ci: { comandoDeTeste: null },
@@ -133,7 +133,7 @@ export function validarConfig(obj) {
   const base = obj.git?.base ?? PADROES.git.base;
   const protegidos = obj.git?.protegidos ?? PADROES.git.protegidos;
   if (typeof base === 'string' && Array.isArray(protegidos) && protegidos.includes(base)) {
-    erros.push({ campo: 'git.base', motivo: 'o ramo base não pode estar entre os protegidos' });
+    erros.push({ campo: 'git.base', motivo: 'o ramo de integração não pode estar entre os protegidos' });
   }
   return { ok: erros.length === 0, erros };
 }

@@ -124,7 +124,7 @@ export async function guardar(frente, ctx, { remover, calado = false }) {
   const diarios = acharDiarios(wt);
   if (!diarios.length) {
     if (!calado) ctx.escrever(`Nenhum diário em ${pastaSdd(wt)}/.\n`);
-    // Pode ter sobrado o .gitignore do sdd-workspace (de um guardar que deixou um arquivo do aluno, já tirado).
+    // Pode ter sobrado o .gitignore do sdd-workspace (de um guardar que deixou um arquivo do desenvolvedor, já tirado).
     if (remover) limpar(ctx, wt);
     return { planos: 0, comentados: [], pendentes: [] };
   }
@@ -446,14 +446,14 @@ export default {
     },
   },
   // Só o que é do subagent-driven-development: as pastas de plano e, com alguma delas, o .gitignore que o
-  // sdd-workspace cria. Um arquivo do aluno em .superpowers/sdd/ fica na linha de sempre do close, porque o guardar
+  // sdd-workspace cria. Um arquivo do desenvolvedor em .superpowers/sdd/ fica na linha de sempre do close, porque o guardar
   // não o tira. Lê só o disco, rápido: o close chama sob a trava.
   ignorados(ctx) {
     const wt = typeof ctx.frente?.worktree === 'string' ? ctx.frente.worktree : null;
     if (!wt) return [];
     const pastas = pastasDoSdd(wt);
     // O .gitignore entra com alguma pasta de plano, ou sozinho quando é o do sdd-workspace (`*`) e nada mais sobrou
-    // na pasta: com um arquivo do aluno ao lado, o guardar não o tira, e o close fica na linha de sempre.
+    // na pasta: com um arquivo do desenvolvedor ao lado, o guardar não o tira, e o close fica na linha de sempre.
     const sozinho = gitignoreDoSdd(wt) && entradasDoSdd(wt).every(n => n === '.gitignore');
     const ignora = pastas.length || sozinho ? ['.superpowers/sdd/.gitignore'] : [];
     const guardar = `tools/ah registros guardar --frente ${ctx.frente.nome}`;

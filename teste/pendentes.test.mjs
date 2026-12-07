@@ -156,7 +156,7 @@ function comFrente(nome = 'carrinho') {
   fs.writeFileSync(path.join(f.worktree, 'a.txt'), 'a');
   p.git(['add', 'a.txt'], { cwd: f.worktree });
   p.git(['commit', '-m', 'feat: a'], { cwd: f.worktree });
-  assert.equal(p.git(['merge', '--no-ff', `feat/${nome}`, '-m', 'merge']).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', `feature/${nome}`, '-m', 'merge']).codigo, 0);
   return p;
 }
 
@@ -192,7 +192,7 @@ test('comentário na fila sai antes do fechamento do close', () => {
   fs.writeFileSync(path.join(f.worktree, 'a.txt'), 'a');
   p.git(['add', 'a.txt'], { cwd: f.worktree });
   p.git(['commit', '-m', 'feat: a'], { cwd: f.worktree });
-  assert.equal(p.git(['merge', '--no-ff', 'feat/carrinho', '-m', 'merge']).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'merge']).codigo, 0);
   const c = p.ah(['close']);
   assert.equal(c.codigo, 0, c.erro);
   assert.deepEqual(p.ghTicket(1).comments.map(x => x.body.split('\n')[0]), [`Frente ${f.id} (carrinho) aberta por @ana-souza.`, 'Nota pendente.', `Frente ${f.id} (carrinho) fechada.`]);

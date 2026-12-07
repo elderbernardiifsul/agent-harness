@@ -45,7 +45,7 @@ test('outraMaquina: clone novo com estado, worktrees, sessão e login próprios 
   assert.notEqual(q.env.AH_WORKTREES, p.env.AH_WORKTREES);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(q.estado, 'maquina.json'), 'utf8')), { sigla: 'cd', login: 'carla-dias' });
   assert.ok(fs.existsSync(path.join(q.raiz, '.harness', 'config.json')));
-  assert.equal(q.git(['branch', '--show-current']).saida.trim(), 'dev');
+  assert.equal(q.git(['branch', '--show-current']).saida.trim(), 'develop');
   assert.deepEqual(q.ghTicket(1).assignees, ['ana-souza']);
 });
 
@@ -62,7 +62,7 @@ test('outra máquina retoma pelo ramo remoto e pela passagem no ticket, com o me
   assert.equal(f.estado, 'ativa');
   assert.deepEqual(f.reserva, { logins: ['ana-souza', 'carla-dias'], tickets: [1] });
   assert.ok(fs.existsSync(path.join(f.worktree, 'a.txt')));
-  assert.equal(q.git(['rev-parse', '--abbrev-ref', 'feat/carrinho@{upstream}']).saida.trim(), 'origin/feat/carrinho');
+  assert.equal(q.git(['rev-parse', '--abbrev-ref', 'feature/carrinho@{upstream}']).saida.trim(), 'origin/feature/carrinho');
   assert.deepEqual(p.ghTicket(1).assignees.sort(), ['ana-souza', 'carla-dias']);
   assert.match(p.ghTicket(1).comments.at(-1).body, /retomada por @carla-dias[\s\S]*<!-- ah:retomada id=as-1 nome=carrinho .*login=carla-dias/);
   assert.equal(JSON.parse(q.ah(['whoami', '--json']).saida).frente, 'carrinho');
@@ -79,14 +79,14 @@ test('o marcador da passagem leva tickets, plano, abertaPor e abertaEm', t => {
 test('ramo remoto sem passagem recusa sem criar worktree', t => {
   const { p } = comFrente(t, { tickets: '' });
   const q = maquina(t, p);
-  assert.equal(q.git(['push', 'origin', 'dev:feat/solto']).codigo, 0);
+  assert.equal(q.git(['push', 'origin', 'develop:feature/solto']).codigo, 0);
   const r = q.ah(['open', 'solto']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /Já existe ramo remoto com o nome solto, sem passagem de bastão achada\./);
-  assert.match(r.erro, /Faça: .*ah open solto --tickets <n>.*git push origin --delete feat\/solto/);
+  assert.match(r.erro, /Faça: .*ah open solto --tickets <n>.*git push origin --delete feature\/solto/);
   assert.equal(temFrente(q, 'solto'), false);
   assert.equal(fs.existsSync(path.join(q.env.AH_WORKTREES, 'solto')), false);
-  assert.equal(q.git(['branch', '--list', 'feat/solto']).saida.trim(), '');
+  assert.equal(q.git(['branch', '--list', 'feature/solto']).saida.trim(), '');
 });
 
 test('passagem já retomada em outra máquina: recusa dizendo quem está com ela', t => {
@@ -146,14 +146,14 @@ test('duas máquinas retomam a mesma passagem: a de retomada mais antiga fica, a
   assert.equal(p.ah(['handoff']).codigo, 0);
   const q = maquina(t, p);
   // Outra máquina (de ana-souza) comenta a retomada antes da de carla-dias.
-  const corrida = { ticket: 1, autor: 'ana-souza', body: `Frente as-1 (carrinho) retomada por @ana-souza.\n\n${montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', estado: 'ativa', login: 'ana-souza', sessao: 'sessao-d' })}\n` };
+  const corrida = { ticket: 1, autor: 'ana-souza', body: `Frente as-1 (carrinho) retomada por @ana-souza.\n\n${montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', estado: 'ativa', login: 'ana-souza', sessao: 'sessao-d' })}\n` };
   const r = q.ah(['open', 'carrinho'], { env: { GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1, r.saida);
   assert.match(r.erro, /a frente as-1 foi retomada antes por @ana-souza/);
   assert.match(r.erro, /Faça: .*combine com @ana-souza/);
   assert.equal(temFrente(q, 'carrinho'), false);
   assert.equal(fs.existsSync(path.join(q.env.AH_WORKTREES, 'carrinho')), false);
-  assert.equal(q.git(['branch', '--list', 'feat/carrinho']).saida.trim(), '');
+  assert.equal(q.git(['branch', '--list', 'feature/carrinho']).saida.trim(), '');
   assert.equal(JSON.parse(q.ah(['whoami', '--json']).saida).frente, null);
   const tk = p.ghTicket(1);
   assert.deepEqual(tk.assignees, ['ana-souza']);
@@ -168,7 +168,7 @@ test('acharPassagem: último marcador com o nome decide; fechamento solta; login
   const p = criarProjeto();
   t.after(() => p.limpar());
   const o = { cwd: p.raiz, env: p.env };
-  const m = (tipo, login, extra = {}) => ({ author: login, body: `x\n\n${montarMarcador(tipo, { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', login, ...extra })}` });
+  const m = (tipo, login, extra = {}) => ({ author: login, body: `x\n\n${montarMarcador(tipo, { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', login, ...extra })}` });
   p.ghSemear(3, { labels: ['em-andamento'], comments: [
     m('frente', 'ana-souza', { tickets: '3', abertaPor: 'ana-souza', abertaEm: '2026-11-13T10:00:00-03:00' }),
     m('passagem', 'ana-souza'),
@@ -179,7 +179,7 @@ test('acharPassagem: último marcador com o nome decide; fechamento solta; login
   ] });
   let r = acharPassagem({ nome: 'carrinho', rotulo: 'em-andamento' }, o);
   assert.deepEqual(r, { ok: true, passagem: {
-    id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', tickets: [3], plano: 'docs/p.md', abertaPor: 'ana-souza',
+    id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', tickets: [3], plano: 'docs/p.md', abertaPor: 'ana-souza',
     abertaEm: '2026-11-13T10:00:00-03:00', logins: ['ana-souza', 'carla-dias'], login: 'carla-dias',
   } });
   // Uma tomada troca quem segura; uma retomada que perdeu a corrida não.
@@ -232,7 +232,7 @@ test('item 1: depois que a outra máquina passa de volta, retoma aqui e o worktr
   assert.equal(q.ah(['handoff']).codigo, 0);
   const r = p.ah(['open', 'carrinho'], B);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /avançou até origin\/feat\/carrinho/);
+  assert.match(r.erro, /avançou até origin\/feature\/carrinho/);
   assert.ok(fs.existsSync(path.join(wt, 'b.txt')));
   assert.deepEqual(tiposNoTicket(p, 1).slice(-1), ['retomada']);
   // E a outra máquina, com o registro passado dela, agora ouve que a frente está com quem retomou.
@@ -272,7 +272,7 @@ test('item 1: sem rede, a retomada local de frente com tickets recusa; sem ticke
 test('item 1: retomada local que perde a corrida volta o registro a passada e mantém o worktree', t => {
   const { p, wt } = comFrente(t);
   assert.equal(p.ah(['handoff']).codigo, 0);
-  const corrida = { ticket: 1, autor: 'carla-dias', body: `x\n\n${montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c' })}\n` };
+  const corrida = { ticket: 1, autor: 'carla-dias', body: `x\n\n${montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c' })}\n` };
   const r = p.ah(['open', 'carrinho'], { env: { AH_SESSAO: 'sessao-b-0002', GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /retomada antes por @carla-dias/);
@@ -330,7 +330,7 @@ test('item 3: retomada desta sessão que parou no meio (sem registro local) é r
   const { p } = comFrente(t);
   assert.equal(p.ah(['handoff']).codigo, 0);
   const q = maquina(t, p);
-  const meu = montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c', tickets: '1', abertaPor: 'ana-souza' });
+  const meu = montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c', tickets: '1', abertaPor: 'ana-souza' });
   p.ghSemear(1, { comments: [...p.ghTicket(1).comments, { author: 'carla-dias', body: `x\n\n${meu}`, numero: 5000 }] });
   const r = q.ah(['open', 'carrinho']);
   assert.equal(r.codigo, 0, r.erro);
@@ -356,7 +356,7 @@ test('item 4: o próprio comentário se reconhece pelo número, não por login e
   assert.equal(p.ah(['handoff']).codigo, 0);
   const q = maquina(t, p);
   // Mesmo login e mesmo prefixo de sessão (outra sessão), retomando antes.
-  const corrida = { ticket: 1, autor: 'carla-dias', body: `x\n\n${montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c' })}\n` };
+  const corrida = { ticket: 1, autor: 'carla-dias', body: `x\n\n${montarMarcador('retomada', { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c' })}\n` };
   const r = q.ah(['open', 'carrinho'], { env: { GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1, r.saida);
   assert.match(r.erro, /retomada antes por @carla-dias/);
@@ -580,7 +580,7 @@ test('rodada 3, item 3: close depois de ida e volta tira todos os responsáveis 
 
 const marcadorDe = (tipo, n, login, sessao, extra = {}) => ({
   ticket: n, autor: login,
-  body: `x\n\n${montarMarcador(tipo, { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', login, sessao, ...extra })}\n`,
+  body: `x\n\n${montarMarcador(tipo, { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', login, sessao, ...extra })}\n`,
 });
 
 test('rodada 4, item 1: com dois tickets, fechamento entre as retomadas desta (c1 c2 r1 f1 f2 r2) perde', t => {
@@ -616,7 +616,7 @@ test('rodada 4, item 1b: o desfazer de retomada fechada não tira o login que ou
   p.ghSemear(1, { assignees: [] });
   const corrida = [
     { ...marcadorDe('fechamento', 1, 'carla-dias', 'sessao-c'), depoisDe: 1 },
-    { ticket: 1, autor: 'ana-souza', depoisDe: 1, body: `x\n\n${montarMarcador('frente', { id: 'as-9', nome: 'frete', ramo: 'feat/frete', estado: 'ativa', login: 'ana-souza', sessao: 'sessao-d' })}\n` },
+    { ticket: 1, autor: 'ana-souza', depoisDe: 1, body: `x\n\n${montarMarcador('frente', { id: 'as-9', nome: 'frete', ramo: 'feature/frete', estado: 'ativa', login: 'ana-souza', sessao: 'sessao-d' })}\n` },
   ];
   const r = p.ah(['open', 'carrinho'], { env: { AH_SESSAO: 'sessao-b-0002', GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1, r.saida);
@@ -650,8 +650,8 @@ test('rodada 4, item 2: a continuação sem vínculo guarda de que sessão a fre
 
 test('rodada 4, item 3: o fechamento não tira o rótulo com outra frente ativa no ticket', t => {
   const { p } = comFrente(t);
-  assert.equal(p.git(['merge', '--no-ff', 'feat/carrinho', '-m', 'merge']).codigo, 0);
-  const outra = { author: 'carla-dias', body: `x\n\n${montarMarcador('frente', { id: 'cd-1', nome: 'frete', ramo: 'feat/frete', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c' })}` };
+  assert.equal(p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'merge']).codigo, 0);
+  const outra = { author: 'carla-dias', body: `x\n\n${montarMarcador('frente', { id: 'cd-1', nome: 'frete', ramo: 'feature/frete', estado: 'ativa', login: 'carla-dias', sessao: 'sessao-c' })}` };
   p.ghSemear(1, { comments: [...p.ghTicket(1).comments, outra], assignees: ['ana-souza', 'carla-dias'] });
   const r = p.ah(['close', 'carrinho']);
   assert.equal(r.codigo, 0, r.erro);
@@ -722,8 +722,8 @@ test('marcador com id ou nome fora do formato não vale: a retomada fica com a p
   const { p } = comFrente(t);
   assert.equal(p.ah(['handoff']).codigo, 0);
   const forjados = [
-    '<!-- ah:passagem id=../../../vitima nome=carrinho ramo=feat/carrinho estado=passada login=mallory v=1 -->',
-    '<!-- ah:passagem id=as-9 nome=../../x ramo=feat/carrinho estado=passada login=mallory v=1 -->',
+    '<!-- ah:passagem id=../../../vitima nome=carrinho ramo=feature/carrinho estado=passada login=mallory v=1 -->',
+    '<!-- ah:passagem id=as-9 nome=../../x ramo=feature/carrinho estado=passada login=mallory v=1 -->',
   ];
   // Depois da passagem verdadeira: número de comentário maior que os do harness (que começam em 1001).
   p.ghSemear(1, { comments: [...p.ghTicket(1).comments, ...forjados.map((body, i) => ({ author: 'mallory', body, numero: 9000 + i }))] });

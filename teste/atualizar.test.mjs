@@ -302,10 +302,10 @@ test('tools/ah diferente do modelo novo: o atualizar não troca e diz como troca
   assert.equal(ler(p, 'tools/ah'), antes);
 });
 
-test('o fim do atualizar diz como levar a atualização para o ramo base', t => {
+test('o fim do atualizar diz como levar a atualização para o ramo de integração', t => {
   const { p, clone } = cenario(t);
   const r = clone.ah(p, ['atualizar']);
-  assert.match(r.saida, /Falta levar a atualização para o ramo base dev \(as frentes partem dele\):\n {2}git add -- \.harness\/nucleo AGENTS\.md CLAUDE\.md\n {2}git commit -m "chore: atualiza o agent-harness"\nDepois rode: tools\/ah doctor\n$/);
+  assert.match(r.saida, /Falta levar a atualização para o ramo de integração develop \(as frentes partem dele\):\n {2}git add -- \.harness\/nucleo AGENTS\.md CLAUDE\.md\n {2}git commit -m "chore: atualiza o agent-harness"\nDepois rode: tools\/ah doctor\n$/);
 });
 
 test('com a extensão metodo ligada, o fim do atualizar manda rodar o metodo atualizar; sem ela, não', t => {

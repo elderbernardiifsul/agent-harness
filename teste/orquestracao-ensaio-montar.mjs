@@ -63,7 +63,7 @@ rodar('git', ['push', '-q', 'origin', 'main']);
 
 // O harness deste clone, com as extensões do ensaio.
 console.log(rodar(process.execPath, [path.join(CLONE, 'nucleo', 'bin', 'ah.mjs'), 'init', '--sigla', 'as', '--sem-protecao']).trim());
-rodar('git', ['switch', '-q', 'dev']);
+rodar('git', ['switch', '-q', 'develop']);
 const arqConfig = path.join(P.loja, '.harness', 'config.json');
 const config = JSON.parse(fs.readFileSync(arqConfig, 'utf8'));
 config.extensoes = { orquestracao: { revisao: ['src/pagamento/**'] }, modelo: true, prova: { comandos: { unit: ['npm', 'test'] } } };
@@ -72,7 +72,7 @@ fs.writeFileSync(arqConfig, `${JSON.stringify(config, null, 2)}\n`);
 fs.cpSync(path.join(CLONE, 'nucleo', 'extensoes', 'metodo', 'skills', 'orquestrar'), path.join(P.loja, '.claude', 'skills', 'orquestrar'), { recursive: true });
 rodar('git', ['add', '-A']);
 rodar('git', ['commit', '-q', '-m', 'chore: instala o agent-harness, liga a orquestração e a skill orquestrar']);
-rodar('git', ['push', '-q', 'origin', 'dev', 'stage']);
+rodar('git', ['push', '-q', 'origin', 'develop', 'stage']);
 
 // Dois prontos e pequenos; um pronto com decisão pendente num comentário; um pronto e bloqueado; um sem rótulo.
 const PRONTO = 'ready-for-agent';

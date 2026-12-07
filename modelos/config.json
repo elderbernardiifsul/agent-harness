@@ -2,7 +2,7 @@
   "versaoDoEsquema": 1,
   "harnessMinimo": "0.1.0",
   "projeto": "",
-  "git": { "base": "dev", "prefixo": "feat/", "protegidos": ["stage", "main"], "remoto": "origin" },
+  "git": { "base": "develop", "prefixo": "feature/", "protegidos": ["stage", "main"], "remoto": "origin" },
   "github": { "repo": null, "rotuloDeReserva": "em-andamento" },
   "worktrees": { "dir": null },
   "ci": { "comandoDeTeste": null },

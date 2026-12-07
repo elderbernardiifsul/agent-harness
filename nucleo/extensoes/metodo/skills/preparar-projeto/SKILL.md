@@ -5,7 +5,7 @@ description: Use quando pedirem "prepare meu projeto", para instalar o harness, 
 
 # Preparar o projeto
 
-O projeto fica preparado quando tem o núcleo do harness instalado e commitado na `dev`, as extensões do método ligadas, as skills copiadas com a trava e um `tools/ah doctor` sem falha, com cada aviso relatado ao desenvolvedor. Depois do `init`, a primeira resposta ao desenvolvedor traz a abertura que ele imprimiu, tal como saiu, num bloco de código, sem resumo.
+O projeto fica preparado quando tem o núcleo do harness instalado e commitado na `develop`, as extensões do método ligadas, as skills copiadas com a trava e um `tools/ah doctor` sem falha, com cada aviso relatado ao desenvolvedor. Depois do `init`, a primeira resposta ao desenvolvedor traz a abertura que ele imprimiu, tal como saiu, num bloco de código, sem resumo.
 
 O procedimento mora num lugar só: a seção "Instalar num projeto (instruções para o agente)" do README do agent-harness. Leia-a e siga-a, sem resumir nem pular passo. Ela está, nesta ordem de preferência:
 
@@ -13,6 +13,6 @@ O procedimento mora num lugar só: a seção "Instalar num projeto (instruções
 2. na cópia que a própria instalação baixou para a pasta de cache da máquina, `${XDG_CACHE_HOME:-$HOME/.cache}/agent-harness/<versão>/README.md`, onde `<versão>` é `v` mais a `versao` do `.harness/nucleo/MANIFEST.json` (ou `main-` e os 7 primeiros caracteres do `commit` dele); a pasta `colecoes/` ao lado é das skills e não tem README;
 3. no endereço do repositório: https://github.com/elderbernardiifsul/agent-harness (a `main` pode estar atrás da versão instalada).
 
-Para criar ou referenciar a identidade visual depois da instalação, siga o passo "Identidade visual: criar ou referenciar (projeto com interface)" da mesma seção, e depois o passo de conferir. Faça-o no checkout principal, na `dev`, mesmo com uma frente aberta (por quê: "Onde fazer a tarefa", no documento citado a seguir). O que é o repositório de identidade, como decidir entre criar e referenciar e quando pedir o "sim" do desenvolvedor: `.harness/nucleo/docs/referencia/identidade-visual.md`.
+Para criar ou referenciar a identidade visual depois da instalação, siga o passo "Identidade visual: criar ou referenciar (projeto com interface)" da mesma seção, e depois o passo de conferir. Faça-o no checkout principal, na `develop`, mesmo com uma frente aberta (por quê: "Onde fazer a tarefa", no documento citado a seguir). O que é o repositório de identidade, como decidir entre criar e referenciar e quando pedir o "sim" do desenvolvedor: `.harness/nucleo/docs/referencia/identidade-visual.md`.
 
 Quando o harness já está no projeto e algo parou de funcionar, rode `tools/ah doctor` na pasta do projeto e siga o "Faça" de cada item que não estiver ok. Sem "Faça", ou se o item continuar errado, pare e relate ao desenvolvedor o comando, a saída e o que você tentou.

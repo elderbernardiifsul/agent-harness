@@ -8,7 +8,7 @@ import { raizPrincipal, dirEstado, arquivoDaMaquina, dirWorktrees, dentroDe, nor
 
 test('raizPrincipal devolve o checkout principal a partir de um worktree', () => {
   const r = criarRepo(); const wt = path.join(r.estado, 'wt-x');
-  r.git(['worktree', 'add', '-b', 'feat/x', wt, 'dev']);
+  r.git(['worktree', 'add', '-b', 'feature/x', wt, 'develop']);
   assert.equal(fs.realpathSync(raizPrincipal(wt)), fs.realpathSync(r.raiz));
   r.limpar();
 });

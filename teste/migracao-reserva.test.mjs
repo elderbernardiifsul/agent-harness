@@ -13,7 +13,7 @@ const B = { env: { AH_SESSAO: 'sessao-b-0002' } };
 const C = { env: { AH_SESSAO: 'sessao-c-0003' } };
 const ok = r => { assert.equal(r.codigo, 0, r.erro); return r; };
 
-// Commita arquivos na pasta de migrações, no checkout dado (o principal, na dev, por padrão).
+// Commita arquivos na pasta de migrações, no checkout dado (o principal, na develop, por padrão).
 function commitar(p, arquivos, cwd = p.raiz) {
   for (const a of arquivos) {
     fs.mkdirSync(path.join(cwd, PASTA), { recursive: true });
@@ -35,11 +35,11 @@ test('numeros: arquivo fora do padrão é ignorado; base sem pasta vale 0', () =
   assert.equal(numeroDoArquivo('0002_cupom.sql', padrao), 2);
   assert.equal(numeroDoArquivo('README.md', padrao), null);
   const comPasta = () => ({ codigo: 0, saida: `${PASTA}/README.md\n${PASTA}/0001_base.sql\n${PASTA}/0002_cupom.sql\n`, erro: '' });
-  assert.equal(ultimaDaBase(comPasta, 'dev', PASTA, padrao), 2);
+  assert.equal(ultimaDaBase(comPasta, 'develop', PASTA, padrao), 2);
   const semPasta = () => ({ codigo: 0, saida: '', erro: '' });
-  assert.equal(ultimaDaBase(semPasta, 'dev', PASTA, padrao), 0);
+  assert.equal(ultimaDaBase(semPasta, 'develop', PASTA, padrao), 0);
   const semRamo = () => ({ codigo: 128, saida: '', erro: 'fatal: Not a valid object name' });
-  assert.throws(() => ultimaDaBase(semRamo, 'dev', PASTA, padrao), /dev/);
+  assert.throws(() => ultimaDaBase(semRamo, 'develop', PASTA, padrao), /develop/);
   assert.equal(proximoNumero(2, []), 3);
   assert.equal(proximoNumero(2, [3, 5]), 6);
   assert.equal(formatar(3, 4), '0003');
@@ -48,14 +48,14 @@ test('numeros: arquivo fora do padrão é ignorado; base sem pasta vale 0', () =
 test('reservar conta a base e as reservas vivas; listar mostra a última da base e as reservas', t => {
   const p = novoProjeto(t);
   ok(p.ah(['open', 'um']));
-  assert.match(ok(p.ah(['migracao', 'reservar'])).saida, /^Frente as-1 um: migração reservada: 0003 \(a última da dev é a 0002\)\.$/m);
+  assert.match(ok(p.ah(['migracao', 'reservar'])).saida, /^Frente as-1 um: migração reservada: 0003 \(a última da develop é a 0002\)\.$/m);
   ok(p.ah(['open', 'dois'], B));
   ok(p.ah(['migracao', 'reservar'], B));
   assert.equal(numero(p, 'um'), 3);
   assert.equal(numero(p, 'dois'), 4);
   assert.match(ok(p.ah(['migracao', 'reservar'])).saida, /já reservada: 0003/);
   const l = ok(p.ah(['migracao', 'listar'])).saida;
-  assert.match(l, /^Última da dev: 0002 \(0002_cupom\.sql\)$/m);
+  assert.match(l, /^Última da develop: 0002 \(0002_cupom\.sql\)$/m);
   assert.match(l, /^0003 as-1 um$/m);
   assert.match(l, /^0004 as-2 dois$/m);
   const json = JSON.parse(ok(p.ah(['migracao', 'listar', '--json'])).saida);
@@ -93,7 +93,7 @@ test('reserva que a base ultrapassou aparece marcada para renumerar', t => {
   ok(p.ah(['open', 'um']));
   ok(p.ah(['migracao', 'reservar']));
   commitar(p, ['0003_outra.sql']);
-  assert.match(ok(p.ah(['migracao', 'listar'])).saida, /^0003 as-1 um \(a dev já passou dela: rode ah migracao renumerar depois de reintegrar\)$/m);
+  assert.match(ok(p.ah(['migracao', 'listar'])).saida, /^0003 as-1 um \(a develop já passou dela: rode ah migracao renumerar depois de reintegrar\)$/m);
 });
 
 test('--frente de outra sessão viva recusa', t => {

@@ -43,7 +43,7 @@ const configCom = (de, ate, bancos, extra = {}) => ({
   },
   ...extra,
 });
-// Projeto com a ambiente ligada e, salvo `ignorar: false`, o arquivo de ambiente no .gitignore (commitado na dev).
+// Projeto com a ambiente ligada e, salvo `ignorar: false`, o arquivo de ambiente no .gitignore (commitado na develop).
 function novoProjeto(t, config, { ignorar = true } = {}) {
   const p = projetoDeTeste({ extensoes: { ambiente: config } });
   t.after(() => p.limpar());

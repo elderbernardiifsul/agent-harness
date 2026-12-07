@@ -48,13 +48,13 @@ test('linhaDoHistorico usa o fuso da frente para o dia', () => {
 
 test('novaFrente monta ramo e worktree', () => {
   const dir = path.join('base', 'wt');
-  const config = { git: { prefixo: 'feat/' }, fuso: 'America/Sao_Paulo' };
+  const config = { git: { prefixo: 'feature/' }, fuso: 'America/Sao_Paulo' };
   const f = novaFrente({
     id: 'as-6', nome: 'carrinho', config, dirWorktrees: dir, tickets: [1], plano: null,
     caminhos: ['src/'], dona: null, login: 'ana-souza', agora: new Date('2026-03-04T15:00:00Z'),
   });
   assert.deepEqual(f, {
-    esquema: 2, id: 'as-6', nome: 'carrinho', ramo: 'feat/carrinho', worktree: path.join(dir, 'carrinho'),
+    esquema: 2, id: 'as-6', nome: 'carrinho', ramo: 'feature/carrinho', worktree: path.join(dir, 'carrinho'),
     tickets: [1], plano: null, caminhos: ['src/'], dona: null, abertaPor: 'ana-souza',
     abertaEm: '2026-03-04T12:00:00-03:00', estado: 'ativa', notas: [], reserva: null,
   });
@@ -75,7 +75,7 @@ function temp(t) {
 }
 
 const v1 = (nome, extra = {}) => ({
-  esquema: 1, id: 'as-1', nome, ramo: `feat/${nome}`, worktree: path.join('wt', nome), tickets: [], plano: null, caminhos: [],
+  esquema: 1, id: 'as-1', nome, ramo: `feature/${nome}`, worktree: path.join('wt', nome), tickets: [], plano: null, caminhos: [],
   dona: 's1', abertaPor: 'ana-souza', abertaEm: '2026-03-04T12:00:00-03:00', estado: 'ativa', notas: [], ...extra,
 });
 

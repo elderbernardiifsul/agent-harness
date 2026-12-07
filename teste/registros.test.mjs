@@ -32,14 +32,14 @@ function projeto(t) {
   p.ghSemear(7, {});
   return p;
 }
-// Frente aberta com um commit e mesclada na dev, pronta para o close; o diário escrito como o sdd-workspace faria.
+// Frente aberta com um commit e mesclada na develop, pronta para o close; o diário escrito como o sdd-workspace faria.
 function frenteComDiario(p, { nome = 'carrinho', tickets = ['--tickets', '7'], planos = { carrinho: DIARIO }, opcoes = {} } = {}) {
   ok(p.ah(['open', nome, ...tickets], opcoes));
   const wt = lerFrente(p, nome).worktree;
   fs.writeFileSync(path.join(wt, 'a.txt'), 'a');
   p.git(['add', 'a.txt'], { cwd: wt });
   p.git(['commit', '-q', '-m', 'feat: a'], { cwd: wt });
-  ok({ ...p.git(['merge', '-q', '--no-ff', `feat/${nome}`, '-m', 'merge']), erro: 'merge' });
+  ok({ ...p.git(['merge', '-q', '--no-ff', `feature/${nome}`, '-m', 'merge']), erro: 'merge' });
   for (const [pasta, texto] of Object.entries(planos)) {
     devolverDiario(wt, { pasta, plano: texto.split('\n')[0].replace('# SDD ledger — plan: ', ''), texto });
   }
@@ -516,7 +516,7 @@ test('o marcador antigo do núcleo (ah:frente sem login) autoriza o autor dele',
 
 // ---------------------------------------------------------------- autor com acesso ao repositório (27/11)
 
-const forjado = (texto, login) => `${corpoDoDiario({ frente: { id: 'as-1', nome: 'carrinho' }, diario: { pasta: 'carrinho', plano: PLANO, texto }, commit: 'abc1234', fase: 'passagem', em: '2099-01-01T00:00:00.000Z' }).corpo}\n<!-- ah:passagem id=as-1 nome=carrinho ramo=feat/carrinho estado=passada login=${login} v=1 -->`;
+const forjado = (texto, login) => `${corpoDoDiario({ frente: { id: 'as-1', nome: 'carrinho' }, diario: { pasta: 'carrinho', plano: PLANO, texto }, commit: 'abc1234', fase: 'passagem', em: '2099-01-01T00:00:00.000Z' }).corpo}\n<!-- ah:passagem id=as-1 nome=carrinho ramo=feature/carrinho estado=passada login=${login} v=1 -->`;
 
 test('marcador do núcleo forjado por quem não tem acesso ao repositório não autoriza o diário', t => {
   const p = projeto(t);

@@ -8,6 +8,7 @@
 // O julgamento (o que fazer com cada candidato, a quem dar) fica com a skill `orquestrar`.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { PADROES } from '../../lib/config.mjs';
 
 const AH = fileURLToPath(new URL('../../bin/ah.mjs', import.meta.url));
 const PADRAO = { pronto: 'ready-for-agent', pendencia: 'A decidir', revisao: [] };
@@ -114,7 +115,7 @@ function pedeRevisao(args, ctx) {
   const [ramo, ...resto] = args.filter(a => a !== '--json');
   if (!ramo || resto.length) throw recusa(ctx, ramo ? `Argumento a mais: ${resto[0].slice(0, 40)}` : 'Falta o ramo.', 'use ah pede-revisao <ramo> [--json]');
   const o = opcoes(ctx);
-  const base = ctx.configDoProjeto?.git?.base ?? 'dev';
+  const base = ctx.configDoProjeto?.git?.base ?? PADROES.git.base;
   if (ctx.git(['rev-parse', '--verify', '-q', `${ramo}^{commit}`]).codigo !== 0) {
     throw recusa(ctx, `${ramo.slice(0, 60)} não é um ramo deste repositório.`, 'confira o nome com git branch');
   }

@@ -29,7 +29,7 @@ const sdd = worktree => path.join(worktree, '.superpowers', 'sdd');
 
 // Os arquivos que o subagent-driven-development 7.0.2 grava na pasta de um plano (SKILL.md e scripts/ da skill): o
 // diário, o marcador do plano, as instruções e os relatórios de cada tarefa e os pacotes de revisão. Só eles são
-// guardados e tirados do worktree; o resto da pasta (um arquivo do aluno) fica, e o close recusa por ele.
+// guardados e tirados do worktree; o resto da pasta (um arquivo do desenvolvedor) fica, e o close recusa por ele.
 const ARQUIVO_DO_SDD = /^(?:progress\.md|plan-path|task-\d+-(?:brief|report)\.md|review-[0-9a-f]+\.\.[0-9a-f]+\.diff)$/;
 // Acima disto, o arquivo não é copiado (fica no worktree, com aviso).
 export const LIMITE_DO_ARQUIVO = 5 * 1024 * 1024;

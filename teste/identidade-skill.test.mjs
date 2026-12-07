@@ -40,7 +40,7 @@ test('a skill pede o "sim" do desenvolvedor antes de rodar o instalador de uma o
   assert.match(skill, /`viewBox`/);
   assert.match(skill, /as recusas e os códigos de saída: `\.harness\/nucleo\/docs\/referencia\/comandos\.md`, seção `identidade`/);
   // Onde cada comando age mora em comandos.md; a skill só aponta.
-  assert.doesNotMatch(skill, /a mudança chega à `dev` pelo merge da frente/);
+  assert.doesNotMatch(skill, /a mudança chega à `develop` pelo merge da frente/);
   assert.match(skill, /\*\*Onde age\.\*\*[^\n]*`\.harness\/nucleo\/docs\/referencia\/comandos\.md`/);
 });
 

@@ -36,7 +36,7 @@ function cenario(t) {
   assert.equal(p.ah(['open', 'sumida'], { env: { AH_SESSAO: B } }).codigo, 0);
   fs.rmSync(lerFrenteDoTeste(p, 'sumida').worktree, { recursive: true, force: true });
   const solto = path.join(p.env.AH_WORKTREES, 'solto');
-  assert.equal(p.git(['worktree', 'add', '-b', 'feat/solto', solto, 'dev']).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', '-b', 'feature/solto', solto, 'develop']).codigo, 0);
   fs.writeFileSync(path.join(solto, 'novo.txt'), 'x\n');
   sessaoComSinal(p, VELHA, OITO_DIAS_MIN);
   enfileirar(dirDoTeste(p), { tipo: 'comentario', ticket: 1, corpo: 'comentário que ficou' });
@@ -58,7 +58,7 @@ test('sweep acha frente órfã, worktree sumido, worktree sem frente, sessão mo
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.saida, /^- frente-orfa: .*orfa.*\. Faça: ah takeover orfa \(com a ordem do executivo\)$/m);
   assert.match(r.saida, /^- worktree-sumiu: .*sumida.*\. Faça: ah close sumida$/m);
-  assert.match(r.saida, new RegExp(`^- worktree-sem-frente: ${solto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} .*feat/solto.*1 arquivo sujo.*\\. Faça: ah sweep --reparar$`, 'm'));
+  assert.match(r.saida, new RegExp(`^- worktree-sem-frente: ${solto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} .*feature/solto.*1 arquivo sujo.*\\. Faça: ah sweep --reparar$`, 'm'));
   assert.match(r.saida, new RegExp(`^- sessao-morta: ${VELHA}.*\\. Faça: ah sweep --reparar$`, 'm'));
   assert.match(r.saida, /^- pendentes: 1 operação \(#1\)\. Faça: ah sweep --reparar \(com rede\)$/m);
   assert.doesNotMatch(r.saida, /frente-orfa: .*sumida/);
@@ -80,13 +80,13 @@ test('sweep --reparar só mexe no estado', async t => {
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.saida, /^Reparos:\n/);
   const f = lerFrenteDoTeste(p, 'solto');
-  assert.deepEqual([f.estado, f.reconstruida, f.dona, f.ramo, f.worktree, f.id], ['passada', true, null, 'feat/solto', solto, 'as-3']);
+  assert.deepEqual([f.estado, f.reconstruida, f.dona, f.ramo, f.worktree, f.id], ['passada', true, null, 'feature/solto', solto, 'as-3']);
   assert.deepEqual(f.tickets, []);
   assert.equal(f.reserva, null);
   assert.ok(!fs.existsSync(arquivoDaSessao(p, VELHA)));
   assert.ok(fs.existsSync(arquivoDaSessao(p, A)), 'a dona da frente órfã fica');
   assert.ok(fs.existsSync(path.join(solto, 'novo.txt')), 'o worktree fica');
-  assert.equal(p.git(['show-ref', '--verify', '--quiet', 'refs/heads/feat/solto']).codigo, 0, 'o ramo fica');
+  assert.equal(p.git(['show-ref', '--verify', '--quiet', 'refs/heads/feature/solto']).codigo, 0, 'o ramo fica');
   assert.equal(lerFrenteDoTeste(p, 'orfa').dona, A);
   assert.equal(lerFrenteDoTeste(p, 'sumida').dona, B);
   assert.equal(contarPendentes(dirDoTeste(p)), 0);
@@ -119,7 +119,7 @@ test('arquivo de frente ilegível: sweep e board avisam sem quebrar', t => {
   assert.match(b.saida, /carrinho/);
   // O reparo nunca apaga o arquivo ilegível nem reconstrói frente por cima dele.
   const x = path.join(p.env.AH_WORKTREES, 'x');
-  assert.equal(p.git(['worktree', 'add', '-b', 'feat/x', x, 'dev']).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', '-b', 'feature/x', x, 'develop']).codigo, 0);
   const r = p.ah(['sweep', '--reparar']);
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(fs.readFileSync(path.join(dirDoTeste(p), 'frentes', 'x.json'), 'utf8'), '{');
@@ -171,20 +171,20 @@ test('abertura parada é achado, com as saídas do open', t => {
 test('ramo sumido, principal fora da base e sujo', t => {
   const p = projeto(t);
   p.ah(['open', 'carrinho']);
-  gravarFrenteDoTeste(p, { ...lerFrenteDoTeste(p, 'carrinho'), ramo: 'feat/nao-existe' });
+  gravarFrenteDoTeste(p, { ...lerFrenteDoTeste(p, 'carrinho'), ramo: 'feature/nao-existe' });
   assert.equal(p.git(['switch', '-c', 'outro']).codigo, 0);
   fs.writeFileSync(path.join(p.raiz, 'README.md'), 'mudado\n');
   const r = p.ah(['sweep']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.saida, /^- ramo-sumiu: frente as-1 carrinho, ramo feat\/nao-existe\. Faça: confira com quem abriu; ah close carrinho$/m);
-  assert.match(r.saida, /^- principal-fora-da-base: .* está no ramo outro, não em dev\. Faça: git switch dev no principal$/m);
+  assert.match(r.saida, /^- ramo-sumiu: frente as-1 carrinho, ramo feature\/nao-existe\. Faça: confira com quem abriu; ah close carrinho$/m);
+  assert.match(r.saida, /^- principal-fora-da-base: .* está no ramo outro, não em develop\. Faça: git switch develop no principal$/m);
   assert.match(r.saida, /^- principal-sujo: .*1 arquivo.*\. Faça: commit por caminho ou combine com a dona$/m);
 });
 
 test('worktree fora do padrão: achado com git worktree remove e o reparo não reconstrói', t => {
   const p = projeto(t);
   const outro = path.join(p.env.AH_WORKTREES, 'outro');
-  assert.equal(p.git(['worktree', 'add', '-b', 'x/outro', outro, 'dev']).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', '-b', 'x/outro', outro, 'develop']).codigo, 0);
   const r = p.ah(['sweep', '--reparar']);
   assert.match(r.saida, /^Reparos: nada a fazer\.\n/);
   assert.match(r.saida, /- worktree-sem-frente: .*outro.*x\/outro.*\. Faça: confira e git worktree remove à mão$/m);

@@ -31,8 +31,8 @@ function novoProjeto(t, config = {}) {
 }
 const wt = (p, nome) => p.frente(nome).worktree;
 
-// As frentes um (sessão padrão) e dois (sessão B) reservam 3 e 4; dois entra na dev primeiro e fecha;
-// um reintegra a dev. Devolve o worktree de um.
+// As frentes um (sessão padrão) e dois (sessão B) reservam 3 e 4; dois entra na develop primeiro e fecha;
+// um reintegra a develop. Devolve o worktree de um.
 function doisEntraPrimeiro(p, outrosDeUm = {}) {
   ok(p.ah(['open', 'um']));
   ok(p.ah(['migracao', 'reservar']));
@@ -40,10 +40,10 @@ function doisEntraPrimeiro(p, outrosDeUm = {}) {
   ok(p.ah(['migracao', 'reservar'], B));
   commitar(p, wt(p, 'dois'), ['0004_dois.sql']);
   commitar(p, wt(p, 'um'), ['0003_um.sql'], outrosDeUm);
-  assert.equal(p.git(['merge', '--no-ff', '-q', '-m', 'merge dois', 'feat/dois']).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', '-q', '-m', 'merge dois', 'feature/dois']).codigo, 0);
   ok(p.ah(['close'], B));
   const w = wt(p, 'um');
-  assert.equal(p.git(['merge', 'dev', '--no-edit', '-q'], { cwd: w }).codigo, 0);
+  assert.equal(p.git(['merge', 'develop', '--no-edit', '-q'], { cwd: w }).codigo, 0);
   return w;
 }
 
@@ -78,7 +78,7 @@ test('já em dia não mexe em nada', t => {
   const p = novoProjeto(t);
   ok(p.ah(['open', 'um']));
   commitar(p, wt(p, 'um'), ['0003_x.sql']);
-  assert.match(ok(p.ah(['migracao', 'renumerar'])).saida, /já está em dia: segue a 0002 da dev/);
+  assert.match(ok(p.ah(['migracao', 'renumerar'])).saida, /já está em dia: segue a 0002 da develop/);
   assert.equal(p.git(['status', '--porcelain'], { cwd: wt(p, 'um') }).saida, '');
   assert.equal(p.frente('um').extensoes.migracao.numero, 3);
 });
@@ -86,7 +86,7 @@ test('já em dia não mexe em nada', t => {
 test('frente sem migração própria: nada a renumerar', t => {
   const p = novoProjeto(t);
   ok(p.ah(['open', 'um']));
-  assert.match(ok(p.ah(['migracao', 'renumerar'])).saida, /não tem migração fora da dev/);
+  assert.match(ok(p.ah(['migracao', 'renumerar'])).saida, /não tem migração fora da develop/);
 });
 
 test('sem a base mesclada recusa com o merge como próximo passo', t => {
@@ -96,15 +96,15 @@ test('sem a base mesclada recusa com o merge como próximo passo', t => {
   commitar(p, p.raiz, ['0003_outra.sql']);
   const r = p.ah(['migracao', 'renumerar']);
   assert.equal(r.codigo, 1);
-  assert.match(r.erro, /Faça: .*git merge dev --no-edit/);
+  assert.match(r.erro, /Faça: .*git merge develop --no-edit/);
 });
 
 test('merge parado em conflito recusa', t => {
   const p = novoProjeto(t);
   ok(p.ah(['open', 'um']));
   commitar(p, wt(p, 'um'), ['0003_um.sql'], { 'README.md': 'da frente\n' });
-  commitar(p, p.raiz, ['0003_outra.sql'], { 'README.md': 'da dev\n' });
-  assert.notEqual(p.git(['merge', 'dev', '--no-edit', '-q'], { cwd: wt(p, 'um') }).codigo, 0);
+  commitar(p, p.raiz, ['0003_outra.sql'], { 'README.md': 'da develop\n' });
+  assert.notEqual(p.git(['merge', 'develop', '--no-edit', '-q'], { cwd: wt(p, 'um') }).codigo, 0);
   const r = p.ah(['migracao', 'renumerar']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /merge em curso/);
@@ -170,7 +170,7 @@ test('migração ainda fora do git: recusa com o git add como próximo passo', t
   fs.mkdirSync(path.join(wt(p, 'um'), PASTA), { recursive: true });
   fs.writeFileSync(path.join(wt(p, 'um'), PASTA, '0003_um.sql'), '-- um\n');
   commitar(p, p.raiz, ['0003_outra.sql']);
-  assert.equal(p.git(['merge', 'dev', '--no-edit', '-q'], { cwd: wt(p, 'um') }).codigo, 0);
+  assert.equal(p.git(['merge', 'develop', '--no-edit', '-q'], { cwd: wt(p, 'um') }).codigo, 0);
   const r = p.ah(['migracao', 'renumerar']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /a migração 0003_um\.sql ainda não está no git/);
@@ -196,7 +196,7 @@ test('pares up/down com o mesmo número ficam juntos: no plano, no em dia e na r
   assert.match(ok(p.ah(['migracao', 'renumerar'])).saida, /já está em dia/);
   assert.equal(p.frente('um').extensoes.migracao.numero, 3, 'o par ocupa um número só');
   commitar(p, p.raiz, ['0003_outra.sql']);
-  assert.equal(p.git(['merge', 'dev', '--no-edit', '-q'], { cwd: wt(p, 'um') }).codigo, 0);
+  assert.equal(p.git(['merge', 'develop', '--no-edit', '-q'], { cwd: wt(p, 'um') }).codigo, 0);
   ok(p.ah(['migracao', 'renumerar']));
   for (const a of ['0004_frete.down.sql', '0004_frete.up.sql']) assert.ok(fs.existsSync(path.join(wt(p, 'um'), PASTA, a)), a);
   assert.equal(p.frente('um').extensoes.migracao.numero, 4);

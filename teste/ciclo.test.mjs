@@ -28,8 +28,8 @@ test('ciclo completo: init, doctor, open, recusas do gancho, merge, close', () =
     assert.equal(t5.codigo, 2);
     assert.match(t5.erro, /Recusado \(T5\)/);
 
-    assert.equal(p.git(['switch', 'dev']).codigo, 0);
-    assert.equal(p.git(['merge', '--no-ff', 'feat/carrinho', '-m', 'merge: carrinho']).codigo, 0);
+    assert.equal(p.git(['switch', 'develop']).codigo, 0);
+    assert.equal(p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'merge: carrinho']).codigo, 0);
     const c = p.ah(['close']);
     assert.equal(c.codigo, 0, c.erro);
 

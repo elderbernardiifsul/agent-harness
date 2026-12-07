@@ -16,13 +16,13 @@ const lerFrenteDoTeste = (p, nome) => {
   return fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : null;
 };
 const eventos = p => fs.readFileSync(path.join(p.estado, 'loja', 'eventos.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
-const marcador = (tipo, id, login, estado, extra = {}) => montarMarcador(tipo, { id, nome: 'frete', ramo: 'feat/frete', estado, login, ...extra });
+const marcador = (tipo, id, login, estado, extra = {}) => montarMarcador(tipo, { id, nome: 'frete', ramo: 'feature/frete', estado, login, ...extra });
 const ticket = (marcadores, extra = {}) => ({ numero: 1, aberto: true, responsaveis: [], rotulos: [], marcadores, ...extra });
 
 test('marcador ida e volta, com espaço no valor', () => {
-  const campos = { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', estado: 'ativa', login: 'ana-souza', plano: 'docs/meu plano.md' };
+  const campos = { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', estado: 'ativa', login: 'ana-souza', plano: 'docs/meu plano.md' };
   const m = montarMarcador('frente', campos);
-  assert.match(m, /^<!-- ah:frente id=as-1 nome=carrinho ramo=feat\/carrinho estado=ativa login=ana-souza plano=docs\/meu%20plano\.md v=1 -->$/);
+  assert.match(m, /^<!-- ah:frente id=as-1 nome=carrinho ramo=feature\/carrinho estado=ativa login=ana-souza plano=docs\/meu%20plano\.md v=1 -->$/);
   assert.deepEqual(lerMarcadores(`texto\n\n${m}\n`), [{ tipo: 'frente', campos: { ...campos, v: '1' } }]);
 });
 
@@ -35,7 +35,7 @@ test('marcador omite vazios, mantém vírgula e dois-pontos e escapa o que fecha
 });
 
 test('marcador da fatia 1 é lido como frente ativa', () =>
-  assert.equal(lerMarcadores('<!-- ah:frente id=as-1 nome=carrinho ramo=feat/carrinho -->')[0].campos.estado, 'ativa'));
+  assert.equal(lerMarcadores('<!-- ah:frente id=as-1 nome=carrinho ramo=feature/carrinho -->')[0].campos.estado, 'ativa'));
 
 test('situação: o último marcador decide; responsável posto à mão também reserva', () => {
   const ativa = { ...lerMarcadores(marcador('frente', 'cd-4', 'carla-dias', 'ativa'))[0], autor: 'carla-dias' };
@@ -55,7 +55,7 @@ test('situação: o último marcador decide; responsável posto à mão também 
   const passada = { ...lerMarcadores(marcador('passagem', 'cd-4', 'carla-dias', 'passada'))[0], autor: 'carla-dias' };
   assert.equal(situacaoDoTicket(ticket([ativa, passada]), { rotulo: 'em-andamento', frenteId: 'as-1' }).estado, 'passada');
   // marcador da fatia 1 sem login: o login é o autor do comentário
-  const antigo = { ...lerMarcadores('<!-- ah:frente id=cd-2 nome=frete ramo=feat/frete -->')[0], autor: 'carla-dias' };
+  const antigo = { ...lerMarcadores('<!-- ah:frente id=cd-2 nome=frete ramo=feature/frete -->')[0], autor: 'carla-dias' };
   assert.equal(situacaoDoTicket(ticket([antigo]), { rotulo: 'em-andamento', frenteId: 'as-1' }).login, 'carla-dias');
 });
 
@@ -76,7 +76,7 @@ test('open reserva com responsável, rótulo e marcador', () => {
   assert.equal(p.ah(['open', 'carrinho', '--tickets', '1']).codigo, 0);
   const t = p.ghTicket(1);
   assert.deepEqual([t.assignees, t.labels], [['ana-souza'], ['em-andamento']]);
-  assert.match(t.comments.at(-1).body, /<!-- ah:frente id=as-1 nome=carrinho ramo=feat\/carrinho estado=ativa login=ana-souza/);
+  assert.match(t.comments.at(-1).body, /<!-- ah:frente id=as-1 nome=carrinho ramo=feature\/carrinho estado=ativa login=ana-souza/);
   assert.deepEqual(lerFrenteDoTeste(p, 'carrinho').reserva, { logins: ['ana-souza'], tickets: [1] });
   assert.ok(p.ghChamadas().some(c => c.argv[0] === 'label' && c.argv[1] === 'create' && c.argv[2] === 'em-andamento'));
   assert.ok(eventos(p).some(e => e.tipo === 'reserva' && e.frente === 'carrinho'));
@@ -85,12 +85,12 @@ test('open reserva com responsável, rótulo e marcador', () => {
 
 test('open recusa ticket reservado por outra frente e não cria nada', () => {
   const p = criarProjeto();
-  p.ghSemear(2, { assignees: ['carla-dias'], labels: ['em-andamento'], comments: [{ author: 'carla-dias', body: montarMarcador('frente', { id: 'cd-4', nome: 'frete', ramo: 'feat/frete', estado: 'ativa', login: 'carla-dias' }) }] });
+  p.ghSemear(2, { assignees: ['carla-dias'], labels: ['em-andamento'], comments: [{ author: 'carla-dias', body: montarMarcador('frente', { id: 'cd-4', nome: 'frete', ramo: 'feature/frete', estado: 'ativa', login: 'carla-dias' }) }] });
   const r = p.ah(['open', 'carrinho', '--tickets', '2']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /cd-4/);
   assert.match(r.erro, /Faça: .*@carla-dias/);
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feat\/carrinho/);
+  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
   assert.equal(lerFrenteDoTeste(p, 'carrinho'), null);
   assert.equal(p.ghTicket(2).comments.length, 1);
   p.limpar();
@@ -108,7 +108,7 @@ test('open recusa ticket com responsável posto à mão', () => {
 
 test('corrida: quem reservou depois desiste, sai de responsável e não cria worktree', () => {
   const p = criarProjeto();
-  const corrida = { ticket: 1, autor: 'carla-dias', body: montarMarcador('frente', { id: 'cd-1', nome: 'frete', ramo: 'feat/frete', estado: 'ativa', login: 'carla-dias', abertaEm: '2020-01-01T00:00:00-03:00' }) };
+  const corrida = { ticket: 1, autor: 'carla-dias', body: montarMarcador('frente', { id: 'cd-1', nome: 'frete', ramo: 'feature/frete', estado: 'ativa', login: 'carla-dias', abertaEm: '2020-01-01T00:00:00-03:00' }) };
   const r = p.ah(['open', 'carrinho', '--tickets', '1'], { env: { GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /cd-1/);
@@ -118,14 +118,14 @@ test('corrida: quem reservou depois desiste, sai de responsável e não cria wor
   assert.ok(t.assignees.includes('carla-dias'));
   assert.deepEqual(t.labels, ['em-andamento']);
   assert.equal(lerFrenteDoTeste(p, 'carrinho'), null);
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feat\/carrinho/);
+  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
   assert.ok(eventos(p).some(e => e.tipo === 'reserva-desistida'));
   p.limpar();
 });
 
 test('corrida em um de dois tickets: desiste nos dois e tira o rótulo onde ficou sozinha', () => {
   const p = criarProjeto();
-  const corrida = { ticket: 2, autor: 'carla-dias', body: montarMarcador('frente', { id: 'cd-1', nome: 'frete', ramo: 'feat/frete', estado: 'ativa', login: 'carla-dias', abertaEm: '2020-01-01T00:00:00-03:00' }) };
+  const corrida = { ticket: 2, autor: 'carla-dias', body: montarMarcador('frente', { id: 'cd-1', nome: 'frete', ramo: 'feature/frete', estado: 'ativa', login: 'carla-dias', abertaEm: '2020-01-01T00:00:00-03:00' }) };
   const r = p.ah(['open', 'carrinho', '--tickets', '1,2'], { env: { GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1);
   const t1 = p.ghTicket(1);
@@ -157,13 +157,13 @@ test('reabrir na mesma frente (marcador próprio) não é recusa', () => {
 test('marcarTickets comenta com o marcador do tipo e reatribui quem não estava', () => {
   const p = criarProjeto();
   const o = { cwd: p.raiz, env: p.env };
-  const frente = { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', tickets: [1, 2], reserva: { logins: ['ana-souza'], tickets: [1, 2] } };
+  const frente = { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', tickets: [1, 2], reserva: { logins: ['ana-souza'], tickets: [1, 2] } };
   assert.equal(criarRotulo('em-andamento', o), true); // a reserva anterior criou o rótulo
   const r = marcarTickets({ frente, tipo: 'tomada', texto: 'Frente tomada.', login: 'carla-dias', sessao: 'sessao-b-0002', rotulo: 'em-andamento', dirEstado: dirDoTeste(p), reatribuir: true }, o);
   assert.deepEqual(r.logins, ['ana-souza', 'carla-dias']);
   for (const n of [1, 2]) {
     const t = p.ghTicket(n);
-    assert.match(t.comments.at(-1).body, /^Frente tomada\.\n\n<!-- ah:tomada id=as-1 nome=carrinho ramo=feat\/carrinho estado=ativa login=carla-dias sessao=sessao-b /);
+    assert.match(t.comments.at(-1).body, /^Frente tomada\.\n\n<!-- ah:tomada id=as-1 nome=carrinho ramo=feature\/carrinho estado=ativa login=carla-dias sessao=sessao-b /);
     assert.deepEqual(t.assignees, ['carla-dias']);
   }
   const sem = marcarTickets({ frente, tipo: 'passagem', texto: 'Passada.', login: 'ana-souza', sessao: 'sessao-teste-0001', rotulo: 'em-andamento', dirEstado: dirDoTeste(p) }, o);
@@ -174,7 +174,7 @@ test('marcarTickets comenta com o marcador do tipo e reatribui quem não estava'
 
 test('liberarTickets sem rede deixa comentário e edição na fila, em ordem', () => {
   const p = criarProjeto();
-  const frente = { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', tickets: [1], reserva: { logins: ['ana-souza'], tickets: [1] } };
+  const frente = { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', tickets: [1], reserva: { logins: ['ana-souza'], tickets: [1] } };
   const r = liberarTickets({ frente, resumo: 'soma', login: 'ana-souza', rotulo: 'em-andamento', dirEstado: dirDoTeste(p) }, { cwd: p.raiz, env: { ...p.env, GH_FALSO_FORA: '1' } });
   assert.deepEqual([r.comentariosNaFila, r.edicoesNaFila], [[1], [1]]);
   const fila = fs.readFileSync(path.join(dirDoTeste(p), 'pendentes.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
@@ -186,7 +186,7 @@ test('liberarTickets sem rede deixa comentário e edição na fila, em ordem', (
 // ---- Consertos da revisão da tarefa 5 ----
 
 const RAIZ_HARNESS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const marcadorDe = (id, nome, login) => montarMarcador('frente', { id, nome, ramo: `feat/${nome}`, estado: 'ativa', login });
+const marcadorDe = (id, nome, login) => montarMarcador('frente', { id, nome, ramo: `feature/${nome}`, estado: 'ativa', login });
 const projeto = t => {
   const p = criarProjeto();
   t.after(() => p.limpar());
@@ -196,8 +196,8 @@ const projeto = t => {
 test('corrida cruzada em dois tickets: as duas veem a outra antes em algum ticket e desistem; nenhuma fica', t => {
   // Ordem no servidor: A#1, B#2, A#2, B#1. No #1 A chegou antes; no #2, B. Cada uma perde num dos seus tickets e
   // desiste de todos (aceito: tentam de novo); o que não pode é as duas ficarem.
-  const A = { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', tickets: [1, 2] };
-  const B = { id: 'cd-1', nome: 'frete', ramo: 'feat/frete', tickets: [2, 1] };
+  const A = { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', tickets: [1, 2] };
+  const B = { id: 'cd-1', nome: 'frete', ramo: 'feature/frete', tickets: [2, 1] };
   const pa = projeto(t);
   const corridaDeA = [
     { ticket: 2, autor: 'carla-dias', body: marcadorDe('cd-1', 'frete', 'carla-dias'), antesDe: 2 },
@@ -316,7 +316,7 @@ test('worktree que falha depois da reserva: o ticket volta livre, com a desistê
   assert.match(tk.comments.at(-1).body, /ah:desistencia id=as-1 .*estado=livre/);
   assert.deepEqual([tk.assignees, tk.labels], [[], []]);
   assert.equal(lerFrenteDoTeste(p, 'carrinho'), null);
-  assert.equal(p.git(['branch', '--list', 'feat/carrinho']).saida.trim(), '');
+  assert.equal(p.git(['branch', '--list', 'feature/carrinho']).saida.trim(), '');
 });
 
 test('close sem fila disponível não diz que o comentário ficou na fila', t => {
@@ -326,7 +326,7 @@ test('close sem fila disponível não diz que o comentário ficou na fila', t =>
   fs.writeFileSync(path.join(wt, 'a.txt'), 'a');
   p.git(['add', 'a.txt'], { cwd: wt });
   p.git(['commit', '-m', 'feat: a'], { cwd: wt });
-  p.git(['merge', '--no-ff', 'feat/carrinho', '-m', 'm']);
+  p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'm']);
   fs.mkdirSync(path.join(dirDoTeste(p), 'pendentes.jsonl')); // a fila não aceita nada
   const r = p.ah(['close'], { env: { GH_FALSO_FORA: '1' } });
   assert.equal(r.codigo, 0, r.erro);
@@ -387,7 +387,7 @@ function gravarAbrindo(p, { id = 'as-1', nome = 'carrinho', dona = 'sessao-c-000
   const dir = path.join(dirDoTeste(p), 'frentes');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${nome}.json`), JSON.stringify({
-    esquema: 2, id, nome, ramo: `feat/${nome}`, worktree: path.join(p.env.AH_WORKTREES, nome), tickets, plano: null, caminhos: [],
+    esquema: 2, id, nome, ramo: `feature/${nome}`, worktree: path.join(p.env.AH_WORKTREES, nome), tickets, plano: null, caminhos: [],
     dona, abertaPor: 'ana-souza', abertaEm: '2026-11-13T10:00:00-03:00', estado: 'abrindo', notas: [],
     reserva: tickets.length ? { logins: ['ana-souza'], tickets } : null, ...(processo ? { processo } : {}),
   }));
@@ -431,9 +431,9 @@ test('três frentes: A quer #1, B quer #1 e #2, C quer #2; em nenhum ticket duas
   // Servidor: B#1=1001, A#1=1002, C#2=1003, B#2=1004. Duas variantes: cada frente relê logo depois das próprias
   // escritas (só vê o que já estava lá), ou todas relêem no fim (veem tudo). Em ambas: A perde no #1 para B; B
   // perde no #2 para C; C é a primeira no #2 e fica.
-  const A = { id: 'as-1', nome: 'carrinho', ramo: 'feat/carrinho', tickets: [1], abertaEm: '2026-11-13T10:00:01-03:00' };
-  const B = { id: 'cd-1', nome: 'frete', ramo: 'feat/frete', tickets: [1, 2], abertaEm: '2026-11-13T10:00:00-03:00' };
-  const C = { id: 'as-2', nome: 'cupom', ramo: 'feat/cupom', tickets: [2], abertaEm: '2026-11-13T10:00:02-03:00' };
+  const A = { id: 'as-1', nome: 'carrinho', ramo: 'feature/carrinho', tickets: [1], abertaEm: '2026-11-13T10:00:01-03:00' };
+  const B = { id: 'cd-1', nome: 'frete', ramo: 'feature/frete', tickets: [1, 2], abertaEm: '2026-11-13T10:00:00-03:00' };
+  const C = { id: 'as-2', nome: 'cupom', ramo: 'feature/cupom', tickets: [2], abertaEm: '2026-11-13T10:00:02-03:00' };
   const mA = marcadorCompleto(A, 'ana-souza', 'sessao-teste-0001');
   const mB = marcadorCompleto(B, 'carla-dias', 'sessao-b-0002');
   const mC = marcadorCompleto(C, 'ana-souza', 'sessao-c-0003');
@@ -482,7 +482,7 @@ test('marcador sem login só vale como ah:frente antigo: fechamento de terceiro 
   const s = situacaoDoTicket(tk, { rotulo: 'em-andamento', frenteId: 'as-2', login: 'carla-dias' });
   assert.deepEqual([s.livre, s.id], [false, 'as-1']);
   // o formato antigo da fatia 1 (ah:frente sem login e sem v) continua valendo, com o login do autor
-  p.ghSemear(2, { comments: [{ author: 'carla-dias', body: '<!-- ah:frente id=cd-2 nome=frete ramo=feat/frete -->' }] });
+  p.ghSemear(2, { comments: [{ author: 'carla-dias', body: '<!-- ah:frente id=cd-2 nome=frete ramo=feature/frete -->' }] });
   assert.equal(situacaoDoTicket(lerTicket(2, o).ticket, { rotulo: 'em-andamento', frenteId: 'as-2', login: 'ana-souza' }).login, 'carla-dias');
 });
 
@@ -503,7 +503,7 @@ process.exit(r.status ?? 1);
 
 test('desfazer no meio da reserva não tira rótulo nem responsável que outra frente segura', t => {
   const p = projeto(t);
-  const outra = { id: 'cd-1', nome: 'frete', ramo: 'feat/frete', abertaEm: '2020-01-01T00:00:00-03:00' };
+  const outra = { id: 'cd-1', nome: 'frete', ramo: 'feature/frete', abertaEm: '2020-01-01T00:00:00-03:00' };
   const corrida = { ticket: 1, autor: 'carla-dias', body: marcadorCompleto(outra, 'carla-dias', 'sessao-b-0002') };
   const r = p.ah(['open', 'carrinho', '--tickets', '1,2'], { env: { AH_GH: ghQueFalhaComentarNo(p, 2), GH_FALSO_CORRIDA: JSON.stringify(corrida) } });
   assert.equal(r.codigo, 1);

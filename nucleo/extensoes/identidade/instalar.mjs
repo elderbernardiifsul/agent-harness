@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { passosDoCommit } from '../../comandos/init.mjs';
 import { ramoAtual } from '../../lib/git.mjs';
+import { PADROES } from '../../lib/config.mjs';
 import { resolverOrigem, tags, extrairFerramenta, alvoDe } from './origem.mjs';
 
 const TRAVA = 'identidade.trava.json';
@@ -101,7 +102,7 @@ export function instalar(ctx, { versao, forcar }) {
   }
   if (r.erro) ctx.avisar(`${r.erro}\n`);
   ctx.escrever(r.saida);
-  const baseDoProjeto = ctx.configDoProjeto?.git?.base ?? 'dev';
+  const baseDoProjeto = ctx.configDoProjeto?.git?.base ?? PADROES.git.base;
   // Numa frente, o commit fica no ramo dela: a base já está no checkout principal e o git recusa o switch.
   const naFrente = realOuIgual(aplicacao) !== realOuIgual(ctx.raiz);
   const base = naFrente ? (ramoAtual(aplicacao, ctx.env) ?? baseDoProjeto) : baseDoProjeto;
@@ -110,7 +111,7 @@ export function instalar(ctx, { versao, forcar }) {
     mensagem: `chore(identidade): instalar ${alvo}`,
     falta: naFrente
       ? `Falta o commit da identidade ${alvo} nesta frente (chega à ${baseDoProjeto} pelo merge dela)`
-      : `Falta levar a identidade ${alvo} para o ramo base ${baseDoProjeto}`,
+      : `Falta levar a identidade ${alvo} para o ramo de integração ${baseDoProjeto}`,
   }));
   return 0;
 }

@@ -7,7 +7,33 @@ import { aplicarPadroes, validarConfig, carregarConfig } from '../nucleo/lib/con
 
 test('config só com o nome recebe os padrões', () => {
   const c = aplicarPadroes({ projeto: 'loja' });
-  assert.equal(c.git.base, 'dev'); assert.deepEqual(c.git.protegidos, ['stage', 'main']);
+  assert.equal(c.git.base, 'develop'); assert.deepEqual(c.git.protegidos, ['stage', 'main']);
+});
+test('o padrão dos ramos é o do git-flow: develop para integrar, feature/ nas frentes', () => {
+  const c = aplicarPadroes({ projeto: 'loja' });
+  assert.deepEqual([c.git.base, c.git.prefixo], ['develop', 'feature/']);
+  const modelo = JSON.parse(fs.readFileSync(new URL('../modelos/config.json', import.meta.url), 'utf8'));
+  assert.deepEqual(modelo.git, { base: 'develop', prefixo: 'feature/', protegidos: ['stage', 'main'], remoto: 'origin' });
+  assert.match(validarConfig({ projeto: 'loja', git: { base: 'main' } }).erros[0].motivo, /o ramo de integração não pode estar entre os protegidos/);
+});
+test('projeto instalado com dev e feat/ continua com eles: o init não cria develop e a frente sai de dev', async () => {
+  const { criarRepo, escreverConfig } = await import('./apoio/repo.mjs');
+  const p = criarRepo({ ramos: ['main', 'dev', 'stage'] });
+  try {
+    assert.equal(p.git(['switch', '-q', 'dev']).codigo, 0);
+    escreverConfig(p, { git: { base: 'dev', prefixo: 'feat/', protegidos: ['stage', 'main'], remoto: 'origin' } });
+    const i = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
+    assert.equal(i.codigo, 0, i.erro);
+    for (const args of [['add', '--', '.harness', 'tools', 'docs/agents', '.claude', '.github', 'AGENTS.md', 'CLAUDE.md'], ['commit', '-qm', 'chore: instala o harness']]) {
+      assert.equal(p.git(args).codigo, 0);
+    }
+    assert.doesNotMatch(p.git(['branch', '--list']).saida, /develop/);
+    const r = p.ah(['open', 'carrinho']);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.equal(p.git(['rev-parse', 'feat/carrinho']).saida.trim(), p.git(['rev-parse', 'dev']).saida.trim());
+  } finally {
+    p.limpar();
+  }
 });
 test('config inválida diz campo e motivo', () => {
   const v = validarConfig({ projeto: 'Loja!', git: { base: 3 }, sobrando: 1 });

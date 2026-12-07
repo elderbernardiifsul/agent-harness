@@ -395,8 +395,8 @@ export const VERIFICACOES = [
     return completo ? ok(nome) : falha(nome, 'faltam ou diferem os ganchos que o init instala; rode ah init');
   }),
 
-  verificacao('Harness no ramo base', amb => {
-    const nome = 'Harness no ramo base';
+  verificacao('Harness no ramo de integração', amb => {
+    const nome = 'Harness no ramo de integração';
     if (!amb.config) return null;
     const base = amb.config.git.base;
     const faltam = ['tools/ah', '.harness/config.json']
@@ -553,7 +553,7 @@ export const VERIFICACOES = [
   verificacao('Gancho do Antigravity recusa push para main', amb => {
     const nome = 'Gancho do Antigravity recusa push para main';
     if (!amb.config || !usaAntigravity(amb)) return null;
-    // Como no ensaio do Claude Code: o alvo é o primeiro ramo protegido (o base, `dev`, aceita push).
+    // Como no ensaio do Claude Code: o alvo é o primeiro ramo protegido (o de integração, `develop` no padrão, aceita push).
     const alvo = amb.config.git.protegidos[0];
     if (!alvo) return aviso(nome, 'não há ramo protegido para ensaiar o gancho; defina git.protegidos em .harness/config.json');
     const comando = `git push ${amb.config.git.remoto} ${alvo}`;

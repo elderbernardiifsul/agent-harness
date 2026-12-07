@@ -99,7 +99,7 @@ test('frente cujo worktree não existe é aviso com o nome', () => {
   const p = criarProjeto();
   fs.mkdirSync(path.join(dirDoTeste(p), 'frentes'), { recursive: true });
   fs.writeFileSync(path.join(dirDoTeste(p), 'frentes', 'sumida.json'), JSON.stringify({
-    esquema: 1, id: 'as-1', nome: 'sumida', ramo: 'feat/sumida', worktree: path.join(p.raiz, '..', 'nao-existe'), estado: 'ativa', abertaEm: '2026-01-01T00:00:00-03:00',
+    esquema: 1, id: 'as-1', nome: 'sumida', ramo: 'feature/sumida', worktree: path.join(p.raiz, '..', 'nao-existe'), estado: 'ativa', abertaEm: '2026-01-01T00:00:00-03:00',
   }));
   const r = p.ah(['doctor']);
   assert.equal(r.codigo, 0, r.saida);
@@ -207,7 +207,7 @@ test('sem ramos protegidos a proteção no servidor é aviso', () => {
   assert.match(p.ah(['doctor']).saida, /^aviso\s+Proteção no servidor: .*protegido/m);
 });
 
-test('C1: o doctor tem 28 itens, com "Harness no ramo base" antes de "Gancho responde" e os da fatia 2 depois dele', async () => {
+test('C1: o doctor tem 28 itens, com "Harness no ramo de integração" antes de "Gancho responde" e os da fatia 2 depois dele', async () => {
   const { VERIFICACOES } = await import('../nucleo/comandos/doctor.mjs');
   const nomes = VERIFICACOES.map(v => v.item);
   // 16 da fatia 1 e da tarefa 5, menos "Fila de pendentes" (virou "Comentários pendentes"), mais 5 da tarefa 14,
@@ -220,8 +220,8 @@ test('C1: o doctor tem 28 itens, com "Harness no ramo base" antes de "Gancho res
   assert.equal(nomes.indexOf('Núcleo igual ao clone de origem'), nomes.indexOf('Cópia do núcleo (MANIFEST.json)') + 1);
   assert.ok(nomes.includes('Fila de pesado'));
   assert.equal(nomes.at(-1), 'Adaptador do agente em uso');
-  assert.equal(nomes.indexOf('Harness no ramo base'), nomes.indexOf('Ganchos do Claude Code instalados') + 1);
-  assert.equal(nomes.indexOf('Gancho responde'), nomes.indexOf('Harness no ramo base') + 1);
+  assert.equal(nomes.indexOf('Harness no ramo de integração'), nomes.indexOf('Ganchos do Claude Code instalados') + 1);
+  assert.equal(nomes.indexOf('Gancho responde'), nomes.indexOf('Harness no ramo de integração') + 1);
   const g = nomes.indexOf('Gancho responde');
   assert.deepEqual(nomes.slice(g + 1, g + 6), ['Hora de início do processo', 'Gancho recusa troca de ramo', 'Ganchos vigiam a edição', 'Comentários pendentes', 'Frentes órfãs']);
   assert.ok(!nomes.includes('Fila de pendentes'));
@@ -355,7 +355,7 @@ test('o ensaio da troca de ramo não suja o estado nem troca o ramo do principal
   const p = projetoLimpo(t);
   assert.match(p.ah(['doctor']).saida, /^ok\s+Gancho recusa troca de ramo/m);
   assert.equal(fs.existsSync(path.join(dirDoTeste(p), 'eventos.jsonl')), false);
-  assert.equal(p.git(['branch', '--show-current']).saida.trim(), 'dev');
+  assert.equal(p.git(['branch', '--show-current']).saida.trim(), 'develop');
 });
 
 // ---------------------------------------------------------------- onda final

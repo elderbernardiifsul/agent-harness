@@ -17,7 +17,7 @@ const config = aplicarPadroes({ projeto: 'loja' });
 const antes = (comando, extra = {}) => tratar({ tipo: 'antes', sessao: 's1', cwd: p.raiz, acao: { tipo: 'comando', comando }, ...extra }, amb(p));
 
 const frente = (i, dona = `sessao-${i}`) => ({
-  id: `as-${i}`, nome: `frente-${i}`, ramo: `feat/frente-${i}`, worktree: path.join('wt', `frente-${i}`), tickets: [], plano: null,
+  id: `as-${i}`, nome: `frente-${i}`, ramo: `feature/frente-${i}`, worktree: path.join('wt', `frente-${i}`), tickets: [], plano: null,
   dona, abertaEm: `2026-11-12T10:${String(i % 60).padStart(2, '0')}:00-03:00`, estado: 'ativa', notas: [],
 });
 const quarentaFrentes = [{ ...frente(0, 's1'), nome: 'f0', plano: 'docs/plano.md' }, ...Array.from({ length: 39 }, (_, i) => frente(i + 1))];
@@ -68,11 +68,11 @@ test('o resumo diz o estado da base, as regras e onde ler mais', async () => {
   const limpo = montarResumo({ sessao: s, frentes: [], config, baseLimpa: true });
   assert.match(limpo, /Sessão abcdef01 \(executor\)/);
   assert.match(limpo, /Outras frentes: nenhuma/);
-  assert.match(limpo, /Base dev: checkout principal limpo/);
+  assert.match(limpo, /Base develop: checkout principal limpo/);
   assert.match(limpo, /Regras: .*stage e main só com ordem do executivo/);
   assert.match(limpo, /Mais: docs\/agents\/sessoes-paralelas\.md · tools\/ah board$/);
-  assert.match(montarResumo({ sessao: s, frentes: [], config, baseLimpa: false }), /Base dev: checkout principal com mudanças/);
-  assert.match(montarResumo({ sessao: s, frentes: [], config, baseLimpa: null }), /Base dev: não consegui conferir/);
+  assert.match(montarResumo({ sessao: s, frentes: [], config, baseLimpa: false }), /Base develop: checkout principal com mudanças/);
+  assert.match(montarResumo({ sessao: s, frentes: [], config, baseLimpa: null }), /Base develop: não consegui conferir/);
   const semDona = montarResumo({ sessao: s, frentes: [frente(1, null)], config, baseLimpa: true });
   assert.match(semDona, /as-1 frente-1 \(sem dona\)/);
 });
@@ -174,7 +174,7 @@ test('antes: gh que demora vira recusa do T5, não liberação', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-gh-lento-'));
   try {
     const lento = path.join(dir, 'gh-lento.mjs');
-    fs.writeFileSync(lento, 'setTimeout(() => process.stdout.write("dev\\n"), 5000);\n');
+    fs.writeFileSync(lento, 'setTimeout(() => process.stdout.write("develop\\n"), 5000);\n');
     const inicio = Date.now();
     const r = await tratar({ tipo: 'antes', sessao: 's1', cwd: p.raiz, acao: { tipo: 'comando', comando: 'gh pr merge 7' } },
       { ...amb(p), env: { ...p.env, AH_GH: lento }, tempoDoGhMs: 300 });
@@ -190,7 +190,7 @@ test('antes: gh que ignora SIGTERM é morto no prazo e o T5 recusa', { skip: pro
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-gh-teimoso-'));
   try {
     const teimoso = path.join(dir, 'gh-teimoso.mjs');
-    fs.writeFileSync(teimoso, 'process.on("SIGTERM", () => {});\nsetTimeout(() => process.stdout.write("dev\\n"), 6000);\n');
+    fs.writeFileSync(teimoso, 'process.on("SIGTERM", () => {});\nsetTimeout(() => process.stdout.write("develop\\n"), 6000);\n');
     const inicio = Date.now();
     const r = await tratar({ tipo: 'antes', sessao: 's1', cwd: p.raiz, acao: { tipo: 'comando', comando: 'gh pr merge 7' } },
       { ...amb(p), env: { ...p.env, AH_GH: teimoso }, tempoDoGhMs: 500 });
@@ -203,7 +203,7 @@ test('antes: gh que ignora SIGTERM é morto no prazo e o T5 recusa', { skip: pro
 });
 
 test('antes: gh pr merge pergunta ao gh o ramo de destino do PR', async () => {
-  p.ghResponder([{ prefixo: ['pr', 'view', '7'], saida: 'dev\n' }, { prefixo: ['pr', 'view', '8'], saida: 'main\n' }, { prefixo: ['pr', 'view'], codigo: 1 }]);
+  p.ghResponder([{ prefixo: ['pr', 'view', '7'], saida: 'develop\n' }, { prefixo: ['pr', 'view', '8'], saida: 'main\n' }, { prefixo: ['pr', 'view'], codigo: 1 }]);
   assert.deepEqual(await antes('gh pr merge 7 --squash'), { decisao: 'permite' });
   assert.match((await antes('gh pr merge 8')).mensagem, /^Recusado \(T5\): gh pr merge mescla em main/);
   assert.match((await antes('gh pr merge')).mensagem, /^Recusado \(T5\): não consegui descobrir/);
@@ -212,7 +212,7 @@ test('antes: gh pr merge pergunta ao gh o ramo de destino do PR', async () => {
 
 test('antes: o T2 usa o cwd do evento, não o do processo', async () => {
   const wt = path.join(path.dirname(p.raiz), 'wt-contrato');
-  assert.equal(p.git(['worktree', 'add', wt, '-b', 'feat/contrato']).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', wt, '-b', 'feature/contrato']).codigo, 0);
   const evento = cwd => ({ tipo: 'antes', sessao: 's1', cwd, acao: { tipo: 'comando', comando: 'git add -A' } });
   assert.equal((await tratar(evento(wt), { ...amb(p), cwd: p.raiz })).decisao, 'permite');
   assert.equal((await tratar(evento(p.raiz), { ...amb(p), cwd: wt })).decisao, 'recusa');

@@ -50,7 +50,7 @@ test('retomada: plano que não está commitado no ramo recusa, dizendo onde proc
   fs.writeFileSync(path.join(wt, 'docs/planos/outro.md'), '# Outro\n');
   const r = p.ah(['open', 'carrinho', '--plano', 'docs/planos/outro.md'], B);
   assert.equal(r.codigo, 1);
-  assert.match(r.erro, /^Recusado: O plano não existe: docs\/planos\/outro\.md \(procurei no checkout principal e no ramo feat\/carrinho da frente retomada\)/m);
+  assert.match(r.erro, /^Recusado: O plano não existe: docs\/planos\/outro\.md \(procurei no checkout principal e no ramo feature\/carrinho da frente retomada\)/m);
   assert.match(r.erro, /Faça: .*commit/);
   assert.equal(frenteDoTeste(p, 'carrinho').estado, 'passada', 'a frente continua passada');
 });

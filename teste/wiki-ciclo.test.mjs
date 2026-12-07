@@ -70,7 +70,7 @@ test('close sugere a ingestão quando a frente trouxe fonte e não ingeriu', t =
   const wt = worktree(p);
   escreverEm(wt, 'docs/adr/0002-cupom.md', 'Cupom de 10%.\n');
   commitar(p, 'adr do cupom', wt);
-  assert.equal(p.git(['merge', '--no-ff', 'feat/cupom', '-m', 'merge']).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', 'feature/cupom', '-m', 'merge']).codigo, 0);
   const r = ok(p.ah(['close']));
   assert.match(r.saida, /^Wiki: a frente mudou fonte\(s\) sem ingestão \(docs\/adr\/0002-cupom\.md\)\. Sugestão: ingira com a skill wiki-ingerir antes de começar outra coisa\.$/m);
 });
@@ -86,17 +86,17 @@ test('close não sugere quando a frente ingeriu o que trouxe', t => {
   escreverEm(wt, 'docs/wiki/cupom/regras.md', '# Regras\n\n> Fontes: [ADR 2](../../adr/0002-cupom.md)\n\nCupom de 10%.\n');
   escreverEm(wt, 'docs/wiki/log.md', '# Log da wiki\n\n## [2026-11-27] ingestão | Regras do cupom\n- Disposição: Novo\n- Fonte: docs/adr/0002-cupom.md\n');
   commitar(p, 'ingere o cupom', wt);
-  assert.equal(p.git(['merge', '--no-ff', 'feat/cupom', '-m', 'merge']).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', 'feature/cupom', '-m', 'merge']).codigo, 0);
   const r = ok(p.ah(['close']));
   assert.doesNotMatch(r.saida, /^Wiki:/m);
 });
 
 test('a reação nunca recusa, nem com o git falhando', async () => {
   const def = await carregarParaTeste(EXTENSAO);
-  const ctx = ctxFalso({ extensao: 'wiki', frente: { nome: 'cupom', ramo: 'feat/cupom' }, git: () => ({ codigo: 128, saida: '', erro: 'x' }) });
+  const ctx = ctxFalso({ extensao: 'wiki', frente: { nome: 'cupom', ramo: 'feature/cupom' }, git: () => ({ codigo: 128, saida: '', erro: 'x' }) });
   assert.equal(await def.reacoes.antesDeFechar(ctx), null);
   assert.deepEqual(ctx.saida, []);
-  const desfeita = ctxFalso({ extensao: 'wiki', frente: { nome: 'cupom', ramo: 'feat/cupom' }, aberturaDesfeita: true });
+  const desfeita = ctxFalso({ extensao: 'wiki', frente: { nome: 'cupom', ramo: 'feature/cupom' }, aberturaDesfeita: true });
   assert.equal(await def.reacoes.antesDeFechar(desfeita), null);
   assert.deepEqual(desfeita.chamadas, []);
 });
