@@ -39,7 +39,7 @@ function comFrente(nome = 'carrinho') {
   fs.writeFileSync(path.join(wt, 'a.txt'), 'a');
   p.git(['add', 'a.txt'], { cwd: wt });
   p.git(['commit', '-m', 'feat: a'], { cwd: wt });
-  assert.equal(p.git(['merge', '--no-ff', `feat/${nome}`, '-m', 'merge']).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', `feature/${nome}`, '-m', 'merge']).codigo, 0);
   return { p, wt };
 }
 
@@ -230,7 +230,7 @@ test('handoff de frente com o fechamento parado recusa e diz para terminar com a
 
 // ---- Achado 4: as conferências entre as fases, cada uma com um teste que a pega
 
-const temRamoNoRemoto = (p, ramo = 'feat/carrinho') => p.git(['ls-remote', '--heads', 'origin', ramo]).saida.trim() !== '';
+const temRamoNoRemoto = (p, ramo = 'feature/carrinho') => p.git(['ls-remote', '--heads', 'origin', ramo]).saida.trim() !== '';
 // `ah handoff` ao fundo com o push parado por um gancho pre-receive no remoto de teste, até `soltar()`.
 function handoffParadoNoPush(t, p) {
   const pausa = path.join(path.dirname(p.raiz), `pausa-push-${++pausas}`);
@@ -334,7 +334,7 @@ test('recusa na fase de rede (sem GitHub para a frente passada) tira a marca do 
   assert.equal(lerF(p).fechando, undefined);
 });
 
-test('ramo base trocado durante a fase de rede: a fase 3 recusa, tira a marca, e o close seguinte termina sem comentar de novo', async t => {
+test('ramo de integração trocado durante a fase de rede: a fase 3 recusa, tira a marca, e o close seguinte termina sem comentar de novo', async t => {
   const { p } = comFrente();
   t.after(() => p.limpar());
   const c = closeParado(t, p);
@@ -343,10 +343,10 @@ test('ramo base trocado durante a fase de rede: a fase 3 recusa, tira a marca, e
   c.soltar();
   const r = await c.fim;
   assert.equal(r.codigo, 1, r.saida);
-  assert.match(r.erro, /^Recusado: O checkout principal não está no ramo base dev\.\nFaça: .*git switch dev; os tickets já receberam o comentário de fechamento, e o próximo ah close não comenta de novo/);
+  assert.match(r.erro, /^Recusado: O checkout principal não está no ramo de integração develop\.\nFaça: .*git switch develop; os tickets já receberam o comentário de fechamento, e o próximo ah close não comenta de novo/);
   assert.equal(lerF(p).fechando, undefined);
   assert.doesNotMatch(p.git(['log', '-1', '--format=%s']).saida, /fecha as-1/);
-  assert.equal(p.git(['switch', 'dev']).codigo, 0);
+  assert.equal(p.git(['switch', 'develop']).codigo, 0);
   const r2 = p.ah(['close']);
   assert.equal(r2.codigo, 0, r2.erro);
   assert.equal(chamadasDeFechamento(p).length, 1);

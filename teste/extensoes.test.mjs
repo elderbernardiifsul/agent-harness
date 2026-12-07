@@ -251,7 +251,7 @@ test('separarIgnorados: caminho declarado, pasta-mãe só com itens cobertos, de
 // ---------------------------------------------------------------- travas (no próprio processo)
 
 const ctxDasTravas = extensoes => ({
-  config: aplicarPadroes({}), raiz: '/r', topoDe: () => '/r', ramoAtual: () => 'dev', baseDoPr: () => null, ehRef: () => false, existe: () => false, extensoes,
+  config: aplicarPadroes({}), raiz: '/r', topoDe: () => '/r', ramoAtual: () => 'develop', baseDoPr: () => null, ehRef: () => false, existe: () => false, extensoes,
 });
 const proibe = palavra => ({ id: 'eco/proibido', avaliar: acao => ((acao.comando ?? acao.arquivo ?? '').includes(palavra) ? { motivo: `usa ${palavra}`, saida: 'faça sem isso' } : null) });
 
@@ -310,7 +310,7 @@ test('resumo: linhas de extensão antes da cauda, cortadas, sem passar do limite
   const i = linhas.indexOf('Eco: x');
   assert.ok(i > 0);
   assert.ok(linhas[i + 1].length <= 200);
-  assert.match(linhas[i + 2], /^Base dev/);
+  assert.match(linhas[i + 2], /^Base develop/);
   const muitas = montarResumo({ sessao: { id: 's1' }, config, baseLimpa: true, extensoes: Array.from({ length: 20 }, (_, k) => `${k} ${'z'.repeat(190)}`) });
   assert.ok(muitas.length <= LIMITE_RESUMO);
   assert.match(muitas, /Mais: docs\/agents\/sessoes-paralelas\.md/);
@@ -404,7 +404,7 @@ test('close da abertura desfeita: antesDeFechar pode recusar sem mexer em nada; 
   const dir = path.join(dirDoTeste(p), 'frentes');
   fs.mkdirSync(dir, { recursive: true });
   const abrindo = {
-    esquema: 2, id: 'as-7', nome: 'carrinho', ramo: 'feat/carrinho', worktree: path.join(p.env.AH_WORKTREES, 'carrinho'),
+    esquema: 2, id: 'as-7', nome: 'carrinho', ramo: 'feature/carrinho', worktree: path.join(p.env.AH_WORKTREES, 'carrinho'),
     tickets: [1], plano: null, caminhos: [], dona: 'sessao-teste-0001', abertaPor: 'ana-souza', abertaEm: '2026-11-13T10:00:00-03:00',
     estado: 'abrindo', notas: [], reserva: { logins: ['ana-souza'], tickets: [1] }, processo: { pid: 2 ** 22 + 12345, inicio: null },
     extensoes: { eco: { marca: 'presa' } },
@@ -511,5 +511,5 @@ test('resumo do começo de sessão traz até duas linhas da extensão', async t 
   assert.match(r.contexto, /^Eco: sem frente$/m);
   assert.match(r.contexto, /^segunda linha$/m);
   assert.doesNotMatch(r.contexto, /terceira/);
-  assert.ok(r.contexto.indexOf('segunda linha') < r.contexto.indexOf('Base dev'));
+  assert.ok(r.contexto.indexOf('segunda linha') < r.contexto.indexOf('Base develop'));
 });

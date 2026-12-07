@@ -104,7 +104,7 @@ function lerTicketsFalsos(arquivo) {
   return existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')) : {};
 }
 
-export function criarRepo({ ramos = ['main', 'dev', 'stage'], remoto = true, sufixo = '' } = {}) {
+export function criarRepo({ ramos = ['main', 'develop', 'stage'], remoto = true, sufixo = '' } = {}) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), `ah-teste${sufixo}-`)));
   PASTAS_A_LIMPAR.add(base);
   const raiz = join(base, 'repo');
@@ -150,7 +150,7 @@ export function criarRepo({ ramos = ['main', 'dev', 'stage'], remoto = true, suf
   for (const ramo of ramos) {
     if (ramo !== 'main') exigir(['branch', ramo], raiz);
   }
-  if (ramos.includes('dev')) exigir(['switch', 'dev'], raiz);
+  if (ramos.includes('develop')) exigir(['switch', 'develop'], raiz);
   else if (!ramos.includes('main') && ramos.length) exigir(['switch', ramos[0]], raiz);
 
   let remotoCaminho = null;
@@ -225,20 +225,20 @@ function montarProjeto({ base, raiz, remoto, estado, env }) {
   };
 }
 
-// Outra máquina do mesmo projeto: empurra `dev` de `p`, clona o remoto de `p` numa pasta nova, com estado e
+// Outra máquina do mesmo projeto: empurra `develop` de `p`, clona o remoto de `p` numa pasta nova, com estado e
 // worktrees próprios, a sessão e o login dados, os mesmos tickets e o mesmo registro do gh falso, e a
 // máquina com `{sigla, login}`. Mesma forma do objeto de criarRepo.
 export function outraMaquina(p, { sessao, login, sigla }) {
   if (!p.remoto) throw new Error('outraMaquina precisa de um projeto com remoto');
-  const empurra = p.git(['push', 'origin', 'refs/heads/dev:refs/heads/dev']);
-  if (empurra.codigo !== 0) throw new Error(`git push do dev falhou: ${empurra.erro}`);
+  const empurra = p.git(['push', 'origin', 'refs/heads/develop:refs/heads/develop']);
+  if (empurra.codigo !== 0) throw new Error(`git push do develop falhou: ${empurra.erro}`);
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'ah-teste-maquina-')));
   PASTAS_A_LIMPAR.add(base);
   const raiz = join(base, 'repo');
   const estado = join(base, 'estado');
   const env = { ...p.env, AH_ESTADO: estado, AH_WORKTREES: join(base, 'wt'), AH_SESSAO: sessao, GH_FALSO_LOGIN: login };
   delete env.GH_FALSO_RESPOSTAS;
-  const c = executar(['clone', '-b', 'dev', '--', p.remoto, raiz], { cwd: base, env });
+  const c = executar(['clone', '-b', 'develop', '--', p.remoto, raiz], { cwd: base, env });
   if (c.codigo !== 0) throw new Error(`git clone falhou: ${c.erro}`);
   mkdirSync(estado, { recursive: true });
   writeFileSync(join(estado, 'maquina.json'), JSON.stringify({ sigla, login }, null, 2));

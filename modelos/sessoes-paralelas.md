@@ -4,11 +4,11 @@ Várias sessões de agente trabalham ao mesmo tempo neste repositório. Cada ses
 
 ## O ciclo de uma frente
 
-1. `tools/ah open <nome> --tickets 1,2` abre a frente (id como `as-1`, para a sigla `as`), cria o ramo `feat/<nome>` a partir de `dev` e o worktree correspondente, e reserva os tickets (comentário, responsável e rótulo `em-andamento`). O comando recusa ticket reservado por outra frente; nesse caso, é preciso combinar com a frente que o detém.
+1. `tools/ah open <nome> --tickets 1,2` abre a frente (id como `as-1`, para a sigla `as`), cria o ramo `feature/<nome>` a partir de `develop` e o worktree correspondente, e reserva os tickets (comentário, responsável e rótulo `em-andamento`). O comando recusa ticket reservado por outra frente; nesse caso, é preciso combinar com a frente que o detém.
 2. O trabalho e os commits são feitos dentro do worktree da frente. `tools/ah nota "<texto>"` deixa um recado que as outras sessões leem no quadro e no `open` delas.
 3. `tools/ah board` mostra as frentes, as donas, o estado de cada uma (`ativa`, `órfã`, `passada`), os arquivos em comum com outras frentes e as sessões vivas.
-4. A integração é feita no checkout principal, na `dev`: `git merge --no-ff feat/<nome>` e `git push origin dev`.
-5. `tools/ah close` confere que nenhum trabalho se perde, comenta o fechamento nos tickets e retira a reserva, remove o worktree e o ramo e grava a linha do histórico com um commit na `dev`. Em seguida, executa-se `git push origin dev` outra vez.
+4. A integração é feita no checkout principal, na `develop`: `git merge --no-ff feature/<nome>` e `git push origin develop`.
+5. `tools/ah close` confere que nenhum trabalho se perde, comenta o fechamento nos tickets e retira a reserva, remove o worktree e o ramo e grava a linha do histórico com um commit na `develop`. Em seguida, executa-se `git push origin develop` outra vez.
 
 Para interromper o trabalho sem fechar a frente, usa-se `tools/ah handoff [--nota "<onde parei>"]`, com o worktree já commitado (um commit `wip:` é suficiente). O comando envia o ramo ao remoto, comenta a passagem nos tickets e deixa a frente no estado `passada`, sem dona e com a reserva mantida. A sessão que continua o trabalho, na mesma máquina ou em outra, executa `tools/ah open <nome>` e retoma do ponto de parada.
 
@@ -21,7 +21,7 @@ Se a sessão dona morreu (o quadro mostra a frente como `órfã`), outra sessão
 O gancho do agente lê cada comando, e cada edição de arquivo, antes da execução e recusa:
 
 - T0: comando que menciona git ou gh e não pode ser lido com segurança (aspas sem fechamento, nome do comando vindo de variável ou de crase).
-- T1: troca do ramo do checkout principal (`git switch`, `git checkout <ramo>`, `-b`, `-`, `gh pr checkout`). O checkout principal permanece em `dev`; o trabalho é feito no worktree.
+- T1: troca do ramo do checkout principal (`git switch`, `git checkout <ramo>`, `-b`, `-`, `gh pr checkout`). O checkout principal permanece em `develop`; o trabalho é feito no worktree.
 - T2: no checkout principal, `git add` ou `git commit` que abrange tudo (`-A`, `.`, `-u`, `*`, a raiz, `commit -a`) ou cujos caminhos não podem ser lidos (variável, `$( … )`). A alternativa é adicionar por caminho ou trabalhar no worktree.
 - T3: no checkout principal, `git reset --hard`, `git clean -f`, `git checkout .`, `git restore .`, `git stash` e `git rebase`, que descartam ou ocultam trabalho de outra sessão.
 - T4: escrita no worktree ou no ramo da frente de outra sessão viva (git, `rm`, `mv`, `cp`, `sed -i`, redirecionamento, edição de arquivo). A alternativa é pedir à dona um `handoff` ou, se ela morreu, usar `takeover`.
@@ -34,4 +34,4 @@ Cada recusa informa o motivo e o próximo passo. O prefixo `AH_GUARD=off` no com
 
 ## Fluxo de ramos
 
-`dev` recebe o trabalho novo e é livre; `stage` publica no ambiente de teste; `main` é a produção. As frentes entram na `dev` por merge local no checkout principal (passo 4 acima). Levar `dev` para `stage` e `stage` para `main` equivale a publicar e só ocorre com ordem de quem decide, por PR mesclado com `AH_GUARD=off gh pr merge <número>`.
+`develop`, o ramo de integração (`git.base` no `.harness/config.json`; os nomes desta página são os padrões, e o ramo das frentes leva o prefixo `git.prefixo`), recebe o trabalho novo e é livre; `stage` publica no ambiente de teste; `main` é a produção. As frentes entram na `develop` por merge local no checkout principal (passo 4 acima). Levar `develop` para `stage` e `stage` para `main` equivale a publicar e só ocorre com ordem de quem decide, por PR mesclado com `AH_GUARD=off gh pr merge <número>`.

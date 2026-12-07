@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { PADROES } from '../../lib/config.mjs';
 import { emDia, migracoesDaBase, numeroDoArquivo, planoDeRenumeracao, proximoNumero, formatar } from './numeros.mjs';
 
 const USO = 'ah migracao reservar|liberar|renumerar [--frente <nome>] | ah migracao listar [--json]';
@@ -19,7 +20,7 @@ const opcoes = ctx => ({
   pasta: ctx.config.pasta,
   padrao: new RegExp(ctx.config.padrao ?? '^(\\d+)_'),
   digitos: ctx.config.digitos ?? 4,
-  base: ctx.configDoProjeto?.git?.base ?? 'dev',
+  base: ctx.configDoProjeto?.git?.base ?? PADROES.git.base,
 });
 const doRepositorio = (ctx, o) => {
   try { return migracoesDaBase(ctx.git, o.base, o.pasta, o.padrao); } catch (e) {

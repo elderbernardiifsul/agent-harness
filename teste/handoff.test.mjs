@@ -32,11 +32,11 @@ test('handoff empurra o ramo, comenta a passagem e solta a frente; a reserva fic
   const f = lerFrenteDoTeste(p, 'carrinho');
   assert.deepEqual([f.estado, f.dona, f.notas.at(-1).texto, f.passadaPor], ['passada', null, 'falta o frete', 'sessao-teste-0001']);
   assert.ok(f.passadaEm);
-  assert.match(p.git(['ls-remote', 'origin', 'feat/carrinho']).saida, /refs\/heads\/feat\/carrinho/);
+  assert.match(p.git(['ls-remote', 'origin', 'feature/carrinho']).saida, /refs\/heads\/feature\/carrinho/);
   const tk = p.ghTicket(1);
   const corpo = tk.comments.at(-1).body;
-  assert.match(corpo, /^Passagem de bastão: frente as-1 \(carrinho\), por @ana-souza\.\n\nfalta o frete\n\nEstado deixado: ramo feat\/carrinho no remoto origin\. Últimos commits:\n- [0-9a-f]+ feat: a\n\nPara retomar: tools\/ah open carrinho\n/);
-  assert.match(corpo, /falta o frete[\s\S]*tools\/ah open carrinho[\s\S]*<!-- ah:passagem id=as-1 nome=carrinho ramo=feat\/carrinho estado=passada/);
+  assert.match(corpo, /^Passagem de bastão: frente as-1 \(carrinho\), por @ana-souza\.\n\nfalta o frete\n\nEstado deixado: ramo feature\/carrinho no remoto origin\. Últimos commits:\n- [0-9a-f]+ feat: a\n\nPara retomar: tools\/ah open carrinho\n/);
+  assert.match(corpo, /falta o frete[\s\S]*tools\/ah open carrinho[\s\S]*<!-- ah:passagem id=as-1 nome=carrinho ramo=feature\/carrinho estado=passada/);
   assert.deepEqual(tk.assignees, ['ana-souza']);
   assert.equal(JSON.parse(p.ah(['whoami', '--json']).saida).frente, null);
   assert.ok(eventos(p).some(e => e.tipo === 'passagem' && e.id === 'as-1' && e.frente === 'carrinho' && e.sessao === 'sessao-teste-0001'));
@@ -70,9 +70,9 @@ test('handoff recusa worktree sujo e HEAD fora do ramo, sem mudar nada', t => {
   p.git(['switch', '--detach'], { cwd: wt });
   r = p.ah(['handoff']);
   assert.equal(r.codigo, 1);
-  assert.match(r.erro, /fora do ramo feat\/carrinho/);
+  assert.match(r.erro, /fora do ramo feature\/carrinho/);
   assert.equal(lerFrenteDoTeste(p, 'carrinho').estado, 'ativa');
-  assert.doesNotMatch(p.git(['ls-remote', 'origin', 'feat/carrinho']).saida, /feat\/carrinho/);
+  assert.doesNotMatch(p.git(['ls-remote', 'origin', 'feature/carrinho']).saida, /feature\/carrinho/);
   assert.doesNotMatch(p.ghTicket(1).comments.at(-1).body, /Passagem/);
 });
 
@@ -197,18 +197,18 @@ test('retomar recria o worktree apagado a partir do ramo', t => {
   const r = p.ah(['open', 'carrinho'], B);
   assert.equal(r.codigo, 0, r.erro);
   assert.ok(fs.existsSync(path.join(wt, 'a.txt')));
-  assert.equal(p.git(['symbolic-ref', '--short', 'HEAD'], { cwd: wt }).saida.trim(), 'feat/carrinho');
+  assert.equal(p.git(['symbolic-ref', '--short', 'HEAD'], { cwd: wt }).saida.trim(), 'feature/carrinho');
 });
 
 test('retomar sem o ramo local recria o worktree do ramo remoto', t => {
   const { p, wt } = comFrente(t);
   assert.equal(p.ah(['handoff']).codigo, 0);
   assert.equal(p.git(['worktree', 'remove', wt]).codigo, 0);
-  assert.equal(p.git(['branch', '-D', 'feat/carrinho']).codigo, 0);
+  assert.equal(p.git(['branch', '-D', 'feature/carrinho']).codigo, 0);
   const r = p.ah(['open', 'carrinho'], B);
   assert.equal(r.codigo, 0, r.erro);
   assert.ok(fs.existsSync(path.join(wt, 'a.txt')));
-  assert.match(p.git(['rev-parse', '--abbrev-ref', 'feat/carrinho@{upstream}']).saida, /origin\/feat\/carrinho/);
+  assert.match(p.git(['rev-parse', '--abbrev-ref', 'feature/carrinho@{upstream}']).saida, /origin\/feature\/carrinho/);
 });
 
 test('retomar avisa sobreposição de caminhos com outra frente', t => {
@@ -321,9 +321,9 @@ test('retomar recusa worktree fora do ramo; alterações soltas só avisam', t =
   p.git(['switch', '--detach'], { cwd: wt });
   let r = p.ah(['open', 'carrinho'], B);
   assert.equal(r.codigo, 1);
-  assert.match(r.erro, /fora do ramo feat\/carrinho[\s\S]*Faça: .*ah open carrinho/);
+  assert.match(r.erro, /fora do ramo feature\/carrinho[\s\S]*Faça: .*ah open carrinho/);
   assert.equal(lerFrenteDoTeste(p, 'carrinho').estado, 'passada');
-  p.git(['switch', 'feat/carrinho'], { cwd: wt });
+  p.git(['switch', 'feature/carrinho'], { cwd: wt });
   fs.writeFileSync(path.join(wt, 'b.txt'), 'b');
   r = p.ah(['open', 'carrinho'], B);
   assert.equal(r.codigo, 0, r.erro);

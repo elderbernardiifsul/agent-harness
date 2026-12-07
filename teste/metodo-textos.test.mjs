@@ -81,7 +81,7 @@ test('o passo 6 é a identidade visual, criar ou referenciar, depois de ligar o 
   assert.match(passo6, /<dono>[^\n]*(login|organização)/);
   assert.match(passo6, /PowerShell|trocar-a-identidade\.md/);
   assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\)/);
-  assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\) e faça na `dev` o commit que ele indica/);
+  assert.match(passo6, /tools\/ah identidade instalar --versao v0\.1\.0` \(ou a versão escolhida acima\) e faça na `develop` o commit que ele indica/);
   assert.match(passo6, /[Oo] nome e a descrição do projeto em `identidade\.config\.json`/);
   assert.match(passo(secao, 7), /^\n7\. \*\*Conferir\.\*\*[^]*tools\/ah doctor/);
   assert.match(passo(secao, 8), /^\n8\. \*\*Quando algo falha\.\*\*/);

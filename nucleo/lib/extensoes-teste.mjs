@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ErroDeUso } from './caminhos.mjs';
 import { errosDaForma } from './extensoes.mjs';
+import { PADROES } from './config.mjs';
 
 const NUCLEO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSAO = 'sessao-teste-0001';
@@ -107,13 +108,13 @@ const GH_FALSO = `const a = process.argv.slice(2);
 if (a[0] === 'api' && a[1] === 'user') process.stdout.write(JSON.stringify({ login: 'ana-souza' }) + '\\n');
 `;
 
-// Ponto de entrada do projeto de teste (o open exige tools/ah no ramo base).
+// Ponto de entrada do projeto de teste (o open exige tools/ah no ramo de integração).
 const TOOLS_AH = `#!/bin/sh
 principal=$(git -C "$(dirname "$0")" worktree list --porcelain | sed -n 's/^worktree //p' | head -n 1)
 exec node "$principal/.harness/nucleo/bin/ah.mjs" "$@"
 `;
 
-// Projeto git descartável (ramos main, dev e stage, remoto local, checkout na dev, tools/ah) com uma cópia deste
+// Projeto git descartável (ramos main, o de integração — `develop`, salvo git.base na configuração — e stage, remoto local, checkout no de integração, tools/ah) com uma cópia deste
 // núcleo em .harness/nucleo/, a configuração `{projeto: 'loja', ...config, extensoes}`, as pastas de extensão dadas em
 // `pastas` ({nome: pasta}) copiadas para .harness/extensoes/<nome>/ e tudo commitado. Estado, worktrees e gh são
 // do teste: nada toca o estado real da máquina. A sessão padrão é `sessao-teste-0001`; a sigla da máquina é `as`.
@@ -155,9 +156,10 @@ export function projetoDeTeste({ extensoes = {}, pastas = {}, config = {} } = {}
   fs.writeFileSync(path.join(raiz, 'README.md'), 'projeto de teste\n');
   exigir(['add', 'README.md']);
   exigir(['commit', '-q', '-m', 'commit inicial']);
-  exigir(['branch', 'dev']);
+  const ramoDeIntegracao = config.git?.base ?? PADROES.git.base;
+  exigir(['branch', ramoDeIntegracao]);
   exigir(['branch', 'stage']);
-  exigir(['switch', '-q', 'dev']);
+  exigir(['switch', '-q', ramoDeIntegracao]);
   exigir(['init', '-q', '--bare', '-b', 'main', path.join(base, 'remoto.git')], base);
   exigir(['remote', 'add', 'origin', path.join(base, 'remoto.git')]);
 
@@ -172,7 +174,7 @@ export function projetoDeTeste({ extensoes = {}, pastas = {}, config = {} } = {}
   fs.writeFileSync(path.join(raiz, 'tools', 'ah'), TOOLS_AH, { mode: 0o755 });
   exigir(['add', '--', '.harness', '.gitignore', 'tools/ah']);
   exigir(['commit', '-q', '-m', 'chore: harness de teste']);
-  exigir(['push', '-q', 'origin', 'main', 'dev', 'stage']);
+  exigir(['push', '-q', 'origin', 'main', ramoDeIntegracao, 'stage']);
   fs.mkdirSync(estado, { recursive: true });
   fs.writeFileSync(path.join(estado, 'maquina.json'), JSON.stringify({ sigla: 'as', login: 'ana-souza' }));
 

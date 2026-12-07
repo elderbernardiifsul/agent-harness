@@ -73,7 +73,7 @@ test('arquivosDaFrente junta commits do ramo e mudanças não commitadas', t => 
   const wt = commitar(p, 'carrinho', 'a.js', 'a\n');
   fs.writeFileSync(path.join(wt, 'b.js'), 'b\n');
   const frente = lerFrenteDoTeste(p, 'carrinho');
-  assert.deepEqual(arquivosDaFrente(frente, { raiz: p.raiz, base: 'dev', env: p.env }), ['a.js', 'b.js']);
+  assert.deepEqual(arquivosDaFrente(frente, { raiz: p.raiz, base: 'develop', env: p.env }), ['a.js', 'b.js']);
 });
 
 test('arquivosDaFrente: renomeação conta os dois nomes; nomes com espaço, acento e aspas', t => {
@@ -91,15 +91,15 @@ test('arquivosDaFrente: renomeação conta os dois nomes; nomes com espaço, ace
   fs.mkdirSync(path.join(wt, 'pasta com espaço'), { recursive: true });
   fs.writeFileSync(path.join(wt, estranho), 'x\n');
   const frente = lerFrenteDoTeste(p, 'carrinho');
-  assert.deepEqual(arquivosDaFrente(frente, { raiz: p.raiz, base: 'dev', env: p.env }),
+  assert.deepEqual(arquivosDaFrente(frente, { raiz: p.raiz, base: 'develop', env: p.env }),
     ['LEIAME.md', 'README.md', 'dir/ção.md', 'novo.js', estranho, 'velho.js'].sort());
 });
 
 test('arquivosDaFrente: ramo ausente, worktree apagado e frente sem ramo contam como lista vazia', t => {
   const p = criarProjeto();
   t.after(() => p.limpar());
-  const o = { raiz: p.raiz, base: 'dev', env: p.env };
-  assert.deepEqual(arquivosDaFrente({ nome: 'x', ramo: 'feat/nao-existe', worktree: path.join(p.raiz, '..', 'nada') }, o), []);
+  const o = { raiz: p.raiz, base: 'develop', env: p.env };
+  assert.deepEqual(arquivosDaFrente({ nome: 'x', ramo: 'feature/nao-existe', worktree: path.join(p.raiz, '..', 'nada') }, o), []);
   assert.deepEqual(arquivosDaFrente({ nome: 'x', estado: 'abrindo' }, o), []);
   assert.equal(p.ah(['open', 'carrinho']).codigo, 0);
   const wt = commitar(p, 'carrinho', 'a.js', 'a\n');
@@ -133,7 +133,7 @@ test('board não cai com worktree apagado à mão nem com ramo ausente', t => {
   const p = duasFrentes(t);
   fs.rmSync(path.join(p.env.AH_WORKTREES, 'frete'), { recursive: true, force: true });
   p.git(['worktree', 'prune']);
-  assert.equal(p.git(['branch', '-D', 'feat/frete']).codigo, 0);
+  assert.equal(p.git(['branch', '-D', 'feature/frete']).codigo, 0);
   const r = p.ah(['board']);
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.saida, /as-2\s+frete/);
@@ -182,7 +182,7 @@ test('open avisa quem declarou os mesmos caminhos, inclusive frente em abertura'
   assert.equal(p.ah(['open', 'carrinho', '--caminhos', 'src/**,docs/*.md']).codigo, 0);
   const f = lerFrenteDoTeste(p, 'carrinho');
   fs.writeFileSync(path.join(dirDoTeste(p), 'frentes', 'frete.json'),
-    JSON.stringify({ ...f, id: 'as-7', nome: 'frete', ramo: 'feat/frete', worktree: path.join(p.env.AH_WORKTREES, 'frete'), estado: 'abrindo', dona: 'sessao-x-0009', caminhos: ['src/a/'] }));
+    JSON.stringify({ ...f, id: 'as-7', nome: 'frete', ramo: 'feature/frete', worktree: path.join(p.env.AH_WORKTREES, 'frete'), estado: 'abrindo', dona: 'sessao-x-0009', caminhos: ['src/a/'] }));
   const r = p.ah(['open', 'cupom', '--caminhos', 'src/**'], SESSAO_B);
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.erro, /Atenção: as-1 carrinho declarou os mesmos caminhos: src\/\*\*\n/);
@@ -231,7 +231,7 @@ test('status no worktree alheio roda sem o lock opcional do índice', t => {
   fs.writeFileSync(path.join(wt, 'b.js'), 'b\n');
   const chamadas = [];
   const rodarGit = (args, o) => { chamadas.push({ args, cwd: o.cwd }); return gitReal(args, o); };
-  assert.deepEqual(arquivosDaFrenteOuNulo(lerFrenteDoTeste(p, 'carrinho'), { raiz: p.raiz, base: 'dev', env: p.env, rodarGit }), ['a.js', 'b.js']);
+  assert.deepEqual(arquivosDaFrenteOuNulo(lerFrenteDoTeste(p, 'carrinho'), { raiz: p.raiz, base: 'develop', env: p.env, rodarGit }), ['a.js', 'b.js']);
   const noWorktree = chamadas.filter(c => c.cwd === wt);
   assert.ok(noWorktree.length > 0);
   for (const c of noWorktree) assert.equal(c.args[0], '--no-optional-locks', c.args.join(' '));

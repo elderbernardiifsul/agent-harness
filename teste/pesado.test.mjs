@@ -120,7 +120,7 @@ test('uma vaga: dois projetos com a mesma fila rodam em série, na ordem de cheg
 test('lado a lado só com memória livre e em outro worktree', async t => {
   const p = projeto(t, { maquina: { vagas: 2, memoriaLivreMinimaMb: 1000 } });
   const wt = path.join(path.dirname(p.raiz), 'wt-b');
-  assert.equal(p.git(['worktree', 'add', '-b', 'feat/b', wt]).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', '-b', 'feature/b', wt]).codigo, 0);
   // sem padrão que case o node, o comando pede todas as vagas
   const build = nome => ['pesado', '--', NODE, '-e', SEGURA, p.sinal(`${nome}-comecou`), p.sinal(`${nome}-solta`)];
   const ra = p.ahAoFundo(build('a'));

@@ -12,9 +12,9 @@ const ctx = {
   config: aplicarPadroes({}),
   raiz: '/r',
   topoDe: c => (c && c.startsWith('/w') ? '/w' : '/r'),
-  ramoAtual: c => (c?.startsWith('/w') ? 'feat/x' : 'dev'),
-  baseDoPr: n => ({ 7: 'dev', 8: 'main' })[n] ?? null,
-  ehRef: (c, n) => ['main', 'stage', 'dev', 'feat/x', 'v1'].includes(n),
+  ramoAtual: c => (c?.startsWith('/w') ? 'feature/x' : 'develop'),
+  baseDoPr: n => ({ 7: 'develop', 8: 'main' })[n] ?? null,
+  ehRef: (c, n) => ['main', 'stage', 'develop', 'feature/x', 'v1'].includes(n),
   existe: c => c.endsWith('arquivo.txt'),
 };
 const av = (comando, cwd = '/r') => avaliar({ tipo: 'comando', comando, cwd }, ctx);
@@ -39,18 +39,18 @@ test('T2 recusa com cwd desconhecido, e git -C para fora do checkout principal p
 });
 
 // ---- T5
-for (const c of ['git push origin main', 'git push origin dev:stage', 'git push origin HEAD:refs/heads/main', 'git push --all', 'git push --mirror origin',
+for (const c of ['git push origin main', 'git push origin develop:stage', 'git push origin HEAD:refs/heads/main', 'git push --all', 'git push --mirror origin',
   'git push origin +main', 'env X=1 git push origin main', 'sudo git push origin stage', 'command git push origin main', 'git -C /r push origin main', 'gh pr merge 8', 'gh pr merge',
-  'git -C /outro push origin main', 'git push --force-with-lease origin +main', 'git push origin dev main', 'git -c x=y push origin main', 'git --no-pager push origin main',
+  'git -C /outro push origin main', 'git push --force-with-lease origin +main', 'git push origin develop main', 'git -c x=y push origin main', 'git --no-pager push origin main',
   `bash -c 'git push origin main'`, 'echo ok && git push origin main && echo fim', 'git push -f origin :main', 'git push origin refs/heads/*:refs/heads/*',
   'git push --repo origin main', 'git push -o ci.skip origin main', 'git push origin HEAD:main', '/usr/bin/git push origin main', 'gh pr merge 8 --squash', 'gh pr merge -R exemplo/loja 7',
-  'gh pr merge https://github.com/exemplo/loja/pull/8', 'gh pr merge feat/x'])
+  'gh pr merge https://github.com/exemplo/loja/pull/8', 'gh pr merge feature/x'])
   test(`T5 recusa: ${c}`, () => { const r = av(c); assert.equal(r.trava, 'T5'); assert.ok(r.saida); });
 test('T5 permite a base e o ramo da frente', () => {
-  assert.ok(av('git push origin dev').permite); assert.ok(av('git push', '/r').permite);
-  assert.ok(av('git push -u origin feat/x', '/w').permite); assert.ok(av('gh pr merge 7').permite);
-  assert.ok(av('git push --force-with-lease=feat/x:abc origin feat/x', '/w').permite);
-  assert.ok(av('git push -o main origin feat/x', '/w').permite);
+  assert.ok(av('git push origin develop').permite); assert.ok(av('git push', '/r').permite);
+  assert.ok(av('git push -u origin feature/x', '/w').permite); assert.ok(av('gh pr merge 7').permite);
+  assert.ok(av('git push --force-with-lease=feature/x:abc origin feature/x', '/w').permite);
+  assert.ok(av('git push -o main origin feature/x', '/w').permite);
   assert.ok(av('gh pr merge --squash 7').permite);
   assert.ok(av('git status && git log').permite);
 });
@@ -63,7 +63,7 @@ test('push sem destino num checkout em ramo protegido é recusado', () => {
 });
 test('cwd desconhecido: push sem destino é recusado, com destino seguro permite', () => {
   assert.equal(avaliar({ tipo: 'comando', comando: 'git push', cwd: null }, ctx).trava, 'T5');
-  assert.ok(avaliar({ tipo: 'comando', comando: 'git push origin feat/x', cwd: null }, ctx).permite);
+  assert.ok(avaliar({ tipo: 'comando', comando: 'git push origin feature/x', cwd: null }, ctx).permite);
 });
 
 // ---- AH_GUARD
@@ -99,16 +99,16 @@ test('textoDaRecusa traz o Faça', () => assert.match(textoDaRecusa(av('git add 
 test('1. refspec com $ ou crase é destino desconhecido', () => {
   for (const c of ['git push origin $(git branch --show-current)', 'git push -u origin "$(git rev-parse --abbrev-ref HEAD)"', 'B=main; git push origin $B', 'git push origin $B', 'git push origin `echo main`'])
     assert.equal(av(c, '/w').trava, 'T5', c);
-  assert.ok(av('git push $REMOTO feat/x', '/w').permite);
+  assert.ok(av('git push $REMOTO feature/x', '/w').permite);
 });
 test('2. --repo=origin não descarta o refspec', () => {
   assert.equal(av('git push --repo=origin main').trava, 'T5');
-  assert.ok(av('git push --repo=origin feat/x', '/w').permite);
+  assert.ok(av('git push --repo=origin feature/x', '/w').permite);
 });
 test('3. --branches e abreviações inequívocas', () => {
   for (const c of ['git push --branches', 'git push --branches origin', 'git push --al', 'git push --mirr origin', 'git push --branch', 'git push --del origin main'])
     assert.equal(av(c).trava, 'T5', c);
-  assert.ok(av('git push --dry origin feat/x', '/w').permite);
+  assert.ok(av('git push --dry origin feature/x', '/w').permite);
 });
 test('4. T0 nunca é liberada por AH_GUARD=off', () => {
   assert.equal(av('AH_GUARD=off eval $X git').trava, 'T0');
@@ -120,7 +120,7 @@ test('5. repositório apontado por opção ou variável', () => {
     assert.equal(av(c, '/w').trava, 'T2', c);
   for (const c of ['GIT_DIR=/x git push', 'git --git-dir=/x push', 'git --work-tree /x push', 'env GIT_DIR=/x git push'])
     assert.equal(av(c, '/w').trava, 'T5', c);
-  assert.ok(av('GIT_DIR=/x git push origin feat/x', '/w').permite);
+  assert.ok(av('GIT_DIR=/x git push origin feature/x', '/w').permite);
 });
 test('6. nome-base do comando', () => {
   assert.equal(av('/usr/bin/git push origin main').trava, 'T5');
@@ -130,13 +130,13 @@ test('6. nome-base do comando', () => {
 });
 test('7. git stage é git add', () => assert.equal(av('git stage -A').trava, 'T2'));
 test('8. heads/x completa para refs/heads/x', () => {
-  assert.equal(av('git push origin dev:heads/main').trava, 'T5');
-  assert.equal(av('git push origin dev:refs/heads/stage').trava, 'T5');
+  assert.equal(av('git push origin develop:heads/main').trava, 'T5');
+  assert.equal(av('git push origin develop:refs/heads/stage').trava, 'T5');
 });
 test('9. --recurse-submodules com valor separado', () => {
   for (const v of ['on-demand', 'check', 'only', 'no']) {
     assert.equal(avaliar({ tipo: 'comando', comando: `git push --recurse-submodules ${v} origin`, cwd: '/r' }, comRamo('main')).trava, 'T5', v);
-    assert.ok(avaliar({ tipo: 'comando', comando: `git push --recurse-submodules ${v} origin`, cwd: '/r' }, comRamo('feat/x')).permite, v);
+    assert.ok(avaliar({ tipo: 'comando', comando: `git push --recurse-submodules ${v} origin`, cwd: '/r' }, comRamo('feature/x')).permite, v);
   }
   assert.equal(av('git push --recurse-submodules=check origin main').trava, 'T5');
 });
@@ -155,7 +155,7 @@ test('AH_GUARD exportado ou solto em comando anterior não vale para o seguinte'
 // A T1 recusa antes a troca de ramo no checkout principal; com a troca liberada (AH_GUARD=off
 // só nela), a T5 continua enxergando o ramo que a troca deixa em uso.
 const soTrocaLiberada = c => c.replace(/\bgit (checkout|switch)\b/g, 'AH_GUARD=off git $1');
-const C2_RECUSA = ['git checkout main && git push', 'git switch main && git merge dev && git push', 'git checkout stage && git merge dev && git push origin HEAD',
+const C2_RECUSA = ['git checkout main && git push', 'git switch main && git merge develop && git push', 'git checkout stage && git merge develop && git push origin HEAD',
   'git checkout main; git push', 'git switch main && git push origin', 'git checkout $RAMO && git push', 'git checkout - && git push',
   'git switch --detach && git push', '(git checkout main) && git push', 'git switch -C main && git push', 'git checkout -B stage && git push',
   'git switch --track origin/main && git push'];
@@ -164,53 +164,53 @@ test('C2. checkout/switch para ramo protegido antes do push, na mesma linha', ()
   for (const c of C2_RECUSA.filter(c => !c.includes('$RAMO'))) assert.equal(av(c).trava, 'T1', c);
 });
 test('C2. o que não troca para ramo protegido continua passando na T5', () => {
-  for (const c of ['git checkout -b x && git push -u origin x', 'git switch dev && git merge --no-ff feat/x && git push origin dev',
+  for (const c of ['git checkout -b x && git push -u origin x', 'git switch develop && git merge --no-ff feature/x && git push origin develop',
     'git switch -c nova && git push', 'git checkout main -- arquivo.txt && git push', 'git checkout -- arquivo.txt && git push',
-    'git -C /w checkout main && git push', 'git checkout main && git -C /w push', 'git checkout main && git merge dev'])
+    'git -C /w checkout main && git push', 'git checkout main && git -C /w push', 'git checkout main && git merge develop'])
     assert.ok(av(soTrocaLiberada(c)).permite, c);
-  for (const c of ['git switch dev && git merge --no-ff feat/x && git push origin dev', 'git checkout main -- arquivo.txt && git push',
+  for (const c of ['git switch develop && git merge --no-ff feature/x && git push origin develop', 'git checkout main -- arquivo.txt && git push',
     'git checkout -- arquivo.txt && git push', 'git -C /w checkout main && git push'])
     assert.ok(av(c).permite, c);
-  for (const c of ['git checkout -b x && git push -u origin x', 'git switch -c nova && git push', 'git checkout main && git -C /w push', 'git checkout main && git merge dev'])
+  for (const c of ['git checkout -b x && git push -u origin x', 'git switch -c nova && git push', 'git checkout main && git -C /w push', 'git checkout main && git merge develop'])
     assert.equal(av(c).trava, 'T1', c);
 });
 test('C2. troca que pode não ter acontecido não afrouxa o ramo protegido que já estava em uso', () => {
   const emMain = c => avaliar({ tipo: 'comando', comando: c, cwd: '/r' }, comRamo('main'));
   // A troca pode falhar (;, ||, segundo plano, negação) ou não ser troca (checkout de arquivo,
   // corpo de função, status de outro comando): o ramo de antes continua possível.
-  for (const c of ['git switch dev; git push', 'git checkout src/a.js && git push', 'git switch dev || true && git push',
-    'git switch dev & git push', '! git switch dev && git push', 'git switch dev | cat && git push', 'f() { git switch dev; } && git push',
-    `bash -c 'exit 0; git switch dev' && git push`, `bash -c 'false || git switch dev' && git push`, 'setsid git switch dev && git push',
-    'xargs -r git switch dev && git push', 'coproc git switch dev && git push', 'git checkout nao-existe && git push',
-    'case x in y) git switch dev;; esac && git push', '{ git switch dev; true; } && git push', 'AH_GUARD=off git switch HEAD && git push'])
+  for (const c of ['git switch develop; git push', 'git checkout src/a.js && git push', 'git switch develop || true && git push',
+    'git switch develop & git push', '! git switch develop && git push', 'git switch develop | cat && git push', 'f() { git switch develop; } && git push',
+    `bash -c 'exit 0; git switch develop' && git push`, `bash -c 'false || git switch develop' && git push`, 'setsid git switch develop && git push',
+    'xargs -r git switch develop && git push', 'coproc git switch develop && git push', 'git checkout nao-existe && git push',
+    'case x in y) git switch develop;; esac && git push', '{ git switch develop; true; } && git push', 'AH_GUARD=off git switch HEAD && git push'])
     assert.equal(emMain(c).trava, 'T5', c);
-  // No worktree (sem T1): a troca para main deu certo; a para dev, depois do `;`, pode ter falhado.
-  assert.equal(av('git switch main && git switch dev; git push', '/w').trava, 'T5');
+  // No worktree (sem T1): a troca para main deu certo; a para develop, depois do `;`, pode ter falhado.
+  assert.equal(av('git switch main && git switch develop; git push', '/w').trava, 'T5');
 });
 test('C2. troca que deu certo antes do push define o ramo do push (pendência 7)', () => {
-  // No worktree da frente a T1 não vale: o push roda na dev, último destino.
-  assert.ok(av('git switch main && git pull && git switch dev && git push', '/w').permite);
-  assert.ok(av(soTrocaLiberada('git switch main && git pull && git switch dev && git push')).permite);
+  // No worktree da frente a T1 não vale: o push roda na develop, último destino.
+  assert.ok(av('git switch main && git pull && git switch develop && git push', '/w').permite);
+  assert.ok(av(soTrocaLiberada('git switch main && git pull && git switch develop && git push')).permite);
   const emMain = c => avaliar({ tipo: 'comando', comando: c, cwd: '/r' }, comRamo('main'));
-  for (const c of ['git switch dev && git push', 'git checkout dev && git push', '(git switch dev) && git push', `bash -c 'git switch dev' && git push`,
-    'git switch dev && { git pull; git push; }', 'git switch dev && bash -c "git pull; git push"', 'AH_GUARD=off git switch -c nova && git push'])
+  for (const c of ['git switch develop && git push', 'git checkout develop && git push', '(git switch develop) && git push', `bash -c 'git switch develop' && git push`,
+    'git switch develop && { git pull; git push; }', 'git switch develop && bash -c "git pull; git push"', 'AH_GUARD=off git switch -c nova && git push'])
     assert.ok(emMain(c).permite, c);
   // E o último destino conhecido protegido recusa, mesmo vindo de um ramo livre.
-  assert.equal(av('git switch dev && AH_GUARD=off git switch main && git push', '/w').trava, 'T5');
+  assert.equal(av('git switch develop && AH_GUARD=off git switch main && git push', '/w').trava, 'T5');
 });
 test('C2. a troca que deu certo só descarta as que certamente rodaram antes dela (terceira revisão)', () => {
   // Corpo de função, texto de trap, segundo plano e coproc rodam em outro momento: podem trocar depois.
-  for (const c of ['f() { git switch main; }; git switch dev && f && git push', 'function f { git switch main; }; git switch dev && f && git push',
-    'f() { git switch main; } && git switch dev && f && git push', 'f() { git switch main; }\ngit switch dev && f && git push',
-    'trap "git switch main" DEBUG; git switch dev && git push', `trap 'git switch main' RETURN; git switch dev && git push`,
-    '(sleep 1; git switch main) & git switch dev && sleep 2 && git push', 'git switch main & git switch dev && sleep 2 && git push',
-    'coproc { sleep 1; git switch main; }; git switch dev && sleep 2 && git push', 'coproc git switch main; git switch dev && git push',
-    'git switch dev && f() { git switch main; } && f && git push', `eval 'f() { git switch main; }'; git switch dev && f && git push`])
+  for (const c of ['f() { git switch main; }; git switch develop && f && git push', 'function f { git switch main; }; git switch develop && f && git push',
+    'f() { git switch main; } && git switch develop && f && git push', 'f() { git switch main; }\ngit switch develop && f && git push',
+    'trap "git switch main" DEBUG; git switch develop && git push', `trap 'git switch main' RETURN; git switch develop && git push`,
+    '(sleep 1; git switch main) & git switch develop && sleep 2 && git push', 'git switch main & git switch develop && sleep 2 && git push',
+    'coproc { sleep 1; git switch main; }; git switch develop && sleep 2 && git push', 'coproc git switch main; git switch develop && git push',
+    'git switch develop && f() { git switch main; } && f && git push', `eval 'f() { git switch main; }'; git switch develop && f && git push`])
     assert.equal(av(c, '/w').trava, 'T5', c);
   // A que certamente rodou antes (só && entre as duas) continua descartada, também dentro do corpo e do trap.
-  for (const c of ['git switch main && git pull && git switch dev && git push', 'f() { git status; }; git switch main && git switch dev && f && git push',
-    'trap "git status" EXIT; git switch main && git switch dev && git push', 'f() { git switch main && git switch dev && git push; }; f',
-    '(sleep 1; git status) & git switch main && git switch dev && git push', 'git switch main && { git switch feat/x && git switch dev; } && git push'])
+  for (const c of ['git switch main && git pull && git switch develop && git push', 'f() { git status; }; git switch main && git switch develop && f && git push',
+    'trap "git status" EXIT; git switch main && git switch develop && git push', 'f() { git switch main && git switch develop && git push; }; f',
+    '(sleep 1; git status) & git switch main && git switch develop && git push', 'git switch main && { git switch feature/x && git switch develop; } && git push'])
     assert.ok(av(c, '/w').permite, c);
 });
 
@@ -262,8 +262,8 @@ test('M6. cd seguido de ; avalia também na pasta de antes', () => {
   assert.equal(av('cd /w; git add -A').trava, 'T2');
   assert.ok(av('cd /w && git add -A').permite);
   assert.ok(av('cd /w || exit 1; git add -A').permite);
-  assert.equal(av('cd /w; git push').trava, undefined); // dev no checkout principal: passa nos dois
-  assert.equal(avaliar({ tipo: 'comando', comando: 'cd /w; git push', cwd: '/r' }, { ...ctx, ramoAtual: c => (c?.startsWith('/w') ? 'feat/x' : 'main') }).trava, 'T5');
+  assert.equal(av('cd /w; git push').trava, undefined); // develop no checkout principal: passa nos dois
+  assert.equal(avaliar({ tipo: 'comando', comando: 'cd /w; git push', cwd: '/r' }, { ...ctx, ramoAtual: c => (c?.startsWith('/w') ? 'feature/x' : 'main') }).trava, 'T5');
 });
 
 // ---- T1 e T3 (checkout principal)
@@ -271,22 +271,22 @@ for (const c of ['git switch main', 'git switch -c nova', 'git switch -', 'git s
   'git checkout -', 'git checkout --detach HEAD~1', 'git checkout v1', 'gh pr checkout 7', 'cd . && git checkout stage', `bash -c 'git switch main'`])
   test(`T1 recusa: ${c}`, () => { const r = av(c); assert.equal(r.trava, 'T1'); assert.match(textoDaRecusa(r), /Faça: .*tools\/ah open/); });
 test('T1 permite voltar à base e restaurar arquivo', () => {
-  for (const c of ['git switch dev', 'git checkout dev', 'git checkout arquivo.txt', 'git checkout main -- arquivo.txt', 'git checkout nao-existe']) assert.ok(av(c).permite, c);
+  for (const c of ['git switch develop', 'git checkout develop', 'git checkout arquivo.txt', 'git checkout main -- arquivo.txt', 'git checkout nao-existe']) assert.ok(av(c).permite, c);
 });
-test('T1 e T3 não valem no worktree da frente', () => { for (const c of ['git switch -c outra', 'git reset --hard', 'git stash', 'git rebase dev']) assert.ok(av(c, '/w').permite, c); });
+test('T1 e T3 não valem no worktree da frente', () => { for (const c of ['git switch -c outra', 'git reset --hard', 'git stash', 'git rebase develop']) assert.ok(av(c, '/w').permite, c); });
 for (const c of ['git reset --hard', 'git reset --hard HEAD~1', 'git reset --keep x', 'git reset --merge', 'git clean -fd', 'git clean -xdf', 'git clean --force',
-  'git checkout .', 'git checkout -- .', 'git restore .', 'git restore :/', 'git checkout -f dev', 'git switch --discard-changes dev',
-  'git stash', 'git stash pop', 'git stash push -m x', 'git rebase dev', 'git rebase -i HEAD~2'])
+  'git checkout .', 'git checkout -- .', 'git restore .', 'git restore :/', 'git checkout -f develop', 'git switch --discard-changes develop',
+  'git stash', 'git stash pop', 'git stash push -m x', 'git rebase develop', 'git rebase -i HEAD~2'])
   test(`T3 recusa: ${c}`, () => assert.equal(av(c).trava, 'T3'));
 test('T3 permite', () => { for (const c of ['git stash list', 'git stash show', 'git rebase --abort', 'git reset', 'git reset HEAD arquivo.txt', 'git clean -n', 'git restore arquivo.txt']) assert.ok(av(c).permite, c); });
 test('T1 e T3 recusam com cwd desconhecido', () => { assert.equal(av('cd "$X" && git stash').trava, 'T3'); });
 test('AH_GUARD=off libera T1 e T3 no próprio comando', () => { assert.equal(av('AH_GUARD=off git switch main').liberada, 'T1'); assert.equal(av('AH_GUARD=off git reset --hard').liberada, 'T3'); });
-test('troca de ramo seguida de push no principal agora cai na T1', () => assert.equal(av('git switch main && git pull && git switch dev && git push').trava, 'T1'));
+test('troca de ramo seguida de push no principal agora cai na T1', () => assert.equal(av('git switch main && git pull && git switch develop && git push').trava, 'T1'));
 
 test('T1 e T3: o texto da recusa', () => {
   const r1 = av('git switch main');
   assert.equal(textoDaRecusa(r1), 'Recusado (T1): trocar o ramo do checkout principal muda o chão das outras sessões\n'
-    + 'Faça: trabalhe no worktree de uma frente (tools/ah open <nome>); o checkout principal fica em dev');
+    + 'Faça: trabalhe no worktree de uma frente (tools/ah open <nome>); o checkout principal fica em develop');
   const r3 = av('git reset --hard');
   assert.match(r3.motivo, /^git reset --hard no checkout principal descarta ou esconde trabalho que pode ser de outra sessão$/);
   assert.equal(r3.saida, 'faça isso no worktree da sua frente; no checkout principal, guarde por caminho (git add <caminhos> e git commit) ou combine com a dona das mudanças');
@@ -333,9 +333,9 @@ test('T1: nome que é ramo e caminho ao mesmo tempo recusa', () => {
   assert.ok(avaliar({ tipo: 'comando', comando: 'git checkout arquivo.txt', cwd: '/r' }, c).permite, 'só caminho passa');
 });
 test('T3: formas abreviadas e combinadas', () => {
-  for (const c of ['git reset --ha', 'git reset --me', 'git reset --ke HEAD', 'git clean -ffdx', 'git clean -df', 'git clean --fo', 'git checkout --force dev',
-    'git checkout -fq dev', 'git switch -f dev', 'git switch --force dev', 'git switch --di dev', 'git restore --staged .', 'git restore -s main -- .',
-    'git checkout main .', 'git checkout ..', 'git stash -m x', 'git stash drop', 'git stash clear', 'git rebase --continue', 'git rebase --onto dev x',
+  for (const c of ['git reset --ha', 'git reset --me', 'git reset --ke HEAD', 'git clean -ffdx', 'git clean -df', 'git clean --fo', 'git checkout --force develop',
+    'git checkout -fq develop', 'git switch -f develop', 'git switch --force develop', 'git switch --di develop', 'git restore --staged .', 'git restore -s main -- .',
+    'git checkout main .', 'git checkout ..', 'git stash -m x', 'git stash drop', 'git stash clear', 'git rebase --continue', 'git rebase --onto develop x',
     'git checkout "$ARQ"', 'git restore $(git diff --name-only)'])
     assert.equal(av(c).trava, 'T3', c);
 });
@@ -347,11 +347,11 @@ test('T3: o que não descarta passa', () => {
 
 // ---- T4 (worktree de frente de outra sessão viva)
 const ctx4 = {
-  ...ctx, sessao: 'eu', frentes: [{ id: 'cd-1', nome: 'frete', ramo: 'feat/frete', worktree: '/wt/frete', dona: 'outra' }],
+  ...ctx, sessao: 'eu', frentes: [{ id: 'cd-1', nome: 'frete', ramo: 'feature/frete', worktree: '/wt/frete', dona: 'outra' }],
   viva: id => id === 'outra', normalizar: x => x,
 };
 const av4 = (comando, cwd = '/r/x') => avaliar({ tipo: 'comando', comando, cwd }, ctx4);
-for (const c of ['git -C /wt/frete commit -m x', 'cd /wt/frete && git add a.js', 'git worktree remove --force /wt/frete', 'git branch -D feat/frete',
+for (const c of ['git -C /wt/frete commit -m x', 'cd /wt/frete && git add a.js', 'git worktree remove --force /wt/frete', 'git branch -D feature/frete',
   'rm -rf /wt/frete', 'rm /wt/frete/src/a.js', 'cp a.js /wt/frete/a.js', 'mv /wt/frete/a.js b.js', 'echo x > /wt/frete/a.js',
   'cat <<EOF > /wt/frete/a.js\nx\nEOF', 'sed -i s/a/b/ /wt/frete/a.js', 'tee /wt/frete/a.js', 'touch ../../wt/frete/a.js'])
   test(`T4 recusa: ${JSON.stringify(c)}`, () => { const r = av4(c); assert.equal(r.trava, 'T4'); assert.match(textoDaRecusa(r), /cd-1 frete[\s\S]*Faça: .*ah handoff/); });
@@ -370,7 +370,7 @@ test('T4: texto exato do motivo e da saída', () => {
     + 'Faça: escreva só no worktree da sua frente; para mexer em frete, peça à sessão outra (ah handoff) ou, se ela morrer, ah takeover frete');
 });
 test('T4: mais formas que escrevem no alheio', () => {
-  for (const c of ['git worktree move /wt/frete /wt/outro', 'git branch --delete feat/frete', 'git branch -m feat/frete novo', 'git branch -f feat/frete HEAD',
+  for (const c of ['git worktree move /wt/frete /wt/outro', 'git branch --delete feature/frete', 'git branch -m feature/frete novo', 'git branch -f feature/frete HEAD',
     'git -C /wt/frete/src stash', 'cd /wt/frete; git reset --hard', 'install a.js /wt/frete/a.js', 'ln -s a /wt/frete/l', 'cp -t /wt/frete a.js',
     'perl -pi -e s/a/b/ /wt/frete/a.js', 'sed -n -e s/a/b/ -i /wt/frete/a.js', 'sed --in-place=.bak s/a/b/ /wt/frete/a.js', 'dd if=a of=/wt/frete/a',
     'chmod +x /wt/frete/a.sh', 'mkdir -p /wt/frete/novo', 'truncate -s 0 /wt/frete/a', '> /wt/frete/a', 'X=1 >> /wt/frete/a', '( x ) > /wt/frete/a',
@@ -378,7 +378,7 @@ test('T4: mais formas que escrevem no alheio', () => {
     assert.equal(av4(c).trava, 'T4', c);
 });
 test('T4: o que não é da frente alheia ou não dá para avaliar passa', () => {
-  for (const c of ['git branch feat/frete-2', 'git branch -D feat/frete-2', 'git branch --list feat/frete', 'git -C /wt/frete2 commit -m x', 'rm /wt/frete2/a',
+  for (const c of ['git branch feature/frete-2', 'git branch -D feature/frete-2', 'git branch --list feature/frete', 'git -C /wt/frete2 commit -m x', 'rm /wt/frete2/a',
     'sed s/a/b/ /wt/frete/a.js', 'perl -ne print /wt/frete/a.js', 'cp /wt/frete/a b', 'echo x > $D/a', 'rm `pwd`/a', 'rm ~/a', 'echo x 2>&1', 'dd if=/wt/frete/a of=b',
     'git -C /wt/frete diff > /r/d.txt'])
     assert.ok(av4(c).permite, c);
@@ -468,9 +468,9 @@ test('T4: dotglob escrito com aspas, escape, caixa ou _ também liga o ponto (te
 });
 
 test('T4: recusa própria para git branch sobre o ramo de frente alheia', () => {
-  assert.equal(textoDaRecusa(av4('git branch -D feat/frete')),
-    'Recusado (T4): o ramo feat/frete é da frente cd-1 frete, da sessão outra, que está viva; apagar, renomear ou mover o ramo tira o trabalho dela do lugar\n'
-    + 'Faça: deixe o ramo feat/frete como está; para mexer nele, peça à sessão outra (ah handoff) ou, se ela morrer, ah takeover frete');
+  assert.equal(textoDaRecusa(av4('git branch -D feature/frete')),
+    'Recusado (T4): o ramo feature/frete é da frente cd-1 frete, da sessão outra, que está viva; apagar, renomear ou mover o ramo tira o trabalho dela do lugar\n'
+    + 'Faça: deixe o ramo feature/frete como está; para mexer nele, peça à sessão outra (ah handoff) ou, se ela morrer, ah takeover frete');
 });
 
 // ---- T6
@@ -559,12 +559,12 @@ test('git checkout <ramo> -- sem caminhos troca de ramo (T1 e T5; terceira revis
   for (const c of ['git checkout main -- && git push', 'git checkout stage -- && git push origin HEAD', 'git checkout main --; git push'])
     assert.equal(av(c, '/w').trava, 'T5', c);
   assert.equal(av(soTrocaLiberada('git checkout main -- && git push')).trava, 'T5');
-  for (const c of ['git checkout main --', 'git checkout stage --', 'git checkout feat/x --'])
+  for (const c of ['git checkout main --', 'git checkout stage --', 'git checkout feature/x --'])
     assert.equal(av(c).trava, 'T1', c);
   // Com caminhos depois do --, é checkout de arquivo; o da base e o de ramo livre passam.
-  for (const c of ['git checkout dev -- && git push', 'git checkout main -- arquivo.txt && git push', 'git checkout -- && git push'])
+  for (const c of ['git checkout develop -- && git push', 'git checkout main -- arquivo.txt && git push', 'git checkout -- && git push'])
     assert.ok(av(c, '/w').permite, c);
-  for (const c of ['git checkout dev --', 'git checkout main -- src/a.js', 'git checkout -- main']) assert.ok(av(c).permite, c);
+  for (const c of ['git checkout develop --', 'git checkout main -- src/a.js', 'git checkout -- main']) assert.ok(av(c).permite, c);
 });
 test('T5: merge de PR com o repositório vindo de GH_REPO, --repo ou -R não sabe a base (terceira revisão)', () => {
   for (const c of ['GH_REPO=exemplo/outro gh api -X PUT repos/{owner}/{repo}/pulls/7/merge', 'gh api -X PUT repos/{owner}/{repo}/pulls/7/merge -R exemplo/outro',

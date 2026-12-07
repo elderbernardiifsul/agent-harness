@@ -134,7 +134,7 @@ test('ah gancho permite git status, a edição e a liberação', () => {
 
 test('ah gancho num worktree de frente usa a raiz principal', () => {
   const wt = path.join(path.dirname(p.raiz), 'wt-gancho');
-  assert.equal(p.git(['worktree', 'add', wt, '-b', 'feat/gancho']).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', wt, '-b', 'feature/gancho']).codigo, 0);
   assert.equal(ganchoPre(p, { command: 'git add -A' }, 'Bash', { cwd: wt }).codigo, 0);
   assert.equal(ganchoPre(p, { command: 'git push origin main' }, 'Bash', { cwd: wt }).codigo, 2);
   assert.equal(ganchoPre(p, { command: 'git add -A' }).codigo, 2);
@@ -300,11 +300,11 @@ test('tools/ah gancho claude-code roda pela cópia instalada', { skip: process.p
 });
 
 test('onda final: o gancho recusa a troca para ramo protegido seguida de push e os pega-tudo de I4', () => {
-  for (const c of ['git checkout main && git push', 'git switch main && git merge dev && git push', 'git checkout stage && git merge dev && git push origin HEAD'])
+  for (const c of ['git checkout main && git push', 'git switch main && git merge develop && git push', 'git checkout stage && git merge develop && git push origin HEAD'])
     assert.equal(ganchoPre(p, { command: c }).codigo, 2, c);
   for (const c of ['git add *', 'cd .harness && git add ..', `git add ${p.raiz}`, 'git add "$(pwd)"', 'git commit . -m x', 'git add $(git ls-files -m)', 'cd nao-existe; git add -A'])
     assert.equal(ganchoPre(p, { command: c }).codigo, 2, c);
-  for (const c of ['git switch dev && git merge --no-ff feat/x && git push origin dev', 'git add README.md', 'git commit -m x'])
+  for (const c of ['git switch develop && git merge --no-ff feature/x && git push origin develop', 'git add README.md', 'git commit -m x'])
     assert.equal(ganchoPre(p, { command: c }).codigo, 0, c);
   const r = ganchoPre(p, { command: 'git checkout -b x && git push -u origin x' });
   assert.equal(r.codigo, 2);

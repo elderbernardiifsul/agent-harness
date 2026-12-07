@@ -23,7 +23,7 @@ function comFrente(nome = 'carrinho') { // projeto com a frente aberta e um comm
   p.git(['commit', '-m', 'feat: a'], { cwd: wt });
   return { p, wt };
 }
-const mescla = (p, nome = 'carrinho') => assert.equal(p.git(['merge', '--no-ff', `feat/${nome}`, '-m', 'merge']).codigo, 0);
+const mescla = (p, nome = 'carrinho') => assert.equal(p.git(['merge', '--no-ff', `feature/${nome}`, '-m', 'merge']).codigo, 0);
 
 test('close depois do merge remove tudo e grava o histórico', () => {
   const { p, wt } = comFrente();
@@ -31,14 +31,14 @@ test('close depois do merge remove tudo e grava o histórico', () => {
   const r = p.ah(['close', '--resumo', 'soma do carrinho']);
   assert.equal(r.codigo, 0, r.erro);
   assert.ok(!fs.existsSync(wt));
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feat\/carrinho/);
+  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
   assert.match(ler(p, HISTORICO), /^- \d{4}-\d{2}-\d{2} · as-1 · carrinho · @ana-souza · #1 · soma do carrinho$/m);
   assert.match(p.git(['log', '-1', '--format=%s']).saida, /docs\(frentes\): fecha as-1 carrinho/);
   assert.equal(p.git(['status', '--short']).saida.trim(), '');
   assert.equal(JSON.parse(p.ah(['whoami', '--json']).saida).frente, null);
   assert.ok(!fs.existsSync(arquivoDaFrente(p, 'carrinho')));
   assert.match(r.saida, /Frente as-1 carrinho fechada\./);
-  assert.match(r.saida, /Falta: git push origin dev/);
+  assert.match(r.saida, /Falta: git push origin develop/);
   const com = comentarios(p);
   assert.equal(com.length, 2); // abertura e fechamento
   assert.match(com[1].entrada, /^Frente as-1 \(carrinho\) fechada\.\n/);
@@ -96,10 +96,10 @@ test('close recusa commits que não estão na base nem no remoto', () => {
 
 test('close aceita ramo só empurrado para o remoto', () => {
   const { p, wt } = comFrente();
-  p.git(['push', '-u', 'origin', 'feat/carrinho'], { cwd: wt });
+  p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt });
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feat\/carrinho/);
+  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
   p.limpar();
 });
 
@@ -182,8 +182,8 @@ test('close recusa sem frente, com o principal fora da base e com o histórico a
   q.git(['switch', '-c', 'outro']);
   const fora = q.ah(['close']);
   assert.equal(fora.codigo, 1);
-  assert.match(fora.erro, /git switch dev/);
-  q.git(['switch', 'dev']);
+  assert.match(fora.erro, /git switch develop/);
+  q.git(['switch', 'develop']);
 
   fs.appendFileSync(path.join(q.raiz, HISTORICO), '\n- 2026-11-12 · outra · linha solta\n');
   const sujo = q.ah(['close']);
@@ -231,7 +231,7 @@ test('close repetido depois do worktree apagado à mão termina o serviço', () 
   assert.equal(p.git(['worktree', 'remove', wt]).codigo, 0);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feat\/carrinho/);
+  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
   assert.match(ler(p, HISTORICO), /· as-1 · carrinho ·/);
   assert.equal(JSON.parse(p.ah(['whoami', '--json']).saida).frente, null);
   p.limpar();
@@ -241,7 +241,7 @@ test('close repetido com worktree e ramo já removidos e histórico já alterado
   const { p, wt } = comFrente();
   mescla(p);
   p.git(['worktree', 'remove', wt]);
-  p.git(['branch', '-d', 'feat/carrinho']);
+  p.git(['branch', '-d', 'feature/carrinho']);
   // simula uma falha depois de gravar a linha e antes do commit
   fs.appendFileSync(path.join(p.raiz, HISTORICO), `- 2026-11-12 · as-1 · carrinho · @ana-souza · #1 · feito\n`);
   const r = p.ah(['close']);
@@ -274,7 +274,7 @@ test('sessão com frente sem registro: close solta a sessão, avisa e o open fun
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.erro, /não tem registro/);
   assert.match(r.erro, new RegExp(`git worktree remove ${wt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
-  assert.match(r.erro, /git branch -D feat\/carrinho/);
+  assert.match(r.erro, /git branch -D feature\/carrinho/);
   assert.equal(JSON.parse(p.ah(['whoami', '--json']).saida).frente, null);
   const ev = eventos(p).at(-1);
   assert.deepEqual([ev.tipo, ev.nome, ev.frente], ['fechamento-sem-registro', 'carrinho', 'carrinho']);
@@ -381,7 +381,7 @@ for (const modo of ['sujo', 'commit']) {
     mescla(p);
     const r = p.ah(['close'], { env: { AH_GH: GH_CRIA, GH_CRIA: wt, GH_MODO: modo } });
     assert.equal(r.codigo, 1, r.saida);
-    assert.match(r.erro, modo === 'sujo' ? /alterações não commitadas no worktree/ : /commits do ramo feat\/carrinho que não estão na dev/);
+    assert.match(r.erro, modo === 'sujo' ? /alterações não commitadas no worktree/ : /commits do ramo feature\/carrinho que não estão na develop/);
     assert.ok(fs.existsSync(wt));
     assert.ok(fs.existsSync(arquivoDaFrente(p, 'carrinho')));
     p.limpar();
@@ -408,15 +408,15 @@ test('M7: remoto que some entre a remoção do worktree e o -D deixa o ramo e av
   fs.writeFileSync(path.join(wt, 'a.txt'), 'a');
   p.git(['add', 'a.txt'], { cwd: wt });
   p.git(['commit', '-m', 'feat: a'], { cwd: wt });
-  assert.equal(p.git(['push', '-u', 'origin', 'feat/carrinho'], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
   const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
   assert.ok(gitReal);
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'fake-'));
-  fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\n${gitReal} "$@"; c=$?\nif [ "$1" = worktree ] && [ "$2" = remove ]; then ${gitReal} update-ref -d refs/remotes/origin/feat/carrinho; fi\nexit $c\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\n${gitReal} "$@"; c=$?\nif [ "$1" = worktree ] && [ "$2" = remove ]; then ${gitReal} update-ref -d refs/remotes/origin/feature/carrinho; fi\nexit $c\n`, { mode: 0o755 });
   const r = p.ah(['close'], { env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` } });
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /não apaguei o ramo feat\/carrinho/);
-  assert.match(p.git(['branch', '--list']).saida, /feat\/carrinho/);
+  assert.match(r.erro, /não apaguei o ramo feature\/carrinho/);
+  assert.match(p.git(['branch', '--list']).saida, /feature\/carrinho/);
   p.limpar();
 });
 
@@ -487,7 +487,7 @@ test('orquestrador fecha uma das frentes e o foco passa para a que sobrou', () =
 test('close libera: tira responsável e rótulo e comenta o fechamento como livre', () => {
   const { p } = comFrente();
   assert.deepEqual(p.ghTicket(1).assignees, ['ana-souza']);
-  p.git(['merge', '--no-ff', 'feat/carrinho', '-m', 'm']);
+  p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'm']);
   assert.equal(p.ah(['close', '--resumo', 'soma']).codigo, 0);
   const t = p.ghTicket(1);
   assert.deepEqual([t.assignees, t.labels], [[], []]);
@@ -519,14 +519,14 @@ const temRamoNoRemoto = (p, ramo) => p.git(['--git-dir', p.remoto, 'show-ref', '
 test('close de frente integrada apaga o ramo remoto dela, e o nome volta a valer no open', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
-  assert.equal(p.git(['push', '-u', 'origin', 'feat/carrinho'], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
   mescla(p);
-  assert.equal(p.git(['push', 'origin', 'dev']).codigo, 0);
+  assert.equal(p.git(['push', 'origin', 'develop']).codigo, 0);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
   assert.doesNotMatch(r.erro, /ramo remoto/);
-  assert.equal(temRamoNoRemoto(p, 'feat/carrinho'), false);
-  assert.equal(p.git(['show-ref', '--verify', '--quiet', 'refs/remotes/origin/feat/carrinho']).codigo, 1);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), false);
+  assert.equal(p.git(['show-ref', '--verify', '--quiet', 'refs/remotes/origin/feature/carrinho']).codigo, 1);
   const o = p.ah(['open', 'carrinho']);
   assert.equal(o.codigo, 0, o.erro);
 });
@@ -535,35 +535,35 @@ test('close não apaga o ramo remoto que não está na base, nem o que avançou 
   // Só empurrado (não integrado): o close aceita, mas o ramo remoto fica.
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
-  assert.equal(p.git(['push', '-u', 'origin', 'feat/carrinho'], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
   assert.equal(p.ah(['close']).codigo, 0);
-  assert.equal(temRamoNoRemoto(p, 'feat/carrinho'), true);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
 
   // Integrado aqui, mas alguém empurrou outra coisa no remoto depois: o lease segura, e o close avisa com o que fazer.
   const q = comFrente('frete');
   t.after(() => q.p.limpar());
-  assert.equal(q.p.git(['push', '-u', 'origin', 'feat/frete'], { cwd: q.wt }).codigo, 0);
+  assert.equal(q.p.git(['push', '-u', 'origin', 'feature/frete'], { cwd: q.wt }).codigo, 0);
   mescla(q.p, 'frete');
-  assert.equal(q.p.git(['push', 'origin', 'dev']).codigo, 0);
+  assert.equal(q.p.git(['push', 'origin', 'develop']).codigo, 0);
   assert.equal(q.p.git(['push', 'origin', 'main']).codigo, 0);
   const outro = q.p.git(['rev-parse', 'main']).saida.trim();
-  assert.equal(q.p.git(['--git-dir', q.p.remoto, 'update-ref', 'refs/heads/feat/frete', outro]).codigo, 0);
+  assert.equal(q.p.git(['--git-dir', q.p.remoto, 'update-ref', 'refs/heads/feature/frete', outro]).codigo, 0);
   const r = q.p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /Aviso: não apaguei o ramo remoto feat\/frete .*\nFaça: .*git push origin --delete feat\/frete/);
-  assert.equal(temRamoNoRemoto(q.p, 'feat/frete'), true);
+  assert.match(r.erro, /Aviso: não apaguei o ramo remoto feature\/frete .*\nFaça: .*git push origin --delete feature\/frete/);
+  assert.equal(temRamoNoRemoto(q.p, 'feature/frete'), true);
 });
 
 test('frente integrada só na base local (a base não foi enviada): o ramo remoto fica, com aviso e o que fazer', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
-  assert.equal(p.git(['push', '-u', 'origin', 'feat/carrinho'], { cwd: wt }).codigo, 0);
-  assert.equal(p.git(['push', 'origin', 'dev']).codigo, 0);
+  assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['push', 'origin', 'develop']).codigo, 0);
   mescla(p);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /Aviso: o ramo remoto feat\/carrinho ficou porque a dev ainda não foi enviada .*\nFaça: git push origin dev e depois git push origin --delete feat\/carrinho/);
-  assert.equal(temRamoNoRemoto(p, 'feat/carrinho'), true);
+  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada .*\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho/);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
 });
 
 // ---- Pendências da linha A: close em duas fases (rede fora da trava) e remoção do worktree recusada
@@ -633,9 +633,9 @@ test('close de frente passada com a retomada no ticket demorando: a retomada pel
 test('close com o push que apaga o ramo remoto demorando: a trava fica livre', { skip: process.platform === 'win32' ? 'gancho do remoto em sh' : false }, async t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
-  assert.equal(p.git(['push', '-u', 'origin', 'feat/carrinho'], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
   mescla(p);
-  assert.equal(p.git(['push', 'origin', 'dev']).codigo, 0);
+  assert.equal(p.git(['push', 'origin', 'develop']).codigo, 0);
   const pausa = path.join(path.dirname(p.raiz), 'pausa-push');
   const gancho = path.join(p.remoto, 'hooks', 'pre-receive');
   fs.writeFileSync(gancho, `#!/bin/sh\ntouch '${pausa}.chegou'\ni=0\nwhile [ ! -e '${pausa}.solta' ] && [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done\n`, { mode: 0o755 });
@@ -649,7 +649,7 @@ test('close com o push que apaga o ramo remoto demorando: a trava fica livre', {
   }
   const r = await c.fim;
   assert.equal(r.codigo, 0, r.erro);
-  assert.equal(temRamoNoRemoto(p, 'feat/carrinho'), false);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), false);
 });
 
 test('worktree trancado: close recusa antes de mexer nos tickets', t => {

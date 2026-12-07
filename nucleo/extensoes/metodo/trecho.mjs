@@ -1,5 +1,5 @@
 // O trecho do método no AGENTS.md, entre marcas próprias (as do núcleo ficam intocadas). Resolve a dor de
-// reinstalar sem duplicar o texto nem apagar o que o aluno escreveu fora das marcas. As regras são as do trecho do
+// reinstalar sem duplicar o texto nem apagar o que o desenvolvedor escreveu fora das marcas. As regras são as do trecho do
 // núcleo (trechoEntreMarcas, em nucleo/comandos/init.mjs).
 import { trechoEntreMarcas } from '../../comandos/init.mjs';
 

@@ -31,7 +31,7 @@ import { criarProjeto, dirDoTeste } from './apoio/repo.mjs';
 const RAIZ_HARNESS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const D = path.dirname(fileURLToPath(import.meta.url));
 const eObjeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-const MENSAGEM = 'Recusado (T5): teste de contrato.\nFaça: abra um PR para o ramo base';
+const MENSAGEM = 'Recusado (T5): teste de contrato.\nFaça: abra um PR para o ramo de integração';
 
 // Traduz uma entrada; a falha vira mensagem que diz o evento e o motivo.
 function traduzir(a, entrada, onde) {

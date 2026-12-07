@@ -84,7 +84,7 @@ Toda função da extensão recebe o mesmo formato de contexto:
 | `esquema` | número; `2` nesta versão do harness (o registro do esquema 1 é migrado na leitura) | estável |
 | `id` | texto `<sigla>-<n>`, como `as-1`; não muda durante a vida da frente | estável |
 | `nome` | texto, `^[a-z0-9][a-z0-9-]{1,48}$`; também é o nome do arquivo do registro | estável |
-| `ramo` | texto, `git.prefixo` + `nome` (`feat/carrinho` com o prefixo padrão) | estável |
+| `ramo` | texto, `git.prefixo` + `nome` (`feature/carrinho` com o prefixo padrão) | estável |
 | `worktree` | caminho absoluto da pasta do worktree nesta máquina | estável |
 | `tickets` | lista de números das issues (`[1, 2]`; `[]` sem ticket) | estável |
 | `plano` | texto (caminho dado em `--plano`) ou `null` | estável |
@@ -199,7 +199,7 @@ ignorados(ctx) {
 },
 ```
 
-O exemplo é simplificado: a `registros` real declara só as pastas de plano e o `.gitignore` do `sdd-workspace`, para que um arquivo do aluno em `.superpowers/sdd/` continue barrando o `close`.
+O exemplo é simplificado: a `registros` real declara só as pastas de plano e o `.gitignore` do `sdd-workspace`, para que um arquivo do desenvolvedor em `.superpowers/sdd/` continue barrando o `close`.
 
 - `ignorados(ctx)` é chamada pelo `close`, na primeira fase, com `ctx.frente` definida; pode ser assíncrona. Ela roda sob a trava das frentes, que segura as outras sessões: deve ser rápida e sem rede (ler o estado ou o disco, não o GitHub). Não roda com `--descartar-ignorados`.
 - `caminho` é relativo à raiz do worktree, com `/` como separador em qualquer sistema: um arquivo, ou uma pasta terminada em `/` (que cobre tudo dentro dela). Caminho absoluto, com `..`, com `\` ou vazio é inválido.

@@ -26,13 +26,13 @@ test('open cria ramo, worktree, estado e comenta nos tickets', () => {
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.saida, /Frente as-1 carrinho aberta\./);
   const f = lerFrenteDoTeste(p, 'carrinho');
-  assert.deepEqual([f.id, f.ramo, f.tickets, f.plano, f.dona], ['as-1', 'feat/carrinho', [1, 2], 'README.md', 'sessao-teste-0001']);
+  assert.deepEqual([f.id, f.ramo, f.tickets, f.plano, f.dona], ['as-1', 'feature/carrinho', [1, 2], 'README.md', 'sessao-teste-0001']);
   assert.ok(fs.existsSync(path.join(f.worktree, '.git')));
   assert.ok(r.saida.includes(`Trabalhe em: ${f.worktree}`));
   const com = comentarios(p);
   assert.equal(com.length, 2);
   assert.match(com[0].entrada, /Frente as-1 \(carrinho\) aberta por @ana-souza\./);
-  assert.match(com[0].entrada, /<!-- ah:frente id=as-1 nome=carrinho ramo=feat\/carrinho estado=ativa login=ana-souza/);
+  assert.match(com[0].entrada, /<!-- ah:frente id=as-1 nome=carrinho ramo=feature\/carrinho estado=ativa login=ana-souza/);
   assert.equal(JSON.parse(p.ah(['whoami', '--json']).saida).frente, 'carrinho');
   assert.match(p.ah(['whoami']).saida, /frente: as-1 carrinho/);
   const ab = eventos(p).find(e => e.tipo === 'abertura');
@@ -57,14 +57,14 @@ test('duas sessões abrindo frentes: as-1 e as-2', () => {
 
 test('o fechamento só na base local conta no ID e a frente nasce da base local', () => {
   const p = criarProjeto();
-  assert.equal(p.git(['push', 'origin', 'dev']).codigo, 0);
+  assert.equal(p.git(['push', 'origin', 'develop']).codigo, 0);
   const arq = path.join(p.raiz, 'docs', 'agents', 'historico-das-frentes.md');
   fs.appendFileSync(arq, '\n- 2026-11-12 · as-1 · antiga · @ana-souza · #1 · feito\n');
   assert.equal(p.git(['commit', '-am', 'docs: fecha as-1']).codigo, 0);
   const r = p.ah(['open', 'proxima']);
   assert.match(r.saida, /Frente as-2 proxima aberta\./, r.erro);
   const f = lerFrenteDoTeste(p, 'proxima');
-  assert.equal(p.git(['rev-parse', 'feat/proxima']).saida, p.git(['rev-parse', 'dev']).saida);
+  assert.equal(p.git(['rev-parse', 'feature/proxima']).saida, p.git(['rev-parse', 'develop']).saida);
   assert.ok(f.id);
   p.limpar();
 });
@@ -74,11 +74,11 @@ test('o fechamento só no remoto conta no ID e a frente nasce do remoto', () => 
   const arq = path.join(p.raiz, 'docs', 'agents', 'historico-das-frentes.md');
   fs.appendFileSync(arq, '\n- 2026-11-12 · as-1 · antiga · @ana-souza · #1 · feito\n');
   p.git(['commit', '-am', 'docs: fecha as-1']);
-  p.git(['push', 'origin', 'dev']);
+  p.git(['push', 'origin', 'develop']);
   p.git(['reset', '--hard', 'HEAD~1']);
   const r = p.ah(['open', 'proxima']);
   assert.match(r.saida, /Frente as-2 proxima aberta\./, r.erro);
-  assert.equal(p.git(['rev-parse', 'feat/proxima']).saida, p.git(['rev-parse', 'origin/dev']).saida);
+  assert.equal(p.git(['rev-parse', 'feature/proxima']).saida, p.git(['rev-parse', 'origin/develop']).saida);
   p.limpar();
 });
 
@@ -93,9 +93,9 @@ test('executor com frente ativa não abre outra', () => {
 
 test('nome repetido como ramo local, ramo remoto ou frente é recusado', () => {
   const p = criarProjeto();
-  p.git(['branch', 'feat/xx']);
+  p.git(['branch', 'feature/xx']);
   assert.match(p.ah(['open', 'xx']).erro, /Faça: .*outro nome/);
-  p.git(['push', 'origin', 'dev:feat/yy']);
+  p.git(['push', 'origin', 'develop:feature/yy']);
   p.git(['fetch', 'origin']);
   assert.match(p.ah(['open', 'yy']).erro, /Faça: .*outro nome/);
   p.ah(['open', 'z1']);
@@ -129,7 +129,7 @@ test('entradas hostis são recusadas sem criar nada', () => {
     assert.match(r.erro, /Faça: /, c.join(' '));
   }
   assert.equal(fs.existsSync(path.join(p.estado, 'loja', 'frentes')), false);
-  assert.equal(p.git(['branch', '--list', 'feat/*']).saida.trim(), '');
+  assert.equal(p.git(['branch', '--list', 'feature/*']).saida.trim(), '');
   p.limpar();
 });
 
@@ -157,7 +157,7 @@ test('se o worktree falha nada fica gravado', () => {
   assert.match(r.erro, /Faça: /);
   assert.match(r.erro, /already exists|já existe/i);
   assert.equal(fs.existsSync(path.join(p.estado, 'loja', 'frentes', 'c1.json')), false);
-  assert.equal(p.git(['branch', '--list', 'feat/c1']).saida.trim(), '');
+  assert.equal(p.git(['branch', '--list', 'feature/c1']).saida.trim(), '');
   assert.equal(JSON.parse(p.ah(['whoami', '--json']).saida).frente, null);
   p.limpar();
 });
@@ -168,7 +168,7 @@ test('open com tickets e sem rede recusa sem criar nada', () => {
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /Faça: /);
   assert.equal(fs.existsSync(path.join(p.env.AH_WORKTREES, 'carrinho')), false);
-  assert.equal(p.git(['branch', '--list', 'feat/carrinho']).saida.trim(), '');
+  assert.equal(p.git(['branch', '--list', 'feature/carrinho']).saida.trim(), '');
   assert.equal(fs.existsSync(path.join(p.estado, 'loja', 'frentes', 'carrinho.json')), false);
   p.limpar();
 });
@@ -208,9 +208,9 @@ test('nota entra na frente; sem frente é recusada', () => {
 
 test('M2: ramo local repetido aponta também a limpeza da sobra de um open interrompido', () => {
   const p = criarProjeto();
-  p.git(['branch', 'feat/xx']);
+  p.git(['branch', 'feature/xx']);
   const r = p.ah(['open', 'xx']);
-  assert.match(r.erro, /Faça: escolha outro nome.*git worktree remove .*xx.*git branch -d feat\/xx/);
+  assert.match(r.erro, /Faça: escolha outro nome.*git worktree remove .*xx.*git branch -d feature\/xx/);
   p.limpar();
 });
 

@@ -231,15 +231,15 @@ test('instalar numa frente: os passos do commit ficam no ramo da frente, sem git
   const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0'], { cwd: fs.realpathSync(f.worktree) });
   assert.equal(r.codigo, 0, r.erro);
   assert.doesNotMatch(r.saida, /git switch/);
-  assert.match(r.saida, /Falta o commit da identidade v0\.1\.0 nesta frente \(chega à dev pelo merge dela\)/);
+  assert.match(r.saida, /Falta o commit da identidade v0\.1\.0 nesta frente \(chega à develop pelo merge dela\)/);
   assert.match(r.saida, /git add -- identidade identidade\.trava\.json \.harness\/config\.json/);
   assert.match(r.saida, /git commit -m "chore\(identidade\): instalar v0\.1\.0"/);
 });
 
-test('instalar no checkout principal: os passos do commit continuam apontando o ramo base', t => {
+test('instalar no checkout principal: os passos do commit continuam apontando o ramo de integração', t => {
   const { p } = cenario(t);
   const r = p.ah(['identidade', 'instalar', '--versao', 'v0.1.0']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.saida, /Falta levar a identidade v0\.1\.0 para o ramo base dev/);
+  assert.match(r.saida, /Falta levar a identidade v0\.1\.0 para o ramo de integração develop/);
   assert.doesNotMatch(r.saida, /nesta frente/);
 });

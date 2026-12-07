@@ -40,24 +40,24 @@ test('casaGlob: ** atravessa pastas; * e ? não', () => {
 test('ramo que toca caminho marcado pede revisão e diz quais arquivos', t => {
   const p = novoProjeto(t);
   frenteCom(p, 'cartao', ['src/pagamento/cartao.js', 'docs/cartao.md', 'db/0003_cartao.sql']);
-  const r = ok(p.ah(['pede-revisao', 'feat/cartao']));
-  assert.equal(r.saida, 'feat/cartao pede revisão: toca db/0003_cartao.sql, src/pagamento/cartao.js (extensoes.orquestracao.revisao).\n');
-  assert.deepEqual(JSON.parse(ok(p.ah(['pede-revisao', 'feat/cartao', '--json'])).saida),
-    { ramo: 'feat/cartao', base: 'dev', pede: true, arquivos: ['db/0003_cartao.sql', 'src/pagamento/cartao.js'] });
+  const r = ok(p.ah(['pede-revisao', 'feature/cartao']));
+  assert.equal(r.saida, 'feature/cartao pede revisão: toca db/0003_cartao.sql, src/pagamento/cartao.js (extensoes.orquestracao.revisao).\n');
+  assert.deepEqual(JSON.parse(ok(p.ah(['pede-revisao', 'feature/cartao', '--json'])).saida),
+    { ramo: 'feature/cartao', base: 'develop', pede: true, arquivos: ['db/0003_cartao.sql', 'src/pagamento/cartao.js'] });
 });
 
 test('ramo só de docs não pede; sem caminhos configurados, nunca pede', t => {
   const p = novoProjeto(t);
   frenteCom(p, 'ajuda', ['docs/ajuda.md']);
-  assert.equal(ok(p.ah(['pede-revisao', 'feat/ajuda'])).saida, 'feat/ajuda não pede revisão: nenhum arquivo do diff casa com extensoes.orquestracao.revisao.\n');
+  assert.equal(ok(p.ah(['pede-revisao', 'feature/ajuda'])).saida, 'feature/ajuda não pede revisão: nenhum arquivo do diff casa com extensoes.orquestracao.revisao.\n');
   const q = novoProjeto(t, true);
   frenteCom(q, 'cartao', ['src/pagamento/cartao.js']);
-  assert.match(ok(q.ah(['pede-revisao', 'feat/cartao'])).saida, /não pede revisão \(extensoes\.orquestracao\.revisao está vazia\)/);
+  assert.match(ok(q.ah(['pede-revisao', 'feature/cartao'])).saida, /não pede revisão \(extensoes\.orquestracao\.revisao está vazia\)/);
 });
 
 test('ramo inexistente ou sem argumento recusa', t => {
   const p = novoProjeto(t);
-  const r = p.ah(['pede-revisao', 'feat/nada']);
+  const r = p.ah(['pede-revisao', 'feature/nada']);
   assert.equal(r.codigo, 1);
   assert.match(r.erro, /Faça: confira o nome com git branch/);
   assert.equal(p.ah(['pede-revisao']).codigo, 1);
@@ -66,7 +66,7 @@ test('ramo inexistente ou sem argumento recusa', t => {
 test('nome com acento, arquivo movido para fora e padrão com barra final ainda pedem revisão', t => {
   const p = novoProjeto(t, { revisao: ['src/pagamento/'] });
   frenteCom(p, 'acento', ['src/pagamento/cartão.js']);
-  assert.deepEqual(JSON.parse(ok(p.ah(['pede-revisao', 'feat/acento', '--json'])).saida).arquivos, ['src/pagamento/cartão.js']);
+  assert.deepEqual(JSON.parse(ok(p.ah(['pede-revisao', 'feature/acento', '--json'])).saida).arquivos, ['src/pagamento/cartão.js']);
   const q = novoProjeto(t);
   fs.mkdirSync(path.join(q.raiz, 'src', 'pagamento'), { recursive: true });
   fs.writeFileSync(path.join(q.raiz, 'src', 'pagamento', 'boleto.js'), 'boleto\n');
@@ -76,7 +76,7 @@ test('nome com acento, arquivo movido para fora e padrão com barra final ainda 
   const wt = q.frente('mover').worktree;
   assert.equal(q.git(['mv', 'src/pagamento/boleto.js', 'src/boleto.js'], { cwd: wt }).codigo, 0);
   assert.equal(q.git(['commit', '-q', '-m', 'move'], { cwd: wt }).codigo, 0);
-  assert.deepEqual(JSON.parse(ok(q.ah(['pede-revisao', 'feat/mover', '--json'])).saida).arquivos, ['src/pagamento/boleto.js']);
+  assert.deepEqual(JSON.parse(ok(q.ah(['pede-revisao', 'feature/mover', '--json'])).saida).arquivos, ['src/pagamento/boleto.js']);
 });
 
 test('padrão com ./ ou / no começo não carrega', async () => {

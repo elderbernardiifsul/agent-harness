@@ -10,7 +10,7 @@ import { criarProjeto, outraMaquina } from './apoio/repo.mjs';
 import { COM_ACESSO, comAcesso, lerTicket, montarMarcador } from '../nucleo/lib/reserva.mjs';
 
 const frenteDe = (q, nome) => JSON.parse(fs.readFileSync(path.join(q.estado, 'loja', 'frentes', `${nome}.json`), 'utf8'));
-const forjado = (tipo, campos) => montarMarcador(tipo, { ramo: `feat/${campos.nome}`, login: 'mallory', sessao: 'sessao-m-0009', ...campos });
+const forjado = (tipo, campos) => montarMarcador(tipo, { ramo: `feature/${campos.nome}`, login: 'mallory', sessao: 'sessao-m-0009', ...campos });
 
 function projeto(t) {
   const p = criarProjeto();

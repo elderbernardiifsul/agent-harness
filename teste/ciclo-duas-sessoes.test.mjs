@@ -81,7 +81,7 @@ test('ciclo com duas sessões: aberturas, travas entre elas, close, takeover, ha
 
   // 5. B termina frete: commit, merge no principal e close.
   commitar(p, wtFrete, 'frete.txt', 'frete\n', 'feat: frete');
-  const m = p.git(['merge', '--no-ff', 'feat/frete', '-m', 'merge: frete']);
+  const m = p.git(['merge', '--no-ff', 'feature/frete', '-m', 'merge: frete']);
   assert.equal(m.codigo, 0, m.erro);
   r = p.ah(['close'], B.opcoes);
   assert.equal(r.codigo, 0, r.erro);
@@ -110,7 +110,7 @@ test('ciclo com duas sessões: aberturas, travas entre elas, close, takeover, ha
   assert.equal(r.codigo, 0, r.erro);
   const passada = lerFrenteDoTeste(p, 'carrinho');
   assert.deepEqual([passada.estado, passada.dona], ['passada', null]);
-  assert.match(p.git(['ls-remote', 'origin', 'feat/carrinho']).saida, /refs\/heads\/feat\/carrinho/);
+  assert.match(p.git(['ls-remote', 'origin', 'feature/carrinho']).saida, /refs\/heads\/feature\/carrinho/);
   assert.match(ultimoMarcador(p, 1), /falta o cupom[\s\S]*<!-- ah:passagem id=as-1 /);
   assert.deepEqual(p.ghTicket(1).assignees, ['ana-souza']);
 
@@ -124,7 +124,7 @@ test('ciclo com duas sessões: aberturas, travas entre elas, close, takeover, ha
   assert.match(ultimoMarcador(p, 1), /<!-- ah:retomada id=as-1 /);
 
   // 10. C faz merge e close; nada fica aberto.
-  const m2 = p.git(['merge', '--no-ff', 'feat/carrinho', '-m', 'merge: carrinho']);
+  const m2 = p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'merge: carrinho']);
   assert.equal(m2.codigo, 0, m2.erro);
   r = p.ah(['close'], C.opcoes);
   assert.equal(r.codigo, 0, r.erro);

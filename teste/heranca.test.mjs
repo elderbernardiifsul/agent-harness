@@ -23,7 +23,7 @@ beforeEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 const comHora = { inicioDoProcesso: () => '100' };
 const inicio = (id, origem) => ({ tipo: 'inicio', sessao: id, agente: 'claude-code', cwd: p.raiz, origem });
 const frenteDe = (dona, nome = 'carrinho', id = 'as-1') => ({
-  esquema: 2, id, nome, ramo: `feat/${nome}`, worktree: path.join(path.dirname(p.raiz), 'wt', nome), tickets: [], plano: null, caminhos: [],
+  esquema: 2, id, nome, ramo: `feature/${nome}`, worktree: path.join(path.dirname(p.raiz), 'wt', nome), tickets: [], plano: null, caminhos: [],
   dona, abertaPor: 'ana-souza', abertaEm: '2026-11-12T10:00:00-03:00', estado: 'ativa', notas: [], reserva: null,
 });
 

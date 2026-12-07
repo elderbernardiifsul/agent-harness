@@ -40,7 +40,7 @@ test('gh ausente devolve 127 sem lançar', () => {
 });
 
 test('auxiliares do git', () => {
-  assert.equal(ramoAtual(p.raiz, p.env), 'dev');
+  assert.equal(ramoAtual(p.raiz, p.env), 'develop');
   assert.equal(topoDe(p.raiz, p.env), p.raiz);
   assert.equal(limpo(p.raiz, p.env), true);
   writeFileSync(path.join(p.raiz, 'novo.txt'), 'x');

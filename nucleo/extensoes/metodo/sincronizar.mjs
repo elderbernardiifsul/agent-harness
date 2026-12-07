@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { passosDoCommit } from '../../comandos/init.mjs';
 import { VERSAO } from '../../versao.mjs';
+import { PADROES } from '../../lib/config.mjs';
 import { arquivoDasColecoes, destinosDe, extensoesLigadas, lerColecoes } from './colecoes.mjs';
 import { buscar, dirDoCache } from './origem.mjs';
 import { ARQUIVO_ROTULOS, criarRotulos, repoDoProjeto } from './rotulos.mjs';
@@ -17,7 +18,7 @@ import { DOCUMENTO_DO_METODO, MODELO_DO_METODO, hashDoDocumento, lerDocumento } 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DO_HARNESS = 'agent-harness';
 const ARQUIVO_AGENTS = 'AGENTS.md';
-// A configuração entra no commit do método: é nela que o aluno liga as extensões, e sem ela na dev as frentes
+// A configuração entra no commit do método: é nela que o desenvolvedor liga as extensões, e sem ela no ramo de integração as frentes
 // nasceriam sem o método. O passosDoCommit tira da conta o que não mudou.
 const ARQUIVO_CONFIG = '.harness/config.json';
 // Os arquivos de lugar fixo que o commit do método leva (as pastas das skills e os do projeto vêm à parte).
@@ -130,7 +131,7 @@ function planejar(raiz, { copias, destinos, anterior, tocadas, forcar }) {
   }
 
   // Skills que saíram (da lista, da coleção, por extensão desligada ou por agente a menos): saem do disco se iguais à trava; com mudança à mão,
-  // ficam (e o aluno é avisado), salvo com --forcar.
+  // ficam (e o desenvolvedor é avisado), salvo com --forcar.
   const remocoes = [];
   const mantidas = [];
   for (const [nome, c] of Object.entries(anterior?.colecoes ?? {})) {
@@ -238,7 +239,7 @@ export async function sincronizar(ctx, { colecoesPedidas = null, refs = {}, simu
   const plano = planejar(raiz, { copias, destinos, anterior, tocadas, forcar });
 
   // 4. O documento do método: escreve quando falta ou quando o disco é o que a trava registrou (ninguém mexeu);
-  // mudado à mão (ou do aluno, de antes do método) entra nas perdas; link simbólico não é seguido nem trocado.
+  // mudado à mão (ou do desenvolvedor, de antes do método) entra nas perdas; link simbólico não é seguido nem trocado.
   const textoDoMetodo = fs.readFileSync(MODELO_DO_METODO, 'utf8');
   const hashNovo = hashDoDocumento(textoDoMetodo);
   const hashInstalado = anterior?.documentos?.[DOCUMENTO_DO_METODO];
@@ -267,7 +268,7 @@ export async function sincronizar(ctx, { colecoesPedidas = null, refs = {}, simu
   const agentsAtual = agentsSt?.isFile() ? fs.readFileSync(absoluto(raiz, ARQUIVO_AGENTS), 'utf8') : null;
   const agents = agentsSt?.isSymbolicLink() ? null : comTrecho(agentsAtual, fs.readFileSync(path.join(DIR, 'modelos', 'agents-metodo.md'), 'utf8'));
   const mudaAgents = agents !== null && agents.texto !== agentsAtual;
-  // Os arquivos do projeto (rastreador, rótulos, domínio) são do aluno depois de copiados: só entram quando faltam.
+  // Os arquivos do projeto (rastreador, rótulos, domínio) são do desenvolvedor depois de copiados: só entram quando faltam.
   const copiar = Object.keys(doProjeto).filter(rel => !fs.lstatSync(absoluto(raiz, rel), { throwIfNoEntry: false }));
 
   // Relatório (o mesmo na simulação).
@@ -325,11 +326,11 @@ export async function sincronizar(ctx, { colecoesPedidas = null, refs = {}, simu
   if (Object.hasOwn(doProjeto, ARQUIVO_ROTULOS)) criarRotulos(ctx, repoDoProjeto(ctx), comando);
 
   // 8. O commit.
-  const base = ctx.configDoProjeto?.git?.base ?? 'dev';
+  const base = ctx.configDoProjeto?.git?.base ?? PADROES.git.base;
   ctx.escrever(passosDoCommit(raiz, base, ctx.env, {
     caminhos: [ARQUIVO_TRAVA, ARQUIVO_CONFIG, ...usados, ARQUIVO_AGENTS, DOCUMENTO_DO_METODO, ...Object.keys(doProjeto)],
     mensagem: MENSAGEM_DO_COMMIT,
-    falta: `Falta levar o método para o ramo base ${base} (as frentes partem dele)`,
+    falta: `Falta levar o método para o ramo de integração ${base} (as frentes partem dele)`,
   }));
   return 0;
 }

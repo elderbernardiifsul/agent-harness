@@ -191,7 +191,7 @@ export async function executar(args, amb) {
         .some(l => l.startsWith('- ') && l.includes(` · ${frente.id} · ${frente.nome} · `));
     } catch { return false; }
   };
-  const foraDaBase = depois => recusa(`O checkout principal não está no ramo base ${base}.`, `no checkout principal (${raiz}) rode git switch ${base}${depois}`);
+  const foraDaBase = depois => recusa(`O checkout principal não está no ramo de integração ${base}.`, `no checkout principal (${raiz}) rode git switch ${base}${depois}`);
 
   // O registro da frente guarda o processo deste close (`fechando`) entre as fases: outro close, o handoff, o
   // takeover e a retomada recusam enquanto ele vive; morto, a marca não vale e o close seguinte termina.

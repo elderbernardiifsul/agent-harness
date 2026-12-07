@@ -80,7 +80,7 @@ async function criarBanco(ctx, f, avisos) {
   if (!r.ok) avisos.push(`não consegui criar o banco ${nome}: ${r.erro}; Faça: confira o banco e o comando extensoes.ambiente.banco.criar e rode ah ambiente preparar`);
 }
 
-// O arquivo é nosso quando ainda não existe ou começa com o nosso cabeçalho. O de outra origem (o .env do aluno,
+// O arquivo é nosso quando ainda não existe ou começa com o nosso cabeçalho. O de outra origem (o .env do desenvolvedor,
 // com as chaves dele) nunca é sobrescrito nem apagado.
 function eNosso(caminho) {
   try { return fs.readFileSync(caminho, 'utf8').startsWith(CABECALHO); } catch (e) { return e.code === 'ENOENT'; }
@@ -178,7 +178,7 @@ const SUBCOMANDOS = {
     if (falha) throw recusa(ctx, falha.split('; Faça: ')[0], 'confira o banco e rode ah ambiente desfazer de novo');
     const feito = [];
     if (secao.banco?.criado && !fixosDe(ctx.config).bancos.has(secao.banco.nome)) feito.push(`banco ${secao.banco.nome} apagado`);
-    // A pasta da frente pode ter um .env do aluno no mesmo caminho: só sai o que a extensão escreveu.
+    // A pasta da frente pode ter um .env do desenvolvedor no mesmo caminho: só sai o que a extensão escreveu.
     if (Object.keys(secao.portas ?? {}).length) feito.push('portas liberadas');
     const arquivo = arquivoDe(ctx.config);
     const caminho = path.join(f.worktree, arquivo);
@@ -233,7 +233,7 @@ export default {
   // não o conta como item ignorado a guardar.
   // O arquivo de ambiente só é descartável quando foi esta extensão que o escreveu e ele ainda está como ela o
   // deixou (o hash gravado na frente): aí ele é refeito a partir do estado, e perdê-lo com o worktree não perde
-  // trabalho. Um arquivo alheio no mesmo caminho (o .env do aluno) ou mudado à mão cai na recusa de sempre do close.
+  // trabalho. Um arquivo alheio no mesmo caminho (o .env do desenvolvedor) ou mudado à mão cai na recusa de sempre do close.
   ignorados(ctx) {
     const registro = secaoDe(ctx.frente).arquivo;
     const arquivo = arquivoDe(ctx.config);

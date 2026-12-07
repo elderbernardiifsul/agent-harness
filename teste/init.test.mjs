@@ -73,12 +73,12 @@ test('init usa a sigla já gravada na máquina', () => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(p.estado, 'maquina.json'), 'utf8')).sigla, 'zz');
 });
 
-test('init cria dev e stage quando só existe main, sem trocar de ramo', () => {
+test('init cria develop e stage quando só existe main, sem trocar de ramo', () => {
   const p = criarRepo({ ramos: ['main'] });
   p.ah(['init', '--projeto', 'loja', '--sigla', 'as']);
-  assert.match(p.git(['branch', '--list']).saida, /dev[\s\S]*stage|stage[\s\S]*dev/);
+  assert.match(p.git(['branch', '--list']).saida, /develop[\s\S]*stage|stage[\s\S]*develop/);
   assert.equal(p.git(['branch', '--show-current']).saida.trim(), 'main');
-  assert.equal(p.git(['rev-parse', 'dev']).saida, p.git(['rev-parse', 'main']).saida);
+  assert.equal(p.git(['rev-parse', 'develop']).saida, p.git(['rev-parse', 'main']).saida);
 });
 
 test('init de novo não sobrescreve arquivo alterado nem a configuração', () => {
@@ -144,7 +144,7 @@ test('a cópia do núcleo ignora links, node_modules e testes', { skip: process.
 test('tools/ah roda a cópia do checkout principal a partir de um worktree', { skip: process.platform === 'win32' }, () => {
   const p = criarProjeto();
   const wt = path.join(path.dirname(p.raiz), 'wt');
-  assert.equal(p.git(['worktree', 'add', wt, '-b', 'feat/x']).codigo, 0);
+  assert.equal(p.git(['worktree', 'add', wt, '-b', 'feature/x']).codigo, 0);
   fs.rmSync(path.join(wt, '.harness/nucleo'), { recursive: true, force: true });
   const r = spawnSync(path.join(wt, 'tools/ah'), ['whoami'], { cwd: wt, env: p.env, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
@@ -246,13 +246,13 @@ test('init recusa .claude/settings.json inválido sem sobrescrever nem criar nad
 const argsDaLinha = linha => [...linha.matchAll(/"([^"]*)"|(\S+)/g)].map(m => m[1] ?? m[2]);
 const passosImpressos = saida => saida.split('\n').filter(l => l.startsWith('  git ')).map(l => argsDaLinha(l.trim()).slice(1));
 
-test('C1: na main, o init manda fazer o commit no ramo base, e os comandos impressos funcionam', () => {
+test('C1: na main, o init manda fazer o commit no ramo de integração, e os comandos impressos funcionam', () => {
   const p = criarRepo({ ramos: ['main'] });
   const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.saida, /Falta levar o harness para o ramo base dev/);
+  assert.match(r.saida, /Falta levar o harness para o ramo de integração develop/);
   const passos = passosImpressos(r.saida);
-  assert.deepEqual(passos[0], ['switch', 'dev']);
+  assert.deepEqual(passos[0], ['switch', 'develop']);
   assert.deepEqual(passos[1].slice(0, 2), ['add', '--']);
   for (const c of ['.harness', 'tools/ah', 'tools/ah.cmd', 'docs/agents/sessoes-paralelas.md', 'docs/agents/historico-das-frentes.md', '.claude/settings.json', '.github/workflows/ah-ci.yml'])
     assert.ok(passos[1].includes(c), c);
@@ -260,7 +260,7 @@ test('C1: na main, o init manda fazer o commit no ramo base, e os comandos impre
   assert.match(r.saida, /Depois rode: tools\/ah doctor/);
   for (const args of passos) assert.equal(p.git(args).codigo, 0, args.join(' '));
   const d = p.ah(['doctor']);
-  assert.match(d.saida, /^ok\s+Harness no ramo base/m);
+  assert.match(d.saida, /^ok\s+Harness no ramo de integração/m);
   const o = p.ah(['open', 'carrinho']);
   assert.equal(o.codigo, 0, o.erro);
   const wt = path.join(p.env.AH_WORKTREES, 'carrinho');
@@ -269,7 +269,7 @@ test('C1: na main, o init manda fazer o commit no ramo base, e os comandos impre
   p.limpar();
 });
 
-test('C1: já no ramo base o init não manda trocar; commit na main é acusado pelo doctor e recusado pelo open', () => {
+test('C1: já no ramo de integração o init não manda trocar; commit na main é acusado pelo doctor e recusado pelo open', () => {
   const q = criarRepo();
   const rq = q.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
   assert.doesNotMatch(rq.saida, /git switch/);
@@ -282,17 +282,17 @@ test('C1: já no ramo base o init não manda trocar; commit na main é acusado p
   assert.equal(p.git(['commit', '-m', 'chore: instala o harness']).codigo, 0);
   const d = p.ah(['doctor']);
   assert.equal(d.codigo, 1);
-  assert.match(d.saida, /^FALHOU\s+Harness no ramo base: tools\/ah e \.harness\/config\.json não estão no ramo dev.*faça o commit do harness em dev/m);
+  assert.match(d.saida, /^FALHOU\s+Harness no ramo de integração: tools\/ah e \.harness\/config\.json não estão no ramo develop.*faça o commit do harness em develop/m);
   const linhas = d.saida.split('\n');
-  assert.ok(linhas.findIndex(l => l.includes('Harness no ramo base')) < linhas.findIndex(l => l.includes('Gancho responde')));
+  assert.ok(linhas.findIndex(l => l.includes('Harness no ramo de integração')) < linhas.findIndex(l => l.includes('Gancho responde')));
   const o = p.ah(['open', 'carrinho']);
   assert.equal(o.codigo, 1);
-  assert.match(o.erro, /Recusado: O harness ainda não está no ramo dev.*\nFaça: faça o commit do harness lá: git switch dev/);
+  assert.match(o.erro, /Recusado: O harness ainda não está no ramo develop.*\nFaça: faça o commit do harness lá: git switch develop/);
   assert.equal(fs.existsSync(path.join(p.env.AH_WORKTREES, 'carrinho')), false);
-  assert.equal(p.git(['show-ref', '--verify', '--quiet', 'refs/heads/feat/carrinho']).codigo, 1);
-  // De novo o init, com tudo commitado na main: manda levar para a dev pelo merge.
+  assert.equal(p.git(['show-ref', '--verify', '--quiet', 'refs/heads/feature/carrinho']).codigo, 1);
+  // De novo o init, com tudo commitado na main: manda levar para a develop pelo merge.
   const r2 = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
-  assert.deepEqual(passosImpressos(r2.saida), [['switch', 'dev'], ['merge', 'main']]);
+  assert.deepEqual(passosImpressos(r2.saida), [['switch', 'develop'], ['merge', 'main']]);
   for (const args of passosImpressos(r2.saida)) assert.equal(p.git(args).codigo, 0, args.join(' '));
   assert.equal(p.ah(['open', 'carrinho']).codigo, 0);
   p.limpar();
@@ -305,8 +305,8 @@ test('I2: sessoes-paralelas.md descreve só as travas que existem nesta fatia', 
   for (const trava of ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6']) assert.ok(t.includes(trava), trava);
   assert.ok(!t.includes('T7'));
   assert.match(t, /tools\/ah pesado -- <comando>/);
-  assert.doesNotMatch(t, /não grava arquivos fora do worktree da própria frente|só por uma vez|pull request: `feat/);
-  assert.match(t, /git merge --no-ff feat\/<nome>/);
+  assert.doesNotMatch(t, /não grava arquivos fora do worktree da própria frente|só por uma vez|pull request: `feature/);
+  assert.match(t, /git merge --no-ff feature\/<nome>/);
   assert.match(t, /a T0 nunca é liberada/);
 });
 test('M3: o cabeçalho do histórico descreve a linha que o close grava, sem confundir o doctor', async () => {
@@ -339,14 +339,14 @@ test('init em repositório sem nenhum commit recusa logo, com código 1, sem gra
   assert.equal(fs.existsSync(path.join(p.estado, 'maquina.json')), false);
 });
 
-test('init em repositório só com a master cria dev, stage e main a partir dela e não troca de ramo', t => {
+test('init em repositório só com a master cria develop, stage e main a partir dela e não troca de ramo', t => {
   const p = repoSemCommit(t, 'master');
   assert.equal(p.git(['commit', '--allow-empty', '-m', 'começo']).codigo, 0);
   const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.deepEqual(p.git(['branch', '--format=%(refname:short)']).saida.trim().split('\n').sort(), ['dev', 'main', 'master', 'stage']);
+  assert.deepEqual(p.git(['branch', '--format=%(refname:short)']).saida.trim().split('\n').sort(), ['develop', 'main', 'master', 'stage']);
   assert.equal(p.git(['branch', '--show-current']).saida.trim(), 'master');
-  assert.match(r.saida, /git switch dev/);
+  assert.match(r.saida, /git switch develop/);
 });
 
 // ---- ponteiro para o roteiro de adaptação (fatia 4)
