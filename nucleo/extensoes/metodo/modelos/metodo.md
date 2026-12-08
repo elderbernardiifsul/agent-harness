@@ -93,7 +93,7 @@ A linha **Skills:** de cada trilha lista as skills que entram nela; carregue cad
 | Execução | `subagent-driven-development` ou `executing-plans`, com `test-driven-development` | Commits e diário da execução | O teste escrito antes mostra que o código faz o que foi pedido; commits pequenos facilitam a revisão e a reversão. |
 | Depuração | `systematic-debugging` | Teste de regressão | Conserto por tentativa esconde a causa; o teste de regressão impede que o erro volte. |
 | Revisão | `requesting-code-review` (na execução, a revisão final da própria skill) | Commit de consertos | Um revisor com contexto novo encontra erros que o autor do código deixa passar. |
-| Documentação | `documentar`, com `escrita`; em texto para agente, também `writing-for-agents` | README, guia, referência e `AGENTS.md` atualizados no mesmo trabalho; revisão no ticket ou no PR | Quem lê um texto com o comportamento antigo segue a instrução errada. Com a revisão antes do commit, o erro aparece enquanto o conserto é barato. |
+| Documentação | `documentar`, com `escrita`. Em texto para agente, também `writing-for-agents` | README, guia, referência e `AGENTS.md` atualizados no mesmo trabalho; revisão no ticket ou no PR | Quem lê um texto com o comportamento antigo segue a instrução errada. Com a revisão antes do commit, o erro aparece enquanto o conserto é barato. |
 | Verificação | `verification-before-completion` | Comando e saída no ticket ou no PR | Sem comando e saída, ninguém confere o "pronto". |
 | Integração e fechamento | nenhuma: `docs/agents/sessoes-paralelas.md`, passos 4 e 5, ou `tools/ah handoff` | Linha do histórico das frentes | Ramo e worktree esquecidos se acumulam; o `tools/ah close` fecha e registra. |
 

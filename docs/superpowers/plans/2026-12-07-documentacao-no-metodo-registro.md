@@ -114,4 +114,13 @@ As notas de aplicação da `escrita` são leitura minha das regras aprovadas, se
 
 ## Verificação final
 
-VERIFICACAO
+Depois da revisão final e dos consertos (`46667d5`), nesta máquina (Linux):
+
+```
+$ node ferramentas/verifica.mjs --node "$(mise where node@22)/bin/node" --node "$(command -v node)"
+ok      suíte no Node v22.23.5: 1548 testes, 1547 passaram, 0 falharam, 1 pulados
+ok      suíte no Node v26.13.1: 1548 testes, 1547 passaram, 0 falharam, 1 pulados
+ok      varredura de termos
+```
+
+A revisão limitada aos consertos achou um último ponto e vírgula entre orações, na linha "Documentação" da tabela do `metodo.md`. Ele foi trocado por ponto no commit do registro, com `npm test` e a varredura de novo.
