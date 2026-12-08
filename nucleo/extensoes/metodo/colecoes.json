@@ -41,6 +41,7 @@
       "local": "skills",
       "skills": {
         "preparar-projeto": "preparar-projeto",
+        "arquitetura": "arquitetura",
         "orquestrar": "orquestrar",
         "wiki-ingerir": "wiki-ingerir",
         "wiki-consultar": "wiki-consultar",
