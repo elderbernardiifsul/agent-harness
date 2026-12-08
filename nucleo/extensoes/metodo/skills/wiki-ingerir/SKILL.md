@@ -29,6 +29,7 @@ Se a pasta da wiki não existe, crie só o que falta, sem sobrescrever: `index.m
    - **Localize antes de escrever:** todo número, data, horário e citação é achado na fonte (busca ou leitura) e escrito como está. Valor derivado mostra os componentes. Não achou: tire ou diga sem precisão.
    - **Decisão prevalece:** ADR, decisão registrada em ticket e verbete do glossário valem sobre o que specs, reuniões e pesquisas disseram antes. Marque o que ficou para trás com **Status: Superado**; fontes que discordam sem decisão, com **Status: Contestado**, apontando quem decide. A wiki registra a divergência; não a resolve por conta própria.
    - Use os termos do glossário do projeto e linke o glossário em vez de redefinir.
+   - Escreva o artigo pelas regras da skill `escrita`.
 4. **Cascata.** Busque na wiki inteira (não só no índice) as entidades e afirmações que a fonte toca e atualize cada artigo afetado, com nova data em Atualizado. Página arquivada nunca entra na cascata.
 5. **Índice e log.** Uma linha por artigo tocado no índice; tema novo ganha a linha de descrição. Uma entrada de ingestão no log.
 6. **Conferência.** Rode `tools/ah wiki conferir <artigos tocados>`. Cada suspeito é corrigido (achar na fonte, mostrar componentes, tirar) ou explicado ao desenvolvedor. Nenhum erro de evidência fica.

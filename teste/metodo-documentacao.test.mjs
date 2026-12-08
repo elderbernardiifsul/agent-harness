@@ -171,3 +171,20 @@ test('as skills novas não põem objeto como sujeito de verbo de ação humana',
     for (const linha of prosa) assert.doesNotMatch(linha, OBJETO, `${arquivo}: ${linha}`);
   }
 });
+
+test('as remissões à escrita existem', () => {
+  const skills = 'nucleo/extensoes/metodo/skills/';
+  assert.match(ler(`${skills}wiki-ingerir/SKILL.md`), /`escrita`/);
+  assert.match(ler(`${skills}reuniao-ingerir/SKILL.md`), /`escrita`/);
+  const formato = ler('nucleo/extensoes/wiki/formato.md');
+  assert.doesNotMatch(formato, /no estilo dos documentos do projeto/);
+  assert.match(formato, /`escrita`/);
+  const conferir = ler(`${skills}wiki-conferir/SKILL.md`);
+  assert.match(conferir, /`escrita`/);
+  assert.match(conferir, /sem (valor de )?falha|não (é|conta como) falha/);
+  const trecho = ler('nucleo/extensoes/metodo/modelos/agents-metodo.md');
+  assert.match(trecho, /spec, plano, relatório, ADR, glossário e ticket/);
+  assert.match(trecho, /`escrita`/);
+  const raiz = ler('AGENTS.md').split('\n').find(l => l.includes('**Textos.**'));
+  assert.ok(raiz.includes('nucleo/extensoes/metodo/skills/escrita/referencia/regras.md'));
+});

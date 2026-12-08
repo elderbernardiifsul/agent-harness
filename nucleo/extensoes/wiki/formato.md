@@ -179,5 +179,5 @@ O commit que acrescenta uma entrada de ingestão ao log (inclusive "sem material
 ## Convenções
 
 - Markdown comum, links relativos dentro da wiki; na conversa, caminhos a partir da raiz (`docs/wiki/frete/frete-gratis.md`).
-- Português, no estilo dos documentos do projeto; os termos do glossário do projeto (`CONTEXT.md` ou `GLOSSARY.md`), com link para ele.
+- Português, pelas regras da skill `escrita`; os termos do glossário do projeto (`CONTEXT.md` ou `GLOSSARY.md`), com link para ele.
 - Quem escreve o quê: a ingestão atualiza o índice e o log (sem material, só o log); mover atualiza os dois; arquivar atualiza os dois; a conferência atualiza o log, e o índice só quando corrige linhas; a consulta simples não escreve nada.

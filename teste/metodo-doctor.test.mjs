@@ -14,7 +14,7 @@ const ler = (p, rel) => fs.readFileSync(caminho(p, rel), 'utf8');
 
 // Projeto com a extensão metodo, uma coleção falsa (alfa, gama) já instalada e um HOME descartável.
 function cenario(t, { agentes = ['claude-code'], extensoesDoHarness = {} } = {}) {
-  const c = criarColecao({ skills: { 'skills/alfa': { 'SKILL.md': 'alfa v1\n' }, 'skills/gama': { 'SKILL.md': 'gama\n' } } });
+  const c = criarColecao({ skills: { 'skills/alfa': { 'SKILL.md': 'alfa v1\n' }, 'skills/gama': { 'SKILL.md': 'gama\n' }, 'skills/escrita': { 'SKILL.md': 'escrita\n' } } });
   t.after(() => c.limpar());
   const p = criarProjeto();
   t.after(() => p.limpar());
@@ -22,7 +22,7 @@ function cenario(t, { agentes = ['claude-code'], extensoesDoHarness = {} } = {})
   t.after(() => fs.rmSync(pasta, { recursive: true, force: true }));
   fs.mkdirSync(path.join(pasta, 'skills', 'preparar-projeto'), { recursive: true });
   fs.writeFileSync(path.join(pasta, 'skills', 'preparar-projeto', 'SKILL.md'), 'preparar-projeto\n');
-  const colecoes = { versaoDoFormato: 1, colecoes: { 'agent-harness': { local: 'skills', skills: { 'preparar-projeto': 'preparar-projeto' }, extensoes: extensoesDoHarness }, falsa: { origem: c.origem, commit: c.commit, versao: '1.0.0', licenca: 'LICENSE', skills: { alfa: 'skills/alfa', gama: 'skills/gama' } } } };
+  const colecoes = { versaoDoFormato: 1, colecoes: { 'agent-harness': { local: 'skills', skills: { 'preparar-projeto': 'preparar-projeto' }, extensoes: extensoesDoHarness }, falsa: { origem: c.origem, commit: c.commit, versao: '1.0.0', licenca: 'LICENSE', skills: { alfa: 'skills/alfa', gama: 'skills/gama', escrita: 'skills/escrita' } } } };
   const arquivo = path.join(pasta, 'colecoes.json');
   const gravarColecoes = () => fs.writeFileSync(arquivo, JSON.stringify(colecoes, null, 2));
   gravarColecoes();
