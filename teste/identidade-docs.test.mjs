@@ -119,7 +119,7 @@ test('a skill preparar-projeto cobre referenciar, aponta para o documento e proc
   const ordem = [...skill.matchAll(/^(\d)\. (.*)$/gm)].map(m => m[2]);
   assert.equal(ordem.length, 3, 'três lugares, em ordem');
   assert.match(ordem[0], /origem\.json/, 'primeiro, a origem que o projeto registrou na instalação');
-  assert.match(ordem[0], /`clone`/);
+  assert.match(ordem[0], /campo clone/);
   assert.match(ordem[1], /XDG_CACHE_HOME/, 'depois, a cache');
   assert.match(ordem[2], /https:\/\/github\.com\/elderbernardiifsul\/agent-harness/, 'por fim, o GitHub');
   assert.ok(skill.includes(TITULO_DO_PASSO));

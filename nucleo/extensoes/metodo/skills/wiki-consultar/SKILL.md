@@ -33,4 +33,4 @@ A resposta cita os artigos em que se apoia, diz o que está em disputa, e diz cl
 
 ---
 
-Reescrita genérica da skill de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit `eafcc77`); licença em `LICENSE-karpathy-llm-wiki`, nesta pasta.
+Reescrita genérica da skill de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit eafcc77); licença em `LICENSE-karpathy-llm-wiki`, nesta pasta.

@@ -1,6 +1,6 @@
 ---
 name: arquitetura
-description: Use para criar ou atualizar a documentação de arquitetura do sistema (docs/arquitetura/README.md), quando entra numa spec ou num plano uma mudança de componente, fronteira, fluxo de dados ou integração externa, ou quando perguntarem como o sistema está organizado.
+description: Use para criar ou atualizar a documentação de arquitetura do sistema (docs/arquitetura/README.md), quando uma spec ou um plano prevê mudança de componente, fronteira, fluxo de dados ou integração externa, ou quando perguntarem como o sistema está organizado.
 ---
 
 # Arquitetura do sistema
@@ -30,7 +30,7 @@ Resultado esperado: `docs/arquitetura/README.md` existe; o que está descrito ne
 
 ## Diagramas
 
-Mermaid (linguagem de diagramas escrita como texto) dentro do Markdown, num bloco cercado com a linguagem mermaid: o diff é legível, o GitHub desenha o diagrama e o projeto não ganha dependência. Para o contexto e os componentes, use um diagrama flowchart; para os fluxos, um sequenceDiagram. Cada nó tem o nome que está na tabela de componentes, para o leitor achar o caminho.
+Mermaid (linguagem de diagramas escrita como texto) dentro do Markdown, num bloco cercado com a linguagem mermaid: o diff é legível, o GitHub desenha o diagrama e o projeto não ganha dependência. Para o contexto e os componentes, use um diagrama flowchart; para os fluxos, um sequenceDiagram. Cada nó de componente tem o nome que está na tabela de componentes, para o leitor achar o caminho. O nó de serviço externo tem o nome que está em Integrações externas, e o nó de quem usa o sistema tem o nome do papel (Cliente, por exemplo).
 
 Contexto da loja:
 

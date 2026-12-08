@@ -1,11 +1,14 @@
 // Skills de documentação do método: a arquitetura do sistema (local fixo, seções, evidência no código do ramo de
-// integração, diagramas em Mermaid, o que fica em cada lugar e o critério de pronto). O conteúdo é conferido no
-// ensaio, não aqui; o teste fixa as partes essenciais do texto.
+// integração, diagramas em Mermaid, o que fica em cada lugar e o critério de pronto), as regras de escrita e o fluxo
+// de documentar (leitor, lugar, escrita, revisão proporcional, pronto). O conteúdo é conferido no ensaio, não aqui;
+// o teste fixa as partes essenciais do texto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skillsCitadas, skillsConhecidas, skillsNoLugar } from '../nucleo/extensoes/metodo/citadas.mjs';
+import { lerColecoes } from '../nucleo/extensoes/metodo/colecoes.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ler = rel => fs.readFileSync(path.join(RAIZ, ...rel.split('/')), 'utf8');
@@ -110,5 +113,61 @@ test('o ensaio da #6 está nos evals', () => {
 test('a skill escrita e as regras não põem objeto como sujeito de verbo de ação humana', () => {
   for (const arquivo of [`${ESCRITA}/SKILL.md`, REGRAS]) {
     for (const linha of linhasDeProsa(ler(arquivo))) assert.doesNotMatch(linha, OBJETO_COMO_SUJEITO, `${arquivo}: ${linha}`);
+  }
+});
+
+// ---------------------------------------------------------------- skill documentar e writing-for-agents
+const SKILLS = 'nucleo/extensoes/metodo/skills';
+const DOCUMENTAR = `${SKILLS}/documentar/SKILL.md`;
+
+test('a skill documentar tem passos na ordem', () => {
+  const skill = ler(DOCUMENTAR);
+  assert.match(skill, /^---\nname: documentar\ndescription: \S[^\n]+\n---\n/);
+  let depois = -1;
+  for (const marco of ['Leitor', 'Lugar', 'Escrita', 'Revisão', 'Pronto']) {
+    const onde = skill.indexOf(marco, depois + 1);
+    assert.ok(onde > depois, `${marco} fora da ordem ou ausente`);
+    depois = onde;
+  }
+  assert.ok(skill.includes('`escrita`'));
+  assert.ok(skill.includes('`writing-for-agents`'));
+});
+
+// metodo-principios.test.mjs confere as citações das coleções de terceiros e pula a do harness; este cobre a lacuna.
+test('toda skill citada por uma skill do harness é conhecida', () => {
+  const { colecoes } = lerColecoes(path.join(RAIZ, 'nucleo', 'extensoes', 'metodo', 'colecoes.json'));
+  const ok = new Set([...skillsConhecidas(colecoes), ...skillsNoLugar(ler('nucleo/extensoes/metodo/modelos/agents-metodo.md'))]);
+  const foraDaLista = [];
+  for (const pasta of fs.readdirSync(path.join(RAIZ, ...SKILLS.split('/')))) {
+    const dir = path.join(RAIZ, ...SKILLS.split('/'), pasta);
+    const arquivos = fs.readdirSync(dir, { recursive: true }).filter(a => a.endsWith('.md'));
+    for (const arquivo of arquivos) {
+      for (const s of skillsCitadas(fs.readFileSync(path.join(dir, arquivo), 'utf8'))) {
+        if (!ok.has(s)) foraDaLista.push(`${s} em ${pasta}/${arquivo}`);
+      }
+    }
+  }
+  assert.deepEqual(foraDaLista, []);
+});
+
+test('a documentar aponta para a escrita em vez de repetir as regras', () => {
+  const skill = ler(DOCUMENTAR);
+  assert.doesNotMatch(skill, /20 palavras/);
+  assert.doesNotMatch(skill, /verbo de operação/);
+  assert.match(skill, /`escrita`/);
+});
+
+test('a revisão da documentar é proporcional', () => {
+  const skill = ler(DOCUMENTAR);
+  assert.match(skill, /subagente/);
+  assert.match(skill, /maior que um parágrafo/);
+  assert.match(skill, /ajuste pequeno/);
+});
+
+test('as skills novas não põem objeto como sujeito de verbo de ação humana', () => {
+  const OBJETO = /\b(o|a|os|as) (documento|nota|tabela|seção|skill|arquivo|texto)s? (traz|trazem|mostra|mostram|diz|dizem|explica|explicam|fala|falam|ensina|ensinam)\b/i;
+  for (const arquivo of [ARQUITETURA, DOCUMENTAR, `${ESCRITA}/SKILL.md`]) {
+    const prosa = ler(arquivo).replace(/^```[\s\S]*?^```/gm, '').split('\n').filter(l => !l.trimStart().startsWith('|'));
+    for (const linha of prosa) assert.doesNotMatch(linha, OBJETO, `${arquivo}: ${linha}`);
   }
 });

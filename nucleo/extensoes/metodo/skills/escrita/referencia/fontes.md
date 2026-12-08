@@ -1,6 +1,6 @@
 # Fontes das regras
 
-As regras de `regras.md` vêm das palavras do autor e de três fontes. As fontes são a norma ASD-STE100, o site de linguagem simples da Unicamp e a Lei nº 15.263/2025. O que foi adotado, adaptado ou recusado de cada fonte está registrado nas tabelas. As fontes foram lidas em 04/12/2026, e as regras foram aprovadas pelo autor em 07/12/2026.
+As regras de `regras.md` vêm das palavras do autor e de três fontes. As fontes são a norma ASD-STE100, o site de linguagem simples da Unicamp e a Lei nº 15.263/2025. O que foi adotado, adaptado ou recusado de cada fonte está registrado nas tabelas. As fontes foram lidas em 04/12/2026, e o autor aprovou as regras em 07/12/2026.
 
 ## ASD-STE100
 

@@ -45,7 +45,7 @@ Só a pedido, ou quando uma ingestão abre um tema que o artigo passa a integrar
 1. `git mv` para a pasta nova (um nível só), para o histórico seguir o arquivo.
 2. Reescreva os links relativos de dentro do artigo (Fontes, corpo, Veja também) que a mudança quebrou.
 3. Busque o nome do arquivo na wiki inteira e corrija cada link de entrada, inclusive em páginas arquivadas. Link de fonte fora da wiki para o caminho antigo: relate ao desenvolvedor (a wiki não edita fontes).
-4. Índice: a linha sai do tema antigo e entra no novo. Log: a entrada `mover` do formato.
+4. Índice: a linha sai do tema antigo e entra no novo. Log: a entrada "mover" do formato.
 5. `tools/ah wiki conferir`: nenhum erro de evidência pode aparecer por causa do movimento.
 
 ## Pronto quando
@@ -54,4 +54,4 @@ A fonte está citada no campo Fontes de pelo menos um artigo (ou registrada como
 
 ---
 
-Reescrita genérica da skill de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit `eafcc77`); licença em `LICENSE-karpathy-llm-wiki`, nesta pasta.
+Reescrita genérica da skill de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit eafcc77); licença em `LICENSE-karpathy-llm-wiki`, nesta pasta.
