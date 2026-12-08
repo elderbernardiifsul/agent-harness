@@ -48,7 +48,7 @@ Sequência de passos em prosa, passada para lista vertical:
 - Depois:
   1. O agente abre a frente com `tools/ah open`.
   2. O agente trabalha e faz os commits no worktree da frente.
-  3. O ramo da frente entra na `dev` por merge local, no checkout principal.
+  3. O ramo da frente entra no ramo de integração por merge local, no checkout principal.
   4. O agente fecha a frente com `tools/ah close`.
 
 ## Regra 8: revisão

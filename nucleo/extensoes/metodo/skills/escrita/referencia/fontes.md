@@ -1,6 +1,6 @@
 # Fontes das regras
 
-As regras de `regras.md` vêm das palavras do autor e de três fontes. As fontes são a norma ASD-STE100, o site de linguagem simples da Unicamp e a Lei nº 15.263/2025. As tabelas registram o que foi adotado, adaptado ou recusado de cada fonte. As fontes foram lidas em 04/12/2026, e as regras foram aprovadas pelo autor em 07/12/2026.
+As regras de `regras.md` vêm das palavras do autor e de três fontes. As fontes são a norma ASD-STE100, o site de linguagem simples da Unicamp e a Lei nº 15.263/2025. O que foi adotado, adaptado ou recusado de cada fonte está registrado nas tabelas. As fontes foram lidas em 04/12/2026, e as regras foram aprovadas pelo autor em 07/12/2026.
 
 ## ASD-STE100
 
@@ -80,7 +80,7 @@ A medida foi feita em 04/12/2026 sobre textos do harness, em frases de prosa e d
 | Guia "Como começar" | 73 | 14 | 30 palavras | 34% | 16% |
 | README do harness | 188 | 14 | 31 palavras | 31% | 20% |
 
-Nos dois primeiros textos, escritos sob as regras, mais de 90% das frases têm até 20 palavras. Por isso, os limites de 25 e 30 palavras, cogitados na primeira versão das regras, foram descartados. O valor de 20 palavras é o mesmo da recomendação da Unicamp e da STE100.
+Nos dois primeiros textos, escritos sob as regras, mais de 90% das frases têm até 20 palavras. Por isso, a adaptação dos limites para 25 e 30 palavras, cogitada na primeira versão das regras, não se mostrou necessária. O valor de 20 palavras é o mesmo da recomendação da Unicamp e da STE100.
 
 ## Outras referências
 

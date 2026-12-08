@@ -13,13 +13,14 @@ Em 04/12/2026, o autor fixou as regras com estas palavras, com a grafia normaliz
 Decisões do autor em 04/12/2026:
 
 1. **Voz.** A voz ativa vale para pessoa e para agente. A voz passiva e a forma "estar em" valem para objeto.
-2. **Comando como sujeito.** Comando e programa podem ser sujeito de verbo de operação.
-3. **Gênero.** O sujeito masculino ou feminino é usado conforme o costume da escrita. O masculino plural vale como forma genérica.
+2. **Comando como sujeito.** Comando e programa podem ser sujeito de verbo de operação: "o `init` copia o núcleo", "o gancho recusa o comando".
+3. **Gênero.** O sujeito masculino ou feminino é usado conforme o costume da escrita. O masculino plural vale como forma genérica, inclusive "todos". O desdobramento ("as servidoras e os servidores") e a troca por forma coletiva não são exigidos.
 
 Decisões do autor em 07/12/2026:
 
-1. **Tratamento do leitor.** Procedimento fica no imperativo. Descrição fica sem tratamento direto ao leitor. Texto novo ou mudado não usa "você".
+1. **Tratamento do leitor.** Procedimento fica no imperativo. Descrição fica sem tratamento direto ao leitor. "Você" fica fora do texto novo ou mudado.
 2. **Idioma.** A skill `escrita` é instalada em todo projeto, e as regras valem para texto em português.
+3. **Alcance.** As regras valem para texto novo e também para os textos já escritos. A revisão dos textos já escritos é feita numa frente própria.
 
 ### Idioma
 
@@ -63,7 +64,7 @@ Quando quem age é pessoa ou agente, a frase fica na ordem direta e na voz ativa
 | 2.4 | Quem age é nomeado quando o leitor precisa saber. Com pessoa como agente, a frase volta à voz ativa. | "A publicação é decidida pelo desenvolvedor." | "O desenvolvedor decide a publicação." |
 | 2.5 | Comando e programa podem ser sujeito de verbo de operação. | "O `init` explica o erro." | "O `init` copia o núcleo." |
 | 2.6 | Em procedimento, a instrução é dirigida a quem executa, no imperativo. | "O `doctor` deve ser rodado." | "Rode `tools/ah doctor`." |
-| 2.7 | Em descrição, o leitor fica sem tratamento direto. O texto novo ou mudado não usa "você". | "Você encontra os limites no fim." | "Os limites estão no fim do documento." |
+| 2.7 | Em descrição, o leitor fica sem tratamento direto. "Você" fica fora do texto novo ou mudado. | "Você encontra os limites no fim." | "Os limites estão no fim do documento." |
 
 Origem: palavras do autor e decisões 1 e 2 de 04/12/2026 (regras 2.1, 2.2, 2.3 e 2.5). Ordem direta e voz ativa para pessoa: Unicamp, "Escreva", e Lei nº 15.263/2025, art. 5º, I e XII (regra 2.4). Imperativo e tratamento do leitor: decisão do autor de 07/12/2026 (regras 2.6 e 2.7).
 

@@ -88,7 +88,7 @@ test('as regras têm as nove seções na ordem', () => {
 
 test('as regras trazem as decisões do autor', () => {
   const regras = ler(REGRAS);
-  for (const re of [/20 palavras/, /25/, /estar em/, /verbo de operação/, /imperativo/, /"você"/, /português/]) assert.match(regras, re);
+  for (const re of [/20 palavras/, /25/, /estar em/, /verbo de operação/, /imperativo/, /"[Vv]ocê"/, /português/]) assert.match(regras, re);
   assert.match(regras, /[Ii]dioma[^\n]*português|português[^\n]*idioma/);
   assert.doesNotMatch(regras.replace(/`[^`\n]*`/g, ''), /(?<![\/\w-])devs?(?![\/\w-])/i, 'desenvolvedor, e não dev');
 });
