@@ -2,7 +2,7 @@
 
 A sondagem é de 2026-11-12 e vale para as versões ensaiadas: Claude Code 2.1.319, Codex CLI 0.166.0 e OpenCode 2.2.2. A coluna do Antigravity é de 2026-12-04, só do CLI (`agy`) 1.5.24. **IDE 2.9.0 e App 2.37.0: a ensaiar pelo autor**. Em outra versão, o ensaio descrito no fim deste documento deve ser refeito.
 
-O Claude Code e o Antigravity têm adaptador no harness. Para Codex, OpenCode ou outro agente, o adaptador é escrito pelo próprio agente, segundo o roteiro em [`docs/agentes/`](../agentes/README.md) (seção 15 do desenho do núcleo, `docs/superpowers/specs/2026-11-12-nucleo-design.md`). As colunas de Codex e OpenCode servem de ponto de partida para esse trabalho. Onde não há ensaio, as colunas devem ser lidas como "da documentação, não ensaiado".
+O Claude Code e o Antigravity têm adaptador no harness. Para Codex, OpenCode ou outro agente, o adaptador é escrito pelo próprio agente, segundo o roteiro em [`docs/agentes/`](../agentes/README.md) (seção 15 do desenho do núcleo, `docs/superpowers/specs/2026-11-12-nucleo-design.md` no repositório do agent-harness). As colunas de Codex e OpenCode servem de ponto de partida para esse trabalho. Onde não há ensaio, as colunas devem ser lidas como "da documentação, não ensaiado".
 
 Fontes (consultadas em 2026-11-12):
 
@@ -26,13 +26,13 @@ Fontes da coluna do Antigravity (consultadas em 2026-12-04):
 - **[AG-hooks]** Antigravity, ganchos: https://antigravity.google/docs/hooks
 - **[AG-plugins]** Antigravity, plugins e CLI: https://antigravity.google/docs/plugins?tab=cli
 - **[AG-forum]** relato no fórum de desenvolvedores do Antigravity, de agosto de 2026, de que o IDE 2.1.1 e o App 2.5.0 não executavam ganchos.
-- **[Ensaio-AG]** sondagem de 2026-12-04 (seção 5 de `docs/superpowers/specs/2026-12-04-adaptador-antigravity-design.md`) e ensaio do mesmo dia com o adaptador instalado ([ensaio-antigravity.md](ensaio-antigravity.md)), ambos com o CLI 1.5.24. O que leva só [AG-hooks] vem da documentação e não foi ensaiado.
+- **[Ensaio-AG]** sondagem de 2026-12-04 (seção 5 de `docs/superpowers/specs/2026-12-04-adaptador-antigravity-design.md`, no repositório do agent-harness) e ensaio do mesmo dia com o adaptador instalado ([ensaio-antigravity.md](ensaio-antigravity.md)), ambos com o CLI 1.5.24. O que leva só [AG-hooks] vem da documentação e não foi ensaiado.
 
 Quando a documentação e o ensaio divergem, os dois estão registrados na célula, e o que prevalece está indicado.
 
 ## Nota de 27/11/2026: skills e instruções do projeto
 
-A tabela abaixo é da sondagem de 12/11. Os ensaios do projeto 2 (método e conhecimento) conferiram, em versões mais novas, o que o método usa. Fontes: [registro da fatia 1](../superpowers/plans/2026-11-26-metodo-fatia-1-registro.md) ("Sondagem" e "Ensaio final") e [registro da fatia 2](../superpowers/plans/2026-11-27-metodo-fatia-2-registro.md) ("Ensaio de leitura").
+A tabela abaixo é da sondagem de 12/11. Os ensaios do projeto 2 (método e conhecimento) conferiram, em versões mais novas, o que o método usa. Fontes, no repositório do agent-harness: o registro da fatia 1 (`docs/superpowers/plans/2026-11-26-metodo-fatia-1-registro.md`, seções "Sondagem" e "Ensaio final") e o registro da fatia 2 (`docs/superpowers/plans/2026-11-27-metodo-fatia-2-registro.md`, seção "Ensaio de leitura").
 
 **Codex 0.172.0.**
 - Lê as skills de `.agents/skills/` e o `AGENTS.md`.
@@ -80,7 +80,7 @@ Decisões implementadas em `nucleo/adaptadores/claude-code.mjs` e `modelos/claud
 
 ## Decisões do adaptador do Antigravity
 
-Decisões implementadas em `nucleo/adaptadores/antigravity.mjs` e `modelos/antigravity/ganchos.json`, com base na sondagem e no ensaio de 2026-12-04 (desenho em `docs/superpowers/specs/2026-12-04-adaptador-antigravity-design.md`, seção 6):
+Decisões implementadas em `nucleo/adaptadores/antigravity.mjs` e `modelos/antigravity/ganchos.json`, com base na sondagem e no ensaio de 2026-12-04 (desenho em `docs/superpowers/specs/2026-12-04-adaptador-antigravity-design.md`, seção 6, no repositório do agent-harness):
 
 - **Sessão:** `rootConversationId`, ou `conversationId` se o primeiro faltar. O subagente roda no mesmo processo e é identificado como a sessão-mãe. Nos comandos de shell, o `ah` lê a raiz de `ANTIGRAVITY_SOURCE_METADATA`, senão `ANTIGRAVITY_CONVERSATION_ID`. Assim o comando de um subagente cai na mesma sessão do gancho. Ensaio: o `whoami` rodado por um subagente mostrou a sessão-mãe, sem `substituida`.
 - **`SessionStart`:** vira `inicio` com `origem: 'novo'` (o agente não informa origem) e `modelo: modelName`. O `SessionStart` de um subagente (`conversationId` diferente de `rootConversationId`) vira `sinal` da sessão-raiz, porque um `inicio` encerraria a mãe. O `inicio` vai marcado com `processoCompartilhado: true`: o núcleo não encerra as outras sessões do mesmo processo. Ensaio: depois de um `/clear`, a conversa antiga continuou viva e dona da frente, com o mesmo pid da nova.

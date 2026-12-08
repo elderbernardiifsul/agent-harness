@@ -1288,3 +1288,19 @@ Os títulos novos exigiram corrigir à mão as remissões que outros textos fazi
 - comentário de `nucleo/adaptadores/registro.mjs`: "Detalhes que afetam o código".
 
 Duas frases foram ajustadas à mão depois das trocas: o passo 5 do README começa por "No campo `extensoes.metodo.agentes`", para não ser lido como arquivo a editar, e a skill `identidade` diz "em `extensoes.identidade`". Os ensaios de `docs/referencia/` e o material de `docs/aula/` citam títulos antigos e ficaram como estão, porque são registros. Os testes que fixavam títulos e frases acompanham a redação nova.
+
+## Pendências decididas em 08/12/2026
+
+O autor aprovou as recomendações dos blocos de pendência. Foi feito, no ramo `textos-pendencias`:
+
+- `executor.md` da skill `orquestrar` reescrito no imperativo, sem "você" e sem ponto e vírgula entre orações, com as mesmas instruções;
+- em `capacidades-por-agente.md`, os links para `docs/superpowers/` viraram caminhos com "no repositório do agent-harness", porque o projeto não recebe essa pasta;
+- `metodo.md`: a nota do protótipo encerrado vai no `tools/ah handoff --nota`, porque depois do `handoff` a sessão fica sem frente; o `tools/ah modelo <nível>` mostra cada agente do projeto, e `--agente` restringe a um;
+- `identidade-visual.md` diz "no ramo de integração" em vez de "na `develop`"; o README cita `.codex` entre as pastas somente leitura do Codex e não tem mais "(com a `writing-for-agents`)"; a saída de exemplo do `metodo instalar` traz 0.5.0;
+- o guia, seção 3, avisa a sugestão de documentar a arquitetura.
+
+Ficaram pendentes:
+
+- "trava" em três sentidos: o programa usa a palavra nos três, nas próprias mensagens ("Trava das skills", "Gravei a trava .harness/skills.lock.json", "a trava da fila está presa"). Mudar só os textos faria a documentação desmentir a saída. A decisão volta ao autor;
+- a skill `escrita` falsa na coleção `falsa` de `teste/metodo-doctor.test.mjs`: passá-la à coleção do harness quebra dez testes, porque a coleção do harness no teste aponta para outra pasta. É só montagem de teste e ficou como está;
+- parágrafos com mais de seis frases: ficam para a escrita do manual (#5).

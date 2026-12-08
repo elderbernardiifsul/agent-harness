@@ -137,7 +137,7 @@ test('a tarefa se faz no checkout principal: o documento diz por quê, e o READM
   const i = doc.indexOf('\n## Onde fazer a tarefa\n');
   assert.ok(i > 0, 'falta a seção "Onde fazer a tarefa"');
   const s = doc.slice(i, doc.indexOf('\n## ', i + 4));
-  assert.match(s, /checkout principal, na `develop`/);
+  assert.match(s, /checkout principal, no ramo de integração/);
   assert.match(s, /comando desconhecido/);
   assert.match(s, /`tools\/ah metodo instalar`[^.]*age sempre no checkout principal/);
   assert.match(s, /O `tools\/ah doctor` confere só o checkout principal\. Até o merge da frente/);
