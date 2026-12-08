@@ -259,7 +259,7 @@ test('o metodo.md e o guia dizem como ligar uma extensão depois da instalação
 test('a guarda dos registros vem depois da revisão final da skill de execução, no lugar da remoção da pasta', () => {
   const r = secao(ler(METODO), '## Registros da execução por subagentes');
   assert.match(r, /depois da revisão final/);
-  assert.match(r, /em vez d[oe] .*apag|no lugar do passo em que ela apaga/);
+  assert.match(r, /em vez d[oe] .*apag|no lugar do passo em que (ela|a skill) apaga/);
   assert.ok(r.includes('`subagent-driven-development`') && r.includes('`executing-plans`'), 'a regra vale para as duas skills de execução');
   assert.doesNotMatch(r, /quando todas as tarefas do plano estiverem concluídas/);
   assert.match(ler(TRECHO), /depois da revisão final/);

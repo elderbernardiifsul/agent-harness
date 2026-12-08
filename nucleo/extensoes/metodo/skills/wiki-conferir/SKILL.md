@@ -9,7 +9,7 @@ description: "Confere a wiki do projeto: roda a conferência de evidência, julg
 
 O formato (o que é literal de alto sinal, campo Fontes, blocos de status, índice, log) está em `.harness/nucleo/extensoes/wiki/formato.md`. O que é fonte: `tools/ah wiki fontes`.
 
-Se a wiki não existe, diga: "A wiki ainda não tem ingestão; a skill wiki-ingerir cria a wiki." Não crie a estrutura.
+Se a wiki não existe, diga: "A wiki ainda não tem ingestão. A skill wiki-ingerir cria a wiki." Não crie a estrutura.
 
 São três categorias, com autoridades diferentes.
 

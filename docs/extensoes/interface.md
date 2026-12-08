@@ -1,10 +1,10 @@
 # Interface de extensão (versão 1)
 
-Referência da interface pela qual uma extensão acrescenta comandos, travas, verificações, reações ao ciclo de vida, linhas no resumo, colunas no quadro e os itens ignorados de que cuida no `close`, sem alterar o núcleo. O passo a passo de criação está em [como-estender.md](como-estender.md); o desenho, na seção 9 de `docs/superpowers/specs/2026-11-12-nucleo-design.md`. A implementação fica em `nucleo/lib/extensoes.mjs`, e a extensão `recursos` (`nucleo/extensoes/recursos/extensao.mjs`) serve de exemplo completo.
+Referência da interface pela qual uma extensão acrescenta comandos, travas, verificações, reações ao ciclo de vida, linhas no resumo, colunas no quadro e os itens ignorados de que cuida no `close`, sem alterar o núcleo. O passo a passo de criação está em [como-estender.md](como-estender.md). O desenho está na seção 9 de `docs/superpowers/specs/2026-11-12-nucleo-design.md`. A implementação fica em `nucleo/lib/extensoes.mjs`, e a extensão `recursos` (`nucleo/extensoes/recursos/extensao.mjs`) serve de exemplo completo.
 
 ## Localização e ligação
 
-Uma extensão é uma pasta `<nome>/` com o arquivo `extensao.mjs`. O nome casa com `^[a-z][a-z0-9-]*$`; pasta com outro nome é ignorada.
+Uma extensão é uma pasta `<nome>/` com o arquivo `extensao.mjs`. O nome casa com `^[a-z][a-z0-9-]*$`. Pasta com outro nome é ignorada.
 
 | Origem | Pasta | Observação |
 |---|---|---|
@@ -46,12 +46,12 @@ export default {
 };
 ```
 
-Campo fora desta lista impede a carga (`campo desconhecido: …`), o que acusa erros de digitação como `reacao` no lugar de `reacoes`. A restrição vale só para o objeto do `export default`: o módulo pode ter outros exports (funções auxiliares exportadas para o teste, por exemplo), que o núcleo ignora, porque a carga lê apenas `modulo.default`.
+Campo fora desta lista impede a carga (`campo desconhecido: …`), o que acusa erros de digitação como `reacao` no lugar de `reacoes`. A restrição vale só para o objeto do `export default`. O módulo pode ter outros exports (funções auxiliares exportadas para o teste, por exemplo), que o núcleo ignora, porque a carga lê apenas `modulo.default`.
 
 ## Carga
 
 - O núcleo declara `VERSAO_DA_INTERFACE = 1` (`nucleo/lib/extensoes.mjs`).
-- A carga é tolerante: arquivo ausente, erro de sintaxe, forma inválida, versão diferente, configuração recusada por `validarConfig` ou comando com nome já usado (por um comando do núcleo ou de outra extensão, em ordem de nome) deixam a extensão de fora. Os comandos do núcleo seguem; o `ah doctor` mostra a falha com o motivo e o conserto; os comandos que usam extensões emitem `Aviso: a extensão <nome> não carregou (<motivo>); rode ah doctor.` uma vez por processo; o gancho segue apenas com as travas do núcleo.
+- A carga é tolerante: arquivo ausente, erro de sintaxe, forma inválida, versão diferente, configuração recusada por `validarConfig` ou comando com nome já usado (por um comando do núcleo ou de outra extensão, em ordem de nome) deixam a extensão de fora. Os comandos do núcleo seguem. O `ah doctor` mostra a falha com o motivo e o conserto. Os comandos que usam extensões emitem `Aviso: a extensão <nome> não carregou (<motivo>); rode ah doctor.` uma vez por processo. O gancho segue apenas com as travas do núcleo.
 - A carga ocorre uma vez por processo, com cache.
 
 ## Contexto (`ctx`)
@@ -131,7 +131,7 @@ comandos: {
 
 ### Sessão e as duas recusas sem frente
 
-A sessão vem de `AH_SESSAO` ou, na falta dela, da variável do agente em uso (`CLAUDE_CODE_SESSION_ID` no Claude Code; `sessaoDoAmbiente`, `nucleo/adaptadores/registro.mjs`). Dentro do agente, a variável já está definida, de modo que um `tools/ah <comando>` executado pelo agente usa a sessão real dele; num terminal comum, a sessão é informada à mão: `AH_SESSAO=ana-terminal tools/ah idade`.
+A sessão vem de `AH_SESSAO` ou, na falta dela, da variável do agente em uso (`CLAUDE_CODE_SESSION_ID` no Claude Code; `sessaoDoAmbiente`, `nucleo/adaptadores/registro.mjs`). Dentro do agente, a variável já está definida, de modo que um `tools/ah <comando>` executado pelo agente usa a sessão real dele. Num terminal comum, a sessão é informada à mão: `AH_SESSAO=ana-terminal tools/ah idade`.
 
 Há duas recusas distintas para "sem frente":
 
@@ -140,7 +140,7 @@ Há duas recusas distintas para "sem frente":
 | Sem sessão (nenhuma das duas variáveis) e `requisitos.sessao` verdadeiro, o padrão | o núcleo, antes de chamar `executar` | `Recusado: não sei qual é a sessão` / `Faça: defina AH_SESSAO ou ligue o adaptador do agente` |
 | Com sessão, mas sem frente em foco | o código da extensão, que confere `ctx.frente` | a recusa que a extensão escrever, por exemplo `Recusado: Esta sessão não tem frente.` / `Faça: abra uma com ah open <nome>` |
 
-Com `requisitos: {sessao: false}`, o comando roda sem sessão (`ctx.sessaoId` e `ctx.frente` valem `null`); a extensão `recursos` usa essa forma para `listar` e recusa ela mesma as ações que gravam.
+Com `requisitos: {sessao: false}`, o comando roda sem sessão (`ctx.sessaoId` e `ctx.frente` valem `null`). A extensão `recursos` usa essa forma para `listar` e recusa ela mesma as ações que gravam.
 - Recusa: `throw new ctx.ErroDeUso('<motivo>\nPróximo passo: <o que fazer>')`. A saída é `Recusado: <motivo>` e `Faça: <o que fazer>`, código 1, e o evento `recusa-de-comando` é registrado.
 - Outro erro lançado vira `Recusado: a extensão <nome> falhou no comando <comando>: <erro>`, com a saída "corrija a extensão ou desligue-a em .harness/config.json".
 
@@ -182,7 +182,7 @@ Cada reação é `async (ctx)`. Em todas, `ctx.frente` é a frente do comando.
 | `aoPassar` | Fim do `ah handoff`, com a frente já passada | |
 | `noSweep` | `ah sweep` | Devolve as linhas a mostrar (texto ou lista); `ctx.reparar` diz se o comando roda com `--reparar` e só então a extensão conserta |
 
-- Recusa de `antesDeFechar`: `Recusado: a extensão <nome> não deixa fechar a frente <id> <nome da frente>: <motivo>` e `Faça: <saida>`; o close para sem mudar nada.
+- Recusa de `antesDeFechar`: `Recusado: a extensão <nome> não deixa fechar a frente <id> <nome da frente>: <motivo>` e `Faça: <saida>`. O close para sem mudar nada.
 - Nas outras reações, um erro vira `Aviso: extensão <nome> falhou em <reação>: <erro>` e não desfaz o que o núcleo já fez.
 - No `ah sweep`, as linhas saem como `- <extensão>: <linha>`; no `--json`, em `extensoes: {<extensão>: [linhas]}`.
 
@@ -201,17 +201,17 @@ ignorados(ctx) {
 
 O exemplo é simplificado: a `registros` real declara só as pastas de plano e o `.gitignore` do `sdd-workspace`, para que um arquivo do desenvolvedor em `.superpowers/sdd/` continue barrando o `close`.
 
-- `ignorados(ctx)` é chamada pelo `close`, na primeira fase, com `ctx.frente` definida; pode ser assíncrona. Ela roda sob a trava das frentes, que segura as outras sessões: deve ser rápida e sem rede (ler o estado ou o disco, não o GitHub). Não roda com `--descartar-ignorados`.
+- `ignorados(ctx)` é chamada pelo `close`, na primeira fase, com `ctx.frente` definida. A função pode ser assíncrona. Ela roda sob a trava das frentes, que segura as outras sessões. Por isso, ela deve ser rápida e sem rede (ler o estado ou o disco, não o GitHub). Não roda com `--descartar-ignorados`.
 - `caminho` é relativo à raiz do worktree, com `/` como separador em qualquer sistema: um arquivo, ou uma pasta terminada em `/` (que cobre tudo dentro dela). Caminho absoluto, com `..`, com `\` ou vazio é inválido.
-- Uma pasta declarada descartável é apagada inteira com o worktree, sem perguntar, inclusive o que outra pessoa ou ferramenta pôs nela. Declare como descartável só a pasta que a extensão possui inteira; na dúvida, declare os arquivos um a um. O mesmo cuidado vale para quem roda o comando de `guardar`: ele não deve apagar o que não guardou.
-- Cada item tem um dos dois campos: `descartavel: true` (não conta como perda; sai com o `git worktree remove`) ou `guardar: '<comando>'` (recusa numa linha própria, com esse comando como próximo passo). O `close` só aponta o comando; nunca o roda.
-- Um item ignorado casa com um declarado quando é o caminho dele ou fica dentro dele. Coberto por um descartável e por um `guardar`, vale o `guardar`. Pasta-mãe de um declarado (o git lista `.superpowers/` junto com `.superpowers/sdd/`) casa só quando os itens listados dentro dela casam todos; com outro ignorado dentro (`.superpowers/x.log`), ela fica na linha de sempre. Quando o projeto ignora a pasta-mãe inteira (`.superpowers/` no `.gitignore`), o git a lista sozinha, sem nada dentro; o `close` então a lista de novo item a item (`git ls-files -o -i --exclude-standard -- <pasta>`) e separa esses itens pela mesma regra.
+- Uma pasta declarada descartável é apagada inteira com o worktree, sem perguntar, inclusive o que outra pessoa ou ferramenta pôs nela. Declare como descartável só a pasta que a extensão possui inteira. Na dúvida, declare os arquivos um a um. O mesmo cuidado vale para quem roda o comando de `guardar`: ele não deve apagar o que não guardou.
+- Cada item tem um dos dois campos: `descartavel: true` (não conta como perda e sai com o `git worktree remove`) ou `guardar: '<comando>'` (recusa numa linha própria, com esse comando como próximo passo). O `close` só aponta o comando. Ele nunca o roda.
+- Um item ignorado casa com um declarado quando é o caminho dele ou fica dentro dele. Coberto por um descartável e por um `guardar`, vale o `guardar`. Pasta-mãe de um declarado (o git lista `.superpowers/` junto com `.superpowers/sdd/`) casa só quando os itens listados dentro dela casam todos. Com outro ignorado dentro (`.superpowers/x.log`), ela fica na linha de sempre. Quando o projeto ignora a pasta-mãe inteira (`.superpowers/` no `.gitignore`), o git a lista sozinha, sem nada dentro. O `close` então a lista de novo item a item (`git ls-files -o -i --exclude-standard -- <pasta>`) e separa esses itens pela mesma regra.
 - A função que lança, a promessa que rejeita, a lista inválida e o item inválido viram o aviso `Aviso: a extensão <nome> falhou em ignorados: <motivo>; …`, e os itens afetados seguem a conferência de sempre (a recusa que sugere `--descartar-ignorados`).
 - Acréscimo compatível de 26/11/2026 (P5 do desenho do método): a interface continua na versão 1, e a extensão sem o campo não muda nada.
 
 ## Resumo e quadro
 
-- `resumo(ctx)` devolve texto ou lista; valem as duas primeiras linhas, cada uma cortada em 200 caracteres, somadas antes da cauda do resumo do começo de sessão. Se o resumo passaria de 1200 caracteres, saem primeiro as outras frentes e depois as linhas das extensões, das últimas para as primeiras. `ctx.frente` é a frente da sessão. Erro: a extensão fica de fora e o resumo leva o aviso `Extensão <nome> falhou no resumo (ah doctor).`
+- `resumo(ctx)` devolve texto ou lista. Valem as duas primeiras linhas, cada uma cortada em 200 caracteres, somadas antes da cauda do resumo do começo de sessão. Se o resumo passaria de 1200 caracteres, saem primeiro as outras frentes e depois as linhas das extensões, das últimas para as primeiras. `ctx.frente` é a frente da sessão. Erro: a extensão fica de fora e o resumo leva o aviso `Extensão <nome> falhou no resumo (ah doctor).`
 - `colunas: [{titulo, valor(frente, ctx)}]` acrescenta colunas ao `ah board`, à direita, com o valor cortado em 30 caracteres (`—` quando vazio, `!` quando a função lança). No `ah board --json`, cada frente ganha `colunas: {<extensão>: {<titulo>: valor}}`.
 
 ## Auxiliares de teste
@@ -229,11 +229,11 @@ O exemplo é simplificado: a `registros` real declara só as pastas de plano e o
 - `frente` (o registro de partida, montado à mão; basta trazer os campos que a função lê) e `frentes` formam o estado em memória; `ctx.frente` sai congelado, como no núcleo.
 - `saida` e `avisos` são listas com cada texto passado a `escrever` e `avisar`, na ordem (`['Frente as-1 carrinho: aberta há 2 h 13 min\n']`); `gravados` lista cada `gravarCampos` como `{frente, secao}`; `chamadas` lista cada `git`/`gh` como `{programa, args, opcoes}`, que respondem `{codigo: 0, saida: '', erro: ''}` salvo funções `git`/`gh` dadas.
 - `ErroDeUso` é a mesma classe do núcleo: `assert.rejects(() => cmd.executar([], ctx), ctx.ErroDeUso)` confere uma recusa.
-- `sessao(id)` responde pela opção `sessoes`, um objeto `{<id>: registro}`; id fora dele dá `null`: `ctxFalso({sessoes: {'sessao-b-0002': {id: 'sessao-b-0002', modelo: 'modelo-leve'}}})`.
+- `sessao(id)` responde pela opção `sessoes`, um objeto `{<id>: registro}`. Id fora dele dá `null`: `ctxFalso({sessoes: {'sessao-b-0002': {id: 'sessao-b-0002', modelo: 'modelo-leve'}}})`.
 - `donaViva(frente)` responde pela opção `vivas`, lista dos ids de sessão dados como vivos; o padrão é `[sessaoId]`: `ctxFalso({frente, vivas: ['sessao-b-0002']})`.
 - `sessaoId` vale `sessao-teste-0001` por padrão; `env` é `{}`; `dirEstado` é `null`; outros campos (`retomada`, `reparar`, `soLocal`) entram pelo resto do objeto: `ctxFalso({frente, retomada: true})`.
 
-`projetoDeTeste` não usa o estado da máquina: `AH_ESTADO`, `AH_WORKTREES` e `AH_GH` (um `gh` falso que responde o login `ana-souza`) apontam para uma pasta temporária, e `CLAUDE_CODE_SESSION_ID` é removida do ambiente. `p.ah(args)` roda com `AH_SESSAO=sessao-teste-0001`; outra sessão entra por `p.ah(args, {env: {AH_SESSAO: 'sessao-b-0002'}})`. A sigla da máquina é `as`, de modo que a primeira frente aberta é `as-1`. `p.ah` devolve `{codigo, saida, erro}`.
+`projetoDeTeste` não usa o estado da máquina: `AH_ESTADO`, `AH_WORKTREES` e `AH_GH` (um `gh` falso que responde o login `ana-souza`) apontam para uma pasta temporária, e `CLAUDE_CODE_SESSION_ID` é removida do ambiente. `p.ah(args)` roda com `AH_SESSAO=sessao-teste-0001`. Outra sessão entra por `p.ah(args, {env: {AH_SESSAO: 'sessao-b-0002'}})`. A sigla da máquina é `as`, de modo que a primeira frente aberta é `as-1`. `p.ah` devolve `{codigo, saida, erro}`.
 
 ## Eventos
 

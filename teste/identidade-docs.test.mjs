@@ -86,7 +86,7 @@ test('o README: o parágrafo de "Iniciar um projeto" e o passo 6 apontam para o 
   assert.ok(i > 0, 'o passo 6 com o título novo');
   const passo6 = readme.slice(i, readme.indexOf('\n7. ', i));
   assert.match(passo6, /docs\/referencia\/identidade-visual\.md/);
-  assert.ok(readme.includes('- Identidade: ensaiada com o Claude Code em 27/11/2026 no caso sem `gh` (repositório criado do modelo publicado, instalado, `conferir` 0, `doctor` sem falha); não foram exercitados o `gh repo create --template`, a origem privada nem o Codex e o OpenCode.'));
+  assert.ok(readme.includes('- Identidade: ensaiada com o Claude Code em 27/11/2026 no caso sem `gh` (repositório criado do modelo publicado, instalado, `conferir` 0, `doctor` sem falha). Não foram exercitados o `gh repo create --template`, a origem privada nem o Codex e o OpenCode.'));
   assert.ok(!readme.includes('o modelo não estava acessível'), 'a linha antiga do limite saiu');
 });
 

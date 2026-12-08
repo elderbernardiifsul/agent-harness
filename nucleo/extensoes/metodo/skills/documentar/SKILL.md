@@ -22,7 +22,7 @@ As regras de escrita ficam na skill `escrita`, e não nesta. Ao carregar esta sk
    | Uso de um comando ou de uma opção | a referência do projeto |
    | Proposta, o que ainda não existe | a spec |
 
-   Numa mudança de comportamento, procure no repositório o nome do comando, da opção ou do arquivo mudado (com `git grep`) e atualize no mesmo trabalho cada texto que o cita: README, guia, referência, `AGENTS.md`.
+   Numa mudança de comportamento, procure no repositório o nome do comando, da opção ou do arquivo mudado (com `git grep`). Atualize no mesmo trabalho cada texto que o cita: README, guia, referência, `AGENTS.md`.
 3. **Escrita.** Escreva com a skill `escrita`, no modo escrever.
 4. **Revisão antes do commit.** Na revisão, o texto é conferido contra as regras 2 a 7 e 9 de `referencia/regras.md` da `escrita`. A revisão fecha com a lista de revisão da regra 8. A forma da revisão depende do tamanho da mudança:
    - Texto novo ou mudança maior que um parágrafo: peça a revisão a um revisor novo, um subagente sem o contexto da escrita. Entregue a ele o texto, o leitor, o objetivo e a skill `escrita`. O revisor confere o texto contra as regras 2 a 7 e 9, responde item por item da lista de revisão (regra 8 da `escrita`) e aponta cada trecho que falha, com o número da regra. Sem subagente, releia o texto inteiro contra as mesmas regras e a lista, numa passada separada da escrita.

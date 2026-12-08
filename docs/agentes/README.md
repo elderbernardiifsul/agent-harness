@@ -4,7 +4,7 @@ Roteiro para que um agente de código (Codex, OpenCode ou outro) escreva o próp
 
 ## Público
 
-O roteiro se destina ao agente que chega a um projeto com o agent-harness e não é o Claude Code nem o Antigravity, os únicos com adaptador até o momento. Sem adaptador, o `tools/ah` funciona (frentes, worktrees, quadro), com três perdas:
+O roteiro se destina ao agente que chega a um projeto com o agent-harness e não é o Claude Code nem o Antigravity. Os dois são os únicos com adaptador até o momento. Sem adaptador, o `tools/ah` funciona (frentes, worktrees, quadro), com três perdas:
 
 - **as travas automáticas não valem:** nada recusa `git push origin main`, `git add -A` ou a edição do worktree de outra sessão antes da execução;
 - **não há resumo no começo da sessão** (identificação da sessão, frente própria, frentes das outras sessões);
@@ -28,7 +28,7 @@ O adaptador tem duas partes: o módulo `nucleo/adaptadores/<agente>.mjs`, que fa
 
 ## Localização dos arquivos
 
-O adaptador é escrito no **clone do agent-harness**, e não no projeto, porque cada `ah init` substitui a cópia em `.harness/nucleo/` e essa cópia não deve ser editada à mão. Os caminhos citados neste roteiro são relativos ao clone. No projeto, o roteiro está copiado em `.harness/nucleo/docs/agentes/`, e a referência que ele cita, em `.harness/nucleo/docs/referencia/`. Quem não tem o clone deve cloná-lo (o `MANIFEST.json` em `.harness/nucleo/` informa a versão e o commit usados no projeto) e trabalhar nele; ao final, o `init` do clone executado no projeto instala o adaptador.
+O adaptador é escrito no **clone do agent-harness**, e não no projeto, porque cada `ah init` substitui a cópia em `.harness/nucleo/`. Essa cópia não deve ser editada à mão. Os caminhos citados neste roteiro são relativos ao clone. No projeto, o roteiro está copiado em `.harness/nucleo/docs/agentes/`, e a referência que ele cita, em `.harness/nucleo/docs/referencia/`. Quem não tem o clone deve cloná-lo (a versão e o commit usados no projeto estão no `MANIFEST.json` em `.harness/nucleo/`) e trabalhar nele. Ao final, o `init` do clone executado no projeto instala o adaptador.
 
 ## Documentos do roteiro
 

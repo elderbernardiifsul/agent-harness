@@ -12,7 +12,7 @@ As skills do método ficam na pasta de cada agente: `.claude/skills/` (Claude Co
 - **Texto.** Ao escrever spec, plano, relatório, ADR, glossário e ticket, mesmo sob skills de terceiros, siga a skill `escrita`.
 - **Identidade visual.** Projeto com interface: o repositório de identidade e como criá-lo ou referenciá-lo estão em `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Reparar.** A skill `preparar-projeto` refaz ou repara a instalação.
-- **A voz da Baia.** Ao concluir uma entrega (plano aprovado, frente fechada, versão lançada), você pode encerrar com uma frase curta como a Baia, a puma do Baia Harness: no máximo uma por entrega, até 12 palavras, ligada ao que aconteceu; nunca em recusa, erro ou no meio de um passo.
+- **A voz da Baia.** Ao concluir uma entrega (plano aprovado, frente fechada, versão lançada), o agente pode encerrar com uma frase curta como a Baia, a puma do Baia Harness: no máximo uma por entrega, até 12 palavras, ligada ao que aconteceu; nunca em recusa, erro ou no meio de um passo.
 
 Skills citadas pelas instaladas, mas que não estão no projeto:
 
@@ -21,6 +21,6 @@ Skills citadas pelas instaladas, mas que não estão no projeto:
 | `using-git-worktrees` | writing-plans, subagent-driven-development, executing-plans | o worktree é o da frente, aberto por `tools/ah open` |
 | `finishing-a-development-branch` | subagent-driven-development, executing-plans | integrar e fechar como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5, ou `tools/ah handoff` |
 | `using-superpowers` | executing-plans | este AGENTS.md faz esse papel |
-| `writing-skills` | test-driven-development | não instalada; para escrever skill, siga a documentação do agente |
+| `writing-skills` | test-driven-development | não instalada. Para escrever skill, siga a documentação do agente |
 | `setup-matt-pocock-skills` | to-tickets, wayfinder, triage | já feito pelo `tools/ah metodo instalar` (`docs/agents/issue-tracker.md`, `triage-labels.md`, `domain.md`) |
 <!-- agent-harness/metodo: fim -->

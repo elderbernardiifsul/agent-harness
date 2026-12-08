@@ -20,18 +20,18 @@ Todo evento traz `tipo`, `sessao` (o id da sessão do agente) e `cwd` (a pasta d
 | Antes de ferramenta | `{tipo: 'antes', sessao, cwd, acao}` | Renova o sinal e aplica as travas à ação; cada recusa é gravada em `eventos.jsonl` | `{decisao: 'permite'}` ou `{decisao: 'recusa', mensagem}` |
 | Fim de sessão | `{tipo: 'fim', sessao, cwd, motivo?, continuacao?}` | Marca a sessão como encerrada; com `continuacao: true`, não a encerra (ver adiante) | `{}` |
 
-`agente` é o nome do adaptador (`AGENTE`), o mesmo usado em `tools/ah gancho <agente>`. `modelo` é o nome do modelo, quando o agente o informa; caso contrário, `null`. `origem` vale `continuacao` quando a conversa continua outra (limpa, compactada, retomada ou bifurcada) e `novo` nos demais casos, inclusive quando o agente não informa a origem. `motivo` é texto livre do agente, usado apenas no registro.
+`agente` é o nome do adaptador (`AGENTE`), o mesmo usado em `tools/ah gancho <agente>`. `modelo` é o nome do modelo, quando o agente o informa. Caso contrário, `modelo` é `null`. `origem` vale `continuacao` quando a conversa continua outra (limpa, compactada, retomada ou bifurcada) e `novo` nos demais casos, inclusive quando o agente não informa a origem. `motivo` é texto livre do agente, usado apenas no registro.
 
 ### A ação do "antes"
 
 | `acao` | Situação | Objeto de análise das travas |
 |---|---|---|
-| `{tipo: 'comando', comando, shell?: 'posix'}` | O agente vai executar um comando de shell | O texto do comando. Com `shell: 'posix'`, o interpretador do harness reconhece encadeamento, subshell, `bash -c`, heredoc e `cd`; marque `posix` somente se o agente executa o comando num shell POSIX (sh, bash, zsh) |
-| `{tipo: 'edicao', arquivo, ferramenta?}` | O agente vai criar, alterar ou apagar um arquivo | O caminho (absoluto ou relativo a `cwd`); a T4 recusa a escrita no worktree de outra sessão viva. `ferramenta` é o nome da ferramenta do agente, usado apenas no registro |
+| `{tipo: 'comando', comando, shell?: 'posix'}` | O agente vai executar um comando de shell | O texto do comando. Com `shell: 'posix'`, o interpretador do harness reconhece encadeamento, subshell, `bash -c`, heredoc e `cd`. Marque `posix` somente se o agente executa o comando num shell POSIX (sh, bash, zsh) |
+| `{tipo: 'edicao', arquivo, ferramenta?}` | O agente vai criar, alterar ou apagar um arquivo | O caminho (absoluto ou relativo a `cwd`). A T4 recusa a escrita no worktree de outra sessão viva. `ferramenta` é o nome da ferramenta do agente, usado apenas no registro |
 | `{tipo: 'edicao', arquivos, ferramenta?}` | O agente vai escrever vários arquivos de uma vez (um patch, por exemplo) | A lista dos caminhos. Cada um passa pelas travas como uma edição sozinha, e a primeira recusa vale; o registro da recusa traz o caminho que a causou. Lista vazia, ou com item que não é texto, é recusada (T0) |
 | `{tipo: 'outra'}` | Qualquer outra ferramenta que o adaptador decide deixar passar | Nenhum: a ação é sempre permitida |
 
-Ferramenta que o adaptador não reconhece deve resultar em erro de entrada (ver "Quando o gancho quebra"), e não em `outra`; na dúvida, a regra é recusar. `outra` serve apenas para ferramentas que comprovadamente não executam comando nem escrevem arquivo. A opção preferível é não enviar essas ferramentas ao gancho, já que o seletor do arquivo de gancho define quais ferramentas passam por ele.
+Ferramenta que o adaptador não reconhece deve resultar em erro de entrada (ver "Quando o gancho quebra"), e não em `outra`. Na dúvida, a regra é recusar. `outra` serve apenas para ferramentas que comprovadamente não executam comando nem escrevem arquivo. A opção preferível é não enviar essas ferramentas ao gancho, já que o seletor do arquivo de gancho define quais ferramentas passam por ele.
 
 ## A recusa
 
@@ -50,7 +50,7 @@ O adaptador deve garantir duas coisas: que o agente **não execute** a ferrament
 
 **Sessão:** o id vem do agente (`sessao`) e precisa ser válido como nome de arquivo, sem `/`, `\`, `..` nem caractere de controle. O adaptador recusa o id inválido como erro de entrada e não tenta corrigi-lo.
 
-**Processo:** a vida de uma sessão depende do processo do agente e do sinal de vida; uma sessão sem sinal por mais de `sessoes.prazoDoSinalMin` (padrão de 120 minutos) é considerada morta. O núcleo grava o pid do agente e a hora de início desse processo (Linux: `/proc/<pid>/stat`; macOS: `ps -o lstart`; Windows: sem leitura), para detectar um pid reaproveitado. O pid gravado é:
+**Processo:** a vida de uma sessão depende do processo do agente e do sinal de vida. Uma sessão sem sinal por mais de `sessoes.prazoDoSinalMin` (padrão de 120 minutos) é considerada morta. O núcleo grava o pid do agente e a hora de início desse processo (Linux: `/proc/<pid>/stat`; macOS: `ps -o lstart`; Windows: sem leitura), para detectar um pid reaproveitado. O pid gravado é:
 
 1. o de `AH_PID_AGENTE`, se essa variável estiver no ambiente do gancho;
 2. caso contrário, o do processo pai do `node` que executa o gancho.

@@ -31,7 +31,7 @@ Resultado esperado: `docs/arquitetura/README.md` existe. O que está descrito ne
 
 ## Diagramas
 
-Os diagramas ficam em Mermaid (linguagem de diagramas escrita como texto), num bloco cercado com a linguagem mermaid. Assim o diff é legível, o GitHub desenha o diagrama e o projeto não ganha dependência. Para o contexto e os componentes, use um diagrama flowchart. Para os fluxos, use um sequenceDiagram. No diagrama de contexto, o sistema é um nó só, com o nome do projeto, e esse nó não entra na tabela de componentes. Nos outros diagramas, cada nó de componente tem o nome que está na tabela de componentes, para o leitor achar o caminho. O nó de serviço externo tem o nome que está em Integrações externas, e o nó de quem usa o sistema tem o nome do papel (Cliente, por exemplo).
+Os diagramas ficam em Mermaid (linguagem de diagramas escrita como texto), num bloco cercado com a linguagem mermaid. Assim o diff é legível, o GitHub desenha o diagrama e o projeto não ganha dependência. Para o contexto e os componentes, use um diagrama flowchart. Para os fluxos, use um sequenceDiagram. No diagrama de contexto, o sistema é um nó só, com o nome do projeto, e esse nó não entra na tabela de componentes. Nos outros diagramas, cada nó de componente tem o nome que está na tabela de componentes, para o leitor achar o caminho. O nó de serviço externo tem o nome que está em Integrações externas. O nó de quem usa o sistema tem o nome do papel (Cliente, por exemplo).
 
 Contexto da loja:
 

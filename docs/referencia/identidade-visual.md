@@ -32,13 +32,13 @@ O modelo é https://github.com/elderbernardiifsul/agent-harness-identidade. Ele 
 O caminho é sempre o mesmo: tokens → `dist/` (gerado pelos testes e geradores do repositório de identidade) → uma tag `vX.Y.Z` → instalada na aplicação.
 
 - **Versão só por tag.** A aplicação não lê a pasta de trabalho do repositório de identidade: lê uma tag. Mudança sem tag nova não chega à aplicação, e o `dist/` copiado à mão, sem o `instalar`, fica sem trava e sem conferência.
-- **A instalação.** `tools/ah identidade instalar` executa o `ferramentas/instalar.mjs` da tag pedida, que copia o `dist/` dessa tag para a pasta `identidade/` da aplicação (ou o `destino` configurado) e grava `identidade.trava.json`, com a versão, o commit da tag e o sha256 de cada arquivo. O `instalar` grava a versão no `.harness/config.json` e indica o commit.
-- **Nunca edite os arquivos instalados.** A pasta da identidade e a trava são cópia de uma tag. Mudança à mão faz o próximo `instalar` recusar; quem a acusa é o `tools/ah identidade conferir` (e o `tools/ah doctor`, no checkout principal). A mudança vai para os tokens do repositório de identidade, vira versão nova e é instalada.
+- **A instalação.** `tools/ah identidade instalar` executa o `ferramentas/instalar.mjs` da tag pedida. O `ferramentas/instalar.mjs` copia o `dist/` dessa tag para a pasta `identidade/` da aplicação (ou o `destino` configurado) e grava `identidade.trava.json`, com a versão, o commit da tag e o sha256 de cada arquivo. O `instalar` grava a versão no `.harness/config.json` e indica o commit.
+- **Nunca edite os arquivos instalados.** A pasta da identidade e a trava são cópia de uma tag. Mudança à mão faz o próximo `instalar` recusar. Quem a acusa é o `tools/ah identidade conferir` (e o `tools/ah doctor`, no checkout principal). A mudança vai para os tokens do repositório de identidade, vira versão nova e é instalada.
 
 ## Decidir: criar ou referenciar (em ordem)
 
-1. **O projeto tem interface** (tela, página, aplicativo)? Não: nada a fazer; a extensão fica desligada. Uma API ou uma ferramenta de linha de comando não pede identidade.
-2. **O grupo já tem um repositório de identidade?** Pergunte sempre, mesmo depois de "quero uma identidade visual para este projeto": um colega pode já ter criado o do grupo; confira também se a pasta irmã `../<pasta do projeto>-identidade` existe. Com uma URL ("a identidade do projeto está em <URL>") ou um repositório existente: referenciar. Sem nenhum: criar.
+1. **O projeto tem interface** (tela, página, aplicativo)? Não: nada a fazer. A extensão fica desligada. Uma API ou uma ferramenta de linha de comando não pede identidade.
+2. **O grupo já tem um repositório de identidade?** Pergunte sempre, mesmo depois de "quero uma identidade visual para este projeto": um colega pode já ter criado o do grupo. Confira também se a pasta irmã `../<pasta do projeto>-identidade` existe. Com uma URL ("a identidade do projeto está em <URL>") ou um repositório existente: referenciar. Sem nenhum: criar.
 3. **Onde ele está, ou vai estar?** Numa URL (o GitHub do grupo) ou num caminho desta máquina. Grave a URL na `origem` sempre que houver uma: o caminho local só vale na máquina de quem o gravou, e o `tools/ah doctor` dos colegas avisa que a origem não existe. Repositório privado: o git desta máquina precisa ter acesso a ele sem pedir senha (o passo 6 diz como). Sem remoto ainda, o caminho relativo `../<pasta do projeto>-identidade` serve até o grupo ter um.
 
 ## Criar o repositório de identidade
@@ -72,7 +72,7 @@ Pergunte, nesta ordem: se o projeto tem interface; se já há repositório de id
 Peça o "sim", mostrando o que vai acontecer (sem ele, pare e diga ao desenvolvedor o que ficou por fazer), antes de:
 
 - **criar um repositório**, no GitHub ou numa pasta da máquina;
-- **executar o instalador baixado de uma origem nova**: `instalar`, `conferir` e `cores` executam código da tag; mostre a origem e a versão, uma vez por origem nova;
+- **executar o instalador baixado de uma origem nova**: `instalar`, `conferir` e `cores` executam código da tag, por isso mostre a origem e a versão, uma vez por origem nova;
 - **enviar uma tag ao remoto**: enviar a tag é publicar a versão para quem usa o repositório;
 - **sobrescrever** arquivo da identidade mudado à mão na aplicação (`--forcar`).
 

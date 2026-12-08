@@ -42,10 +42,10 @@ git commit -m "chore: instala o agent-harness"
 tools/ah doctor
 ```
 
-- O `init` recusa repositório sem commit; o commit vazio atende.
+- O `init` recusa repositório sem commit. O commit vazio atende.
 - `--sigla` é necessária quando o `gh` não propõe sigla (sem `gh`, sem login ou com `AH_GH` apontando para um `gh` que não responde o login). `--sem-protecao` omite a consulta à proteção de ramo no servidor, que não existe num repositório sem remoto.
-- O `init` cria os ramos `develop` e `stage` e não faz commit; o commit do harness vai para a `develop`, de onde as frentes partem. A lista exata do `git add` é a que o `init` imprime.
-- A identidade do git (`user.name`, `user.email`) é necessária para os commits; no repositório descartável, ela fica na configuração local.
+- O `init` cria os ramos `develop` e `stage` e não faz commit. O commit do harness vai para a `develop`, de onde as frentes partem. A lista exata do `git add` é a que o `init` imprime.
+- A identidade do git (`user.name`, `user.email`) é necessária para os commits. No repositório descartável, ela fica na configuração local.
 - O `doctor` de um repositório sem remoto termina com avisos (proteção de ramo, CI) e sem falha. O `open` funciona sem remoto quando a frente não tem ticket.
 
 As variáveis valem para todo comando do ensaio: um `tools/ah` executado em outro terminal, sem elas, lê e grava o estado padrão da máquina.
@@ -79,7 +79,7 @@ Conferir:
 tools/ah doctor
 ```
 
-Saída esperada, entre as demais linhas: `ok      Extensão revisao (projeto)`. Se aparecer `FALHOU  Extensão revisao: …`, o texto depois dos dois-pontos diz o motivo e o conserto.
+Saída esperada, entre as demais linhas: `ok      Extensão revisao (projeto)`. Se aparecer `FALHOU  Extensão revisao: …`, o motivo e o conserto estão no texto depois dos dois-pontos.
 
 ## 3. Comando
 
@@ -111,7 +111,7 @@ Acrescentar ao objeto do `export default` a chave `comandos`:
 Pontos da interface usados:
 
 - `ctx.frente` é a frente em foco da sessão que chamou o comando, só de leitura.
-- `ctx.gravarCampos(nome, campos)` grava em `frente.extensoes.revisao`, sob a trava das frentes; a extensão não escreve fora desse campo.
+- `ctx.gravarCampos(nome, campos)` grava em `frente.extensoes.revisao`, sob a trava das frentes. A extensão não escreve fora desse campo.
 - Toda recusa é `new ctx.ErroDeUso('<motivo>\nPróximo passo: <o que fazer>')`: o harness mostra `Recusado: <motivo>` e `Faça: <o que fazer>`.
 
 Conferir:
@@ -120,7 +120,7 @@ Conferir:
 tools/ah --help
 ```
 
-A saída traz a seção `Comandos de extensões:`, com a linha `revisao  mostra, pede ou dá por feita a revisão da frente (extensão revisao)` (o espaçamento acompanha o comando mais longo).
+A seção `Comandos de extensões:` está na saída, com a linha `revisao  mostra, pede ou dá por feita a revisão da frente (extensão revisao)` (o espaçamento acompanha o comando mais longo).
 
 Chamada com uma sessão. O comando exige sessão (`requisitos.sessao` vale `true` por padrão), e a sessão precisa ter frente:
 
@@ -131,7 +131,7 @@ AH_SESSAO=ana-terminal tools/ah revisao pedir
 
 - Num terminal comum, a sessão é informada em `AH_SESSAO`, com um nome qualquer, o mesmo do `open`.
 - Dentro de um agente Claude Code, o `ah` lê `CLAUDE_CODE_SESSION_ID` quando `AH_SESSAO` não está definida (`nucleo/lib/sessao.mjs`). Um `tools/ah revisao` executado pelo agente usa, portanto, a sessão real dele, que fica registrada no estado (o de `AH_ESTADO`, no ensaio).
-- Sem nenhuma das duas variáveis, o núcleo recusa antes de chamar a extensão: `Recusado: não sei qual é a sessão`. Com sessão e sem frente, quem recusa é o código da extensão: `Recusado: Esta sessão não tem frente.` (o `if (!ctx.frente)` acima). As duas recusas são distintas; a tabela está em [interface.md](interface.md), "Sessão e as duas recusas sem frente".
+- Sem nenhuma das duas variáveis, o núcleo recusa antes de chamar a extensão: `Recusado: não sei qual é a sessão`. Com sessão e sem frente, quem recusa é o código da extensão: `Recusado: Esta sessão não tem frente.` (o `if (!ctx.frente)` acima). As duas recusas são distintas. A tabela está em [interface.md](interface.md), "Sessão e as duas recusas sem frente".
 - Os campos do registro da frente que `ctx.frente` traz (`id`, `nome`, `abertaEm`, `tickets`, …), com tipo e formato, estão em [interface.md](interface.md), "Registro da frente".
 
 Teste do comando, em `.harness/extensoes/revisao/extensao.test.mjs` (o arquivo completo, com os três testes, está na seção 6):
@@ -150,7 +150,7 @@ test('comando: ah revisao pede e dá por feita a revisão da frente', t => {
 });
 ```
 
-`novoProjeto(t)` cria, com `projetoDeTeste` de `.harness/nucleo/lib/extensoes-teste.mjs`, um projeto git descartável com uma cópia do núcleo, esta extensão copiada e ligada, estado e gh próprios; `p.ah(args)` roda o `ah` desse projeto e `p.frente(nome)` lê o registro da frente. Nada toca o estado real da máquina.
+`novoProjeto(t)` cria, com `projetoDeTeste` de `.harness/nucleo/lib/extensoes-teste.mjs`, um projeto git descartável com uma cópia do núcleo, esta extensão copiada e ligada, estado e gh próprios. `p.ah(args)` roda o `ah` desse projeto e `p.frente(nome)` lê o registro da frente. Nada toca o estado real da máquina.
 
 - `p.ah` usa a sessão `sessao-teste-0001` (`AH_SESSAO`), e `projetoDeTeste` remove `CLAUDE_CODE_SESSION_ID` do ambiente, de modo que o teste não depende do agente que o executa. Outra sessão: `p.ah(['revisao'], {env: {AH_SESSAO: 'sessao-b-0002'}})`, útil para testar a recusa "sem frente".
 - A sigla da máquina no projeto de teste é `as`: a primeira frente aberta é `as-1`.
@@ -165,7 +165,7 @@ assert.deepEqual(ctx.saida, ['Revisão de carrinho: não pedida\n']);
 await assert.rejects(() => def.comandos.revisao.executar(['talvez'], ctx), ctx.ErroDeUso);
 ```
 
-`ctx.saida` é a lista dos textos passados a `ctx.escrever`, na ordem; `ctx.gravados`, a lista dos `gravarCampos` (`{frente, secao}`); `ctx.ErroDeUso`, a mesma classe do núcleo. O teste com `ctxFalso` não lança processo e roda em milissegundos; o teste com `projetoDeTeste` confere o despacho, a ajuda e a gravação no estado.
+`ctx.saida` é a lista dos textos passados a `ctx.escrever`, na ordem; `ctx.gravados`, a lista dos `gravarCampos` (`{frente, secao}`); `ctx.ErroDeUso`, a mesma classe do núcleo. O teste com `ctxFalso` não lança processo e roda em milissegundos. O teste com `projetoDeTeste` confere o despacho, a ajuda e a gravação no estado.
 
 ## 4. Trava
 
@@ -200,7 +200,7 @@ Pontos da interface usados:
 
 - A trava roda antes de cada ferramenta do agente, depois das travas do núcleo. `acao` é `{tipo: 'comando', comando, cwd, comandos}` ou `{tipo: 'edicao', arquivo, cwd}`.
 - `avaliar` é síncrona e devolve `null` (passa) ou `{motivo, saida}`. O agente recebe `Recusado (revisao/gerados): <motivo>` e `Faça: <saida>`.
-- `ctx.config` é a seção da extensão em `.harness/config.json` (`{}` quando a chave vale `true`). `validarConfig` devolve `null` para aceitar ou o motivo da recusa; com a configuração recusada, a extensão não carrega e o `tools/ah doctor` mostra o motivo.
+- `ctx.config` é a seção da extensão em `.harness/config.json` (`{}` quando a chave vale `true`). `validarConfig` devolve `null` para aceitar ou o motivo da recusa. Com a configuração recusada, a extensão não carrega e o `tools/ah doctor` mostra o motivo.
 
 Teste da trava, nos dois níveis: a função isolada, com `ctxFalso`, e o gancho do projeto descartável, com `p.gancho({arquivo})`, que passa a edição pelas travas como o Claude Code faria:
 
@@ -384,7 +384,7 @@ node --test ".harness/extensoes/*/*.test.mjs"
 
 O padrão entre aspas é expandido pelo próprio Node (no Node 22, `node --test` não aceita uma pasta como argumento).
 
-Linhas da saída que importam (as durações variam; o `node --test` imprime também `ℹ suites`, `ℹ cancelled`, `ℹ skipped`, `ℹ todo` e `ℹ duration_ms`, omitidas aqui):
+Linhas da saída que importam (as durações variam, e o `node --test` imprime também `ℹ suites`, `ℹ cancelled`, `ℹ skipped`, `ℹ todo` e `ℹ duration_ms`, omitidas aqui):
 
 ```
 ✔ comando: ah revisao pede e dá por feita a revisão da frente (…ms)
@@ -408,7 +408,7 @@ git commit -m "feat: extensão revisao"
 
 Um comando cuja saída depende do relógio, como um `ah idade` que mostra há quanto tempo a frente está aberta (a partir de `ctx.frente.abertaEm`), não tem saída fixa no teste ponta a ponta. O padrão adotado tem dois níveis:
 
-1. **Formato, com `ctxFalso`.** Uma frente montada à mão, com `abertaEm` calculado a partir de `Date.now()`, fixa a duração esperada; o teste compara a saída exata. A conta fica numa função exportada à parte (o módulo pode ter outros exports além do `default`; a carga lê só o `default`), testável também com valores fixos.
+1. **Formato, com `ctxFalso`.** Uma frente montada à mão, com `abertaEm` calculado a partir de `Date.now()`, fixa a duração esperada. Por isso, o teste compara a saída exata. A conta fica numa função exportada à parte (o módulo pode ter outros exports além do `default`; a carga lê só o `default`), testável também com valores fixos.
 2. **Ponta a ponta, com regex tolerante.** Com `projetoDeTeste`, a frente acabou de ser aberta: a saída é conferida por uma expressão que aceita a variação de um minuto.
 
 ```js
@@ -433,7 +433,7 @@ test('ponta a ponta: a frente recém-aberta tem 0 ou 1 min', t => {
 });
 ```
 
-No registro real, `abertaEm` vem com o fuso da configuração (`2026-11-13T12:43:33-03:00`), e no teste acima vem em UTC (`toISOString`); `Date.parse` lê os dois. `abertaEm` não muda na retomada: a idade conta desde a primeira abertura. O ensaio desse exemplo está em `docs/referencia/ensaio-guia-de-extensao.md`.
+No registro real, `abertaEm` vem com o fuso da configuração (`2026-11-13T12:43:33-03:00`), e no teste acima vem em UTC (`toISOString`). `Date.parse` lê os dois. `abertaEm` não muda na retomada: a idade conta desde a primeira abertura. O ensaio desse exemplo está em `docs/referencia/ensaio-guia-de-extensao.md`.
 
 ## 8. Segurança
 

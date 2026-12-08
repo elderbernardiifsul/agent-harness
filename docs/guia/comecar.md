@@ -1,6 +1,6 @@
 # Como começar
 
-Para o aprendiz que vai usar o agent-harness e o método de trabalho, e para o agente que ele usa. O harness cuida das frentes: cada sessão de agente trabalha num ramo e num worktree próprios, e as travas impedem uma sessão de atropelar a outra. O método diz como trabalhar dentro de cada frente: que trilha seguir e qual skill cuida de cada etapa. Tudo se pede ao agente; você não precisa decorar comando nenhum.
+Para o aprendiz que vai usar o agent-harness e o método de trabalho, e para o agente que ele usa. O harness cuida das frentes: cada sessão de agente trabalha num ramo e num worktree próprios, e as travas impedem uma sessão de atropelar a outra. O método diz como trabalhar dentro de cada frente: que trilha seguir e qual skill cuida de cada etapa. Tudo se pede ao agente. Por isso, nenhum comando precisa ser decorado.
 
 Os exemplos são de uma loja: Ana Souza mantém o código, e Carla é a cliente que pede as mudanças. Os números de ticket são inventados.
 
@@ -10,12 +10,12 @@ Abra o agente na pasta do projeto (nova ou existente) e diga:
 
 > Instale o agent-harness daqui: https://github.com/elderbernardiifsul/agent-harness, para eu usar com o Claude Code e o Codex.
 
-Troque os agentes pelos que você usa. O agente segue a seção "Instalar num projeto (instruções para o agente)" do README do agent-harness; este guia não repete os passos.
+Troque os agentes pelos que usa no projeto. O agente segue a seção "Instalar num projeto (instruções para o agente)" do README do agent-harness. Os passos não são repetidos neste guia.
 
 O que o agente vai perguntar antes de agir:
 
 - a origem e o commit do harness que vai executar;
-- o seu "sim" para criar o repositório no GitHub, quando o projeto é novo;
+- o "sim" para criar o repositório no GitHub, quando o projeto é novo;
 - os agentes que você usa (as skills vão para a pasta de cada um);
 - se o projeto tem interface (para a identidade visual, seção 2).
 
@@ -31,7 +31,7 @@ Diga ao agente uma destas frases:
 
 > A identidade do projeto está em <URL>.
 
-Na primeira, o agente cria o repositório do grupo a partir do modelo, ao lado do projeto, e lança a primeira versão, `v0.1.0`; na segunda, referencia o que já existe e instala a versão mais nova. Antes de agir, ele pergunta o que falta saber (ao criar, o dono do repositório no GitHub) e pede o seu "sim" para criar o repositório, para executar o instalador baixado da identidade e para publicar uma versão. O procedimento é o passo 6 de "Instalar num projeto" no README do agent-harness; o porquê e como o agente decide, em `.harness/nucleo/docs/referencia/identidade-visual.md`.
+Na primeira, o agente cria o repositório do grupo a partir do modelo, ao lado do projeto, e lança a primeira versão, `v0.1.0`. Na segunda, ele referencia o que já existe e instala a versão mais nova. Antes de agir, ele pergunta o que falta saber (ao criar, o dono do repositório no GitHub) e pede o "sim" para criar o repositório, para executar o instalador baixado da identidade e para publicar uma versão. O procedimento é o passo 6 de "Instalar num projeto" no README do agent-harness. O porquê e como o agente decide estão em `.harness/nucleo/docs/referencia/identidade-visual.md`.
 
 Deu certo quando o `tools/ah doctor` não tem falha nos itens da identidade. Trocar as cores e o símbolo vem depois, pela skill `identidade`: até lá, a aplicação mostra a marca do exemplo.
 
@@ -51,7 +51,7 @@ Para testar se ele entendeu, sem deixar que mude nada:
 
 ## 4. Um exemplo por trilha
 
-Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e comandos e o que fica escrito no fim.
+Em cada exemplo estão o pedido, o que dizer ao agente, a sequência de skills e comandos e o que fica escrito no fim.
 
 ### Um commit: o frete arredondado errado
 
@@ -62,7 +62,7 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 ### Plano de partida: cupom de desconto
 
-- **Pedido.** Carla quer cupons no carrinho; o desenho do sistema não muda (ticket 15).
+- **Pedido.** Carla quer cupons no carrinho. O desenho do sistema não muda (ticket 15).
 - **O que dizer.** "Planeje o ticket 15." Depois, numa sessão nova, cole a linha de partida que está no topo do plano.
 - **Sequência.** `tools/ah open cupom --tickets 15` → `writing-plans` (cada tarefa com `Nível: …` e a linha de partida no topo) → commit do plano e `tools/ah handoff` → na sessão nova, a linha de partida: `tools/ah open cupom --plano <arquivo do plano>` e "execute o plano" → `subagent-driven-development` com `test-driven-development` (com a extensão modelo ligada, `tools/ah modelo medio` diz o modelo de cada subagente) → a revisão final, que a própria skill de execução faz → `tools/ah registros guardar`, no lugar do passo em que a skill apagaria a pasta do plano → `verification-before-completion` → integrar e fechar como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5 (com o `tools/ah close`).
 - **Fica escrito.** O plano, os commits de cada tarefa, o diário da execução no ticket e a linha do histórico.
@@ -71,7 +71,7 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 - **Pedido.** Carla quer pagamento parcelado; muda o contrato com o meio de pagamento e o dado do pedido (ticket 20).
 - **O que dizer.** "Vamos desenhar o parcelamento do ticket 20."
-- **Sequência.** `tools/ah open parcelado --tickets 20` → `grilling`, o levantamento de requisitos (perguntas em rodadas, cada uma com a resposta recomendada), e `domain-modeling` ("parcela" entra no `GLOSSARY.md`, a decisão vira ADR em `docs/adr/`) → o agente registra as decisões no ticket 20 → `brainstorming`, a preparação da spec, que parte do ticket, do glossário e do ADR e pergunta só o que ficou em aberto → spec → `writing-plans`, com a tarefa de atualizar `docs/arquitetura/` com a skill `arquitetura` → o resto como no cupom (`tools/ah handoff`, a linha de partida na sessão nova), até integrar e fechar (`tools/ah close`).
+- **Sequência.** `tools/ah open parcelado --tickets 20` → `grilling`, o levantamento de requisitos (perguntas em rodadas, cada uma com a resposta recomendada), e `domain-modeling` ("parcela" entra no `GLOSSARY.md`, a decisão vira ADR em `docs/adr/`) → o agente registra as decisões no ticket 20 → `brainstorming`, a preparação da spec, em que o agente parte do ticket, do glossário e do ADR e pergunta só o que ficou em aberto → spec → `writing-plans`, com a tarefa de atualizar `docs/arquitetura/` com a skill `arquitetura` → o resto como no cupom (`tools/ah handoff`, a linha de partida na sessão nova), até integrar e fechar (`tools/ah close`).
 - **Atenção.** O `grilling` não grava nada: as decisões ficam só na conversa. Se o agente não as registrou no ticket ou num documento antes do `brainstorming`, peça que registre. O que fica só na conversa se perde quando a sessão termina.
 - **Fica escrito.** As decisões no ticket, a spec, o glossário, o ADR, o plano e os commits.
 
@@ -79,7 +79,7 @@ Cada exemplo traz o pedido, o que dizer ao agente, a sequência de skills e coma
 
 - **Pedido.** Ana não sabe se vale vender num marketplace, nem em qual.
 - **O que dizer.** "Investigue se vale vender num marketplace; não escreva código ainda." O agente vai pedir que você chame o `wayfinder` (no Claude Code, `/wayfinder`), porque essa skill só você chama. O agente faz o mesmo pedido no meio de qualquer trilha quando percebe que o trabalho não cabe numa sessão.
-- **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra no ramo de integração) → `grilling` com Ana nas decisões. O relatório entra no ramo de integração quando a frente dele é integrada e fechada (`tools/ah close`); os tickets que saem voltam à escolha da trilha.
+- **Sequência.** `wayfinder` (um mapa de tickets de decisão) → `research` (relatório no repositório, com as fontes, numa frente aberta antes do relatório: `tools/ah open marketplace --tickets <n>`) → `prototype` (protótipo descartável da integração, para responder uma pergunta de desenho, numa frente própria que nunca entra no ramo de integração) → `grilling` com Ana nas decisões. O relatório entra no ramo de integração quando a frente dele é integrada e fechada (`tools/ah close`). Os tickets que saem voltam à escolha da trilha.
 - **Fica escrito.** O mapa, o relatório em `docs/research/` e os tickets.
 
 ## 5. Ligar as extensões opcionais
@@ -90,11 +90,11 @@ As extensões são wiki, orquestracao, ambiente, migracao, prova e identidade. A
 
 ## 6. Quando algo falha
 
-Primeiro, `tools/ah doctor`: cada aviso e cada falha traz o "Faça". Cada recusa do harness diz o motivo e o próximo passo; siga-o.
+Primeiro, `tools/ah doctor`: cada aviso e cada falha traz o "Faça". O motivo e o próximo passo estão em cada recusa do harness. Siga esse passo.
 
-- **Skill mudada à mão ou ausente:** `tools/ah metodo instalar`; o `--forcar` descarta a mudança, então use só sabendo o que vai perder.
+- **Skill mudada à mão ou ausente:** `tools/ah metodo instalar`. O `--forcar` descarta a mudança, então use só sabendo o que vai perder.
 - **O agente não acha uma skill:** confira a pasta do agente (`.claude/skills/` no Claude Code, `.agents/skills/` no Codex, no OpenCode e no Antigravity) e peça a skill `preparar-projeto`, que repara a instalação.
-- **O `tools/ah close` recusa item ignorado e a recusa aponta o `tools/ah registros guardar`:** é o diário da execução por subagentes; rode o guardar e o `tools/ah close` de novo.
-- **Uma trava recusou um comando:** o motivo está na recusa; as travas estão em `docs/agents/sessoes-paralelas.md`.
+- **O `tools/ah close` recusa item ignorado e a recusa aponta o `tools/ah registros guardar`:** é o diário da execução por subagentes. Rode o guardar e o `tools/ah close` de novo.
+- **Uma trava recusou um comando:** o motivo está na recusa. As travas estão em `docs/agents/sessoes-paralelas.md`.
 
 Para ler mais: `docs/agents/metodo.md`, `docs/agents/sessoes-paralelas.md` e `.harness/nucleo/docs/referencia/comandos.md`.
