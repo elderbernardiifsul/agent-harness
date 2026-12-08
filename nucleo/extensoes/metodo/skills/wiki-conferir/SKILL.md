@@ -35,10 +35,11 @@ Rode `tools/ah wiki conferir --pendentes` (ou com caminhos de artigos, para limi
 - Página órfã, sem link de entrada; conceito muito citado sem artigo próprio; referência cruzada que obviamente falta (sugira, não acrescente em silêncio).
 - Artigo que redefine ou contradiz um termo do glossário em vez de linkar.
 - Página arquivada cujos artigos citados mudaram muito depois do arquivamento.
+- Forma do texto contra a skill `escrita` (voz, frases, títulos): relate o que achar, sem valor de falha.
 
 ## Depois
 
-Acrescente ao log a entrada `lint` do formato, com quantos problemas achou e quantos corrigiu, e commite as correções seguras junto com o log.
+Acrescente ao log a entrada "lint" do formato, com quantos problemas achou e quantos corrigiu, e commite as correções seguras junto com o log.
 
 ## Pronto quando
 
@@ -46,4 +47,4 @@ As correções seguras estão feitas, `tools/ah wiki conferir` foi rodado e cada
 
 ---
 
-Reescrita genérica da skill de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit `eafcc77`); licença em `LICENSE-karpathy-llm-wiki`, nesta pasta.
+Reescrita genérica da skill de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit eafcc77); licença em `LICENSE-karpathy-llm-wiki`, nesta pasta.

@@ -29,6 +29,8 @@ Use todas as que houver: a transcrição da plataforma, a faixa de legenda da gr
 
 ## O que sai, na pasta da reunião
 
+Escreva README, blocos e sobras pelas regras da skill `escrita`.
+
 - **`README.md`**: data, participantes, as fontes (onde está a gravação, que leituras do áudio foram usadas e como), o eixo de tempo e a fala usada para alinhar, o que é incerto, o que não foi feito e por quê, e os cuidados (dado sensível cortado, trecho fora de escopo).
 - **`transcricao.md`**: toda fala com o instante `[H:MM:SS]`; o falante quando a fonte o traz, e `(inferido)` ao lado do nome quando é você quem atribui pelo contexto.
 - **`blocos/bloco-NN.md`**: blocos de cerca de 10 minutos, cortados onde o assunto muda. Em cada um: o intervalo, um resumo curto e os **fatos**, cada um com o instante `[H:MM:SS]` e de onde vem (dito por quem, ou mostrado na tela). Separe o fato da hipótese ("acho que", "deve ser") e da decisão (quem decidiu o quê); o que uma pessoa afirma sem certeza não vira fato.

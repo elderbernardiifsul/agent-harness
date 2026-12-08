@@ -35,7 +35,7 @@ test('a skill pede o "sim" do desenvolvedor antes de rodar o instalador de uma o
   // Os momentos de pedir o "sim" moram no documento da identidade; a skill aponta para ele.
   assert.match(skill, /instalador[^\n]*origem nova[^\n]*"sim"[^\n]*`\.harness\/nucleo\/docs\/referencia\/identidade-visual\.md`/);
   assert.match(skill, /URL[^\n]*caminho local|caminho local[^\n]*URL/);
-  assert.match(skill, /Rodar `tools\/ah identidade instalar`, `conferir` ou `cores` é executar código da tag \(o instalador ou o conferidor de cores\), baixado da origem:/);
+  assert.match(skill, /Rodar `tools\/ah identidade instalar`, `tools\/ah identidade conferir` ou `tools\/ah identidade cores` é executar código da tag \(o instalador ou o conferidor de cores\), baixado da origem:/);
   assert.match(skill, /com a origem numa URL, a tag está no remoto/);
   assert.match(skill, /`viewBox`/);
   assert.match(skill, /as recusas e os códigos de saída: `\.harness\/nucleo\/docs\/referencia\/comandos\.md`, seção `identidade`/);

@@ -29,7 +29,8 @@
         "research": "skills/engineering/research",
         "to-tickets": "skills/engineering/to-tickets",
         "triage": "skills/engineering/triage",
-        "wayfinder": "skills/engineering/wayfinder"
+        "wayfinder": "skills/engineering/wayfinder",
+        "writing-for-agents": "skills/productivity/writing-for-agents"
       },
       "arquivosDoProjeto": {
         "docs/agents/issue-tracker.md": "skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md",
@@ -41,6 +42,9 @@
       "local": "skills",
       "skills": {
         "preparar-projeto": "preparar-projeto",
+        "arquitetura": "arquitetura",
+        "documentar": "documentar",
+        "escrita": "escrita",
         "orquestrar": "orquestrar",
         "wiki-ingerir": "wiki-ingerir",
         "wiki-consultar": "wiki-consultar",

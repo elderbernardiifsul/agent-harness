@@ -83,7 +83,7 @@ test('cada trilha diz as skills que entram nela', () => {
     '## Antes da trilha: triar': ['to-tickets', 'triage'],
     '### Um commit': ['systematic-debugging', 'test-driven-development', 'verification-before-completion'],
     '### Plano de partida': ['executing-plans', 'requesting-code-review', 'subagent-driven-development', 'systematic-debugging', 'test-driven-development', 'verification-before-completion', 'writing-plans'],
-    '### Spec e plano': ['brainstorming', 'domain-modeling', 'grilling', 'writing-plans'],
+    '### Spec e plano': ['arquitetura', 'brainstorming', 'domain-modeling', 'grilling', 'writing-plans'],
     '### Investigação longa': ['grilling', 'prototype', 'research', 'wayfinder'],
   };
   for (const [titulo, skills] of Object.entries(esperadas)) {

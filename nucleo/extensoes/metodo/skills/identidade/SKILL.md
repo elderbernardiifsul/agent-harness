@@ -11,8 +11,8 @@ Cada caso abaixo diz o **resultado** que precisa existir ao fim. Os comandos `to
 
 ## Antes de qualquer caso
 
-- **Configuração.** No `.harness/config.json`, `"identidade": { "origem": "<URL do repositório de identidade>", "versao": "vX.Y.Z" }`, com `destino` opcional (padrão `identidade`). A `versao` quem grava é o `tools/ah identidade instalar`. Prefira a URL a um caminho local na `origem`: o caminho local só vale na máquina de quem o gravou, e o `tools/ah doctor` dos colegas avisa.
-- **Código baixado.** Rodar `tools/ah identidade instalar`, `conferir` ou `cores` é executar código da tag (o instalador ou o conferidor de cores), baixado da origem: antes da primeira execução de cada origem nova, e nos outros momentos de pedir o "sim" do desenvolvedor, siga a lista de `.harness/nucleo/docs/referencia/identidade-visual.md`.
+- **Configuração.** No `.harness/config.json`, `"identidade": { "origem": "<URL do repositório de identidade>", "versao": "vX.Y.Z" }`, com o campo destino opcional (padrão `identidade`). O `tools/ah identidade instalar` grava o campo versao. Prefira a URL a um caminho local no campo origem: o caminho local só vale na máquina de quem o gravou, e o `tools/ah doctor` dos colegas avisa.
+- **Código baixado.** Rodar `tools/ah identidade instalar`, `tools/ah identidade conferir` ou `tools/ah identidade cores` é executar código da tag (o instalador ou o conferidor de cores), baixado da origem: antes da primeira execução de cada origem nova, e nos outros momentos de pedir o "sim" do desenvolvedor, siga a lista de `.harness/nucleo/docs/referencia/identidade-visual.md`.
 - **Onde age.** Em que worktree cada comando age, o que o `tools/ah doctor` confere, as opções, as recusas e os códigos de saída: `.harness/nucleo/docs/referencia/comandos.md`, seção `identidade`.
 
 ## Trocar a marca
@@ -39,7 +39,7 @@ Quando: a primeira vez num projeto, ou numa tela nova.
 
 Resultado:
 
-- `tools/ah identidade versoes` mostra a versão como instalada, e a pasta da identidade, a trava e o `.harness/config.json` com a `versao` estão no commit que o `instalar` indicou;
+- `tools/ah identidade versoes` mostra a versão como instalada, e a pasta da identidade, a trava e o `.harness/config.json` com o campo versao estão no commit que o `tools/ah identidade instalar` indicou;
 - a interface usa os tokens da pasta da identidade, nunca uma cor escrita à mão: o `docs/interface.md` do repositório de identidade diz o papel de cada token;
 - a tela segue as normas de `docs/normas/` de lá (telas de computador; conteúdo de que um agente participou), cada uma conferida como a própria norma diz;
 - `tools/ah doctor` não tem falha nos itens da identidade.
