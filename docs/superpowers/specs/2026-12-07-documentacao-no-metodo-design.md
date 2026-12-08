@@ -148,3 +148,49 @@ Num projeto descartável (a loja, pequeno, com dois componentes e uma integraç�
 ## 9. O que fica para quem constrói
 
 Redação final das skills, nomes dos testes, forma exata das linhas na tabela do método, a loja do ensaio.
+
+## 10. Regras de escrita (#4) e skill `escrita` (#6), acrescentadas em 07/12/2026
+
+Em 07/12/2026 o autor aprovou as regras da #4 ("#4 regras aprovadas") e respondeu às questões abertas dela. A seção 5.3 deixa de ser provisória: o critério do texto passa a ser a skill `escrita`, e a `documentar` aponta para ela. A #6 entra neste ramo.
+
+### 10.1 Decisões do autor (07/12/2026)
+
+1. **Alcance:** as regras valem também para os textos já escritos (README, guias, referência, skills). A revisão deles é feita numa frente própria, depois deste ramo, com o protocolo da `revisao-por-criterio`: o que é seguro entra direto; o resto vai a um plano em blocos para o autor aprovar.
+2. **Tratamento do leitor:** procedimento no imperativo (regra 2.6); descrição sem tratamento direto; sem "você" nos textos novos e mudados.
+3. **Conferência mecânica:** agora não. Nem `tools/ah escrita conferir` nem o `scripts/confere.mjs` previsto na #6; fica como pendência.
+4. **Idioma:** a skill `escrita` é instalada sempre; as regras valem para texto em português. Em outra língua, valem só as regras que não dependem da língua (planejamento, títulos, organização visual, revisão).
+
+### 10.2 Decisões minhas para as questões abertas da #6
+
+- **Local e nome:** no harness, `nucleo/extensoes/metodo/skills/escrita/`, nome `escrita`, coleção `agent-harness`, sempre instalada.
+- **Versão:** semântica, começando em 1.0.0, no frontmatter (`metadata.version`) e no `CHANGELOG.md` da pasta.
+- **Regras como dados:** não; só Markdown (sem conferidor, não há quem leia o arquivo de dados).
+- **Texto para agente:** as mesmas regras; a estrutura de texto lido por agente vem da `writing-for-agents`.
+- **Pacote exportável** para uso fora de projeto com harness: fica de fora (sem pedido de uso).
+
+### 10.3 Pacote
+
+```
+escrita/
+├── SKILL.md              # quando usar, os dois modos (escrever, revisar), passos, erros comuns
+├── referencia/
+│   ├── regras.md         # seções 1 a 9 da #4, com a origem de cada regra e as decisões de 10.1
+│   ├── exemplos.md       # pares de antes e depois tirados do ensaio da #6 e dos textos do harness
+│   └── fontes.md         # ASD-STE100, Unicamp, Lei nº 15.263: adotado e não adotado (tabelas da #4)
+├── evals/
+│   └── ensaio-2026-12-04.md   # pedido, medidas e limites do ensaio da #6
+└── CHANGELOG.md          # 1.0.0
+```
+
+O `SKILL.md` fica curto e manda ler `referencia/regras.md` ao carregar a skill. Nos dois modos, a lista de revisão (regra 8) fecha o trabalho. No modo revisar, em texto de outra pessoa, a troca depende da aprovação dela.
+
+### 10.4 Onde a skill é citada (#4, "Onde as regras entram", adaptado à skill)
+
+- `documentar`: a seção "Critério do texto" vira ponteiro para a `escrita`; a lista de revisão é a da regra 8.
+- `wiki-ingerir` e `reuniao-ingerir`: o passo de escrita cita a `escrita`. `nucleo/extensoes/wiki/formato.md`: "no estilo dos documentos do projeto" vira remissão à `escrita`. `wiki-conferir`: a forma do texto entra como item de conferência, sem valor de falha.
+- `agents-metodo.md` (trecho do `AGENTS.md` do projeto) e "Ajustes do harness às skills" no `metodo.md`: spec, plano, relatório, ADR, glossário e ticket, escritos sob skills de terceiros, seguem a `escrita`.
+- `AGENTS.md` deste repositório, item "Textos": aponta para `nucleo/extensoes/metodo/skills/escrita/referencia/regras.md`.
+
+### 10.5 Ensaio
+
+O ensaio da seção 8 ganha dois textos escritos por agente sem contexto com a skill `escrita`: um artigo de wiki e uma spec curta, na mesma loja. Os textos são conferidos contra as regras, com registro do que escapou.
