@@ -61,7 +61,7 @@ O repositório do grupo é criado a partir do modelo:
 
 ## Onde fazer a tarefa
 
-Crie ou referencie a identidade no checkout principal, na `develop`, como na preparação, mesmo com uma frente aberta, por dois motivos. O comando `tools/ah identidade` só existe quando a extensão está ligada no `.harness/config.json` do checkout principal. Numa frente, a configuração do worktree não basta, e o `tools/ah` responde "comando desconhecido". Além disso, o `tools/ah metodo instalar`, que traz a skill `identidade`, age sempre no checkout principal. A frente que já existia recebe a extensão quando a `develop` chegar a ela. Depois disso, instalar uma versão nova numa frente é normal (onde cada comando age: `comandos.md`, seção `identidade`).
+Crie ou referencie a identidade no checkout principal, no ramo de integração, como na preparação, mesmo com uma frente aberta, por dois motivos. O comando `tools/ah identidade` só existe quando a extensão está ligada no `.harness/config.json` do checkout principal. Numa frente, a configuração do worktree não basta, e o `tools/ah` responde "comando desconhecido". Além disso, o `tools/ah metodo instalar`, que traz a skill `identidade`, age sempre no checkout principal. A frente que já existia recebe a extensão quando a `develop` chegar a ela. Depois disso, instalar uma versão nova numa frente é normal (onde cada comando age: `comandos.md`, seção `identidade`).
 
 O `tools/ah doctor` confere só o checkout principal. Até o merge da frente, ele continua conferindo a versão que está lá (item `ok`, sem número de versão). Por isso, o `doctor` não vê mudança à mão feita na frente: ali, quem confere é `tools/ah identidade conferir`.
 

@@ -111,7 +111,7 @@ As skills de cada trilha estão na linha **Skills:** da trilha. Carregue cada sk
   2. cite o commit no ticket;
   3. com a resposta registrada no ticket, feche com `tools/ah close`. O ramo fica no remoto.
 
-  Sem remoto, o `tools/ah close` recusa, porque os commits do protótipo ficariam fora do ramo de integração e de qualquer remoto. Nesse caso, passe a frente com `tools/ah handoff`. Deixe uma `tools/ah nota` com o aviso de que a frente é um protótipo encerrado. Cite o commit no ticket ou no plano.
+  Sem remoto, o `tools/ah close` recusa, porque os commits do protótipo ficariam fora do ramo de integração e de qualquer remoto. Nesse caso, passe a frente com `tools/ah handoff --nota "<aviso de que a frente é um protótipo encerrado>"`. Depois do `tools/ah handoff`, a sessão fica sem frente, e o `tools/ah nota` não tem onde gravar. Cite o commit no ticket ou no plano.
 
 ## Paralelismo em dois níveis
 
@@ -127,7 +127,7 @@ Cada tarefa do plano tem `Nível: alto`, `Nível: medio` ou `Nível: leve` (sem 
 - medio: código com interface e testes dados no plano, integração entre arquivos, tarefa descrita em prosa;
 - leve: tarefa com o código inteiro no plano, ajuste mecânico num arquivo, renomeação, texto curto, conferência.
 
-Tarefa sem nível vale como `Nível: medio`. Com a extensão modelo ligada, `tools/ah modelo <nível>` diz o modelo e o esforço no agente em uso (`--agente <nome>` para outro agente, `--json` para máquina). Ao abrir um subagente, passe os dois. A tradução fica em `extensoes.modelo.agentes`, no `.harness/config.json`. O nível é sugestão: o harness nunca recusa por causa de modelo.
+Tarefa sem nível vale como `Nível: medio`. Com a extensão modelo ligada, `tools/ah modelo <nível>` diz o modelo e o esforço em cada agente do projeto (`--agente <nome>` para um só, `--json` para máquina). Ao abrir um subagente, passe os dois. A tradução fica em `extensoes.modelo.agentes`, no `.harness/config.json`. O nível é sugestão: o harness nunca recusa por causa de modelo.
 
 ## Registros da execução por subagentes
 
