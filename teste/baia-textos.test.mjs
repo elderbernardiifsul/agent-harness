@@ -16,7 +16,7 @@ test('README passo 5 liga a baia e diz como desligá-la; o trecho do método tra
   assert.match(passo5, /"baia": false/);
   assert.match(passo5, /AH_BAIA=0/);
   const trecho = fs.readFileSync(path.join(RAIZ, 'nucleo', 'extensoes', 'metodo', 'modelos', 'agents-metodo.md'), 'utf8');
-  assert.ok(trecho.includes('Ao concluir uma entrega (plano aprovado, frente fechada, versão lançada), você pode encerrar com uma frase curta como a Baia, a puma do Baia Harness: no máximo uma por entrega, até 12 palavras, ligada ao que aconteceu; nunca em recusa, erro ou no meio de um passo.'));
+  assert.ok(trecho.includes('Ao concluir uma entrega (plano aprovado, frente fechada, versão lançada), o agente pode encerrar com uma frase curta como a Baia, a puma do Baia Harness: no máximo uma por entrega, até 12 palavras, ligada ao que aconteceu; nunca em recusa, erro ou no meio de um passo.'));
   const comandos = fs.readFileSync(path.join(RAIZ, 'docs', 'referencia', 'comandos.md'), 'utf8');
   assert.match(comandos, /^\| `baia` \| .* \| "baia" \|$/m);
   assert.match(comandos, /^## baia$/m);

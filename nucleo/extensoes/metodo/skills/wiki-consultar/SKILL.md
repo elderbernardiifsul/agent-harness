@@ -9,7 +9,7 @@ description: "Responde pelo que a wiki do projeto sabe, com links para os artigo
 
 O formato da wiki (artigo, página arquivada, índice, log) está em `.harness/nucleo/extensoes/wiki/formato.md`. A pasta da wiki vem de `extensoes.wiki` no `.harness/config.json` (padrão `docs/wiki/`).
 
-Se a wiki não existe, diga: "A wiki ainda não tem ingestão; a skill wiki-ingerir cria a wiki." Não crie a estrutura.
+Se a wiki não existe, diga: "A wiki ainda não tem ingestão. A skill wiki-ingerir cria a wiki." Não crie a estrutura.
 
 ## Passos
 
@@ -24,7 +24,7 @@ Se a wiki não existe, diga: "A wiki ainda não tem ingestão; a skill wiki-inge
 Só a pedido.
 
 1. Página nova, no modelo de página arquivada do formato, na pasta de tema mais relevante, com o nome pelo assunto da pergunta. Os links da conversa (a partir da raiz) viram relativos ao arquivo; as Fontes são os artigos da wiki que a resposta citou.
-2. Sempre página nova; nunca incorpore a resposta a um artigo (é síntese, não fonte).
+2. Sempre página nova. Nunca incorpore a resposta a um artigo (é síntese, não fonte).
 3. Índice com `[Arquivado]` no começo do resumo; log com a entrada `consulta | Arquivado:`.
 
 ## Pronto quando

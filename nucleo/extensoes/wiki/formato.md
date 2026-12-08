@@ -25,7 +25,7 @@ São literais de alto sinal, conferidos pelo `tools/ah wiki conferir`:
 
 Inteiros pequenos ("3 lojas") e nomes não são conferidos pelo comando, mas valem pela mesma regra.
 
-- **Escreva como está na fonte.** Se a fonte diz "dois reais", escreva "dois reais", não "R$ 2,00".
+- **Escreva como está na fonte.** Se "dois reais" está na fonte, escreva "dois reais", não "R$ 2,00".
 - **Valor derivado** (soma, diferença, contagem que você fez) mostra os componentes, cada um achável na fonte: "R$ 215,90 (R$ 200,00 do pedido mais R$ 15,90 de frete)".
 - Não localizou o valor na fonte: tire-o, ou diga-o sem precisão.
 - Literal que existia e sumiu da fonte aparece como suspeito: é o sinal de que a fonte mudou e o artigo precisa acompanhar.
@@ -54,9 +54,9 @@ texto de uma decisão). Termo do glossário: link para o glossário em vez de re
 ```
 
 - **Fontes** fica no cabeçalho: o blockquote logo abaixo do título. A mesma linha no corpo não vale como campo. Os links são relativos ao artigo (de `docs/wiki/<tema>/` para `docs/adr/` é `../../adr/…`; para um arquivo na raiz do projeto, `../../../CONTEXT.md`), separados por `;`, e o texto do link diz o quê e de quando ("ADR 0001, 2026-11-20", "reunião de 20/11, transcrição"). Âncora (`#seção`) pode.
-- **Atualizado** é a data da última mudança de conhecimento do artigo. Na criação, a data de hoje; correção de digitação ou de formatação não muda a data.
+- **Atualizado** é a data da última mudança de conhecimento do artigo. Na criação, é a data de hoje. Correção de digitação ou de formatação não muda a data.
 - **Veja também** é opcional, só com referências cruzadas reais.
-- Nada do que está dentro de bloco de código é conferido; não esconda afirmação ali.
+- Nada do que está dentro de bloco de código é conferido. Por isso, não esconda afirmação ali.
 
 ### Blocos de status
 
@@ -144,7 +144,7 @@ As Fontes de uma página arquivada são os artigos da wiki que a resposta citou.
 | [<Artigo que sumiu>](<tema>/<sumiu>.md) | [AUSENTE] <Resumo> | <AAAA-MM-DD> |
 ```
 
-A data é a do campo Atualizado do artigo (Arquivado, na página arquivada). `[AUSENTE]` marca a linha cujo arquivo não existe mais; quem apaga a linha é o humano.
+A data é a do campo Atualizado do artigo (Arquivado, na página arquivada). `[AUSENTE]` marca a linha cujo arquivo não existe mais. Quem apaga a linha é o desenvolvedor.
 
 ## Log
 
@@ -174,7 +174,7 @@ Omita as linhas `- Atualizado:` quando não houver cascata. A fonte que não tro
 - Disposição: Sem material
 ```
 
-O commit que acrescenta uma entrada de ingestão ao log (inclusive "sem material") marca a "última ingestão": o lembrete do começo de sessão e a sugestão do fechamento contam as fontes mudadas depois dele. As entradas de conferência, consulta e movimento não contam. Commite o log junto com os artigos.
+O commit que acrescenta uma entrada de ingestão ao log (inclusive "sem material") marca a "última ingestão". O lembrete do começo de sessão e a sugestão do fechamento contam as fontes mudadas depois desse commit. As entradas de conferência, consulta e movimento não contam. Commite o log junto com os artigos.
 
 ## Convenções
 

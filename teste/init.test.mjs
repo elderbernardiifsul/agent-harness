@@ -310,7 +310,7 @@ test('I2: sessoes-paralelas.md descreve só as travas que existem nesta fatia', 
   // Os nomes dos ramos vêm da configuração: o texto não fixa os padrões, que valem só para quem não os mudou.
   assert.match(t, /`<base>` é o ramo de integração \(`git\.base` no `\.harness\/config\.json`, `develop` no padrão\)/);
   assert.doesNotMatch(t.replace(/`develop` no padrão|`feature\/` no padrão/g, ''), /\bdevelop\b|feature\//);
-  assert.match(t, /a T0 nunca é liberada/);
+  assert.match(t, /A T0 nunca é liberada/);
 });
 test('M3: o cabeçalho do histórico descreve a linha que o close grava, sem confundir o doctor', async () => {
   const t = fs.readFileSync(path.join(MODELOS, 'historico-das-frentes.md'), 'utf8');

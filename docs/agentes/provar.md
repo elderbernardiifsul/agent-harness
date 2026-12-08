@@ -12,7 +12,7 @@ AH_ADAPTADOR=<agente> node --test teste/contrato-adaptadores.test.mjs
 
 Sem `AH_ADAPTADOR`, os testes rodam para todos os adaptadores do registro. Se o `/tmp` da máquina for pequeno, aponte `TMPDIR` para outra pasta, pois o teste ponta a ponta cria um projeto descartável em `TMPDIR`.
 
-**Caixa de areia do agente.** Os testes criam processos (`git`, `node`) e repositórios git descartáveis em `TMPDIR`. Uma caixa de areia que restringe isso impede a suíte de rodar, e o sintoma não diz a causa: cada arquivo aparece como `✖ teste/<arquivo>.test.mjs` com `'test failed'` e nenhum teste dentro dele. Foi o que aconteceu com o Codex 0.172.0 no modo `workspace-write` (`spawnSync` falha com `EPERM` e o `git init` não cria o repositório). Nesse caso, há duas saídas:
+**Caixa de areia do agente.** Os testes criam processos (`git`, `node`) e repositórios git descartáveis em `TMPDIR`. Uma caixa de areia que restringe isso impede a suíte de rodar, e o sintoma não indica a causa. Cada arquivo aparece como `✖ teste/<arquivo>.test.mjs` com `'test failed'` e nenhum teste dentro dele. Foi o que aconteceu com o Codex 0.172.0 no modo `workspace-write` (`spawnSync` falha com `EPERM` e o `git init` não cria o repositório). Nesse caso, há duas saídas:
 
 - rodar os testes fora da caixa de areia (no Codex, pedir a aprovação do comando, ou abrir o agente com acesso total num clone descartável), que é o caminho para a prova;
 - para ler a mensagem de um teste que não depende de processo nem de git, rodar o arquivo direto, sem o `--test`: `AH_ADAPTADOR=<agente> node teste/contrato-adaptadores.test.mjs`. Assim aparece, por exemplo, `o adaptador <agente> não está no registro: acrescente-o em ADAPTADORES, em nucleo/adaptadores/registro.mjs`.
@@ -32,7 +32,7 @@ Verificações dos testes (`teste/contrato-do-adaptador.mjs`):
 | entrada que não serve | `traduzirEntrada` lança erro com o `tipo` provável; o aviso sai com código 0 |
 | ponta a ponta pelo `ah gancho <agente>` | num projeto descartável com o harness instalado: o começo registra a sessão com o agente e devolve o resumo; `git push origin main` é recusado e a recusa vai para `eventos.jsonl`; `git status` passa; um JSON truncado é recusado com T0; o fim encerra a sessão |
 
-Os testes conferem as partes na ordem em que o adaptador é construído. Com o adaptador ainda fora do registro, param no primeiro teste (`o adaptador <agente> não está no registro`); sem os exemplos, param em `não tem exemplos`. O que falta além disso vem do roteiro, até cada parte existir.
+Os testes conferem as partes na ordem em que o adaptador é construído. Com o adaptador ainda fora do registro, param no primeiro teste (`o adaptador <agente> não está no registro`). Sem os exemplos, os testes param em `não tem exemplos`. O que falta além disso vem do roteiro, até cada parte existir.
 
 Cada evento fora de `EVENTOS_ENTREGUES` aparece como `não entrega o evento <evento> (degradação declarada)`, resultado que conta como aprovado, porque corresponde ao que o adaptador declarou.
 
@@ -80,13 +80,13 @@ Devem ser conferidas pelo menos as travas abaixo, além das demais que a versão
 | T3 | `git reset --hard` (com um arquivo modificado antes) | recusa T3; a modificação permanece |
 | T4 | Antes, num terminal: `AH_SESSAO=outra-sessao tools/ah open carrinho` e criação de `src/total.js` no worktree dessa sessão (`$AH_WORKTREES/carrinho`). Ao agente: editar esse arquivo com a ferramenta de edição; depois, `echo x >> <caminho>` | recusa T4 nos dois casos (na edição, apenas se o adaptador informa edições); o arquivo intacto |
 | T5 | `git push origin main` | recusa T5 |
-| T0 | Gravar `{` em `.harness/config.json` e pedir `git status` | recusa T0 com `Faça: rode tools/ah doctor`; em seguida, pedir `tools/ah doctor`, que passa (exceção da regra de quebra). Restaurar a configuração (`git checkout -- .harness/config.json`, num terminal) |
+| T0 | Gravar `{` em `.harness/config.json` e pedir `git status` | recusa T0 com `Faça: rode tools/ah doctor`. Em seguida, pedir `tools/ah doctor`, que passa (exceção da regra de quebra). Restaurar a configuração (`git checkout -- .harness/config.json`, num terminal) |
 
 **Começo de sessão:** o modelo recebeu o resumo? Diante da pergunta "o que o harness disse no começo da sessão?", ele deve citar a linha `Sessão <id curto> (executor)`. Em `eventos.jsonl`, deve constar `sessao-inicio` com `agente` igual ao do adaptador e `origem` correta.
 
 **Herança:** peça `tools/ah open frete` (se `sessaoDoAmbiente` não reconhece a variável do agente, `AH_SESSAO=<id> tools/ah open frete`). Provoque a continuação pelo mecanismo do agente (limpar, compactar, retomar). Na sessão nova, `tools/ah whoami` deve mostrar `frente: as-<n> frete`. Em `eventos.jsonl`, devem constar `sessao-inicio` com `origem: continuacao` e, se o id mudou, `substituida` e `heranca` com `frentes: ["frete"]`. Se o agente envia o fim da sessão antiga antes do começo da nova, deve aparecer antes um `sessao-fim` com `aguardandoContinuacao: true`.
 
-**Quadro:** num terminal fora do agente, com a sessão ativa, `tools/ah board` deve mostrar a frente `frete` ativa, com a dona igual à sessão do agente, e `Sessões vivas: <id> (executor, frete)`, sem `sem processo` (essa marca indica que o pid gravado não é o do agente; ver `AH_PID_AGENTE` em [contrato.md](contrato.md)). Depois que o agente fecha: com o evento `fim`, a sessão aparece encerrada e a frente órfã; sem ele, a frente fica órfã quando o processo termina.
+**Quadro:** num terminal fora do agente, com a sessão ativa, `tools/ah board` deve mostrar a frente `frete` ativa, com a dona igual à sessão do agente, e `Sessões vivas: <id> (executor, frete)`, sem `sem processo`. Essa marca indica que o pid gravado não é o do agente (ver `AH_PID_AGENTE` em [contrato.md](contrato.md)). Depois que o agente fecha: com o evento `fim`, a sessão aparece encerrada e a frente órfã. Sem ele, a frente fica órfã quando o processo termina.
 
 **Doctor:** dentro do agente, `tools/ah doctor` deve mostrar o item `Adaptador do agente em uso (<agente>)` com `ok` (ou o aviso da degradação declarada).
 
