@@ -309,7 +309,7 @@ test('doctor: skill citada no metodo.md e fora da trava avisa', t => {
   // O colecoes.json de teste não tem as skills reais que o texto do método cita.
   const i = itemDe(p, 'Skills citadas no método instaladas');
   assert.equal(i.estado, 'aviso');
-  assert.match(i.fazer, /\d+ citada\(s\) e fora da trava: brainstorming, .* e mais \d+/);
+  assert.match(i.fazer, /\d+ citada\(s\) e fora da trava: arquitetura, brainstorming, .* e mais \d+/);
   assert.match(i.fazer, /tools\/ah metodo instalar/);
   fs.writeFileSync(caminho(p, DOC), 'Use `alfa` e `gama`.\n');
   assert.equal(itemDe(p, 'Skills citadas no método instaladas').estado, 'ok');

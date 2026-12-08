@@ -188,3 +188,54 @@ test('as remissões à escrita existem', () => {
   const raiz = ler('AGENTS.md').split('\n').find(l => l.includes('**Textos.**'));
   assert.ok(raiz.includes('nucleo/extensoes/metodo/skills/escrita/referencia/regras.md'));
 });
+
+// ---------------------------------------------------------------- pontos de entrada no metodo.md (spec 5.4 e 10.4)
+const METODO = 'nucleo/extensoes/metodo/modelos/metodo.md';
+// A subseção de um título: do título até o próximo título de qualquer nível.
+function secaoDoMetodo(titulo) {
+  const linhas = ler(METODO).split('\n');
+  const i = linhas.indexOf(titulo);
+  assert.ok(i >= 0, `falta a seção ${titulo}`);
+  const fim = linhas.findIndex((l, j) => j > i && l.startsWith('#'));
+  return linhas.slice(i + 1, fim < 0 ? undefined : fim).join('\n');
+}
+
+test('o metodo.md sugere criar a arquitetura na triagem', () => {
+  const s = secaoDoMetodo('## Antes da trilha: triar');
+  assert.match(s, /docs\/arquitetura\/README\.md/);
+  assert.match(s, /`arquitetura`/);
+  assert.match(s, /ticket/);
+});
+
+test('na Spec e plano, o plano traz a tarefa de arquitetura', () => {
+  const s = secaoDoMetodo('### Spec e plano');
+  assert.match(s, /docs\/arquitetura\//);
+  assert.match(s, /spec diz por que/);
+});
+
+test('a documentação anda junto com o código em todas as trilhas', () => {
+  const s = secaoDoMetodo('## Ajustes do harness às skills');
+  assert.match(s, /junto com o código/);
+  assert.match(s, /`documentar`/);
+});
+
+test('textos sob skills de terceiros seguem a escrita', () => {
+  const s = secaoDoMetodo('## Ajustes do harness às skills');
+  assert.match(s, /spec, plano, relatório, ADR, glossário e ticket/);
+  assert.match(s, /`escrita`/);
+});
+
+test('a tabela tem as linhas de arquitetura e documentação', () => {
+  const linhas = ler(METODO).split('\n');
+  const colunas = l => l.split('|').slice(1, -1).map(c => c.trim());
+  const arq = linhas.find(l => l.startsWith('| Arquitetura do sistema |'));
+  assert.ok(arq, 'falta a linha Arquitetura do sistema');
+  assert.ok(arq.includes('`arquitetura`'));
+  const doc = linhas.find(l => l.startsWith('| Documentação |'));
+  assert.ok(doc, 'falta a linha Documentação');
+  assert.ok(doc.includes('`documentar`') && doc.includes('`writing-for-agents`'));
+  for (const l of [arq, doc]) {
+    assert.equal(colunas(l).length, 4, l);
+    assert.ok(colunas(l).every(c => c.length > 0), l);
+  }
+});
