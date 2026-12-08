@@ -1,5 +1,9 @@
 # Histórico da skill escrita
 
+## 1.0.1 (2026-12-07)
+
+- Seção "Aplicação das regras" no `SKILL.md`, com notas de aplicação a partir do ensaio de 07/12/2026. Nenhuma regra mudou.
+
 ## 1.0.0 (2026-12-07)
 
 - Primeira versão. As regras de escrita, seções 1 a 9, foram aprovadas pelo autor em 07/12/2026.

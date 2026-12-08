@@ -2,7 +2,7 @@
 name: escrita
 description: Use para escrever ou revisar texto em português do projeto (documentação, spec, plano, relatório, ADR, glossário, ticket, artigo de wiki, skill) com as regras de escrita aprovadas, ou quando pedirem para conferir a forma de um texto.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Escrita
@@ -38,6 +38,18 @@ Ao carregar a skill, leia `referencia/regras.md` inteiro. Os pares de antes e de
 4. Feche a revisão com a lista de revisão da regra 8.
 
 As regras são conferidas na leitura. O método não tem conferidor mecânico de escrita.
+
+## Aplicação das regras
+
+Notas de leitura das regras, a partir do ensaio de 07/12/2026. Nenhuma regra nova está nesta seção.
+
+- **Regra 1.** As respostas das oito perguntas ficam fora do texto: na conversa, no ticket ou no plano.
+- **Regra 2.5.** Componente, módulo, função e arquivo de dados contam como programa. Exemplos de verbo de operação: gravar, guardar, ler, calcular, responder, lançar erro e chamar.
+- **Regras 2.6 e 2.7 em texto misto.** O imperativo fica só nos passos. O resto do texto é descrição.
+- **Regra 4, tamanho da frase.** A meta é 20 palavras, e o limite é 25. A frase de 21 a 25 palavras fica quando a divisão piora a leitura. A contagem vale fora de tabela e de bloco de código. Em célula de tabela, o rótulo segue a regra do rótulo, e a frase segue a regra da frase.
+- **Regra 4, tempo verbal.** Na spec, o comportamento proposto é descrito no presente. A situação ("proposta") fica no cabeçalho.
+- **Regra 5.** Termo de uso corrente na área (HTTP, JSON, API) fica sem definição quando o leitor da regra 1 o conhece. O ponteiro para o glossário vale como definição.
+- **Regra 8.** Em documento de referência, o item "O leitor sabe o que fazer depois da leitura?" vale como "O leitor acha a informação que procura?".
 
 ## Erros comuns
 

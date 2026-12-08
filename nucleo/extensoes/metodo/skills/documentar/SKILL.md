@@ -31,6 +31,6 @@ As regras de escrita ficam na skill `escrita`, e não nesta. Ao carregar esta sk
 
    Conserte cada trecho que falhou antes do commit e confira o conserto de novo.
 5. **Pronto.** O trabalho termina quando:
-   - a revisão respondida está no ticket ou no PR, com o que falhou e como ficou;
+   - a revisão respondida está no ticket ou no PR, com o que falhou e como ficou. Sem ticket nem PR (projeto sem rastreador ou trabalho fora de frente), a revisão respondida vai na mensagem do commit;
    - cada comando e cada caminho citado existe;
    - nenhum outro texto do repositório descreve o comportamento antigo.

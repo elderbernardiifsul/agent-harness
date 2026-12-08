@@ -50,6 +50,19 @@ test('a arquitetura tem critério de pronto com comando e saída', () => {
   assert.match(skill, /comando[^.]*saída/s);
 });
 
+// Consertos do ensaio de 07/12/2026: cada ambiguidade achada por um agente sem contexto ganhou uma frase.
+test('a arquitetura resolve as ambiguidades do ensaio de 07/12/2026', () => {
+  const skill = ler(ARQUITETURA);
+  assert.match(skill, /criado em execução/);
+  assert.match(skill, /nome do projeto[^.]*não entra na tabela/s);
+  assert.match(skill, /[Aa]rmazenamento[^.]*componente/s);
+  assert.ok(skill.includes('`git.base`'));
+  assert.match(skill, /próprio hash/);
+  assert.match(skill, /documentação do provedor/);
+  assert.match(skill, /respostas de erro/);
+  assert.match(skill, /valor padrão/);
+});
+
 // ---------------------------------------------------------------- skill escrita (#4, #6)
 const ESCRITA = 'nucleo/extensoes/metodo/skills/escrita';
 const REGRAS = `${ESCRITA}/referencia/regras.md`;
@@ -64,13 +77,21 @@ test('a skill escrita tem versão e os dois modos', () => {
   const cabeca = skill.match(/^---\n([\s\S]*?)\n---\n/)[1];
   assert.match(cabeca, /^name: escrita$/m);
   assert.match(cabeca, /^description: \S[^\n]+$/m);
-  assert.match(cabeca, /^metadata:\n {2}version: 1\.0\.0$/m);
+  assert.match(cabeca, /^metadata:\n {2}version: 1\.0\.1$/m);
   assert.doesNotMatch(cabeca.match(/^description: ([^\n]+)$/m)[1], /\bvocê\b/i);
   assert.match(skill, /[Ee]screver/);
   assert.match(skill, /[Rr]evisar/);
   assert.ok(skill.includes('referencia/regras.md'));
   assert.ok(skill.includes('`writing-for-agents`'));
-  assert.match(ler(`${ESCRITA}/CHANGELOG.md`), /1\.0\.0/);
+  assert.match(ler(`${ESCRITA}/CHANGELOG.md`), /## 1\.0\.1 [^\n]*\n[\s\S]*[Nn]enhuma regra mudou/);
+});
+
+test('a escrita tem as notas de aplicação do ensaio de 07/12/2026', () => {
+  const skill = ler(`${ESCRITA}/SKILL.md`);
+  const i = skill.indexOf('\n## Aplicação das regras\n');
+  assert.ok(i > 0, 'falta a seção Aplicação das regras');
+  const secao = skill.slice(i).split(/\n## (?!Aplicação)/)[0];
+  for (const re of [/Regra 4[^\n]*20 palavras[^\n]*25/, /Regra 2\.5/, /Regra 5/, /glossário/, /Regra 1/, /2\.6 e 2\.7/, /presente/, /Regra 8/, /documento de referência/]) assert.match(secao, re);
 });
 
 test('as regras têm as nove seções na ordem', () => {
@@ -162,6 +183,7 @@ test('a revisão da documentar é proporcional', () => {
   assert.match(skill, /subagente/);
   assert.match(skill, /maior que um parágrafo/);
   assert.match(skill, /ajuste pequeno/);
+  assert.match(skill, /[Ss]em ticket nem PR[^.]*mensagem do commit/s);
 });
 
 test('as skills novas não põem objeto como sujeito de verbo de ação humana', () => {
