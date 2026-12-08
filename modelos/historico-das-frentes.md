@@ -1,6 +1,6 @@
 # Histórico das frentes
 
-Registro das frentes encerradas, uma linha por frente, gravada pelo `ah close` no fim deste arquivo:
+As frentes encerradas ficam registradas neste arquivo, uma linha por frente. O `ah close` grava cada linha no fim do arquivo:
 
 `- <data> · <id> · <nome> · @<login> · <tickets> · <resumo>`
 

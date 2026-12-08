@@ -5,7 +5,7 @@ description: "Transforma a gravação de uma reunião (com vídeo e áudio, ou s
 
 # Ingerir uma reunião
 
-**Dor:** a reunião com o cliente vira só lembrança; e, quando vira texto, o fato se mistura com a hipótese dita na hora, o falante fica trocado e o número é completado de cabeça. Esta skill leva a gravação até fatos com instante, conferíveis por qualquer um, e depois até a wiki.
+**Problema:** a reunião com o cliente vira só lembrança. E, quando vira texto, o fato se mistura com a hipótese dita na hora, o falante fica trocado e o número é completado de cabeça. Esta skill leva a gravação até fatos com instante, conferíveis por qualquer um, e depois até a wiki.
 
 **O que precisa sair** está nesta skill. As ferramentas são escolha do agente, conforme a máquina em que ele está.
 
@@ -14,10 +14,10 @@ description: "Transforma a gravação de uma reunião (com vídeo e áudio, ou s
 - A gravação: com vídeo e áudio, ou só áudio.
 - Quando houver, uma transcrição exportada pela plataforma da reunião: é uma leitura a mais do áudio, não a verdade. O resumo automático da plataforma não é fonte.
 
-## Antes de começar
+## Consentimento, pasta e ferramentas
 
-1. **Dado de terceiros.** A gravação tem a voz e, às vezes, a tela de outras pessoas. Pergunte se o arquivo entra no repositório (o padrão é **não** entrar: o README da reunião diz onde ele está) e lembre o desenvolvedor do **consentimento** dos participantes para gravar e transcrever.
-2. **Pasta.** Proponha `docs/reunioes/<AAAA-MM-DD>-<assunto>/` e espere a confirmação. Ela precisa ficar entre as fontes da wiki (confira com `tools/ah wiki fontes` depois de criar o primeiro arquivo). Se não ficar, diga ao desenvolvedor.
+1. **Dado de terceiros.** A gravação tem a voz e, às vezes, a tela de outras pessoas. Pergunte se o arquivo entra no repositório (o padrão é **não** entrar: o lugar onde ele está fica anotado no README da reunião). Lembre o desenvolvedor do **consentimento** dos participantes para gravar e transcrever.
+2. **Pasta.** Proponha `docs/reunioes/<AAAA-MM-DD>-<assunto>/` e espere a confirmação. A pasta precisa ficar entre as fontes da wiki (confira com `tools/ah wiki fontes` depois de criar o primeiro arquivo). Se não ficar, diga ao desenvolvedor.
 3. **Ferramentas.** Confira o que a máquina já tem para: extrair o áudio, reconhecer fala com o instante de cada trecho, ler a faixa de legenda embutida na gravação (quando há) e tirar quadros do vídeo num instante dado. Para o que faltar, diga o que instalaria, de onde e onde ficaria, e **só instale com o "sim" do desenvolvedor**. Pode trocar uma ferramenta por outra equivalente. Sem como lidar com vídeo, siga só com o áudio e registre no README o que deixou de fazer (capturas, legenda).
 
 ## Leituras do áudio
@@ -27,7 +27,7 @@ Use todas as que houver: a transcrição da plataforma, a faixa de legenda da gr
 - **Um eixo de tempo só**, `[H:MM:SS]`, o tempo da gravação. Confira o alinhamento numa fala que aparece em duas leituras e diga no README qual foi.
 - Onde as leituras divergem, ouça o trecho. O que continuar incerto vai com `(?)`. Nada é completado de cabeça.
 
-## O que sai, na pasta da reunião
+## Arquivos da pasta da reunião
 
 Escreva README, blocos e sobras pelas regras da skill `escrita`.
 
@@ -39,14 +39,14 @@ Escreva README, blocos e sobras pelas regras da skill `escrita`.
 
 ## Cuidados
 
-- Dado sensível dito em voz alta (senha, documento pessoal, dado de cartão) sai da transcrição e dos blocos, com a marca `[trecho suprimido: <motivo>]` no lugar e uma linha no README. Não capture a tela nesse instante. Ao localizar e conferir o corte, não repita o trecho na conversa, em comando de busca, em mensagem de commit nem em arquivo temporário que fique para trás. Procure pelo instante ou por palavras vizinhas. Apague as transcrições brutas que o contenham quando terminar.
+- Dado sensível dito em voz alta (senha, documento pessoal, dado de cartão) sai da transcrição e dos blocos, com a marca `[trecho suprimido: <motivo>]` no lugar e uma linha no README. Não capture a tela nesse instante. Ao localizar e conferir o corte, não repita o trecho na conversa, em comando de busca, em mensagem de commit nem em arquivo temporário que fique para trás. Procure pelo instante ou por palavras vizinhas. Apague as transcrições brutas que contenham o trecho quando terminar.
 - Conversa pessoal fica fora dos blocos.
 - O arquivo de áudio ou vídeo nunca é fonte da wiki. A wiki cita os `.md` da pasta.
 
-## Para a wiki
+## Ingestão na wiki
 
-Com a pasta pronta, ingira os fatos pela skill `wiki-ingerir`, tendo os blocos (e o README) como fonte. Decisão dita na reunião não vale sobre ADR ou decisão registrada. A divergência fica marcada conforme a skill de ingestão. No fim, `tools/ah wiki conferir` nos artigos tocados: os instantes e os números da wiki estão nos blocos.
+Com a pasta pronta, ingira os fatos pela skill `wiki-ingerir`, tendo os blocos (e o README) como fonte. Decisão dita na reunião não vale sobre ADR ou decisão registrada. A divergência fica marcada conforme a skill de ingestão. No fim, rode `tools/ah wiki conferir` nos artigos tocados para confirmar que os instantes e os números da wiki estão nos blocos.
 
-## Pronto quando
+## Critério de pronto
 
-A pasta tem README, transcrição, blocos, `sobras.md` (e capturas, com vídeo); cada fato tem instante; o que é incerto está marcado; os fatos estão na wiki e a conferência não traz suspeito sem explicação.
+A pasta tem README, transcrição, blocos, `sobras.md` (e capturas, com vídeo). Cada fato tem instante. O que é incerto está marcado. Os fatos estão na wiki, e nenhum suspeito da conferência fica sem explicação.

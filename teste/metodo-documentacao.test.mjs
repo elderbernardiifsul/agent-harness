@@ -200,7 +200,7 @@ test('as remissões à escrita existem', () => {
   assert.match(formato, /`escrita`/);
   const conferir = ler(`${skills}wiki-conferir/SKILL.md`);
   assert.match(conferir, /`escrita`/);
-  assert.match(conferir, /sem (valor de )?falha|não (é|conta como) falha/);
+  assert.match(conferir, /sem (valor de |tratar como )?falha|não (é|conta como) falha/);
   const trecho = ler('nucleo/extensoes/metodo/modelos/agents-metodo.md');
   assert.match(trecho, /spec, plano, relatório, ADR, glossário e ticket/);
   assert.match(trecho, /`escrita`/);
@@ -220,7 +220,7 @@ function secaoDoMetodo(titulo) {
 }
 
 test('o metodo.md sugere criar a arquitetura na triagem', () => {
-  const s = secaoDoMetodo('## Antes da trilha: triar');
+  const s = secaoDoMetodo('## Triagem antes da trilha');
   assert.match(s, /docs\/arquitetura\/README\.md/);
   assert.match(s, /`arquitetura`/);
   assert.match(s, /ticket/);

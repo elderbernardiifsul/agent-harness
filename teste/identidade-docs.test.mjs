@@ -61,8 +61,8 @@ test('o documento explica e aponta: sem as linhas de comando do passo 6 e sem co
 test('o guia põe a tarefa na sequência, depois de instalar e antes da primeira sessão, e a seção das extensões só aponta', () => {
   const g = ler('docs/guia/comecar.md');
   const linhas = g.split('\n');
-  const instalar = linhas.indexOf('## 1. Instalar');
-  const primeira = linhas.findIndex(l => /^## \d+\. A primeira sessão$/.test(l));
+  const instalar = linhas.indexOf('## 1. Instalar o harness e o método');
+  const primeira = linhas.findIndex(l => /^## \d+\. Abrir a primeira sessão$/.test(l));
   const tarefa = linhas.findIndex(l => /^## \d+\. .*identidade visual/i.test(l));
   assert.ok(instalar >= 0 && tarefa > instalar && tarefa < primeira, 'a tarefa vem logo depois de instalar e antes da primeira sessão');
   const secao = linhas.slice(tarefa, linhas.findIndex((l, j) => j > tarefa && l.startsWith('## '))).join('\n');
@@ -78,7 +78,7 @@ test('o guia põe a tarefa na sequência, depois de instalar e antes da primeira
 
 test('o README: o parágrafo de "Iniciar um projeto" e o passo 6 apontam para o documento', () => {
   const readme = ler('README.md');
-  const iniciar = readme.slice(readme.indexOf('\n## Iniciar um projeto com o harness'), readme.indexOf('\n## Laboratório'));
+  const iniciar = readme.slice(readme.indexOf('\n## Usar o harness depois da instalação'), readme.indexOf('\n## Laboratório'));
   const paragrafo = iniciar.split('\n\n').find(p => p.includes('identidade-visual.md'));
   assert.ok(paragrafo, '"Iniciar um projeto" sem o parágrafo da identidade');
   assert.match(paragrafo, /passo 6/);
@@ -86,14 +86,14 @@ test('o README: o parágrafo de "Iniciar um projeto" e o passo 6 apontam para o 
   assert.ok(i > 0, 'o passo 6 com o título novo');
   const passo6 = readme.slice(i, readme.indexOf('\n7. ', i));
   assert.match(passo6, /docs\/referencia\/identidade-visual\.md/);
-  assert.ok(readme.includes('- Identidade: ensaiada com o Claude Code em 27/11/2026 no caso sem `gh` (repositório criado do modelo publicado, instalado, `conferir` 0, `doctor` sem falha). Não foram exercitados o `gh repo create --template`, a origem privada nem o Codex e o OpenCode.'));
+  assert.ok(readme.includes('- Identidade: ensaiada com o Claude Code em 27/11/2026 no caso sem `gh` (repositório criado do modelo publicado, instalado, `conferir` 0, `doctor` sem falha). Não foram ensaiados o `gh repo create --template`, a origem privada nem o Codex e o OpenCode.'));
   assert.ok(!readme.includes('o modelo não estava acessível'), 'a linha antiga do limite saiu');
 });
 
 test('o método sugere a tarefa antes da tela, sem recusar, e aponta para o documento no projeto', () => {
   const metodo = ler('nucleo/extensoes/metodo/modelos/metodo.md');
   const linhas = metodo.split('\n');
-  const i = linhas.indexOf('## Antes da trilha: triar');
+  const i = linhas.indexOf('## Triagem antes da trilha');
   const fim = linhas.findIndex((l, j) => j > i && l.startsWith('#'));
   const linha = linhas.slice(i, fim).find(l => l.includes('identidade'));
   assert.ok(linha, '"Antes da trilha" sem a linha da identidade');
@@ -108,7 +108,7 @@ test('o método sugere a tarefa antes da tela, sem recusar, e aponta para o docu
   const opcional = linhas.find(l => l.startsWith('- **Identidade visual**'));
   assert.ok(opcional, 'a linha de "Extensões opcionais"');
   assert.doesNotMatch(opcional, /recus|bloque/i);
-  assert.match(opcional, /Antes da trilha/);
+  assert.match(opcional, /Triagem antes da trilha/);
 });
 
 test('a skill preparar-projeto cobre referenciar, aponta para o documento e procura o README primeiro na origem registrada', () => {
@@ -140,7 +140,7 @@ test('a tarefa se faz no checkout principal: o documento diz por quê, e o READM
   assert.match(s, /checkout principal, na `develop`/);
   assert.match(s, /comando desconhecido/);
   assert.match(s, /`tools\/ah metodo instalar`[^.]*age sempre no checkout principal/);
-  assert.match(s, /Até o merge da frente, o `tools\/ah doctor`, que confere só o checkout principal/);
+  assert.match(s, /O `tools\/ah doctor` confere só o checkout principal\. Até o merge da frente/);
   assert.doesNotMatch(doc, /Checkout principal e frente/);
   assert.doesNotMatch(doc, /isso não é defeito/);
   const readme = ler('README.md');
@@ -172,7 +172,7 @@ test('uma regra num lugar só: o documento aponta para a skill e para comandos.m
   assert.doesNotMatch(doc, /<projeto>-identidade/);
   assert.doesNotMatch(doc, /Ana Souza|Carla/, 'sem nomes que o documento não usa');
   assert.match(doc, /Quando parar e relatar: passo 8 do README/);
-  assert.match(doc, /seção "O que `dist\/` contém" do README de lá/);
+  assert.match(doc, /seção "O que `dist\/` contém" do README do repositório de identidade/);
   assert.match(doc, /`extensoes\.metodo\.agentes`/);
   assert.ok(doc.split('\n').length <= 100, `documento com ${doc.split('\n').length} linhas`);
 });

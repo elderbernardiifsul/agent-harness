@@ -59,7 +59,7 @@ O site foi escrito para a comunicação administrativa da universidade com o pú
 | Linguagem não sexista: forma coletiva ou desdobramento, com o feminino primeiro | Unicamp, "Exemplos práticos de linguagem não-sexista" | Não adotada, por decisão do autor (decisão 3 de 04/12/2026). Vale o costume da escrita |
 | Sem formas novas de flexão de gênero | Lei, XI | Adotada (regra 5) |
 | Listas, tabelas, diagramas, títulos e subtítulos | Unicamp, "Escreva"; Lei, IX | Adotada (regra 6) |
-| Chavões de abertura e de fecho | Unicamp, "Chavões" | Adotada em parte (regra 7). As fórmulas são de ofício e raras em texto técnico |
+| Chavões de abertura e de fecho | Unicamp, "Chavões" | Adotada em parte (regra 7). As fórmulas são de correspondência oficial e raras em texto técnico |
 | Lista de perguntas de revisão e de avaliação | Unicamp, "Leia e revise" e "Avalie" | Adaptada para dez perguntas (regra 8) |
 | Teste com o público: uma pessoa por vez, uma que conhece o assunto e outra que não | Unicamp, "Avalie"; Lei, XVIII | Adotada, com o equivalente para texto lido por agente (regra 8) |
 | Grafia de siglas, de unidades e de horas | Unicamp, páginas de mesmo nome | Adotada (regra 9) |

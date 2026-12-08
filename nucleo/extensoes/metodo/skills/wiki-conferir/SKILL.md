@@ -5,13 +5,13 @@ description: "Confere a wiki do projeto: roda a conferência de evidência, julg
 
 # Conferir a wiki
 
-**Dor:** a fonte muda depois do artigo, um link quebra, um número entra arredondado, e a wiki passa a afirmar o que nenhum documento diz. A conferência acha isso antes de alguém confiar na wiki.
+**Problema:** a fonte muda depois do artigo, um link quebra, um número entra arredondado, e a wiki passa a ter afirmações que não estão em nenhum documento. A conferência acha isso antes de alguém confiar na wiki.
 
-O formato (o que é literal de alto sinal, campo Fontes, blocos de status, índice, log) está em `.harness/nucleo/extensoes/wiki/formato.md`. O que é fonte: `tools/ah wiki fontes`.
+O formato (o que é literal de alto sinal, campo Fontes, blocos de status, índice, log) está em `.harness/nucleo/extensoes/wiki/formato.md`. O `tools/ah wiki fontes` lista o que é fonte.
 
 Se a wiki não existe, diga: "A wiki ainda não tem ingestão. A skill wiki-ingerir cria a wiki." Não crie a estrutura.
 
-São três categorias, com autoridades diferentes.
+Os problemas da wiki se dividem em três categorias, e o que o agente pode corrigir muda de uma para outra.
 
 ## 1. Correções seguras (faça)
 
@@ -24,8 +24,8 @@ São três categorias, com autoridades diferentes.
 
 Rode `tools/ah wiki conferir --pendentes` (ou com caminhos de artigos, para limitar).
 
-- **Suspeitos de fidelidade** são candidatos, não veredito: valor derivado e paráfrase aparecem. Julgue cada um contra a fonte e relate só as divergências reais. Literal que sumiu da fonte indica fonte alterada: proponha atualizar o artigo, com bloco Superado se a mudança for uma decisão.
-- **Erros de evidência** (sem Fontes, link fora das fontes, que não resolve, fonte que não é texto) sempre pedem decisão do desenvolvedor.
+- **Suspeitos de fidelidade** são candidatos, não veredito: valor derivado e paráfrase aparecem entre eles. Julgue cada um contra a fonte e relate só as divergências reais. Literal que sumiu da fonte indica fonte alterada: proponha atualizar o artigo, com bloco Superado se a mudança for uma decisão.
+- **Erros de evidência** (sem Fontes, link fora das fontes, link que não resolve, fonte que não é texto) sempre pedem decisão do desenvolvedor.
 - **Cobertura** e fontes ainda não citadas são lembrete de trabalho pendente, não erro: ofereça a ingestão (skill wiki-ingerir).
 
 ## 3. Relatório de julgamento (não corrija)
@@ -35,13 +35,13 @@ Rode `tools/ah wiki conferir --pendentes` (ou com caminhos de artigos, para limi
 - Página órfã, sem link de entrada; conceito muito citado sem artigo próprio; referência cruzada que obviamente falta (sugira, não acrescente em silêncio).
 - Artigo que redefine ou contradiz um termo do glossário em vez de linkar.
 - Página arquivada cujos artigos citados mudaram muito depois do arquivamento.
-- Forma do texto contra a skill `escrita` (voz, frases, títulos): relate o que achar, sem valor de falha.
+- Forma do texto contra a skill `escrita` (voz, frases, títulos): relate o que achar, sem tratar como falha.
 
-## Depois
+## Registro no log e commit
 
 Acrescente ao log a entrada "lint" do formato, com quantos problemas achou e quantos corrigiu, e commite as correções seguras junto com o log.
 
-## Pronto quando
+## Critério de pronto
 
 As correções seguras estão feitas, `tools/ah wiki conferir` foi rodado e cada suspeito ou erro está corrigido ou relatado ao desenvolvedor com o julgamento.
 

@@ -81,7 +81,7 @@ export function testarAdaptador(nome, a, exemplos) {
   const entrega = ev => Array.isArray(a.EVENTOS_ENTREGUES) && a.EVENTOS_ENTREGUES.includes(ev);
 
   for (const ev of EVENTOS_DO_CONTRATO) {
-    if (!entrega(ev)) test(`${prefixo} não entrega o evento ${ev} (degradação declarada)`, t => t.diagnostic(`sem o evento ${ev}; veja docs/agentes/escrever-um-adaptador.md, "Quando falta um evento"`));
+    if (!entrega(ev)) test(`${prefixo} não entrega o evento ${ev} (degradação declarada)`, t => t.diagnostic(`sem o evento ${ev}; veja docs/agentes/escrever-um-adaptador.md, "Evento ausente"`));
   }
 
   if (entrega('inicio')) {

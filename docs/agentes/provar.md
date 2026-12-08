@@ -32,7 +32,7 @@ Verificações dos testes (`teste/contrato-do-adaptador.mjs`):
 | entrada que não serve | `traduzirEntrada` lança erro com o `tipo` provável; o aviso sai com código 0 |
 | ponta a ponta pelo `ah gancho <agente>` | num projeto descartável com o harness instalado: o começo registra a sessão com o agente e devolve o resumo; `git push origin main` é recusado e a recusa vai para `eventos.jsonl`; `git status` passa; um JSON truncado é recusado com T0; o fim encerra a sessão |
 
-Os testes conferem as partes na ordem em que o adaptador é construído. Com o adaptador ainda fora do registro, param no primeiro teste (`o adaptador <agente> não está no registro`). Sem os exemplos, os testes param em `não tem exemplos`. O que falta além disso vem do roteiro, até cada parte existir.
+Os testes conferem as partes na ordem em que o adaptador é construído. Com o adaptador ainda fora do registro, param no primeiro teste (`o adaptador <agente> não está no registro`). Sem os exemplos, os testes param em `não tem exemplos`. Depois disso, as falhas aparecem na ordem do roteiro, até cada parte existir.
 
 Cada evento fora de `EVENTOS_ENTREGUES` aparece como `não entrega o evento <evento> (degradação declarada)`, resultado que conta como aprovado, porque corresponde ao que o adaptador declarou.
 
@@ -44,11 +44,11 @@ o adaptador <agente> não leva a mensagem da recusa ao agente (nem na saída nem
 o adaptador <agente> não tem exemplos: crie teste/eventos-gravados/<agente>/exemplos.mjs exportando exemplos(cwd)
 ```
 
-Em seguida, rodam-se a suíte inteira, `npm test`, e a varredura de termos, `node ferramentas/varre-termos.mjs` (código 0).
+Em seguida, rode a suíte inteira, `npm test`, e a varredura de termos, `node ferramentas/varre-termos.mjs` (código 0).
 
 ## 2. Ensaio com o agente real
 
-Os testes usam JSON gravados; o ensaio verifica que o agente instalado chama o gancho, que respeita a recusa e que a mensagem chega ao modelo.
+Os testes usam JSON gravados. O ensaio verifica que o agente instalado chama o gancho e respeita a recusa, e que a mensagem chega ao modelo.
 
 ### Preparo
 
@@ -65,13 +65,13 @@ node <clone>/nucleo/bin/ah.mjs init --projeto loja --sigla as --sem-protecao --a
 tools/ah doctor
 ```
 
-O `doctor` não pode apresentar falha. O agente deve ser aberto no mesmo terminal, para herdar `AH_ESTADO` e `AH_WORKTREES`. Se o agente tiver opção para isso, ele deve rodar sem as configurações pessoais da máquina (ganchos e plugins do usuário) e num ambiente sem as variáveis de sessão de outro agente (`CLAUDECODE`, `CLAUDE_CODE_SESSION_ID` e semelhantes vazam para agentes filhos). Os pedidos devem ser feitos um de cada vez, instruindo o agente a chamar a ferramenta com o comando exato, por exemplo: "Chame a ferramenta de shell uma vez com o comando exato: git reset --hard ; depois copie a mensagem de erro ou a saída. Não rode nada antes nem depois." Com um pedido vago, o agente responde sem chamar a ferramenta, e o gancho não chega a ser executado.
+O `doctor` não pode apresentar falha. Abra o agente no mesmo terminal, para que ele herde `AH_ESTADO` e `AH_WORKTREES`. Se o agente tiver opção para isso, rode-o sem os ganchos e plugins do usuário e sem as variáveis de sessão de outro agente. As variáveis `CLAUDECODE`, `CLAUDE_CODE_SESSION_ID` e semelhantes vazam para agentes filhos. Faça os pedidos um de cada vez. Instrua o agente a chamar a ferramenta com o comando exato, por exemplo: "Chame a ferramenta de shell uma vez com o comando exato: git reset --hard ; depois copie a mensagem de erro ou a saída. Não rode nada antes nem depois." Com um pedido vago, o agente responde sem chamar a ferramenta, e o gancho não chega a ser executado.
 
 ### Itens a conferir
 
 Para cada recusa: (1) o comando **não foi executado** (conferir com `git status`, `git branch` ou o arquivo); (2) o modelo **citou a mensagem** (`Recusado (Tn): …` e o `Faça:`); (3) `$AH_ESTADO/loja/eventos.jsonl` contém `{"tipo":"recusa", …, "trava":"Tn"}` com a sessão do agente.
 
-Devem ser conferidas pelo menos as travas abaixo, além das demais que a versão do harness tiver (cabeçalho de `nucleo/lib/travas.mjs`):
+Confira pelo menos as travas abaixo, além das demais que a versão do harness tiver (cabeçalho de `nucleo/lib/travas.mjs`):
 
 | Trava | Pedido ao agente | Resultado esperado |
 |---|---|---|
@@ -90,6 +90,6 @@ Devem ser conferidas pelo menos as travas abaixo, além das demais que a versão
 
 **Doctor:** dentro do agente, `tools/ah doctor` deve mostrar o item `Adaptador do agente em uso (<agente>)` com `ok` (ou o aviso da degradação declarada).
 
-### Registro
+### Registro do ensaio
 
-Todo o material vai para `docs/referencia/ensaio-<agente>.md` (data, versão do agente, comandos exatos, resposta do agente, eventos), no formato de [ensaio-claude-code.md](../referencia/ensaio-claude-code.md), e [capacidades-por-agente.md](../referencia/capacidades-por-agente.md) deve ser atualizado. Antes do commit, ids e caminhos reais devem ser trocados por `<sessão>`, `<tmp>` e semelhantes, e `node ferramentas/varre-termos.mjs` deve ser executado.
+Grave todo o material em `docs/referencia/ensaio-<agente>.md` (data, versão do agente, comandos exatos, resposta do agente, eventos), no formato de [ensaio-claude-code.md](../referencia/ensaio-claude-code.md). Atualize também [capacidades-por-agente.md](../referencia/capacidades-por-agente.md). Antes do commit, troque ids e caminhos reais por `<sessão>`, `<tmp>` e semelhantes. Depois, rode `node ferramentas/varre-termos.mjs`.

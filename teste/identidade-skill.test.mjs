@@ -22,7 +22,7 @@ test('a skill identidade tem o frontmatter e a descrição com "identidade visua
 test('a skill aponta para os documentos do repositório de identidade, sem repeti-los', () => {
   const skill = ler(SKILL);
   assert.match(skill, /trocar-a-identidade\.md/);
-  assert.match(skill, /`AGENTS\.md` do repositório de identidade/);
+  assert.match(skill, /repositório de identidade estão no `AGENTS\.md` dele/);
   assert.match(skill, /docs\/normas\//);
   assert.match(skill, /https:\/\/github\.com\/elderbernardiifsul\/agent-harness-identidade/);
   // O passo a passo da criação do repositório é do README; o da troca, do trocar-a-identidade.md.
@@ -99,8 +99,8 @@ test('o metodo.md tem a linha condicional da extensão identidade', () => {
   assert.ok(linha, 'falta a linha da extensão identidade');
   assert.match(linha, /tokens/);
   assert.match(linha, /normas do repositório de identidade/);
-  assert.match(linha, /a skill `identidade` diz como/);
-  assert.match(linha, /Para ligá-la: a tarefa de criar ou referenciar a identidade, em "Antes da trilha: triar"\./);
+  assert.match(linha, /As orientações de uso estão na skill `identidade`/);
+  assert.match(linha, /Para ligá-la: a tarefa de criar ou referenciar a identidade, em "Triagem antes da trilha"\./);
 });
 
 test('comandos.md tem a seção identidade com os quatro subcomandos e os itens do doctor', () => {

@@ -1,17 +1,17 @@
 # Formato da wiki
 
-O único lugar do formato da wiki: artigo, página arquivada, índice e log. As skills `wiki-ingerir`, `wiki-consultar` e `wiki-conferir` apontam para cá, e o `tools/ah wiki conferir` lê o que este arquivo define (o campo Fontes, a marca de arquivada, os blocos de status e a entrada "sem material" do log). Mudou aqui, muda para todos.
+O formato da wiki (artigo, página arquivada, índice e log) está só neste arquivo. As skills `wiki-ingerir`, `wiki-consultar` e `wiki-conferir` apontam para cá, e o `tools/ah wiki conferir` lê o que este arquivo define (o campo Fontes, a marca de arquivada, os blocos de status e a entrada "sem material" do log). Uma mudança neste arquivo vale para as skills e para o comando.
 
-Reescrita genérica de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit `eafcc77`; licença em `LICENSE-karpathy-llm-wiki`, nesta pasta), que empacota a ideia de Andrej Karpathy: o agente escreve e mantém a wiki; o humano lê e pergunta. A diferença: não há pasta de material bruto. As fontes são os documentos que o projeto já tem, lidos onde estão.
+Este formato é uma reescrita genérica de [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki) (MIT, commit `eafcc77`; licença em `LICENSE-karpathy-llm-wiki`, nesta pasta). Esse repositório empacota a ideia de Andrej Karpathy: o agente escreve e mantém a wiki, e o desenvolvedor lê e pergunta. A diferença: não há pasta de material bruto. As fontes são os documentos que o projeto já tem, lidos onde estão.
 
-## Onde fica
+## Pastas e arquivos da wiki
 
 - A wiki fica na pasta de `extensoes.wiki.pasta` (padrão `docs/wiki/`): um nível de pasta por tema, `<pasta>/<tema>/<artigo>.md`, nada mais fundo.
 - `<pasta>/index.md`: o índice global, uma linha por artigo, agrupada por tema.
-- `<pasta>/log.md`: o registro das operações; só se acrescenta.
-- O que a wiki pode citar como fonte sai da configuração; `tools/ah wiki fontes` lista. A wiki nunca edita uma fonte.
+- `<pasta>/log.md`: o registro das operações, que só recebe acréscimos.
+- O que a wiki pode citar como fonte sai da configuração. O `tools/ah wiki fontes` lista essas fontes. Nenhuma operação da wiki edita uma fonte.
 
-Nomes de arquivo pelo conceito, não pela fonte: `frete/frete-gratis.md`, não `frete/adr-0001.md`.
+O nome do arquivo segue o conceito, não a fonte: `frete/frete-gratis.md`, não `frete/adr-0001.md`.
 
 ## A invariante de evidência
 
@@ -26,7 +26,7 @@ São literais de alto sinal, conferidos pelo `tools/ah wiki conferir`:
 Inteiros pequenos ("3 lojas") e nomes não são conferidos pelo comando, mas valem pela mesma regra.
 
 - **Escreva como está na fonte.** Se "dois reais" está na fonte, escreva "dois reais", não "R$ 2,00".
-- **Valor derivado** (soma, diferença, contagem que você fez) mostra os componentes, cada um achável na fonte: "R$ 215,90 (R$ 200,00 do pedido mais R$ 15,90 de frete)".
+- No **valor derivado** (soma, diferença, contagem que o agente fez), mostre os componentes, cada um achável na fonte: "R$ 215,90 (R$ 200,00 do pedido mais R$ 15,90 de frete)".
 - Não localizou o valor na fonte: tire-o, ou diga-o sem precisão.
 - Literal que existia e sumiu da fonte aparece como suspeito: é o sinal de que a fonte mudou e o artigo precisa acompanhar.
 
@@ -53,14 +53,14 @@ texto de uma decisão). Termo do glossário: link para o glossário em vez de re
 - [<Artigo de outro tema>](../<outro-tema>/<artigo>.md)
 ```
 
-- **Fontes** fica no cabeçalho: o blockquote logo abaixo do título. A mesma linha no corpo não vale como campo. Os links são relativos ao artigo (de `docs/wiki/<tema>/` para `docs/adr/` é `../../adr/…`; para um arquivo na raiz do projeto, `../../../CONTEXT.md`), separados por `;`, e o texto do link diz o quê e de quando ("ADR 0001, 2026-11-20", "reunião de 20/11, transcrição"). Âncora (`#seção`) pode.
+- **Fontes** fica no cabeçalho: o blockquote logo abaixo do título. A mesma linha no corpo não vale como campo. Os links são relativos ao artigo e separados por `;`. De `docs/wiki/<tema>/` para `docs/adr/`, o caminho é `../../adr/…`. Para um arquivo na raiz do projeto, o caminho é `../../../CONTEXT.md`. No texto do link ficam o quê e de quando ("ADR 0001, 2026-11-20", "reunião de 20/11, transcrição"). Âncora (`#seção`) pode.
 - **Atualizado** é a data da última mudança de conhecimento do artigo. Na criação, é a data de hoje. Correção de digitação ou de formatação não muda a data.
 - **Veja também** é opcional, só com referências cruzadas reais.
 - Nada do que está dentro de bloco de código é conferido. Por isso, não esconda afirmação ali.
 
 ### Blocos de status
 
-Logo abaixo da afirmação que deixou de valer como está escrita. Nunca reescreva a história em silêncio: a afirmação antiga fica, marcada.
+O bloco de status fica logo abaixo da afirmação que deixou de valer como está escrita. Nunca reescreva em silêncio a afirmação antiga: ela fica, marcada.
 
 ```markdown
 > **Status: Superado** (<AAAA-MM-DD>)
@@ -70,7 +70,7 @@ Logo abaixo da afirmação que deixou de valer como está escrita. Nunca reescre
 > <As afirmações em disputa, cada uma com a sua fonte, e quem decide (ticket, ADR, a pessoa), quando houver.>
 ```
 
-O texto de um bloco de status não é conferido: ele cita o que deixou de valer.
+O texto de um bloco de status não é conferido: o que deixou de valer está citado nele.
 
 ### Exemplo
 
@@ -109,7 +109,7 @@ Valor mínimo de R$ 200,00; vale só para o Sul e o Sudeste. Ana Souza decidiu e
 
 ## Página arquivada
 
-Resposta de uma consulta guardada a pedido. É retrato de um momento: nunca é atualizada em cascata e não é conferida pelo `tools/ah wiki conferir`.
+A página arquivada é a resposta de uma consulta, guardada a pedido. É retrato de um momento: nunca é atualizada em cascata e não é conferida pelo `tools/ah wiki conferir`.
 
 ```markdown
 # <Título pela pergunta>
@@ -126,7 +126,7 @@ Resposta de uma consulta guardada a pedido. É retrato de um momento: nunca é a
 <A resposta, levemente editada.>
 ```
 
-As Fontes de uma página arquivada são os artigos da wiki que a resposta citou.
+As Fontes de uma página arquivada são os artigos da wiki citados na resposta.
 
 ## Índice
 
@@ -148,7 +148,7 @@ A data é a do campo Atualizado do artigo (Arquivado, na página arquivada). `[A
 
 ## Log
 
-Só se acrescenta; uma entrada por operação, com a data de hoje. Caminhos de fonte a partir da raiz do projeto; de artigo, a partir da pasta da wiki.
+O log só recebe acréscimos: uma entrada por operação, com a data de hoje. Os caminhos de fonte partem da raiz do projeto. Os caminhos de artigo partem da pasta da wiki.
 
 ```markdown
 ## [<AAAA-MM-DD>] ingestão | <título do artigo principal>
@@ -167,7 +167,7 @@ Só se acrescenta; uma entrada por operação, com a data de hoje. Caminhos de f
 ## [<AAAA-MM-DD>] lint | <N> problemas, <M> corrigidos
 ```
 
-Omita as linhas `- Atualizado:` quando não houver cascata. A fonte que não trouxe nada novo também entra, com esta entrada exata, que o `tools/ah wiki conferir` lê para não cobrar a fonte na cobertura:
+Omita as linhas `- Atualizado:` quando não houver cascata. A fonte sem nada novo também entra, com esta entrada exata, que o `tools/ah wiki conferir` lê para não cobrar a fonte na cobertura:
 
 ```markdown
 ## [2026-11-20] ingestão | sem material: docs/reunioes/2026-11-18-cupom/ata.md
