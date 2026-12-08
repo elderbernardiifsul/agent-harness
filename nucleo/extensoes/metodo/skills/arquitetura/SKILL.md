@@ -1,11 +1,11 @@
 ---
 name: arquitetura
-description: Use para criar ou atualizar a documentação de arquitetura do sistema (docs/arquitetura/README.md), quando uma spec ou um plano prevê mudança de componente, fronteira, fluxo de dados ou integração externa, ou quando perguntarem como o sistema está organizado.
+description: Use para criar ou atualizar a documentação de arquitetura do sistema (docs/arquitetura/README.md), quando há, numa spec ou num plano, mudança de componente, fronteira, fluxo de dados ou integração externa, ou quando perguntarem como o sistema está organizado.
 ---
 
 # Arquitetura do sistema
 
-Resultado esperado: `docs/arquitetura/README.md` existe; o que está descrito nele é o código do ramo de integração, não o planejado; e cada caminho citado nele existe no repositório. Quem chega ao projeto, pessoa ou agente, acha ali os componentes, as fronteiras entre eles, os fluxos que os atravessam e as integrações externas, cada um com o caminho no código.
+Resultado esperado: `docs/arquitetura/README.md` existe. O que está descrito nele é o código do ramo de integração, e não o planejado. Cada caminho citado nele existe no repositório. Quem chega ao projeto, pessoa ou agente, acha ali os componentes, as fronteiras entre eles, os fluxos que os atravessam e as integrações externas, cada um com o caminho no código.
 
 ## Local
 
@@ -25,13 +25,13 @@ Resultado esperado: `docs/arquitetura/README.md` existe; o que está descrito ne
 ## Evidência
 
 - Ao lado de todo componente, fronteira e fluxo está o caminho dele no repositório (arquivo ou pasta).
-- Só entra o que está no código do ramo de integração, o ramo de `git.base` no `.harness/config.json`. O planejado fica na spec até o código chegar ao ramo de integração; só então entra na arquitetura.
-- Arquivo criado em execução, como um arquivo de pedidos que só existe depois da primeira venda, fica fora do código inline. A pasta dele vai em código inline, com a nota de que o arquivo é criado em execução. A conferência de caminhos vale só para o que está no repositório.
+- Só entra o que está no código do ramo de integração, o ramo de `git.base` no `.harness/config.json`. O planejado fica na spec e só entra na arquitetura quando o código chega ao ramo de integração.
+- Arquivo criado em execução, como um arquivo de pedidos que só existe depois da primeira venda, fica fora do código inline. A pasta dele vai em código inline quando está no repositório, com a nota de que o arquivo é criado em execução. Quando a pasta também é criada em execução, vai em código inline a pasta mais próxima que existe no repositório, com a mesma nota. A conferência de caminhos vale só para o que está no repositório.
 - Quando o código e um documento antigo divergem, vale o código, e a divergência é relatada ao desenvolvedor.
 
 ## Diagramas
 
-Mermaid (linguagem de diagramas escrita como texto) dentro do Markdown, num bloco cercado com a linguagem mermaid: o diff é legível, o GitHub desenha o diagrama e o projeto não ganha dependência. Para o contexto e os componentes, use um diagrama flowchart; para os fluxos, um sequenceDiagram. No diagrama de contexto, o sistema é um nó só, com o nome do projeto, e esse nó não entra na tabela de componentes. Nos outros diagramas, cada nó de componente tem o nome que está na tabela de componentes, para o leitor achar o caminho. O nó de serviço externo tem o nome que está em Integrações externas, e o nó de quem usa o sistema tem o nome do papel (Cliente, por exemplo).
+Os diagramas ficam em Mermaid (linguagem de diagramas escrita como texto), num bloco cercado com a linguagem mermaid. Assim o diff é legível, o GitHub desenha o diagrama e o projeto não ganha dependência. Para o contexto e os componentes, use um diagrama flowchart. Para os fluxos, use um sequenceDiagram. No diagrama de contexto, o sistema é um nó só, com o nome do projeto, e esse nó não entra na tabela de componentes. Nos outros diagramas, cada nó de componente tem o nome que está na tabela de componentes, para o leitor achar o caminho. O nó de serviço externo tem o nome que está em Integrações externas, e o nó de quem usa o sistema tem o nome do papel (Cliente, por exemplo).
 
 Contexto da loja:
 
@@ -66,7 +66,7 @@ sequenceDiagram
 
 ## O que fica onde
 
-Na arquitetura fica só o estado atual do código; o resto fica no lugar próprio e entra na arquitetura como ponteiro, sem repetição.
+Na arquitetura fica só o estado atual do código. O resto fica no lugar próprio e entra na arquitetura como ponteiro, sem repetição.
 
 | Conteúdo | Lugar | Na arquitetura |
 |---|---|---|
@@ -78,7 +78,7 @@ Na arquitetura fica só o estado atual do código; o resto fica no lugar própri
 ## Quando atualizar
 
 - **Primeira vez:** na frente aceita pelo desenvolvedor na triagem. Antes da escrita, leia no ramo de integração os pontos de entrada, as pastas de topo, a configuração e os manifestos de dependências.
-- **Mudança de componente, fronteira, fluxo ou integração:** na tarefa do plano que pede a atualização, depois do código e no mesmo ramo, para a arquitetura chegar ao ramo de integração junto com o código.
+- **Mudança de componente, fronteira, fluxo ou integração:** na tarefa de atualização da arquitetura que está no plano. A atualização vem depois do código, no mesmo ramo. Assim a arquitetura chega ao ramo de integração junto com o código.
 - **Em toda atualização:** confira cada caminho citado, não só os novos, e atualize a data e o commit conferido.
 
 ## Pronto quando

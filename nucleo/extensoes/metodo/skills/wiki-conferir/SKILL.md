@@ -35,7 +35,7 @@ Rode `tools/ah wiki conferir --pendentes` (ou com caminhos de artigos, para limi
 - Página órfã, sem link de entrada; conceito muito citado sem artigo próprio; referência cruzada que obviamente falta (sugira, não acrescente em silêncio).
 - Artigo que redefine ou contradiz um termo do glossário em vez de linkar.
 - Página arquivada cujos artigos citados mudaram muito depois do arquivamento.
-- Forma do texto contra a skill `escrita` (voz, frases, títulos): item de conferência, sem valor de falha; relate, não conte como falha.
+- Forma do texto contra a skill `escrita` (voz, frases, títulos): relate o que achar, sem valor de falha.
 
 ## Depois
 

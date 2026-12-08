@@ -67,10 +67,10 @@ test('a arquitetura resolve as ambiguidades do ensaio de 07/12/2026', () => {
 const ESCRITA = 'nucleo/extensoes/metodo/skills/escrita';
 const REGRAS = `${ESCRITA}/referencia/regras.md`;
 
-// Objeto como sujeito de verbo de ação humana (regra 2.1). Linha de tabela, citação e linha com "Evitar" ou "não"
-// ficam de fora, porque nelas estão os exemplos errados.
-const OBJETO_COMO_SUJEITO = /\b(?:o|a|os|as|este|esta|cada) (?:documento|nota|tabela|seção|texto|arquivo|skill|regra|lista|página|capítulo|título)s? (?:traz|trazem|mostra|mostram|diz|dizem|explica|explicam|fala|falam|ensina|ensinam)\b/i;
-const linhasDeProsa = texto => texto.split('\n').filter(l => !/^\s*(\||>)/.test(l) && !/Evitar|\bnão\b/i.test(l));
+// Objeto como sujeito de verbo de ação humana (regra 2.1). Fora da conferência: bloco de código, linha de tabela e
+// citação. Nas regras, também a linha com "Evitar" ou "não", porque nela estão os exemplos errados.
+const OBJETO_COMO_SUJEITO = /\b(?:o|a|os|as|um|uma|este|esta|cada) (?:documento|nota|tabela|seção|texto|arquivo|skill|regra|lista|página|capítulo|título|spec|plano|ticket)s? (?:traz|trazem|mostra|mostram|diz|dizem|explica|explicam|fala|falam|ensina|ensinam)\b/i;
+const linhasDeProsa = texto => texto.replace(/^```[\s\S]*?^```/gm, '').split('\n').filter(l => !/^\s*(\||>)/.test(l));
 
 test('a skill escrita tem versão e os dois modos', () => {
   const skill = ler(`${ESCRITA}/SKILL.md`);
@@ -129,12 +129,8 @@ test('o ensaio da #6 está nos evals', () => {
   const ensaio = ler(`${ESCRITA}/evals/ensaio-2026-12-04.md`);
   assert.match(ensaio, /Sem regras/);
   assert.match(ensaio, /Com regras/);
-});
-
-test('a skill escrita e as regras não põem objeto como sujeito de verbo de ação humana', () => {
-  for (const arquivo of [`${ESCRITA}/SKILL.md`, REGRAS]) {
-    for (const linha of linhasDeProsa(ler(arquivo))) assert.doesNotMatch(linha, OBJETO_COMO_SUJEITO, `${arquivo}: ${linha}`);
-  }
+  const ensaio2 = ler(`${ESCRITA}/evals/ensaio-2026-12-07.md`);
+  for (const re of [/1\.0\.1/, /PAGAMENTO_URL/, /404/, /422/, /[Ll]imites/]) assert.match(ensaio2, re);
 });
 
 // ---------------------------------------------------------------- skill documentar e writing-for-agents
@@ -186,11 +182,12 @@ test('a revisão da documentar é proporcional', () => {
   assert.match(skill, /[Ss]em ticket nem PR[^.]*mensagem do commit/s);
 });
 
-test('as skills novas não põem objeto como sujeito de verbo de ação humana', () => {
-  const OBJETO = /\b(o|a|os|as) (documento|nota|tabela|seção|skill|arquivo|texto)s? (traz|trazem|mostra|mostram|diz|dizem|explica|explicam|fala|falam|ensina|ensinam)\b/i;
-  for (const arquivo of [ARQUITETURA, DOCUMENTAR, `${ESCRITA}/SKILL.md`]) {
-    const prosa = ler(arquivo).replace(/^```[\s\S]*?^```/gm, '').split('\n').filter(l => !l.trimStart().startsWith('|'));
-    for (const linha of prosa) assert.doesNotMatch(linha, OBJETO, `${arquivo}: ${linha}`);
+test('os textos novos não põem objeto como sujeito de verbo de ação humana', () => {
+  const textos = [ARQUITETURA, DOCUMENTAR, `${ESCRITA}/SKILL.md`, REGRAS, METODO, 'nucleo/extensoes/metodo/modelos/agents-metodo.md'];
+  for (const arquivo of textos) {
+    let linhas = linhasDeProsa(ler(arquivo));
+    if (arquivo === REGRAS) linhas = linhas.filter(l => !/Evitar|\bnão\b/i.test(l));
+    for (const linha of linhas) assert.doesNotMatch(linha, OBJETO_COMO_SUJEITO, `${arquivo}: ${linha}`);
   }
 });
 
@@ -232,7 +229,8 @@ test('o metodo.md sugere criar a arquitetura na triagem', () => {
 test('na Spec e plano, o plano traz a tarefa de arquitetura', () => {
   const s = secaoDoMetodo('### Spec e plano');
   assert.match(s, /docs\/arquitetura\//);
-  assert.match(s, /spec diz por que/);
+  assert.doesNotMatch(s, /spec diz por que/);
+  assert.match(s, /[Dd]ispense a tarefa só quando[^.]*spec/);
 });
 
 test('a documentação anda junto com o código em todas as trilhas', () => {

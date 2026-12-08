@@ -84,8 +84,8 @@ As regras completas (#4) e a skill versionada (#6) substituem essa seção quand
 
 Nenhuma trilha nova. Três pontos de entrada no `metodo.md`:
 
-1. **Triar:** projeto sem `docs/arquitetura/README.md` e com código → sugerir ao desenvolvedor uma frente para criá-lo (trilha Plano de partida, skill `arquitetura`). A sugestão é registrada no ticket, como a da identidade; com o "não" registrado, não volta.
-2. **Spec e plano:** a trilha já é escolhida quando muda contrato, dado ou fronteira. No plano, entra uma tarefa de atualizar `docs/arquitetura/` com a skill `arquitetura`, salvo quando a spec diz por que a visão de conjunto não muda.
+1. **Triar:** projeto sem `docs/arquitetura/README.md` e com código → sugerir ao desenvolvedor uma frente para criá-lo (trilha Plano de partida, skill `arquitetura`). A resposta do desenvolvedor fica no ticket do trabalho, como a da identidade. Com o "não" registrado, a sugestão não volta nesse ticket. O alcance é o ticket porque o projeto não tem um lugar para guardar a recusa de uma vez por todas. O item da identidade tem o mesmo alcance.
+2. **Spec e plano:** a trilha já é escolhida quando muda contrato, dado ou fronteira. No plano, entra uma tarefa de atualizar `docs/arquitetura/` com a skill `arquitetura`, salvo quando o motivo de a visão de conjunto não mudar está na spec.
 3. **Documentação junto com o código (todas as trilhas):** mudança de comportamento atualiza no mesmo trabalho o texto que o cita (README, guia, referência, `AGENTS.md`); texto novo ou mudado para outra pessoa ou para agente passa pela skill `documentar`, com revisão antes do commit.
 
 Tamanho e listas (decisões minhas, depois da conferência do construtor):

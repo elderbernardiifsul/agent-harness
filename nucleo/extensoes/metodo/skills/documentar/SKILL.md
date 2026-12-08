@@ -5,7 +5,7 @@ description: Use para escrever ou mudar README, guia, referência, manual ou tex
 
 # Documentar
 
-Resultado esperado: o texto está num lugar só, segue as regras da skill `escrita` e foi revisado antes do commit. A revisão respondida está no ticket ou no PR.
+Resultado esperado: o texto está num lugar só, segue as regras da skill `escrita` e foi revisado antes do commit. A revisão respondida está no ticket ou no PR. Sem ticket nem PR, ela está na mensagem do commit.
 
 As regras de escrita ficam na skill `escrita`, e não nesta. Ao carregar esta skill, carregue também a `escrita` e leia a `referencia/regras.md` da pasta dela.
 
@@ -24,9 +24,9 @@ As regras de escrita ficam na skill `escrita`, e não nesta. Ao carregar esta sk
 
    Numa mudança de comportamento, procure no repositório o nome do comando, da opção ou do arquivo mudado (com `git grep`) e atualize no mesmo trabalho cada texto que o cita: README, guia, referência, `AGENTS.md`.
 3. **Escrita.** Escreva com a skill `escrita`, no modo escrever.
-4. **Revisão antes do commit.** A forma da revisão depende do tamanho da mudança:
-   - Texto novo ou mudança maior que um parágrafo: peça a revisão a um revisor novo, um subagente sem o contexto da escrita. Entregue a ele o texto, o leitor, o objetivo e a skill `escrita`. O revisor responde item por item da lista de revisão (regra 8 da `escrita`) e aponta cada trecho que falha, com o número da regra. Sem subagente, releia o texto inteiro contra a lista, numa passada separada da escrita.
-   - Mudança de uma linha ou outro ajuste pequeno, como um comando renomeado: releia o trecho na própria sessão contra a lista de revisão.
+4. **Revisão antes do commit.** Na revisão, o texto é conferido contra as regras 2 a 7 e 9 de `referencia/regras.md` da `escrita`. A revisão fecha com a lista de revisão da regra 8. A forma da revisão depende do tamanho da mudança:
+   - Texto novo ou mudança maior que um parágrafo: peça a revisão a um revisor novo, um subagente sem o contexto da escrita. Entregue a ele o texto, o leitor, o objetivo e a skill `escrita`. O revisor confere o texto contra as regras 2 a 7 e 9, responde item por item da lista de revisão (regra 8 da `escrita`) e aponta cada trecho que falha, com o número da regra. Sem subagente, releia o texto inteiro contra as mesmas regras e a lista, numa passada separada da escrita.
+   - Mudança de uma linha ou outro ajuste pequeno, como um comando renomeado: releia o trecho na própria sessão contra as mesmas regras e a lista de revisão.
    - Em qualquer dos casos, confira também que cada comando e cada caminho citado existe.
 
    Conserte cada trecho que falhou antes do commit e confira o conserto de novo.
