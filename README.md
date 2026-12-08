@@ -56,12 +56,13 @@ As regras do harness valem nos projetos que o instalam. O desenvolvimento deste 
 
 ## Situação
 
-Versão 0.4.0. A `dev` tem o estado mais recente; `stage` e `main` recebem a `dev` quando o autor publica.
+Versão 0.5.0. A `dev` tem o estado mais recente; `stage` e `main` recebem a `dev` quando o autor publica.
 
 - **Núcleo (projeto 1 do desenho): fechado.** As fatias 0 a 5 estão entregues, e as pendências delas foram tratadas ([registro do fechamento](docs/superpowers/plans/2026-11-26-fechamento-do-nucleo.md)).
 - **Método e conhecimento (projeto 2): entregue.** São nove extensões (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova` e `orquestracao`, descritas na seção "Extensões" de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)) e seis skills do harness (`preparar-projeto`, `orquestrar`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir` e `reuniao-ingerir`). As coleções de terceiros vêm com versão fixada: Superpowers 7.0.2 e as skills do Matt Pocock 1.3.2. Para instalar, veja "Instalar num projeto (instruções para o agente)", acima; para trabalhar com o método depois, o guia [Como começar](docs/guia/comecar.md).
 - **Na 0.4.0, a marca e a Baia.** O harness passou a se chamar Baia Harness, e a extensão `baia` dá voz à mascote: uma linha curta ao abrir, fechar e passar uma frente e no começo da sessão; o `init` da primeira instalação abre com a cabeça da Baia e o letreiro em ASCII.
 - **Identidade visual (projeto 3): a parte do harness entrou na 0.4.0.** A extensão `identidade` (`versoes`, `instalar`, `conferir` e `cores`, e dois itens do `doctor`) liga o projeto ao repositório de identidade do grupo, criado do modelo [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade); a skill `identidade` diz o que precisa ser verdade em cada caso (trocar a marca, lançar uma versão, aplicar, atualizar, conferir cores); a preparação ganhou o passo 6, "Identidade visual: criar ou referenciar (projeto com interface)", explicado em [`docs/referencia/identidade-visual.md`](docs/referencia/identidade-visual.md).
+- **Na 0.5.0, o Antigravity e os nomes git-flow.** O Antigravity ganhou adaptador de ganchos (`init --agentes claude-code,antigravity`; ensaio em [`docs/referencia/ensaio-antigravity.md`](docs/referencia/ensaio-antigravity.md)) e entrou entre os agentes do método. Os projetos novos usam `develop` como ramo de integração e `feature/` nas frentes; os já instalados continuam com `dev` e `feat/` (seção `init` de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)). O texto do método foi revisto pelo autor.
 
 Limites conhecidos:
 
