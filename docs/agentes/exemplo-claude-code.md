@@ -1,6 +1,6 @@
 # Exemplo: o adaptador do Claude Code
 
-Leitura completa do único adaptador existente, composto de duas partes: o arquivo de gancho (`modelos/claude-code/ganchos.json`, que o `init` mescla em `.claude/settings.json` do projeto) e o módulo `nucleo/adaptadores/claude-code.mjs`. Os JSON abaixo vêm dos ensaios de 2026-11-12 e 2026-11-13 com o Claude Code 2.1.319 ([ensaio-claude-code.md](../referencia/ensaio-claude-code.md)), anonimizados. As versões completas estão em `teste/eventos-gravados/claude-code/`.
+A leitura completa do adaptador do Claude Code está neste documento. O adaptador tem duas partes: o arquivo de gancho (`modelos/claude-code/ganchos.json`, que o `init` mescla em `.claude/settings.json` do projeto) e o módulo `nucleo/adaptadores/claude-code.mjs`. Os JSON abaixo vêm dos ensaios de 2026-11-12 e 2026-11-13 com o Claude Code 2.1.319 ([ensaio-claude-code.md](../referencia/ensaio-claude-code.md)), anonimizados. As versões completas estão em `teste/eventos-gravados/claude-code/`.
 
 ## Arquivo de gancho
 
@@ -138,7 +138,7 @@ JSON real (`fim.json`):
 | `motivo` | `reason` (`clear`, `resume`, `logout`, `prompt_input_exit`, `other`) |
 | `continuacao` | `true` quando `reason` é `clear` ou `resume` |
 
-`clear` e `resume` são tratados como continuação porque, no reensaio de 2026-11-13, o `/clear` gerou, no mesmo processo, um `SessionEnd` com `"reason": "clear"` na sessão antiga e, logo depois, um `SessionStart` com `"source": "clear"` e `session_id` novo:
+`clear` e `resume` são tratados como continuação por causa da sequência de eventos registrada no reensaio de 2026-11-13. No mesmo processo, o `/clear` gerou um `SessionEnd` com `"reason": "clear"` na sessão antiga e, logo depois, um `SessionStart` com `"source": "clear"` e `session_id` novo:
 
 ```
 {"session_id":"<A>", …, "hook_event_name":"SessionEnd","reason":"clear"}
@@ -156,7 +156,7 @@ Se o fim de `<A>` encerrasse a sessão, `<C>` não teria de quem herdar a frente
 new ErroDeEntrada('session_id inválido: "a/b"', 'antes')
 ```
 
-`tipoProvavel` lê `hook_event_name` do objeto ou, se o JSON está incompleto, do texto bruto, por meio de uma expressão regular (`"hook_event_name"\s*:\s*"…"`). Assim, um `PreToolUse` truncado ainda é reconhecido como "antes" e recusado com T0. `acaoLeniente` reutiliza a tradução da ação dentro de um `try`. A regra de quebra ([contrato.md](contrato.md), "Quando o gancho quebra") permite uma chamada a `tools/ah doctor` mesmo com a configuração danificada, para que o conserto seja possível.
+`tipoProvavel` lê `hook_event_name` do objeto ou, se o JSON está incompleto, do texto bruto, por meio de uma expressão regular (`"hook_event_name"\s*:\s*"…"`). Assim, um `PreToolUse` truncado ainda é reconhecido como "antes" e recusado com T0. `acaoLeniente` reutiliza a tradução da ação dentro de um `try`. A regra de quebra ([contrato.md](contrato.md), "Regra de quebra") permite uma chamada a `tools/ah doctor` mesmo com a configuração danificada, para que o conserto seja possível.
 
 ## Partes reaproveitáveis em outros adaptadores
 

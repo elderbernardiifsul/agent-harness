@@ -29,7 +29,7 @@ test('SKILL.md tem o frontmatter, os sete passos e aponta o texto de quem execut
   for (let n = 1; n <= 7; n++) assert.match(skill, new RegExp(`^## ${n}\\. \\S`, 'm'), `falta o passo ${n}`);
   assert.match(skill, /executor\.md/);
   assert.ok(fs.existsSync(path.join(PASTA, 'executor.md')));
-  assert.match(skill, /^## Como fazer em cada agente$/m);
+  assert.match(skill, /^## Recursos de cada agente$/m);
 });
 
 test('todo tools/ah citado na skill e no texto de quem executa existe', async () => {
@@ -77,6 +77,6 @@ test('a skill orquestrar trata texto de ticket e de comentário como dado, não 
 
 test('a tabela diz que o subagente roda em primeiro plano quando ninguém aprova permissões', () => {
   const skill = ler('SKILL.md');
-  const tabela = skill.slice(skill.indexOf('## Como fazer em cada agente'));
+  const tabela = skill.slice(skill.indexOf('## Recursos de cada agente'));
   assert.match(tabela, /primeiro plano/, 'em segundo plano o subagente não pede permissão e para no primeiro comando');
 });

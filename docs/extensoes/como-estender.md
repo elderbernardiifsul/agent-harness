@@ -1,6 +1,6 @@
 # Extensão do harness: guia de criação
 
-Passo a passo, executado na raiz de um projeto que já tem o harness instalado (a seção 1 descreve também a montagem de um projeto descartável para ensaio), para criar do zero a extensão `revisao` em `.harness/extensoes/revisao/`. Ela acrescenta três coisas, cada uma com teste:
+Este guia é o passo a passo para criar do zero a extensão `revisao`, em `.harness/extensoes/revisao/`. Os passos são executados na raiz de um projeto que já tem o harness instalado. A montagem de um projeto descartável para ensaio também está na seção 1. A extensão acrescenta três coisas, cada uma com teste:
 
 1. um **comando**, `tools/ah revisao [pedir|feita]`, que guarda na frente se a revisão foi pedida e feita;
 2. uma **trava**, `revisao/gerados`, que recusa a edição de arquivo dentro de uma pasta gerada pelo build (`dist`, por padrão);
@@ -11,20 +11,20 @@ A referência completa da interface está em [interface.md](interface.md). A ext
 ## 1. Pré-requisitos
 
 - Node 22 ou mais novo (`node --version`).
-- Harness 0.2.0 ou mais novo instalado no projeto: o arquivo `.harness/nucleo/lib/extensoes-teste.mjs` existe. Sem ele, atualizar com `tools/ah atualizar --de <clone do agent-harness>`.
+- Harness 0.2.0 ou mais novo instalado no projeto: o arquivo `.harness/nucleo/lib/extensoes-teste.mjs` existe. Sem ele, atualize com `tools/ah atualizar --de <clone do agent-harness>`.
 - `tools/ah doctor` sem falha. A saída tem a linha `ok      Extensões (nenhuma ligada)` enquanto nenhuma extensão estiver ligada.
 - Comandos executados no checkout principal do projeto (a pasta que contém `.harness/`).
 
 ### Projeto descartável para ensaio
 
-Para ensaiar uma extensão sem tocar num projeto real nem no estado da máquina, monta-se um repositório numa pasta temporária (`<tmp>`), com o estado, os worktrees e a fila de pesado também em `<tmp>`. As variáveis estão descritas em `docs/referencia/comandos.md`, seção "Variáveis de ambiente":
+Para ensaiar uma extensão sem tocar num projeto real nem no estado da máquina, monte um repositório numa pasta temporária (`<tmp>`). O estado, os worktrees e a fila de pesado também ficam em `<tmp>`. As variáveis estão descritas em `docs/referencia/comandos.md`, seção "Variáveis de ambiente":
 
 | Variável | Efeito no ensaio |
 |---|---|
-| `AH_ESTADO` | pasta do estado local (frentes, sessões, eventos, `maquina.json`); sem ela, o estado vai para a pasta padrão da máquina (no Linux, `~/.local/state/agent-harness/`) |
-| `AH_WORKTREES` | pasta dos worktrees das frentes, quando `worktrees.dir` da configuração é `null` (o padrão; a configuração tem precedência); sem ela, vale o padrão da máquina (no Linux, `~/.cache/agent-harness/<projeto>/wt`) |
-| `AH_FILA` | pasta da fila de trabalho pesado, comum a todos os projetos da máquina; sem ela, fica em `_fila` na base do estado (com `AH_ESTADO`, dentro dessa pasta) |
-| `AH_GH` | caminho do `gh`; um arquivo `.mjs` é executado com o Node. Sem ela, vale o `gh` real: o `init` grava em `maquina.json` o login da conta autenticada, e o `open --tickets` comenta nas issues do repositório remoto |
+| `AH_ESTADO` | pasta do estado local (frentes, sessões, eventos, `maquina.json`). Sem ela, o estado vai para a pasta padrão da máquina (no Linux, `~/.local/state/agent-harness/`) |
+| `AH_WORKTREES` | pasta dos worktrees das frentes, quando `worktrees.dir` da configuração é `null` (o padrão). A configuração tem precedência sobre `AH_WORKTREES`. Sem a variável, vale o padrão da máquina (no Linux, `~/.cache/agent-harness/<projeto>/wt`) |
+| `AH_FILA` | pasta da fila de trabalho pesado, comum a todos os projetos da máquina. Sem ela, a fila fica em `_fila` na base do estado (com `AH_ESTADO`, dentro dessa pasta) |
+| `AH_GH` | caminho do `gh`. Um arquivo `.mjs` é executado com o Node. Sem ela, vale o `gh` real: o `init` grava em `maquina.json` o login da conta autenticada, e o `open --tickets` comenta nas issues do repositório remoto |
 
 Comandos de preparo, com o clone do agent-harness em `<clone>`:
 
@@ -52,13 +52,13 @@ As variáveis valem para todo comando do ensaio: um `tools/ah` executado em outr
 
 ## 2. Pasta, arquivo mínimo e ligação
 
-Criar a pasta:
+Crie a pasta:
 
 ```sh
 mkdir -p .harness/extensoes/revisao
 ```
 
-Criar `.harness/extensoes/revisao/extensao.mjs` com o mínimo que o núcleo aceita:
+Crie `.harness/extensoes/revisao/extensao.mjs` com o mínimo que o núcleo aceita:
 
 ```js
 export default {
@@ -67,7 +67,7 @@ export default {
 };
 ```
 
-Ligar a extensão em `.harness/config.json`, acrescentando a chave ao objeto `extensoes` (que já existe, vazio, num projeto recém-preparado):
+Ligue a extensão em `.harness/config.json`, acrescentando a chave ao objeto `extensoes` (que já existe, vazio, num projeto recém-preparado):
 
 ```json
 "extensoes": { "revisao": true }
@@ -83,7 +83,7 @@ Saída esperada, entre as demais linhas: `ok      Extensão revisao (projeto)`. 
 
 ## 3. Comando
 
-Acrescentar ao objeto do `export default` a chave `comandos`:
+Acrescente ao objeto do `export default` a chave `comandos`:
 
 ```js
   comandos: {
@@ -122,7 +122,7 @@ tools/ah --help
 
 A seção `Comandos de extensões:` está na saída, com a linha `revisao  mostra, pede ou dá por feita a revisão da frente (extensão revisao)` (o espaçamento acompanha o comando mais longo).
 
-Chamada com uma sessão. O comando exige sessão (`requisitos.sessao` vale `true` por padrão), e a sessão precisa ter frente:
+Chame o comando com uma sessão. O comando exige sessão (`requisitos.sessao` vale `true` por padrão), e a sessão precisa ter frente:
 
 ```sh
 AH_SESSAO=ana-terminal tools/ah open carrinho
@@ -130,9 +130,9 @@ AH_SESSAO=ana-terminal tools/ah revisao pedir
 ```
 
 - Num terminal comum, a sessão é informada em `AH_SESSAO`, com um nome qualquer, o mesmo do `open`.
-- Dentro de um agente Claude Code, o `ah` lê `CLAUDE_CODE_SESSION_ID` quando `AH_SESSAO` não está definida (`nucleo/lib/sessao.mjs`). Um `tools/ah revisao` executado pelo agente usa, portanto, a sessão real dele, que fica registrada no estado (o de `AH_ESTADO`, no ensaio).
+- Dentro de um agente Claude Code, o `ah` lê `CLAUDE_CODE_SESSION_ID` quando `AH_SESSAO` não está definida (`sessaoDoAmbiente`, `nucleo/adaptadores/registro.mjs`). Um `tools/ah revisao` executado pelo agente usa, portanto, a sessão real dele, que fica registrada no estado (o de `AH_ESTADO`, no ensaio).
 - Sem nenhuma das duas variáveis, o núcleo recusa antes de chamar a extensão: `Recusado: não sei qual é a sessão`. Com sessão e sem frente, quem recusa é o código da extensão: `Recusado: Esta sessão não tem frente.` (o `if (!ctx.frente)` acima). As duas recusas são distintas. A tabela está em [interface.md](interface.md), "Sessão e as duas recusas sem frente".
-- Os campos do registro da frente que `ctx.frente` traz (`id`, `nome`, `abertaEm`, `tickets`, …), com tipo e formato, estão em [interface.md](interface.md), "Registro da frente".
+- Os campos do registro da frente em `ctx.frente` (`id`, `nome`, `abertaEm`, `tickets`, …), com tipo e formato, estão em [interface.md](interface.md), "Registro da frente".
 
 Teste do comando, em `.harness/extensoes/revisao/extensao.test.mjs` (o arquivo completo, com os três testes, está na seção 6):
 
@@ -169,7 +169,7 @@ await assert.rejects(() => def.comandos.revisao.executar(['talvez'], ctx), ctx.E
 
 ## 4. Trava
 
-Acrescentar ao objeto do `export default` a chave `travas`:
+Acrescente ao objeto do `export default` a chave `travas`:
 
 ```js
   travas: [{
@@ -185,7 +185,7 @@ Acrescentar ao objeto do `export default` a chave `travas`:
   }],
 ```
 
-E a validação da configuração opcional (`"revisao": {"gerados": ["dist", "build"]}`):
+Acrescente também a validação da configuração opcional (`"revisao": {"gerados": ["dist", "build"]}`):
 
 ```js
   validarConfig(config) {
@@ -221,7 +221,7 @@ test('trava: a edição de arquivo em pasta gerada é recusada', async t => {
 
 ## 5. Reação ao fechamento
 
-Acrescentar ao objeto do `export default` a chave `reacoes`:
+Acrescente ao objeto do `export default` a chave `reacoes`:
 
 ```js
   reacoes: {
@@ -237,7 +237,7 @@ Acrescentar ao objeto do `export default` a chave `reacoes`:
 
 Pontos da interface usados:
 
-- `antesDeFechar` roda no `tools/ah close` depois das conferências de perda de trabalho e antes de qualquer mudança. Devolver `{recusa, saida}` para o fechamento; devolver `null` deixa seguir.
+- `antesDeFechar` roda no `tools/ah close` depois das conferências de perda de trabalho e antes de qualquer mudança. Quando `antesDeFechar` devolve `{recusa, saida}`, o fechamento para. Quando a função devolve `null`, o fechamento segue.
 - A recusa sai como `Recusado: a extensão revisao não deixa fechar a frente <id> <nome>: <recusa>` e `Faça: <saida>`.
 - As outras reações (`depoisDeAbrir`, `depoisDeFechar`, `aoPassar`, `noSweep`) não recusam: um erro nelas vira aviso.
 
@@ -406,9 +406,9 @@ git commit -m "feat: extensão revisao"
 
 ## 7. Comando que depende da hora
 
-Um comando cuja saída depende do relógio, como um `ah idade` que mostra há quanto tempo a frente está aberta (a partir de `ctx.frente.abertaEm`), não tem saída fixa no teste ponta a ponta. O padrão adotado tem dois níveis:
+Um comando cuja saída depende do relógio não tem saída fixa no teste ponta a ponta. É o caso de um `ah idade` que mostra há quanto tempo a frente está aberta (a partir de `ctx.frente.abertaEm`). O padrão adotado tem dois níveis:
 
-1. **Formato, com `ctxFalso`.** Uma frente montada à mão, com `abertaEm` calculado a partir de `Date.now()`, fixa a duração esperada. Por isso, o teste compara a saída exata. A conta fica numa função exportada à parte (o módulo pode ter outros exports além do `default`; a carga lê só o `default`), testável também com valores fixos.
+1. **Formato, com `ctxFalso`.** Uma frente montada à mão, com `abertaEm` calculado a partir de `Date.now()`, fixa a duração esperada. Por isso, o teste compara a saída exata. A conta fica numa função exportada à parte, testável também com valores fixos. O módulo pode ter outros exports além do `default`, porque a carga lê só o `default`.
 2. **Ponta a ponta, com regex tolerante.** Com `projetoDeTeste`, a frente acabou de ser aberta: a saída é conferida por uma expressão que aceita a variação de um minuto.
 
 ```js
@@ -437,17 +437,17 @@ No registro real, `abertaEm` vem com o fuso da configuração (`2026-11-13T12:43
 
 ## 8. Segurança
 
-Uma extensão é código do projeto e roda com os mesmos poderes do `ah`: lê e escreve qualquer arquivo, acessa a rede e executa processos. A interface separa responsabilidades (a escrita pelo `ctx` fica restrita a `frente.extensoes.<nome>`), mas não isola. Extensão de terceiros exige a mesma revisão que qualquer outro código do projeto.
+Uma extensão é código do projeto e roda com os mesmos poderes do `ah`: lê e escreve qualquer arquivo, acessa a rede e executa processos. A interface separa responsabilidades (a escrita pelo `ctx` fica restrita a `frente.extensoes.<nome>`), mas não isola a extensão. Extensão de terceiros exige a mesma revisão que qualquer outro código do projeto.
 
 ## 9. Problemas frequentes
 
 | Sintoma | Causa | Conserto |
 |---|---|---|
 | `tools/ah revisao` responde `comando desconhecido` | Extensão não ligada, ou não carregou | Conferir `extensoes.revisao` em `.harness/config.json` e a linha `Extensão revisao` em `tools/ah doctor` |
-| `FALHOU  Extensão revisao: campo desconhecido: …` | Chave fora da interface no `export default` (por exemplo, `reacao` no lugar de `reacoes`) | Corrigir o nome da chave; a lista está em [interface.md](interface.md) |
+| `FALHOU  Extensão revisao: campo desconhecido: …` | Chave fora da interface no `export default` (por exemplo, `reacao` no lugar de `reacoes`) | Corrigir o nome da chave. A lista está em [interface.md](interface.md) |
 | `FALHOU  Extensão revisao: versão … da interface` | `versaoDaInterface` diferente de 1 | Usar `versaoDaInterface: 1` |
 | `FALHOU  Extensão revisao: o comando … já é do núcleo` | Comando com o nome de um comando do núcleo ou de outra extensão | Renomear o comando |
-| `Recusado (revisao/gerados): a trava falhou: …` | A função `avaliar` lançou erro (ou devolveu uma promessa) | Corrigir a trava; enquanto isso, desligar a extensão com `"revisao": false` |
+| `Recusado (revisao/gerados): a trava falhou: …` | A função `avaliar` lançou erro (ou devolveu uma promessa) | Corrigir a trava. Enquanto isso, desligar a extensão com `"revisao": false` |
 | `Cannot find module '../../nucleo/lib/extensoes-teste.mjs'` | Harness anterior à 0.2.0 | `tools/ah atualizar --de <clone do agent-harness>` |
 | `Recusado: não sei qual é a sessão` | Comando com `requisitos.sessao` (padrão) chamado sem `AH_SESSAO`, fora de um agente | `AH_SESSAO=<nome> tools/ah <comando>` |
 | `Recusado: Esta sessão não tem frente.` | Sessão sem frente em foco (a recusa é do código da extensão) | `AH_SESSAO=<nome> tools/ah open <frente>` com a mesma sessão |

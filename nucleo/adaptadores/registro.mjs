@@ -19,7 +19,7 @@ export const O_QUE_SE_PERDE = {
 
 // Variáveis que indicam o agente que roda o comando, na ordem em que se consultam: um agente
 // aberto de dentro de outro herda as variáveis do pai, por isso as do Claude Code vêm por último
-// (docs/referencia/capacidades-por-agente.md, "Detalhes que decidem código", item 2).
+// (docs/referencia/capacidades-por-agente.md, "Detalhes que afetam o código", item 2).
 const INDICADORES = [
   ['opencode', ['OPENCODE_SESSION_ID', 'OPENCODE']],
   ['codex', ['CODEX_THREAD_ID', 'CODEX_SESSION_ID', 'CODEX_CI']],

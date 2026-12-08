@@ -7,7 +7,7 @@ description: Use para criar ou atualizar a documentação de arquitetura do sist
 
 Resultado esperado: `docs/arquitetura/README.md` existe. O que está descrito nele é o código do ramo de integração, e não o planejado. Cada caminho citado nele existe no repositório. Quem chega ao projeto, pessoa ou agente, acha ali os componentes, as fronteiras entre eles, os fluxos que os atravessam e as integrações externas, cada um com o caminho no código.
 
-## Local
+## Local do documento
 
 - Um documento só: `docs/arquitetura/README.md`.
 - Sistema com mais de um subsistema grande: uma página por subsistema na mesma pasta (`docs/arquitetura/pagamentos.md`, por exemplo), cada uma ligada a partir do `README.md`. A visão geral e a tabela de componentes continuam no `README.md`.
@@ -19,7 +19,7 @@ Resultado esperado: `docs/arquitetura/README.md` existe. O que está descrito ne
 3. **Fronteiras e contratos.** Cada fronteira entre componentes ou com o exterior (API, esquema do banco, formato de arquivo, evento): quem chama quem e o caminho onde o contrato está definido. Em cada fronteira entram todas as respostas de erro, com o status e o caso de cada uma. Na fronteira com um provedor externo, o caminho é o do cliente no repositório. Quando houver, entra também o endereço da documentação do provedor.
 4. **Fluxos principais.** Um diagrama por fluxo que cruza componentes (uma compra, um login), com o caminho do ponto de entrada.
 5. **Integrações externas.** Serviço, para quê e onde está a configuração. O nome da variável de ambiente entra, com o valor padrão quando o código define um. O valor de segredo nunca entra.
-6. **Decisões.** Lista de ponteiros para os ADRs (registros de decisão de arquitetura) de `docs/adr/` que afetam a estrutura, com o título de cada um.
+6. **Decisões.** Lista de ponteiros para os registros de decisão de arquitetura (ADRs) de `docs/adr/` que afetam a estrutura, com o título de cada um.
 7. **Conferência.** Data da última conferência e o commit conferido: o hash curto do último commit do código lido no ramo de integração. O commit que grava o documento não entra, porque o próprio hash dele só existe depois da gravação.
 
 ## Evidência
@@ -64,7 +64,7 @@ sequenceDiagram
   A-->>V: pedido confirmado
 ```
 
-## O que fica onde
+## Lugar de cada conteúdo
 
 Na arquitetura fica só o estado atual do código. O resto fica no lugar próprio e entra na arquitetura como ponteiro, sem repetição.
 
@@ -75,15 +75,15 @@ Na arquitetura fica só o estado atual do código. O resto fica no lugar própri
 | Conhecimento do domínio com fonte | wiki do projeto, quando a extensão estiver ligada | ponteiro, quando ajudar o leitor |
 | Proposta, o que ainda não existe | spec | nada, até o código chegar |
 
-## Quando atualizar
+## Atualização do documento
 
 - **Primeira vez:** na frente aceita pelo desenvolvedor na triagem. Antes da escrita, leia no ramo de integração os pontos de entrada, as pastas de topo, a configuração e os manifestos de dependências.
 - **Mudança de componente, fronteira, fluxo ou integração:** na tarefa de atualização da arquitetura que está no plano. A atualização vem depois do código, no mesmo ramo. Assim a arquitetura chega ao ramo de integração junto com o código.
 - **Em toda atualização:** confira cada caminho citado, não só os novos, e atualize a data e o commit conferido.
 
-## Pronto quando
+## Critério de pronto
 
-- cada caminho citado existe: um comando lista os caminhos do documento e confere cada um, e o comando e a saída são mostrados ao desenvolvedor (por exemplo, extrair os caminhos em código inline e testá-los com `test -e`);
+- cada caminho citado existe: um comando lista os caminhos do documento e confere cada um, e o comando e a saída são mostrados ao desenvolvedor. Por exemplo, o comando extrai os caminhos em código inline e os testa com `test -e`;
 - cada componente da tabela aparece num diagrama ou num fluxo;
 - nada no documento é só planejado;
 - a data e o commit conferido estão atualizados;
