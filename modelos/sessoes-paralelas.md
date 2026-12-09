@@ -34,6 +34,8 @@ As travas detectam enganos e não protegem contra má-fé: programas que escreve
 
 O motivo e o próximo passo estão em cada recusa. O prefixo `AH_GUARD=off` no começo do comando libera as travas T1 a T6 apenas para aquele comando, e a liberação fica registrada. A T0 nunca é liberada. O prefixo só se usa com ordem de quem decide.
 
+Nas mensagens do harness, "trava" tem mais dois sentidos. A trava do estado ou da fila do `pesado` impede que dois comandos `ah` mexam no mesmo registro ao mesmo tempo: "trava presa" pede esperar o outro comando terminar. A trava de versão, como `.harness/skills.lock.json`, é o arquivo que registra as skills instaladas.
+
 ## Fluxo de ramos
 
 A `<base>` recebe o trabalho novo e é livre. `stage` publica no ambiente de teste. `main` é a produção. As frentes entram na `<base>` por merge local no checkout principal (passo 4 acima). Levar a `<base>` para `stage` e `stage` para `main` equivale a publicar e só ocorre com ordem de quem decide, por PR mesclado com `AH_GUARD=off gh pr merge <número>`.

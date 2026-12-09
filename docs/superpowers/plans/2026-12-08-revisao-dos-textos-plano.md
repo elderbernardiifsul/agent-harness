@@ -1304,3 +1304,5 @@ Ficaram pendentes:
 - "trava" em três sentidos: o programa usa a palavra nos três, nas próprias mensagens ("Trava das skills", "Gravei a trava .harness/skills.lock.json", "a trava da fila está presa"). Mudar só os textos faria a documentação desmentir a saída. A decisão volta ao autor;
 - a skill `escrita` falsa na coleção `falsa` de `teste/metodo-doctor.test.mjs`: passá-la à coleção do harness quebra dez testes, porque a coleção do harness no teste aponta para outra pasta. É só montagem de teste e ficou como está;
 - parágrafos com mais de seis frases: ficam para a escrita do manual (#5).
+
+Decisão sobre "trava", no ramo `textos-trava`: o autor escolheu manter a palavra nos três sentidos, nas mensagens e nos textos, e explicar os sentidos. `comandos.md` ganhou, logo depois do formato das recusas, uma nota com os três (regra do gancho, bloqueio do estado e da fila, arquivo de versão), e `sessoes-paralelas.md` ganhou, depois das travas T0 a T6, uma nota com os outros dois. Trocar a palavra nas mensagens do programa fica para uma versão que mude outras mensagens.
