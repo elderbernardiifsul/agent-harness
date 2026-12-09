@@ -4,6 +4,8 @@ Este documento é a referência do harness na versão 0.5.0. Primeiro vêm os co
 
 Toda recusa segue o mesmo formato: o motivo em uma linha e, na linha seguinte, o próximo passo. A recusa de um comando `ah` sai com código 1 (`Recusado: motivo` / `Faça: …`) e também é registrada nos eventos (`recusa-de-comando`). A recusa de uma trava, emitida pelo gancho do agente, sai com código 2 (`Recusado (Tn): motivo` / `Faça: …`).
 
+A palavra "trava" tem três sentidos neste documento e nas mensagens do harness. As travas T0 a T6, e as de extensão, são as regras que o gancho aplica antes de cada ação do agente. A trava do estado (`<estado>/loja/travas/<nome>`) e a trava da fila do `pesado` impedem que dois comandos `ah` mexam no mesmo registro ao mesmo tempo. A trava de versão (`.harness/skills.lock.json` e o `identidade.trava.json` da pasta da aplicação) é o arquivo que registra o que foi instalado. Cada seção usa um sentido só, e o contexto mostra qual.
+
 Nas mensagens, a sessão é identificada pelo id curto, formado pelos 8 primeiros caracteres (`sessao-teste-0001` vira `sessao-t`).
 
 ## Variáveis de ambiente
