@@ -87,6 +87,14 @@ test('caminho em código inline com :12-20, :12:5 ou #secao: o sufixo e a âncor
   ]);
 });
 
+// Retoque (R8): o # numa pasta é parte do caminho; só sai a âncora depois do nome do arquivo.
+test('caminho com # numa pasta: o caminho fica inteiro, e só a âncora do fim sai', t => {
+  const { raiz } = pasta(t);
+  escrever(raiz, 'docs/c#/guia.md', '# Guia\n');
+  escrever(raiz, 'docs/pagina.md', 'Existe: `docs/c#/guia.md` e `docs/c#/guia.md#topo`.\nNão existe: `docs/c#/sumiu.md#topo`.\n');
+  assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md').map(a => `${a.linha}: ${a.motivo}`), ['2: caminho citado não existe: docs/c#/sumiu.md']);
+});
+
 test('caminho proibido na linha: um achado por caminho da lista que a linha cita', t => {
   const { raiz } = pasta(t);
   pacoteCompleto(raiz);

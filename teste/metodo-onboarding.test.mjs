@@ -175,13 +175,13 @@ test('uso 2: passo citado sem ambiguidade, commit próprio das correções e fim
 test('fim do uso 2: dois caminhos, o close do desenvolvedor novo ou o handoff a quem fecha', () => {
   const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
   assert.match(entrada, /Em `06-primeiro-pr\.md` está qual dos dois fins de ciclo vale/);
-  assert.match(entrada, /\*\*Padrão: o desenvolvedor novo fecha a frente\.\*\* Depois do merge, atualize o ramo de integração[^.]*`git pull`\. Em seguida, rode `tools\/ah close <nome>`/);
-  assert.match(entrada, /\*\*Outra pessoa fecha a frente\.\*\* Logo depois de abrir o PR, rode `tools\/ah handoff <nome>`\. Essa pessoa retoma a frente com `tools\/ah open <nome>` antes do merge[^.]*`tools\/ah close <nome>`/);
+  assert.match(entrada, /\*\*Padrão: o desenvolvedor novo fecha a frente\.\*\* Depois do merge, atualize o ramo de integração[^.]*`git pull`\. Em seguida, rode ali `tools\/ah close <nome> --resumo "<o que o ticket entregou>"`/);
+  assert.match(entrada, /\*\*Outra pessoa fecha a frente\.\*\* Logo depois de abrir o PR, rode `tools\/ah handoff <nome>`\. Desde o `tools\/ah handoff`, a frente fica como passada[^.]*\. Essa pessoa retoma a frente com `tools\/ah open <nome>` antes do merge[^.]*`tools\/ah close <nome>`/);
   assert.match(entrada, /`tools\/ah open <nome> --tickets <número>`/, 'sem ticket, a frente não é retomada de outra máquina');
   const pr = secao(ler(PACOTE), /^## Primeiro PR/);
   assert.match(pr, /qual dos dois fins de ciclo vale/);
-  assert.match(pr, /padrão: depois do merge feito por quem decide, o desenvolvedor novo atualiza o ramo de integração e roda `tools\/ah close <nome>`/);
-  assert.match(pr, /outra pessoa fecha a frente: o desenvolvedor novo roda `tools\/ah handoff <nome>` depois de abrir o PR[^.]*retoma a frente com `tools\/ah open <nome>`[^.]*`tools\/ah close <nome>`/);
+  assert.match(pr, /padrão: depois do merge feito por quem decide, o desenvolvedor novo atualiza o ramo de integração e roda `tools\/ah close <nome> --resumo "<o que o ticket entregou>"`/);
+  assert.match(pr, /outra pessoa fecha a frente: o desenvolvedor novo roda `tools\/ah handoff <nome>` depois de abrir o PR\. Essa pessoa retoma a frente com `tools\/ah open <nome>`[^.]*`tools\/ah close <nome>`/);
   assert.match(pr, /quem envia esse commit ao remoto/);
 });
 
@@ -201,8 +201,9 @@ test('revisão final: endereço sem credencial, item do harness pelo commit do m
   assert.match(maquina, /sigla é da máquina, e não do projeto/);
   assert.match(maquina, /[Ss]em essa falha, o desenvolvedor novo roda o `ah init` sem `--sigla`, e o `ah init` mantém a sigla gravada na máquina/);
   const passo6 = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('6. '));
-  assert.match(passo6, /`ah init` com `AH_ESTADO` apontada para a pasta vazia no mesmo comando/);
-  assert.match(passo6, /[Ss]em ela, o `ah init` troca a sigla da máquina de quem gera o pacote/);
+  assert.match(passo6, /`AH_ESTADO` e `XDG_CACHE_HOME` apontadas para pastas vazias\. No `ah init`, exporte as duas no mesmo comando/);
+  assert.ok(passo6.includes('`AH_ESTADO=<pasta vazia> XDG_CACHE_HOME=<outra pasta vazia> node <cache>/nucleo/bin/ah.mjs init'), passo6);
+  assert.match(passo6, /[Ss]em `AH_ESTADO`, o `ah init` troca a sigla da máquina de quem gera o pacote/);
 });
 
 test('revisão final: conferência de todo item, tickets do pacote no índice e passos 4 a 6 no uso 2', () => {
@@ -213,7 +214,7 @@ test('revisão final: conferência de todo item, tickets do pacote no índice e 
   // T8
   assert.match(secao(pacote, /^## Índice e manutenção/), /os tickets das frentes que geraram ou atualizaram o pacote/);
   const atualizacao = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('Na atualização'));
-  assert.match(atualizacao, /ticket da frente que gerou ou atualizou o pacote[^.]*listados no índice do pacote/);
+  assert.match(atualizacao, /ticket da frente que gerou ou atualizou o pacote\. Esses tickets ficam listados no índice do pacote/);
   assert.doesNotMatch(atualizacao, /ticket do pacote/);
   // T9 e T10
   const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
@@ -344,7 +345,7 @@ test('Harness nesta máquina: --sem-protecao, resultado do init, sigla e endere�
   const harness = secao(ler(PACOTE), /^## Preparo da máquina/).split('### Harness nesta máquina')[1];
   assert.ok(harness, 'falta a subseção');
   assert.match(harness, /proteção dos ramos no servidor é do dono do projeto/);
-  assert.match(harness, /código 0[^.]*"Criei"/);
+  assert.match(harness, /Resultado esperado: código 0, sem "Não sobrescrevi" na saída\. Os ramos locais em "Criei" dependem do que o clone já tem, e pode faltar só um\. A saída pode ter outras linhas, como a da CI/);
   assert.match(harness, /"Não sobrescrevi"[^.]*não rode `ah init --sobrescrever`[^.]*fale com o dono do projeto/);
   assert.match(harness, /[Nn]ão fixe a sigla na página/);
   assert.match(harness, /ainda não usadas em `docs\/agents\/historico-das-frentes\.md`/);
@@ -365,7 +366,7 @@ test('clone no ramo de integração, e conferência num clone novo de verdade (e
 test('atualização do pacote: como achar o que mudou, e o PR aberto que muda docs/onboarding/', () => {
   const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
   const atualizacao = gerar.split('\n').find(l => l.startsWith('Na atualização'));
-  assert.match(atualizacao, /[Cc]ompare a tabela de perguntas com as respostas registradas em todos os tickets listados no índice/);
+  assert.match(atualizacao, /[Cc]ompare a tabela de perguntas com as respostas registradas em todos esses tickets/);
   assert.match(atualizacao, /pergunta sem resposta registrada/);
   assert.match(atualizacao, /alguma resposta registrada mudou/);
   assert.match(atualizacao, /[Cc]ompare cada página com o esqueleto de `referencia\/pacote\.md`/);
@@ -376,4 +377,50 @@ test('seção Princípios que já existe sem aprovação vai ao dono do projeto 
   const passo3 = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('3. '));
   assert.match(passo3, /seção "Princípios" que já existe[^.]*sem aprovação registrada[^.]*como a proposta/);
   assert.match(passo3, /[Nn]ão a apague nem a reescreva sem a resposta/);
+});
+
+// ---------------------------------------------------------------- retoque final (última repetição do ensaio)
+
+test('retoque: ramo do clone antes de concluir que o pacote não existe; endereço com o ramo de integração', () => {
+  const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
+  assert.match(entrada, /Antes de concluir que o pacote não existe, confira o ramo do checkout/);
+  assert.match(entrada, /Sem `\.harness\/config\.json`[^.]*ramo padrão do remoto[^.]*\. Nesse caso, procure o ramo de integração com `git branch -r` e troque para ele/);
+  assert.match(entrada, /o ramo de integração é o `git\.base` de `\.harness\/config\.json`/);
+  assert.match(secao(ler(PACOTE), /^## Regras de todas as páginas/), /endereço do repositório vai sempre com o ramo de integração[^\n]*convite ao desenvolvedor novo/);
+});
+
+test('retoque: conferências no clone novo, perguntas 4 e 6, lacuna e decisão do dono do projeto', () => {
+  const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
+  const passo6 = gerar.split('\n').find(l => l.startsWith('6. '));
+  assert.match(passo6, /`<cache>` está definida no item "Harness nesta máquina" de `referencia\/pacote\.md`/);
+  assert.match(passo6, /[Rr]ode as outras conferências de `03-maquina\.md` no mesmo clone novo, com as duas variáveis/);
+  const atualizacao = gerar.split('\n').find(l => l.startsWith('Na atualização'));
+  assert.match(atualizacao, /Pergunta respondida com lacuna conta como sem resposta/);
+  assert.match(atualizacao, /Siga o que ele decidir, esperar o merge desse PR ou seguir, e registre a decisão no ticket/);
+  const pesquisa = ler(PESQUISA);
+  assert.match(pesquisa, /XDG_CACHE_HOME`[^.]*\.[^.]*exporte as duas no mesmo comando/);
+  const linhas = secao(pesquisa, /^## Perguntas ao dono do projeto/).split('\n');
+  assert.match(linhas.find(l => l.startsWith('| 4 |')), /por onde ele pede cada um/);
+  assert.match(linhas.find(l => l.startsWith('| 6 |')), /[Qq]uem envia ao remoto o commit do histórico das frentes que o `tools\/ah close` grava/);
+  assert.doesNotMatch(pesquisa, /O item "Harness nesta máquina" baixa/);
+});
+
+test('retoque: sigla escolhida e conferida com o dono do projeto; resumo do close; ticket fechado à parte', () => {
+  const pacote = ler(PACOTE);
+  const harness = secao(pacote, /^## Preparo da máquina/).split('### Harness nesta máquina')[1];
+  assert.match(harness, /o desenvolvedor novo escolhe a sigla/);
+  assert.match(harness, /histórico só tem a sigla de quem já fechou frente/);
+  assert.match(harness, /confere a sigla com o dono do projeto quando há outra pessoa nova sem frente fechada/);
+  assert.doesNotMatch(harness, /peça de 2 a 4 letras/);
+  const pr = secao(pacote, /^## Primeiro PR/);
+  assert.match(pr, /O `tools\/ah close` não fecha o ticket: fica na página também quem o fecha à parte/);
+  assert.match(pr, /[Ss]em `--resumo`, a linha do histórico leva o título do último commit do ramo/);
+  assert.match(secao(ler(SKILL), /^## Acompanhar a entrada/), /[Ss]em `--resumo`, a linha do histórico e o comentário de fechamento levam o título do último commit do ramo/);
+});
+
+test('retoque: desenho e guia em dia com a triagem e o fim do uso 2', () => {
+  const desenho = ler('docs/superpowers/specs/2026-12-14-onboarding-design.md');
+  assert.match(desenho, /sugira a frente que gera o pacote, com o dono do projeto, na trilha Plano de partida/);
+  assert.doesNotMatch(desenho, /mandava integrar e fechar, o que o desenvolvedor novo não faz/);
+  assert.match(ler('docs/guia/comecar.md'), /sugerir a frente que gera o pacote de onboarding, com o dono do projeto/);
 });

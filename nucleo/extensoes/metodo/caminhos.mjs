@@ -40,11 +40,12 @@ function caminhoDoLink(alvo) {
 }
 
 // O código inline é um caminho do repositório? Regra da seção 7.3 do desenho. Devolve o caminho sem a âncora
-// (#secao) e sem o sufixo de linha (:12, :12-20 ou :12:5).
+// (#secao) e sem o sufixo de linha (:12, :12-20 ou :12:5). A âncora é o # no último segmento: docs/c#/guia.md
+// fica inteiro.
 function caminhoDoCodigo(raiz, codigo) {
   if (/\s/.test(codigo) || !codigo.includes('/')) return null;
   if (/^[/~@-]/.test(codigo) || ESQUEMA.test(codigo) || NAO_E_CAMINHO.test(codigo)) return null;
-  const caminho = codigo.replace(/#.*$/, '').replace(/:\d+(?:-\d+|:\d+)?$/, '');
+  const caminho = codigo.replace(/#[^/]*$/, '').replace(/:\d+(?:-\d+|:\d+)?$/, '');
   const primeiro = caminho.split('/')[0];
   // O primeiro segmento precisa existir na raiz: assim nome de ramo (origin/develop) e rota não viram achado.
   if (!primeiro || primeiro === '.' || primeiro === '..' || !fs.existsSync(path.join(raiz, primeiro))) return null;
