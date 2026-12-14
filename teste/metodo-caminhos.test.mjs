@@ -66,19 +66,51 @@ test('caminho em código inline sem alvo: caminho citado não existe; o sufixo :
   escrever(raiz, 'docs/onboarding/02-mapa-do-sistema.md', '# Mapa\n\nO pedido fica em `docs/pedidos.md`.\nA regra fica em `docs/agents/metodo.md:12`.\nE em `docs/nada.md:3`.\n');
   assert.deepEqual(conferirPacote(raiz), [
     { arquivo: 'docs/onboarding/02-mapa-do-sistema.md', linha: 3, motivo: 'caminho citado não existe: docs/pedidos.md' },
-    { arquivo: 'docs/onboarding/02-mapa-do-sistema.md', linha: 5, motivo: 'caminho citado não existe: docs/nada.md:3' },
+    { arquivo: 'docs/onboarding/02-mapa-do-sistema.md', linha: 5, motivo: 'caminho citado não existe: docs/nada.md' },
   ]);
 });
 
-test('caminho proibido na linha: um achado por linha que o cita', t => {
+// Revisão final (C3): faixa de linhas, linha e coluna, e âncora saem antes da conferência.
+test('caminho em código inline com :12-20, :12:5 ou #secao: o sufixo e a âncora saem antes da conferência', t => {
+  const { raiz } = pasta(t);
+  escrever(raiz, 'src/pedidos.mjs', 'export {};\n');
+  escrever(raiz, 'docs/x.md', '# X\n');
+  escrever(raiz, 'docs/pagina.md', [
+    'Existem: `src/pedidos.mjs:12-20`, `src/pedidos.mjs:12:5` e `docs/x.md#secao`.',
+    'Não existem: `src/pix.mjs:12-20`, `src/pix.mjs:12:5` e `docs/y.md#secao`.',
+    '',
+  ].join('\n'));
+  assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md').map(a => `${a.linha}: ${a.motivo}`), [
+    '2: caminho citado não existe: src/pix.mjs',
+    '2: caminho citado não existe: src/pix.mjs',
+    '2: caminho citado não existe: docs/y.md',
+  ]);
+});
+
+test('caminho proibido na linha: um achado por caminho da lista que a linha cita', t => {
   const { raiz } = pasta(t);
   pacoteCompleto(raiz);
   escrever(raiz, 'docs/velho.md', '# Aposentado\n');
-  escrever(raiz, 'docs/onboarding/05-trilha-de-leitura.md', '# Trilha\n\nLeia [o velho](../velho.md).\n\nNada aqui.\n');
+  escrever(raiz, 'docs/onboarding/05-trilha-de-leitura.md', '# Trilha\n\nNão leia o velho.md nem docs/velho.md.\n\nNada aqui.\n');
   assert.deepEqual(conferirPacote(raiz, { proibidos: ['docs/velho.md', 'velho.md'] }), [
+    { arquivo: 'docs/onboarding/05-trilha-de-leitura.md', linha: 3, motivo: 'caminho proibido: docs/velho.md' },
     { arquivo: 'docs/onboarding/05-trilha-de-leitura.md', linha: 3, motivo: 'caminho proibido: velho.md' },
   ]);
   assert.deepEqual(achadosDoTexto(raiz, 'docs/onboarding/05-trilha-de-leitura.md', { proibidos: ['velho.md'] }).map(a => a.motivo), ['caminho proibido: velho.md']);
+});
+
+// Revisão final (C2): o link relativo para o caminho proibido não tem o caminho no texto da linha.
+test('caminho proibido por link relativo: o alvo resolvido a partir da raiz é comparado com a lista', t => {
+  const { raiz } = pasta(t);
+  pacoteCompleto(raiz);
+  escrever(raiz, 'docs/velho.md', '# Aposentado\n');
+  escrever(raiz, 'docs/onboarding/05-trilha-de-leitura.md', '# Trilha\n\nLeia [o velho](../velho.md#topo).\n\nNada aqui.\n');
+  assert.deepEqual(conferirPacote(raiz, { proibidos: ['docs/velho.md'] }), [
+    { arquivo: 'docs/onboarding/05-trilha-de-leitura.md', linha: 3, motivo: 'caminho proibido: docs/velho.md' },
+  ]);
+  // O caminho no texto e no link da mesma linha dá um achado só.
+  escrever(raiz, 'docs/onboarding/05-trilha-de-leitura.md', '# Trilha\n\nLeia [docs/velho.md](../velho.md).\n');
+  assert.deepEqual(conferirPacote(raiz, { proibidos: ['docs/velho.md'] }).map(a => `${a.linha}: ${a.motivo}`), ['3: caminho proibido: docs/velho.md']);
 });
 
 test('falta o índice: achado no próprio docs/onboarding/README.md, linha 1', t => {
@@ -105,7 +137,8 @@ test('dois arquivos com o mesmo prefixo: passo repetido', t => {
   pacoteCompleto(raiz);
   escrever(raiz, 'docs/onboarding/03-maquina-antiga.md', '# Antiga\n');
   const achados = conferirPacote(raiz);
-  assert.deepEqual(achados.filter(a => a.motivo.startsWith('passo')), [{ arquivo: 'docs/onboarding/03-maquina.md', linha: 1, motivo: 'passo repetido: 03-' }]);
+  // O motivo cita os dois arquivos: o achado cai num deles, que pode ser a página certa.
+  assert.deepEqual(achados.filter(a => a.motivo.startsWith('passo')), [{ arquivo: 'docs/onboarding/03-maquina.md', linha: 1, motivo: 'passo repetido: 03-: 03-maquina-antiga.md e 03-maquina.md' }]);
 });
 
 test('índice sem os sete links em ordem: um achado no índice', t => {
@@ -116,6 +149,23 @@ test('índice sem os sete links em ordem: um achado no índice', t => {
   assert.deepEqual(conferirPacote(raiz), [{ arquivo: 'docs/onboarding/README.md', linha: 1, motivo: 'o índice não liga os passos em ordem, de 00 a 06' }]);
   // Faltando um link, também.
   escrever(raiz, 'docs/onboarding/README.md', `# Onboarding\n\n${PASSOS.slice(0, 6).map(n => `- [${n}](${n}.md)`).join('\n')}\n`);
+  assert.deepEqual(conferirPacote(raiz).map(a => a.motivo), ['o índice não liga os passos em ordem, de 00 a 06']);
+});
+
+// Revisão final (C1): o esqueleto manda pôr antes da tabela o aviso que cita o passo 3 e o passo 0. Vale a ordem
+// dos sete como subsequência dos links do índice.
+test('índice com o aviso em links antes da tabela: em ordem; tabela fora de ordem depois do aviso: achado', t => {
+  const { raiz } = pasta(t);
+  pacoteCompleto(raiz);
+  const aviso = 'Comece o [passo 3](03-maquina.md) logo depois do [passo 0](00-boas-vindas.md). Exemplo: `[x](06-primeiro-pr.md)`.';
+  const tabela = lista => `| Passo |\n|---|\n${lista.map(n => `| [${n}](${n}.md) |`).join('\n')}\n`;
+  escrever(raiz, 'docs/onboarding/README.md', `# Onboarding\n\n${aviso}\n\n${tabela(PASSOS)}`);
+  assert.deepEqual(conferirPacote(raiz), []);
+  const fora = ['00-boas-vindas', '02-mapa-do-sistema', '01-principios', '03-maquina', '04-metodologia', '05-trilha-de-leitura', '06-primeiro-pr'];
+  escrever(raiz, 'docs/onboarding/README.md', `# Onboarding\n\n${aviso}\n\n${tabela(fora)}`);
+  assert.deepEqual(conferirPacote(raiz).map(a => a.motivo), ['o índice não liga os passos em ordem, de 00 a 06']);
+  // Link dentro de código inline não conta no índice, como nas páginas: sem a tabela, o 06 do exemplo não liga.
+  escrever(raiz, 'docs/onboarding/README.md', `# Onboarding\n\n${tabela(PASSOS.slice(0, 6))}\n${aviso}\n`);
   assert.deepEqual(conferirPacote(raiz).map(a => a.motivo), ['o índice não liga os passos em ordem, de 00 a 06']);
 });
 

@@ -39,16 +39,26 @@ function caminhoDoLink(alvo) {
   try { return decodeURIComponent(semAncora); } catch { return semAncora; }
 }
 
-// O código inline é um caminho do repositório? Regra da seção 7.3 do desenho; devolve o caminho sem `:<linha>`.
+// O código inline é um caminho do repositório? Regra da seção 7.3 do desenho. Devolve o caminho sem a âncora
+// (#secao) e sem o sufixo de linha (:12, :12-20 ou :12:5).
 function caminhoDoCodigo(raiz, codigo) {
   if (/\s/.test(codigo) || !codigo.includes('/')) return null;
   if (/^[/~@-]/.test(codigo) || ESQUEMA.test(codigo) || NAO_E_CAMINHO.test(codigo)) return null;
-  const caminho = codigo.replace(/:\d+$/, '');
+  const caminho = codigo.replace(/#.*$/, '').replace(/:\d+(?:-\d+|:\d+)?$/, '');
   const primeiro = caminho.split('/')[0];
   // O primeiro segmento precisa existir na raiz: assim nome de ramo (origin/develop) e rota não viram achado.
   if (!primeiro || primeiro === '.' || primeiro === '..' || !fs.existsSync(path.join(raiz, primeiro))) return null;
   return caminho;
 }
+
+// Os alvos dos links de uma linha, na ordem. O código inline sai antes: [x](y) dentro de crases é exemplo, não link.
+function alvosDaLinha(linha) {
+  const semCodigo = linha.replace(CODIGO, m => ' '.repeat(m.length));
+  return [...semCodigo.matchAll(LINK)].map(m => m[1]);
+}
+
+// O caminho relativo à raiz, com barras normais, de um caminho absoluto.
+const relativoARaiz = (raiz, abs) => path.relative(raiz, abs).split(path.sep).join('/');
 
 // As linhas que contam, com o número de cada uma: fora dos blocos cercados e, com `secao`, só as da seção.
 function linhasQueContam(texto, secao) {
@@ -82,18 +92,23 @@ export function achadosDoTexto(raiz, arquivoRel, { secao = null, proibidos = [],
   const pasta = path.dirname(absoluto(raiz, arquivoRel));
   const achados = [];
   for (const { numero, linha } of linhasQueContam(texto, secao)) {
-    // Código inline é tirado antes de procurar links: [x](y) dentro de crases é exemplo, não link.
-    const semCodigo = linha.replace(CODIGO, m => ' '.repeat(m.length));
-    for (const [, alvo] of semCodigo.matchAll(LINK)) {
+    const destinos = [];                 // o alvo de cada link relativo, a partir da raiz e com barras normais
+    for (const alvo of alvosDaLinha(linha)) {
       const c = caminhoDoLink(alvo);
-      if (c !== null && !existeNaRaiz(raiz, path.resolve(pasta, c))) achados.push(achado(arquivoRel, numero, `link quebrado: ${alvo}`));
+      if (c === null) continue;
+      const abs = path.resolve(pasta, c);
+      destinos.push(relativoARaiz(raiz, abs));
+      if (!existeNaRaiz(raiz, abs)) achados.push(achado(arquivoRel, numero, `link quebrado: ${alvo}`));
     }
     if (soLinks) continue;
     for (const [, codigo] of linha.matchAll(CODIGO)) {
       const c = caminhoDoCodigo(raiz, codigo);
-      if (c !== null && !existeNaRaiz(raiz, absoluto(raiz, c))) achados.push(achado(arquivoRel, numero, `caminho citado não existe: ${codigo}`));
+      if (c !== null && !existeNaRaiz(raiz, absoluto(raiz, c))) achados.push(achado(arquivoRel, numero, `caminho citado não existe: ${c}`));
     }
-    for (const p of proibidos) if (linha.includes(p)) achados.push(achado(arquivoRel, numero, `caminho proibido: ${p}`));
+    // O caminho proibido vale como trecho do texto da linha e como alvo de link relativo ([o velho](../velho.md)).
+    for (const p of proibidos) {
+      if (linha.includes(p) || destinos.includes(p)) achados.push(achado(arquivoRel, numero, `caminho proibido: ${p}`));
+    }
   }
   return achados;
 }
@@ -104,6 +119,26 @@ function paginasDe(raiz, pastaRel) {
     const nomes = fs.readdirSync(absoluto(raiz, pastaRel), { withFileTypes: true }).filter(e => !e.isDirectory() && e.name.endsWith('.md')).map(e => e.name);
     return { nomes: nomes.sort() };
   } catch (e) { return { erro: naoLeu(pastaRel, e) }; }
+}
+
+// O índice liga os sete passos em ordem? Vale a ordem como subsequência dos links: um link a mais antes da
+// tabela, como o aviso que cita o passo 3 e o passo 0, não atrapalha. Índice ilegível conta como em ordem: o
+// achado sai na leitura das páginas.
+function indiceEmOrdem(raiz) {
+  let texto;
+  try { texto = fs.readFileSync(absoluto(raiz, INDICE), 'utf8'); } catch { return true; }
+  // 1. O prefixo de cada link para uma página da própria pasta, na ordem em que aparece no índice.
+  const prefixos = [];
+  for (const { linha } of linhasQueContam(texto, null)) {
+    for (const alvo of alvosDaLinha(linha)) {
+      const c = caminhoDoLink(alvo);
+      if (c && !c.includes('/') && PASSO.test(c)) prefixos.push(c.match(PASSO)[1]);
+    }
+  }
+  // 2. Os passos 00 a 06 aparecem nessa ordem dentro da lista de prefixos?
+  let proximo = 0;
+  for (const n of prefixos) if (n === PASSOS[proximo]) proximo++;
+  return proximo === PASSOS.length;
 }
 
 // O pacote de onboarding (seção 7.1 do desenho). null quando o projeto não tem docs/onboarding/.
@@ -118,18 +153,10 @@ export function conferirPacote(raiz, { proibidos = [] } = {}) {
   for (const n of PASSOS) {
     const doPasso = nomes.filter(x => x.match(PASSO)?.[1] === n);
     if (!doPasso.length) achados.push(achado(INDICE, 1, `passo ausente: ${n}-`));
-    for (const repetido of doPasso.slice(1)) achados.push(achado(`${PACOTE}/${repetido}`, 1, `passo repetido: ${n}-`));
+    // O motivo cita os dois arquivos: o achado cai no segundo em ordem alfabética, que pode ser a página certa.
+    for (const repetido of doPasso.slice(1)) achados.push(achado(`${PACOTE}/${repetido}`, 1, `passo repetido: ${n}-: ${doPasso[0]} e ${repetido}`));
   }
-  if (temIndice) {
-    let ligados = [];
-    try {
-      const texto = fs.readFileSync(absoluto(raiz, INDICE), 'utf8');
-      const alvos = linhasQueContam(texto, null).flatMap(({ linha }) => [...linha.matchAll(LINK)].map(m => caminhoDoLink(m[1])));
-      // O prefixo de cada link para um passo da própria pasta, na ordem em que aparece, sem repetir.
-      ligados = [...new Set(alvos.filter(a => a && !a.includes('/')).map(a => a.match(PASSO)?.[1]).filter(n => PASSOS.includes(n)))];
-    } catch { /* ilegível: o achado sai na leitura das páginas, abaixo */ }
-    if (ligados.join() !== PASSOS.join()) achados.push(achado(INDICE, 1, 'o índice não liga os passos em ordem, de 00 a 06'));
-  }
+  if (temIndice && !indiceEmOrdem(raiz)) achados.push(achado(INDICE, 1, 'o índice não liga os passos em ordem, de 00 a 06'));
   // 3, 4 e 7: links, caminhos citados e caminhos proibidos em cada página.
   for (const nome of nomes) achados.push(...achadosDoTexto(raiz, `${PACOTE}/${nome}`, { proibidos }));
   // 5: o README.md da raiz aponta o pacote.

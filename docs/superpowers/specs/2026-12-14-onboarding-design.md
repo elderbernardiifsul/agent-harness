@@ -244,12 +244,12 @@ Módulo novo `nucleo/extensoes/metodo/caminhos.mjs`, com dois itens acrescentado
 Sem a pasta `docs/onboarding/`, o item fica `ok`. Com a pasta, confere:
 
 1. o índice `docs/onboarding/README.md` existe;
-2. há uma página para cada prefixo de `00-` a `06-`, e o índice liga as sete em ordem crescente;
+2. há uma página para cada prefixo de `00-` a `06-`, e o índice liga as sete em ordem crescente. Vale a ordem como subsequência dos links do índice: o aviso antes da tabela, que cita o passo 3 e o passo 0, não conta. Prefixo repetido dá um achado que cita os dois arquivos;
 3. todo link relativo das páginas `.md` da pasta aponta para arquivo ou pasta que existe (a âncora é ignorada; endereço com esquema, como `https:`, fica fora);
 4. todo caminho citado em código inline existe (regra em 7.3);
 5. o `README.md` da raiz cita `docs/onboarding/`;
 6. os links relativos da seção "Princípios" do `AGENTS.md`, quando a seção existe;
-7. nenhum caminho da lista `extensoes.metodo.onboarding.proibidos` aparece nas páginas. A lista é opcional e serve para documento aposentado que ainda existe.
+7. nenhum caminho da lista `extensoes.metodo.onboarding.proibidos` aparece nas páginas, como trecho do texto da linha ou como alvo de link relativo resolvido a partir da raiz (`../velho.md` numa página do pacote é `docs/velho.md`). A lista é opcional e serve para documento aposentado que ainda existe.
 
 O detalhe do aviso traz os achados como `arquivo:linha: motivo`, os cinco primeiros e a contagem do resto. O conserto manda corrigir a página no mesmo PR.
 
@@ -266,7 +266,7 @@ Conta como caminho o código inline que:
 - não tem `<`, `>`, `*`, `$`, `{`, `}`, `(`, `)`, `=`, `,` nem `...`;
 - tem o primeiro segmento presente na raiz do repositório.
 
-O sufixo `:<linha>` é retirado antes da conferência. O caminho é procurado a partir da raiz. Bloco de código cercado fica fora.
+O sufixo de linha (`:12`, `:12-20`, `:12:5`) e a âncora (`#secao`) são retirados antes da conferência, e o achado cita o caminho sem eles. O caminho é procurado a partir da raiz. Bloco de código cercado fica fora.
 
 A última condição evita aviso falso em nome de ramo (`origin/develop`, `feature/pix`) e em rota (`pedidos/123`). O custo é conhecido: caminho cuja pasta de topo foi removida ou renomeada não é acusado.
 
