@@ -7,20 +7,22 @@ description: Use quando uma pessoa vai entrar no projeto ou acabou de entrar (de
 
 Resultado esperado: `docs/onboarding/` tem o pacote de onboarding, com um índice e sete passos, do preparo da máquina ao primeiro PR. Em cada página há ponteiros para os documentos que o projeto já tem, sem cópia do conteúdo deles. O desenvolvedor novo segue o pacote com o agente dele até abrir o primeiro PR. O que faltou no pacote é corrigido nesse PR.
 
-A skill tem dois usos. O primeiro é do agente do dono do projeto, a pessoa que decide nele: gerar ou atualizar o pacote. O segundo é do agente do desenvolvedor novo: acompanhar a entrada.
+A skill tem dois usos. O primeiro é do agente do dono do projeto, a pessoa que responde pelo projeto: gerar ou atualizar o pacote. Na sessão em que o pacote é gerado, o dono do projeto é o desenvolvedor, ou quem ele indicar. O segundo é do agente do desenvolvedor novo: acompanhar a entrada.
 
 Valor de segredo nunca entra no pacote, em ticket, em PR nem na conversa. Do segredo, entram só o nome da variável de ambiente e a via de acesso.
 
 ## Gerar ou atualizar o pacote
 
-O trabalho é uma frente comum, na trilha Plano de partida de `docs/agents/metodo.md`. Abra a frente com `tools/ah open` antes do primeiro arquivo. Na atualização, siga os mesmos passos só para as páginas afetadas.
+O trabalho é uma frente comum, na trilha Plano de partida de `docs/agents/metodo.md`. Abra a frente com `tools/ah open` antes do primeiro arquivo. Os passos 1 e 3 são feitos na sessão do plano, com o dono do projeto, antes do plano. Os passos 2, 4, 5 e 6 viram tarefas do plano.
+
+Na atualização, refaça só o que mudou: a pergunta cuja resposta mudou, o item do relatório e a página afetada. Depois, rode a conferência do passo 6 inteira.
 
 1. **Perguntas ao dono do projeto.** Faça as perguntas de `referencia/pesquisa.md`. Registre num comentário do ticket da frente cada pergunta com a resposta. Em cada página, cite o ticket da decisão usada.
 2. **Dois relatórios.** Com a skill `research`, escreva em `docs/research/onboarding/` o relatório da máquina nova e o do método praticado. O formato de cada relatório está em `referencia/pesquisa.md`.
 3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. Sem a seção, escreva-a com o dono do projeto a partir do relatório do método, cada princípio com a origem.
-4. **Páginas.** Escreva as páginas com as skills `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`. No mapa do sistema, ponha o ponteiro para `docs/arquitetura/README.md`, mantido com a skill `arquitetura`. Sem resposta na pesquisa, marque a lacuna na página, sem inventar.
-5. **Ligações fora da pasta.** No `README.md` da raiz, aponte para `docs/onboarding/README.md`. No modelo de PR, inclua a caixa do onboarding, cujo texto está em `referencia/pacote.md`.
-6. **Conferência.** Rode `tools/ah doctor` e corrija cada aviso do item `Pacote de onboarding (metodo)`. Execute cada comando de conferência de `03-maquina.md` e registre o comando e a saída no ticket ou no PR. Leia o `git diff` da frente à procura de valor de segredo.
+4. **Páginas.** Escreva as páginas com as skills `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`. No mapa do sistema, ponha o ponteiro para `docs/arquitetura/README.md`, mantido com a skill `arquitetura`. Sem `docs/arquitetura/README.md`, marque a lacuna no mapa do sistema e sugira ao desenvolvedor uma frente com a skill `arquitetura`, como na triagem do método. Sem resposta na pesquisa, marque a lacuna na página, sem inventar.
+5. **Ligações fora da pasta.** No `README.md` da raiz, aponte para `docs/onboarding/README.md`. No modelo de PR (em geral, `.github/pull_request_template.md`), inclua a caixa do onboarding, cujo texto está em `referencia/pacote.md`.
+6. **Conferência.** Rode `tools/ah doctor` e corrija cada aviso do item `Pacote de onboarding (metodo)`. Execute cada comando de conferência de `03-maquina.md`. Antes de registrar o comando e a saída no ticket ou no PR, confira que a saída está sem valor de segredo. Leia o `git diff` da frente à procura de valor de segredo.
 
 Critério de pronto:
 
@@ -38,8 +40,8 @@ Critério de pronto:
 
 Sem `docs/onboarding/README.md`, o pacote ainda não existe. Avise o desenvolvedor novo e sugira que o dono do projeto gere o pacote, como em "Gerar ou atualizar o pacote".
 
-1. Leia o índice, `docs/onboarding/README.md`. Comece o passo 3 do pacote (`03-maquina.md`) junto com os passos 1 e 2, porque a instalação demora e não depende da leitura.
-2. No passo 3, execute a conferência de cada item e mostre ao desenvolvedor novo o comando e a saída. Anote na lista de achados do pacote cada conferência que falhou e cada instrução errada ou ausente.
+1. Leia o índice, `docs/onboarding/README.md`, e as boas-vindas (passo 0). Logo depois do passo 0, comece o preparo da máquina (passo 3) junto com a leitura dos passos 1 e 2. A ordem tem um motivo: a instalação demora e não depende da leitura.
+2. No passo 3, execute a conferência de cada item. Antes de mostrar o comando e a saída ao desenvolvedor novo, confira que a saída está sem valor de segredo. Anote na lista de achados do pacote cada conferência que falhou e cada instrução errada ou ausente. A lista fica na conversa até o passo 4. Nenhuma página do pacote é editada antes de a frente abrir.
 3. Para segredo, peça o acesso pela via de `docs/onboarding/acessos.md`. O valor nunca é pedido, colado nem repetido na conversa.
 4. Abra a frente do primeiro ticket com `tools/ah open`, como em qualquer trabalho. Registre a lista de achados num comentário do ticket.
 5. No primeiro PR, inclua a correção de cada achado na página do pacote. Sem achado, escreva no PR que o pacote foi seguido sem correção.

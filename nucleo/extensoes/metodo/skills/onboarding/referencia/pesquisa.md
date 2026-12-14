@@ -9,11 +9,11 @@ Faça as dez perguntas antes dos relatórios. Registre num comentário do ticket
 | Nº | Assunto | Pergunta | Página que usa a resposta |
 |---|---|---|---|
 | 1 | Público e meta da primeira semana | Quem lê o pacote, e o que o desenvolvedor novo precisa ter feito no fim da primeira semana? | `00-boas-vindas.md` |
-| 2 | Quem decide | Quem decide no projeto, e como falar com essa pessoa? | `00-boas-vindas.md` |
+| 2 | Quem decide | Quem decide o quê no projeto (produto, revisão, merge, publicação), e como falar com cada pessoa? | `00-boas-vindas.md` |
 | 3 | O que fica só com quem decide | O que o desenvolvedor novo faz sozinho, e o que fica só com quem decide (merge, push, publicação)? | `00-boas-vindas.md`, `06-primeiro-pr.md` |
 | 4 | Acessos | Que acessos o desenvolvedor novo recebe, de quem e por onde cada um chega? | `acessos.md` |
 | 5 | Cofre | O projeto usa um cofre de segredos? Qual, e quem dá o acesso a ele? | `acessos.md`, `cofre.md` |
-| 6 | Revisão e merge | No fluxo do PR, quem revisa e quem mescla? | `06-primeiro-pr.md` |
+| 6 | Revisão e merge | No fluxo do PR, quem revisa e quem faz o merge? | `06-primeiro-pr.md` |
 | 7 | Primeiro ticket | Qual é o primeiro ticket do desenvolvedor novo? | `06-primeiro-pr.md` |
 | 8 | Trilha de leitura | Que documentos do domínio o desenvolvedor novo lê, e em que ordem? | `05-trilha-de-leitura.md` |
 | 9 | Modelo de PR | A caixa do onboarding entra no modelo de PR que existe, ou o modelo é criado? | modelo de PR |

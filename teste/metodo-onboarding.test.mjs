@@ -50,7 +50,48 @@ test('o SKILL.md tem os dois usos, cada um com critério de pronto', () => {
 });
 
 test('valor de segredo não entra, no SKILL.md e no pacote.md', () => {
-  for (const arquivo of [SKILL, PACOTE]) assert.match(ler(arquivo), /valor de segredo/, arquivo);
+  assert.match(ler(SKILL), /[Vv]alor de segredo nunca entra no pacote, em ticket, em PR nem na conversa/);
+  assert.match(ler(PACOTE), /Nenhum valor de segredo entra no git, em ticket, em PR nem na conversa/);
+});
+
+// Revisão da tarefa 2: a saída de uma conferência pode levar o valor de segredo ao ticket, ao PR e à conversa.
+test('a saída das conferências é conferida antes de ir ao ticket, ao PR ou à conversa', () => {
+  const skill = ler(SKILL);
+  const passo6 = secao(skill, /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('6. '));
+  const passo2 = secao(skill, /^## Acompanhar a entrada/).split('\n').find(l => l.startsWith('2. '));
+  for (const passo of [passo6, passo2]) assert.match(passo, /[Aa]ntes de (registrar|mostrar)[^.]*saída[^.]*sem valor de segredo/, passo);
+  const maquina = secao(ler(PACOTE), /^## Preparo da máquina/);
+  assert.match(maquina, /só o nome ou a presença, nunca o valor/);
+  assert.ok(maquina.includes("grep -c '^PAGAMENTO_CHAVE=' .env"));
+});
+
+test('a lista de achados fica na conversa até a frente abrir', () => {
+  const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
+  assert.match(entrada, /na conversa até o passo 4/);
+  assert.match(entrada, /[Nn]enhuma página do pacote é editada antes de a frente abrir/);
+  const pr = secao(ler(PACOTE), /^## Primeiro PR/);
+  assert.match(pr, /"Achados do pacote"[^.]*comentário do ticket[^.]*correção da página no primeiro PR/);
+});
+
+test('o uso 1 diz onde cada passo cai na trilha Plano de partida', () => {
+  const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
+  assert.match(gerar, /[Oo]s passos 1 e 3[^.]*sessão do plano[^.]*antes do plano/);
+  assert.match(gerar, /[Oo]s passos 2, 4, 5 e 6[^.]*tarefas do plano/);
+});
+
+test('ajustes menores da revisão da tarefa 2', () => {
+  const skill = ler(SKILL);
+  assert.match(skill, /dono do projeto[^.]*pessoa que responde pelo projeto/);
+  assert.match(secao(skill, /^## Gerar ou atualizar/), /[Rr]efaça só o que mudou/);
+  assert.match(skill, /Sem `docs\/arquitetura\/README\.md`[^.]*lacuna/);
+  assert.match(skill, /passo 0[^.]*junto com a leitura dos passos 1 e 2/);
+  assert.ok(skill.includes('.github/pull_request_template.md'));
+  const pacote = ler(PACOTE);
+  assert.match(pacote, /responsável pela manutenção do pacote/);
+  assert.doesNotMatch(pacote, /dono do pacote/);
+  assert.match(pacote, /[Pp]onteiro é um link relativo/);
+  assert.ok(pacote.includes('**Lacuna:**'));
+  assert.match(pacote, /passo 0[^.]*junto com a leitura dos passos 1 e 2/);
 });
 
 test('o pacote.md cita os dez arquivos, com os sete passos em ordem', () => {
@@ -68,14 +109,16 @@ test('o pesquisa.md tem os dois relatórios e as colunas da máquina', () => {
   const pesquisa = ler(PESQUISA);
   assert.ok(pesquisa.includes('maquina-nova.md'));
   assert.ok(pesquisa.includes('metodo-praticado.md'));
-  for (const coluna of [/versão vista/i, /onde está/i, /fonte/i]) assert.match(pesquisa, coluna);
+  assert.ok(pesquisa.includes('| Item | Versão vista | Onde está | Fonte |'), 'cabeçalho da tabela da máquina');
 });
 
 test('o pesquisa.md tem as dez perguntas ao dono do projeto', () => {
-  const perguntas = secao(ler(PESQUISA), /^## Perguntas ao dono do projeto/);
-  const assuntos = [/meta da primeira semana/i, /quem decide/i, /acessos?/i, /cofre/i, /quem revisa[^\n]*quem mescla/i,
+  const linhas = secao(ler(PESQUISA), /^## Perguntas ao dono do projeto/).split('\n').filter(l => /^\| \d+ \|/.test(l));
+  assert.deepEqual(linhas.map(l => Number(l.split('|')[1])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const tabela = linhas.join('\n');
+  const assuntos = [/meta da primeira semana/i, /quem decide o quê/i, /acessos?/i, /cofre/i, /quem revisa[^\n]*quem faz o merge/i,
     /primeiro ticket/i, /trilha de leitura/i, /modelo de PR/, /vídeos?/i, /só com quem decide/i];
-  for (const re of assuntos) assert.match(perguntas, re);
+  for (const re of assuntos) assert.match(tabela, re);
 });
 
 test('os três arquivos tratam a pessoa por desenvolvedor', () => {
