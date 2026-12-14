@@ -275,19 +275,52 @@ test('doctor: sem docs/onboarding/, ok; com link quebrado, aviso com arquivo:lin
   assert.equal(i.fazer, '1 achado(s): docs/onboarding/03-maquina.md:4: link quebrado: sumiu.md; corrija a página no mesmo PR e rode tools/ah doctor de novo (skill onboarding)');
 });
 
-test('doctor: com sete achados, os cinco primeiros e " e mais 2"', t => {
+const CONSERTO_DO_PACOTE = 'corrija a página no mesmo PR e rode tools/ah doctor de novo (skill onboarding)';
+// O detalhe na saída JSON do doctor: o campo `fazer` sem o conserto do fim.
+const detalheDe = i => { assert.ok(i.fazer.endsWith(`; ${CONSERTO_DO_PACOTE}`), i.fazer); return i.fazer.slice(0, -(CONSERTO_DO_PACOTE.length + 2)); };
+const detalheDireto = raiz => verificacoes.find(x => x.item === 'Pacote de onboarding').conferir({ raiz, config: { agentes: ['claude-code'] } });
+
+test('doctor: com sete achados curtos, os cinco primeiros e " e mais 2"', t => {
   const p = projeto(t);
   pacoteCompleto(p.raiz);
-  escrever(p.raiz, 'docs/onboarding/04-metodologia.md', '[a](a.md)\n[b](b.md)\n[c](c.md)\n[d](d.md)\n[e](e.md)\n[f](f.md)\n[g](g.md)\n');
-  // O detalhe inteiro, direto da verificação: o doctor corta a linha em 300 caracteres na saída.
-  const v = verificacoes.find(x => x.item === 'Pacote de onboarding');
-  const r = v.conferir({ raiz: p.raiz, config: { agentes: ['claude-code'] } });
-  assert.equal(r.estado, 'aviso');
-  const pagina = 'docs/onboarding/04-metodologia.md';
-  assert.equal(r.detalhe, `7 achado(s): ${['a', 'b', 'c', 'd', 'e'].map((x, n) => `${pagina}:${n + 1}: link quebrado: ${x}.md`).join('; ')} e mais 2`);
+  escrever(p.raiz, 'docs/onboarding/acessos.md', '[a](a.md)\n[b](b.md)\n[c](c.md)\n[d](d.md)\n[e](e.md)\n[f](f.md)\n[g](g.md)\n');
+  const pagina = 'docs/onboarding/acessos.md';
+  const esperado = `7 achado(s): ${['a', 'b', 'c', 'd', 'e'].map((x, n) => `${pagina}:${n + 1}: link quebrado: ${x}.md`).join('; ')} e mais 2`;
+  assert.ok(esperado.length <= 280, `o teste precisa caber: ${esperado.length}`);
   const i = itemDe(p, 'Pacote de onboarding');
   assert.equal(i.estado, 'aviso');
-  assert.ok(i.fazer.startsWith(`7 achado(s): ${pagina}:1: link quebrado: a.md; `), i.fazer);
+  assert.equal(detalheDe(i), esperado);
+});
+
+test('doctor: com sete achados de caminhos longos, a lista para no que cabe e a contagem do resto fica inteira', t => {
+  const p = projeto(t);
+  pacoteCompleto(p.raiz);
+  const longo = x => `um-caminho-bem-comprido-que-nao-existe-na-loja-de-exemplo-${x}.md`;
+  escrever(p.raiz, 'docs/onboarding/04-metodologia.md', ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(x => `[${x}](${longo(x)})`).join('\n') + '\n');
+  const detalhe = detalheDe(itemDe(p, 'Pacote de onboarding'));
+  assert.ok(detalhe.length <= 280, `${detalhe.length}: ${detalhe}`);
+  const m = detalhe.match(/^7 achado\(s\): (.*) e mais (\d+)$/);
+  assert.ok(m, detalhe);
+  // Os listados mais o resto dão o total, e nenhum listado foi cortado.
+  const listados = m[1].split('; ');
+  assert.equal(listados.length + Number(m[2]), 7);
+  assert.ok(listados.length >= 1 && listados.length < 5, detalhe);
+  listados.forEach((a, n) => assert.equal(a, `docs/onboarding/04-metodologia.md:${n + 1}: link quebrado: ${longo('abcdefg'[n])}`));
+});
+
+test('doctor: primeiro achado maior que o limite é cortado com …, e o sufixo continua inteiro', t => {
+  const { raiz } = pasta(t);
+  pacoteCompleto(raiz);
+  const enorme = `${'x'.repeat(300)}.md`;
+  escrever(raiz, 'docs/onboarding/acessos.md', `[a](${enorme})\n[b](b.md)\n`);
+  const r = detalheDireto(raiz);
+  assert.equal(r.detalhe.length, 280);
+  assert.match(r.detalhe, /^2 achado\(s\): docs\/onboarding\/acessos\.md:1: link quebrado: x+… e mais 1$/);
+  // Achado único e enorme: cortado, sem sufixo.
+  escrever(raiz, 'docs/onboarding/acessos.md', `[a](${enorme})\n`);
+  const so = detalheDireto(raiz);
+  assert.equal(so.detalhe.length, 280);
+  assert.match(so.detalhe, /^1 achado\(s\): .*x…$/);
 });
 
 test('doctor: proibidos vêm da configuração; docs/onboarding que é arquivo dá aviso com o caminho', t => {

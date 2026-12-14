@@ -45,13 +45,28 @@ function pastasIlegiveis(raiz, trava) {
   return ruins;
 }
 
-// Achados de caminhos (caminhos.mjs) em forma de item: `ok` sem achado (ou sem a pasta), senão aviso com os cinco
-// primeiros como `arquivo:linha: motivo` e a contagem do resto.
+// Achados de caminhos (caminhos.mjs) em forma de item: `ok` sem achado (ou sem a pasta), senão aviso com os
+// achados como `arquivo:linha: motivo`. O núcleo corta o detalhe em 300 caracteres; para a contagem do resto nunca
+// sumir, a lista para no que cabe em LIMITE_DO_DETALHE (até cinco, ao menos um) e termina com ` e mais <k>`.
+const LIMITE_DO_DETALHE = 280;
+
 function avisoDosAchados(achados, conserto) {
   if (!achados?.length) return { estado: 'ok' };
-  const primeiros = achados.slice(0, 5).map(a => `${a.arquivo}:${a.linha}: ${a.motivo}`).join('; ');
-  const resto = achados.length > 5 ? ` e mais ${achados.length - 5}` : '';
-  return { estado: 'aviso', detalhe: `${achados.length} achado(s): ${primeiros}${resto}`, conserto };
+  const cabeca = `${achados.length} achado(s): `;
+  const sufixo = listados => (achados.length > listados ? ` e mais ${achados.length - listados}` : '');
+  const textos = achados.slice(0, 5).map(a => `${a.arquivo}:${a.linha}: ${a.motivo}`);
+  let lista = [textos[0]];
+  for (const t of textos.slice(1)) {
+    const nova = [...lista, t];
+    if ((cabeca + nova.join('; ') + sufixo(nova.length)).length > LIMITE_DO_DETALHE) break;
+    lista = nova;
+  }
+  const fim = sufixo(lista.length);
+  // Só o primeiro achado pode passar do limite sozinho: o texto dele é cortado, e o sufixo fica inteiro.
+  const cabe = LIMITE_DO_DETALHE - cabeca.length - fim.length;
+  let corpo = lista.join('; ');
+  if (corpo.length > cabe) corpo = `${corpo.slice(0, cabe - 1)}…`;
+  return { estado: 'aviso', detalhe: `${cabeca}${corpo}${fim}`, conserto };
 }
 
 const CONSERTO_ILEGIVEL = 'devolva a permissão de leitura (ou apague o arquivo ou link quebrado) e rode ah doctor de novo; se a skill não for sua, rode tools/ah metodo instalar --forcar';
