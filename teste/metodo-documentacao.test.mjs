@@ -50,6 +50,13 @@ test('a arquitetura tem critério de pronto com comando e saída', () => {
   assert.match(skill, /comando[^.]*saída/s);
 });
 
+test('no critério de pronto da arquitetura, o tools/ah doctor confere os caminhos', () => {
+  const skill = ler(ARQUITETURA);
+  const pronto = skill.slice(skill.indexOf('## Critério de pronto'));
+  assert.ok(pronto.includes('`tools/ah doctor`'), 'o critério de pronto não cita o tools/ah doctor');
+  assert.ok(pronto.includes('`Caminhos da arquitetura (metodo)`'), 'o critério de pronto não cita o item do doctor');
+});
+
 // Consertos do ensaio de 07/12/2026: cada ambiguidade achada por um agente sem contexto ganhou uma frase.
 test('a arquitetura resolve as ambiguidades do ensaio de 07/12/2026', () => {
   const skill = ler(ARQUITETURA);

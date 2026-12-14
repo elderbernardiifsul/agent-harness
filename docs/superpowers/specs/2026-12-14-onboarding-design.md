@@ -184,12 +184,14 @@ Feito numa frente comum, na trilha Plano de partida. Passos:
 
 Critério de pronto: os seis itens acima, mais a revisão da `documentar` com a pergunta "alguma página afirma fato de domínio ou descreve o planejado como existente?".
 
+Decisão do agente, tomada na revisão da tarefa 2: os passos 1 e 3 são feitos na sessão do plano, com o dono do projeto, antes do plano. Os passos 2, 4, 5 e 6 viram tarefas do plano.
+
 ### 6.2 Uso 2: acompanhar a entrada
 
 Para o agente do desenvolvedor novo:
 
 1. Leia o índice. Comece o passo 3 junto com os passos 1 e 2: a instalação demora e não depende da leitura.
-2. No passo 3, execute a conferência de cada item e mostre o comando e a saída. O que falhar entra numa lista de achados do pacote.
+2. No passo 3, execute a conferência de cada item e mostre o comando e a saída. O que falhar entra numa lista de achados do pacote. A lista fica na conversa até a frente abrir. A conferência de segredo mostra só o nome ou a presença, nunca o valor.
 3. Segredo: peça o acesso pela via que está em `acessos.md`. O valor nunca é pedido, colado nem repetido na conversa.
 4. Primeiro ticket: abra a frente com `tools/ah open`, como em qualquer trabalho. Registre a lista de achados num comentário do ticket.
 5. Primeiro PR: inclui a correção de cada achado na página do pacote. Sem achado, o PR diz que o pacote foi seguido sem correção.
