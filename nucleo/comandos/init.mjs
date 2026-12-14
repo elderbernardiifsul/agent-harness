@@ -298,9 +298,10 @@ export async function executar(args, amb) {
   // 3. Entrada do harness e documentos.
   colocar('tools/ah', fs.readFileSync(path.join(dirModelos, 'ah')), { modo: 0o755 });
   colocar('tools/ah.cmd', fs.readFileSync(path.join(dirModelos, 'ah.cmd')));
-  for (const doc of ['sessoes-paralelas.md', 'historico-das-frentes.md']) {
-    colocar(`docs/agents/${doc}`, fs.readFileSync(path.join(dirModelos, doc)));
-  }
+  colocar('docs/agents/sessoes-paralelas.md', fs.readFileSync(path.join(dirModelos, 'sessoes-paralelas.md')));
+  // O histórico das frentes é dado do projeto (o close grava nele), como a configuração: nasce do modelo
+  // quando falta e nunca é trocado, nem com --sobrescrever.
+  colocar('docs/agents/historico-das-frentes.md', fs.readFileSync(path.join(dirModelos, 'historico-das-frentes.md')), { nunca: true });
 
   // AGENTS.md: o trecho do harness entre marcas; o resto do arquivo fica.
   // Link simbólico: não é trocado por arquivo nem com --sobrescrever; o init diz o que fazer.

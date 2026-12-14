@@ -674,10 +674,42 @@ test('init de novo com agentes ["claude-code","antigravity"] na configuração: 
   assert.equal(p.git(['status', '--porcelain']).saida, '');
 });
 
+// Linha de frente fechada, como o close grava no histórico (o arquivo passa a diferir do modelo).
+const LINHA_DE_FRENTE = '- 2026-12-14 · as-1 · onboarding · @carla · #11 · pacote de onboarding da loja\n';
+
+// git que precisa dar certo: o teste para na hora, com o erro do git.
+function exigirGit(p, args, opcoes) {
+  const r = p.git(args, opcoes);
+  assert.equal(r.codigo, 0, `git ${args.join(' ')}: ${r.erro}`);
+  return r;
+}
+
+// Ensaio da #2, rodada 3: o histórico das frentes é dado do projeto. O init de novo (segunda máquina, troca de
+// sigla) não pode parar nele, e o --sobrescrever não pode apagá-lo.
+test('init de novo mantém o histórico das frentes, também com --sobrescrever', () => {
+  const p = criarProjeto();
+  const rel = 'docs/agents/historico-das-frentes.md';
+  fs.appendFileSync(path.join(p.raiz, rel), LINHA_DE_FRENTE);
+  exigirGit(p, ['commit', '-am', 'chore: fecha a frente as-1']);
+  const antes = fs.readFileSync(path.join(p.raiz, rel));
+  const r = p.ah(['init', '--sem-protecao']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /Mantive como estavam:\n(?:  .*\n)*  docs\/agents\/historico-das-frentes\.md\n/);
+  assert.ok(fs.readFileSync(path.join(p.raiz, rel)).equals(antes));
+  const r2 = p.ah(['init', '--sem-protecao', '--sobrescrever']);
+  assert.equal(r2.codigo, 0, r2.erro);
+  assert.doesNotMatch(r2.saida, /Sobrescrevi:[\s\S]*historico-das-frentes/);
+  assert.ok(fs.readFileSync(path.join(p.raiz, rel)).equals(antes));
+  assert.equal(p.git(['status', '--porcelain']).saida, '');
+});
+
 // Ensaio da #2: a desenvolvedora nova clona o projeto já instalado. Só o ramo de integração existe localmente;
 // stage e main locais precisam nascer de origin/stage e origin/main, e não do ramo de integração.
 test('segunda máquina: init no clone novo grava a sigla, cria stage e main a partir do remoto e não muda arquivo rastreado', t => {
   const p = criarProjeto();
+  // Uma frente já fechada: o histórico difere do modelo, como num projeto em uso.
+  fs.appendFileSync(path.join(p.raiz, 'docs/agents/historico-das-frentes.md'), LINHA_DE_FRENTE);
+  exigirGit(p, ['commit', '-am', 'chore: fecha a frente as-1']);
   // stage e main em commits diferentes do ramo de integração (develop), e diferentes entre si.
   for (const ramo of ['stage', 'main']) {
     p.git(['switch', ramo]);
