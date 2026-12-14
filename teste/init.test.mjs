@@ -673,3 +673,39 @@ test('init de novo com agentes ["claude-code","antigravity"] na configuração: 
   assert.doesNotMatch(r.saida, /Mantive|Acrescentei|Atualizei|Sobrescrevi/, r.saida);
   assert.equal(p.git(['status', '--porcelain']).saida, '');
 });
+
+// Ensaio da #2: a desenvolvedora nova clona o projeto já instalado. Só o ramo de integração existe localmente;
+// stage e main locais precisam nascer de origin/stage e origin/main, e não do ramo de integração.
+test('segunda máquina: init no clone novo grava a sigla, cria stage e main a partir do remoto e não muda arquivo rastreado', t => {
+  const p = criarProjeto();
+  // stage e main em commits diferentes do ramo de integração (develop), e diferentes entre si.
+  for (const ramo of ['stage', 'main']) {
+    p.git(['switch', ramo]);
+    fs.writeFileSync(path.join(p.raiz, `${ramo}.txt`), `${ramo}\n`);
+    p.git(['add', `${ramo}.txt`]);
+    p.git(['commit', '-m', `publica ${ramo}`]);
+  }
+  p.git(['switch', 'develop']);
+  const empurra = p.git(['push', 'origin', 'develop', 'stage', 'main']);
+  assert.equal(empurra.codigo, 0, empurra.erro);
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-segunda-maquina-')));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const clone = path.join(base, 'loja');
+  const env = { AH_ESTADO: path.join(base, 'estado'), AH_WORKTREES: path.join(base, 'wt') };
+  assert.equal(p.git(['clone', '-b', 'develop', '--', p.remoto, clone], { cwd: base }).codigo, 0);
+  const noClone = args => p.git(args, { cwd: clone });
+  const r = p.ah(['init', '--sigla', 'cs'], { cwd: clone, env });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.ok(fs.existsSync(path.join(base, 'estado', 'loja', 'origem.json')), 'o clone de origem fica no estado da máquina');
+  assert.match(r.saida, /ramo stage \(local\)[\s\S]*ramo main \(local\)/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(base, 'estado', 'maquina.json'), 'utf8')).sigla, 'cs');
+  for (const ramo of ['stage', 'main']) assert.equal(noClone(['rev-parse', ramo]).saida, noClone(['rev-parse', `origin/${ramo}`]).saida, ramo);
+  assert.equal(noClone(['branch', '--show-current']).saida.trim(), 'develop');
+  assert.equal(noClone(['status', '--short']).saida, '');
+  const doctor = JSON.parse(p.ah(['doctor', '--json'], { cwd: clone, env }).saida);
+  for (const nome of ['Sigla sem choque', 'Ramo base e ramos protegidos']) {
+    const i = doctor.itens.find(x => x.item === nome);
+    assert.ok(i, nome);
+    assert.notEqual(i.estado, 'falha', `${nome}: ${i.fazer}`);
+  }
+});

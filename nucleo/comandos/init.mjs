@@ -345,12 +345,15 @@ export async function executar(args, amb) {
     gravarJson(path.join(caminhoDoEstado(projeto, amb.env, process.platform, os.homedir()), 'origem.json'), { clone: fs.realpathSync(RAIZ_DO_HARNESS) });
   } catch { /* sem como registrar: o doctor só não confere a origem */ }
 
-  // 5. Ramos locais que faltam (sem trocar de ramo e sem empurrar).
+  // 5. Ramos locais que faltam (sem trocar de ramo e sem empurrar). Numa segunda máquina, o clone novo só tem o
+  // ramo de integração: o ramo que existe no remoto nasce dele (origin/stage, por exemplo), e não do ramo atual.
   const nomesRamos = [configFinal.git.base, ...configFinal.git.protegidos];
-  const origem = configFinal.git.protegidos.find(r => existeRamo(raiz, r, { env: amb.env })) ?? ramoAtual(raiz, amb.env) ?? 'HEAD';
+  const local = configFinal.git.protegidos.find(r => existeRamo(raiz, r, { env: amb.env })) ?? ramoAtual(raiz, amb.env) ?? 'HEAD';
+  const remotoDosRamos = configFinal.git.remoto;
   const ramosCriados = [];
   for (const ramo of nomesRamos) {
     if (existeRamo(raiz, ramo, { env: amb.env })) continue;
+    const origem = existeRamo(raiz, ramo, { remoto: remotoDosRamos, env: amb.env }) ? `refs/remotes/${remotoDosRamos}/${ramo}` : local;
     const r = !ramo.startsWith('-') && git(['branch', ramo, origem], { cwd: raiz, env: amb.env });
     if (r && r.codigo === 0) ramosCriados.push(ramo);
     else amb.avisar(`Não criei o ramo ${ramo.slice(0, 60)}: ${(r ? r.erro.trim() : 'nome inválido') || 'o git recusou'}\n`);
