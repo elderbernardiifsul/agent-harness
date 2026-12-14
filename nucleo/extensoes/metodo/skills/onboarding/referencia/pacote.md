@@ -13,13 +13,13 @@ Os passos têm dois dígitos no nome, um arquivo por passo. Passo com pouco cont
 | `01-principios.md` | Ponteiro para a seção "Princípios" do `AGENTS.md`; a diferença entre princípio (obrigatório) e método (sugestão) |
 | `02-mapa-do-sistema.md` | Ponteiro para `docs/arquitetura/README.md`; tabela "o quê, onde" com o glossário, os ADRs, a wiki, as specs e os planos e as regras das sessões |
 | `03-maquina.md` | Itens na ordem do relatório da máquina nova, a conferência final e a seção "Conhecido e ainda não resolvido" |
-| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que o relatório do método mostrou de próprio do projeto, com a data do relatório |
+| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que é próprio do projeto no relatório do método, com a data do relatório |
 | `05-trilha-de-leitura.md` | Documentos do domínio na ordem, com o que tirar de cada um e o aviso do que é proposta |
-| `06-primeiro-pr.md` | O primeiro ticket; antes do código; frente e ramo; commits; verificação local; abertura do PR; revisão e merge; quem fecha a frente e o ticket depois do merge; o que o desenvolvedor novo nunca faz; a seção "Achados do pacote" |
+| `06-primeiro-pr.md` | O primeiro ticket; antes do código; frente e ramo; commits; verificação local; abertura do PR; revisão e merge; quem faz o merge e qual dos dois fins de ciclo vale no projeto; o que o desenvolvedor novo nunca faz; a seção "Achados do pacote" |
 | `acessos.md` | Tabela de acessos sem valores, com o aviso no topo |
 | `cofre.md` | Só em projeto com cofre: o uso do cofre pelo agente |
 
-O projeto pode ter outras páginas de apoio na pasta, ligadas a partir do índice ou de um passo.
+O projeto pode ter outras páginas de apoio, ligadas a partir do índice ou de um passo. A página de apoio fica na própria pasta, sem subpasta: o `tools/ah doctor` não lê subpasta de `docs/onboarding/`.
 
 ## Regras de todas as páginas
 
@@ -47,11 +47,12 @@ No índice, `docs/onboarding/README.md`, os sete passos ficam ligados em ordem c
 
 Na seção "O que este pacote não é", ficam os ponteiros para o que está em outro lugar: o método, a arquitetura, o glossário e os ADRs.
 
-A seção "Manutenção" tem três partes:
+A seção "Manutenção" tem quatro partes:
 
 1. o responsável pela manutenção do pacote, com o nome da pessoa (pergunta 12 de `referencia/pesquisa.md`);
-2. os gatilhos de atualização: o PR que muda algo citado no pacote, o primeiro PR de cada pessoa nova e o aviso do `tools/ah doctor`;
-3. a caixa do modelo de PR.
+2. os gatilhos de atualização: o PR que muda algo citado no pacote, o primeiro PR de cada pessoa nova, o aviso do `tools/ah doctor` e a atualização do harness no projeto, que muda o commit do item "Harness nesta máquina";
+3. a caixa do modelo de PR;
+4. os tickets das frentes que geraram ou atualizaram o pacote, onde estão as respostas do dono do projeto.
 
 Caixa do modelo de PR, com o texto pronto:
 
@@ -61,33 +62,33 @@ Caixa do modelo de PR, com o texto pronto:
 
 ## Preparo da máquina
 
-Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da máquina nova. Toda ferramenta que a máquina precisa ter (git, Node e gh) é item da página, com a instalação, a entrada na conta quando houver (`gh auth login`) e a conferência. O clone do repositório também é item da página, feito no ramo de integração: `git clone --branch <ramo de integração> <endereço>`. Sem o ramo, o clone fica no ramo padrão do remoto, que pode não ter o que está só no ramo de integração. Na página, troque os marcadores pelos nomes do projeto. Cada item tem três partes:
+Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da máquina nova. Toda ferramenta que a máquina precisa ter (git, Node e gh) é item da página, com a instalação, a entrada na conta quando houver (`gh auth login`) e a conferência. O clone do repositório também é item da página, feito no ramo de integração: `git clone --branch <ramo de integração> <endereço>`. Sem o ramo, o clone fica no ramo padrão do remoto, que pode não ter o que está só no ramo de integração. Na página, troque os marcadores pelos nomes do projeto. Nos dois endereços da página, o do repositório do projeto e o do agent-harness, escreva o endereço sem usuário, senha ou token. Com credencial no endereço, escreva só o endereço limpo. Cada item tem três partes:
 
-1. o que o clone traz;
+1. o que já vem no clone;
 2. o que instalar ou pedir, com o comando;
 3. "Confira": o comando de verificação e a saída esperada.
 
-A saída esperada de cada "Confira" é copiada da execução real do passo 6 da skill, e não escrita de memória. Quando a saída muda com a versão da ferramenta, a página diz com que versão ela foi vista. Quando o item pode esperar um acesso, como a chave do cofre, no "Confira" fica também a saída vista durante a espera.
+A saída esperada de cada "Confira" é copiada da execução real do passo 6 da skill, e não escrita de memória. Quando a saída muda com a versão da ferramenta, fica na página a versão com que ela foi vista. Quando o item pode esperar um acesso, como a chave do cofre, no "Confira" fica também a saída vista durante a espera.
 
-Na conferência de segredo, a saída do comando tem só o nome ou a presença, nunca o valor. Exemplo, da loja: `grep -c '^PAGAMENTO_CHAVE=' .env` conta a linha da variável sem imprimir o valor. Item sem comando de verificação não entra. Depois dos itens, vem uma conferência final: um comando que testa o projeto inteiro, como a suíte de testes. A seção "Conhecido e ainda não resolvido" lista cada problema sabido, com o ticket.
+Na conferência de segredo, a saída do comando tem só o nome ou a presença, nunca o valor. Exemplo, da loja: `grep -c '^PAGAMENTO_CHAVE=' .env` conta a linha da variável sem imprimir o valor. Todo item tem conferência. O item para o qual não há comando de verificação fica na página com a lacuna marcada. Depois dos itens, vem uma conferência final: um comando que testa o projeto inteiro, como a suíte de testes. Na seção "Conhecido e ainda não resolvido" fica cada problema sabido, com o ticket.
 
 ### Harness nesta máquina
 
-O item fixo "Harness nesta máquina" vem logo depois do clone do repositório. Num clone novo, o `tools/ah doctor` falha até esse item: faltam a sigla da máquina e os ramos locais. O `tools/ah init` recusa na cópia instalada, porque o `ah init` roda a partir de um clone do agent-harness na versão do projeto.
+O item fixo "Harness nesta máquina" vem logo depois do clone do repositório. Num clone novo, o `tools/ah doctor` falha até esse item: faltam a sigla da máquina e os ramos locais. O `tools/ah init` recusa na cópia instalada, porque o `ah init` roda a partir de um clone do agent-harness no commit do projeto.
 
-Escreva o item com o endereço e a versão por extenso. Na página, troque `<endereço>` e `<versao>` dos passos abaixo pelos valores. Onde achar os dois:
+Escreva o item com o endereço e o commit por extenso. Na página, troque `<endereço>` e `<commit>` dos passos abaixo pelos valores. Onde achar os dois:
 
-- a versão está nos campos versao e commit de `.harness/nucleo/MANIFEST.json`;
+- o commit está no campo commit de `.harness/nucleo/MANIFEST.json`;
 - o endereço não fica registrado no projeto. Escreva o endereço de onde a máquina de quem gera o pacote trouxe o harness. Ele sai de `git -C <origem> remote get-url origin`. A `<origem>` é o campo clone de `<estado>/<projeto>/origem.json`. O `<estado>` é a pasta de `AH_ESTADO` ou, sem ela, a pasta de estado padrão da máquina, descrita na skill `preparar-projeto`. Sem esse registro, use o endereço que está na mesma skill;
 - quando o endereço só vale na máquina de quem gera o pacote, como um caminho local, pergunte ao dono do projeto. Pergunte também quando o endereço não é o que a equipe usa. Registre a resposta no ticket.
 
-Não fixe a sigla na página: peça de 2 a 4 letras minúsculas, ainda não usadas em `docs/agents/historico-das-frentes.md`. Exemplo, só neste texto: Ana Souza, a desenvolvedora nova, usaria `--sigla as`.
+A sigla é da máquina, e não do projeto: a máquina que já usa o harness em outro projeto já tem sigla. Escreva no item que a falta da sigla aparece como falha no `tools/ah doctor`. Sem essa falha, o desenvolvedor novo roda o `ah init` sem `--sigla`, e o `ah init` mantém a sigla gravada na máquina. Não fixe a sigla na página: peça de 2 a 4 letras minúsculas, ainda não usadas em `docs/agents/historico-das-frentes.md`. Exemplo, só neste texto: Ana Souza, a desenvolvedora nova, usaria `--sigla as`.
 
 Passos do item, para o desenvolvedor novo:
 
-1. Baixe o agent-harness fora do projeto: `git clone --depth 1 --branch v<versao> <endereço> <cache>`, com a `<cache>` em `${XDG_CACHE_HOME:-$HOME/.cache}/agent-harness/v<versao>`.
-2. Confira que `git -C <cache> rev-parse HEAD` dá o commit do manifesto. Com outro commit, o `ah init` muda arquivos do projeto: pare e fale com o dono do projeto.
-3. Na pasta do projeto, rode `node <cache>/nucleo/bin/ah.mjs init --sigla <sigla> --sem-protecao`. Use `--sem-protecao`: a proteção dos ramos no servidor é do dono do projeto, e não da conta de quem chega. Resultado esperado: código 0, com os ramos locais criados em "Criei". Com "Não sobrescrevi" na saída, ou com outro código, não rode `ah init --sobrescrever`: pare e fale com o dono do projeto.
+1. Baixe o agent-harness fora do projeto: `git clone <endereço> <cache>`, com a `<cache>` em `${XDG_CACHE_HOME:-$HOME/.cache}/agent-harness/<12 primeiros caracteres do commit>`. Com a `<cache>` já presente, pule o clone.
+2. Ponha o clone no commit do projeto: `git -C <cache> checkout --detach <commit>`. Com outro commit, o `ah init` muda arquivos do projeto. Se o commit não existe nesse endereço, pare e fale com o dono do projeto.
+3. Na pasta do projeto, rode `node <cache>/nucleo/bin/ah.mjs init --sigla <sigla> --sem-protecao`. Sem a falha da sigla no `tools/ah doctor`, rode o mesmo comando sem `--sigla <sigla>`. Use `--sem-protecao`: a proteção dos ramos no servidor é do dono do projeto, e não da conta de quem chega. Resultado esperado: código 0, com os ramos locais criados em "Criei". Com "Não sobrescrevi" na saída, ou com outro código, não rode `ah init --sobrescrever`: pare e fale com o dono do projeto.
 4. Confira: `git status --short` sai vazio, e o `tools/ah doctor` termina sem falha.
 
 O item do `tools/ah doctor` exige zero falha. Aviso que depende de decisão do dono do projeto vai para "Conhecido e ainda não resolvido", com o ticket. Ali fica a nota de que o desenvolvedor novo não segue o "Faça" desse aviso.
@@ -115,7 +116,10 @@ O que vem do relatório do método entra em `04-metodologia.md` com a data do re
 
 Em `06-primeiro-pr.md`, na seção "Achados do pacote", consta que os achados vão num comentário do ticket e, depois, na correção da página no primeiro PR. Sem achado, a nota de que o pacote foi seguido sem correção vai no primeiro PR. O que o desenvolvedor novo nunca faz vem da resposta do dono do projeto (merge, push e publicação, por exemplo).
 
-A trilha é escolhida pelo agente e dita ao desenvolvedor, como em `docs/agents/metodo.md`: a página aponta para o método, sem outra descrição da escolha. O formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto, e nunca inventado. Pela resposta 6 do dono do projeto, ficam na página quem faz o merge e quem fecha a frente e o ticket depois do merge.
+A trilha é escolhida pelo agente e dita ao desenvolvedor, como em `docs/agents/metodo.md`: a página aponta para o método, sem outra descrição da escolha. O formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto, e nunca inventado. Pela resposta 6 do dono do projeto, ficam na página quem faz o merge e quem fecha a frente e o ticket depois do merge. O trabalho do desenvolvedor novo vai até o PR aberto. Fica na página qual dos dois fins de ciclo vale, com os comandos:
+
+- padrão: depois do merge feito por quem decide, o desenvolvedor novo atualiza o ramo de integração e roda `tools/ah close <nome>` na frente dele. O `tools/ah close` grava a linha do histórico num commit no ramo de integração, e fica na página quem envia esse commit ao remoto;
+- outra pessoa fecha a frente: o desenvolvedor novo roda `tools/ah handoff <nome>` depois de abrir o PR, e essa pessoa retoma a frente com `tools/ah open <nome>` antes do merge e a fecha com `tools/ah close <nome>`.
 
 ## Acessos
 

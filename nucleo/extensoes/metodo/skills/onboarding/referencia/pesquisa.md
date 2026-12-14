@@ -39,7 +39,7 @@ Seções, nesta ordem:
 
 1. **Declaração.** Primeira linha do relatório: "Nenhum valor de segredo foi lido nesta pesquisa."
 2. **Itens.** Tabela com quatro colunas: item, versão vista, onde está, fonte. A coluna "onde está" tem três valores:
-   - repositório: o clone traz o item;
+   - repositório: o item vem no clone;
    - máquina: o item é instalado ou pedido à parte;
    - misto: uma parte vem no clone, e outra é instalada ou pedida.
 3. **Ordem de instalação.** Lista numerada, com o motivo de cada item que depende de outro.

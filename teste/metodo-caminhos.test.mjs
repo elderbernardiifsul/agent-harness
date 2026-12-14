@@ -362,7 +362,7 @@ const detalheDe = i => { assert.ok(i.fazer.endsWith(`; ${CONSERTO_DO_PACOTE}`), 
 // Contexto mínimo: a pasta não é repositório git, e o git sem resposta faz a conferência ficar em ctx.raiz.
 const detalheDireto = raiz => verificacoes.find(x => x.item === 'Pacote de onboarding').conferir({ raiz, config: { agentes: ['claude-code'] }, git: () => ({ codigo: 128, saida: '' }) });
 
-test('doctor: com sete achados curtos, os cinco primeiros e " e mais 2"', t => {
+test('doctor: com sete achados curtos, até cinco achados e " e mais 2"', t => {
   const p = projeto(t);
   pacoteCompleto(p.raiz);
   escrever(p.raiz, 'docs/onboarding/acessos.md', '[a](a.md)\n[b](b.md)\n[c](c.md)\n[d](d.md)\n[e](e.md)\n[f](f.md)\n[g](g.md)\n');

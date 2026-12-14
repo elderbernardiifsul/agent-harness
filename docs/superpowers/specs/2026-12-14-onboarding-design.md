@@ -100,7 +100,7 @@ Lido em 14/12/2026, a pedido do autor, no repositório privado que serve de refe
 | Os princípios ficam só no `AGENTS.md`; o passo 1 é um ponteiro, porque o agente carrega o `AGENTS.md` em toda sessão | Princípios num lugar só (6.1, passo 3) |
 | A frente também criou a seção de princípios, o modelo de PR e o ponteiro no `README.md` da raiz | Ligações fora da pasta (6.1, passo 5) |
 | Arquivos numerados com dois dígitos, um por passo; passo curto fica curto | Nomes dos arquivos (6.3) |
-| O passo 3 segue a ordem do relatório, diz em cada item o que o clone traz, tem "Confira" por item, uma conferência final e a seção "Conhecido e ainda não resolvido", com ticket | Conteúdo do `03-maquina.md` (6.3) |
+| O passo 3 segue a ordem do relatório e tem, em cada item, o que já vem no clone e o "Confira". Tem também uma conferência final e a seção "Conhecido e ainda não resolvido", com ticket | Conteúdo do `03-maquina.md` (6.3) |
 | O relatório da máquina é uma tabela (item, versão vista, onde está, fonte), com ordem de instalação e lacunas numeradas; declara que nenhum valor de segredo foi lido | Formato do relatório (6.1, passo 2) |
 | O relatório do método parte do git, dos planos e dos tickets: resumo em cinco linhas, ciclos reais com commit, princípios com a origem, hábitos com contagem | Formato do relatório (6.1, passo 2) |
 | O pacote separa princípio (obrigatório) de metodologia (sugestão) e nunca afirma fato de domínio: aponta os documentos que existem | Conteúdo do `01`, do `04` e do `05`; pergunta da revisão (6.1) |
@@ -177,16 +177,16 @@ Feito numa frente comum, na trilha Plano de partida. Passos:
    - princípios: o que vale sempre no projeto, para pessoa e para agente, e o que nunca se faz;
    - quem responde pela manutenção do pacote.
 2. **Dois relatórios**, com a skill `research`, em `docs/research/onboarding/`:
-   - `<data>-maquina-nova.md`: tabela por item (item, versão vista, onde está, fonte), ordem de instalação e lacunas numeradas. "Onde está" tem três valores: repositório (o clone traz), máquina (é preciso instalar ou pedir) e misto. De variável de ambiente, só o nome. O relatório declara que nenhum valor de segredo foi lido. A conferência é feita num clone novo, no ramo de integração (`git clone --branch <ramo de integração>`), com `AH_ESTADO` e `XDG_CACHE_HOME` em pastas vazias, para a máquina de quem gera o pacote não esconder o que falta;
+   - `<data>-maquina-nova.md`: tabela por item (item, versão vista, onde está, fonte), ordem de instalação e lacunas numeradas. "Onde está" tem três valores: repositório (o item vem no clone), máquina (é preciso instalar ou pedir) e misto. De variável de ambiente, só o nome. O relatório declara que nenhum valor de segredo foi lido. A conferência é feita num clone novo, no ramo de integração (`git clone --branch <ramo de integração>`), com `AH_ESTADO` e `XDG_CACHE_HOME` em pastas vazias, para a máquina de quem gera o pacote não esconder o que falta;
    - `<data>-metodo-praticado.md`: resumo em cinco linhas, um ou dois ciclos reais com ticket e commit, skill por etapa, princípios com a origem de cada um, hábitos com a contagem no git, lacunas e cuidados para quem chega. Fontes: o git, os tickets, os planos e o histórico das frentes.
 3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. O passo 1 do pacote aponta para ela e não a repete. Sem a seção, depois do relatório do método, o agente propõe a seção num comentário do ticket, cada princípio com a origem. A seção entra no `AGENTS.md` com a resposta do dono do projeto; sem a resposta, não entra, e `01-principios.md` fica com a lacuna. Uma seção "Princípios" que já existe sem aprovação registrada vai ao dono do projeto como a proposta, sem ser apagada nem reescrita antes da resposta.
 4. **Páginas** escritas com `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`.
 5. **Ligações fora da pasta.** O `README.md` da raiz aponta `docs/onboarding/README.md`. O modelo de PR ganha a caixa "Mudou algo citado em `docs/onboarding/`? A página foi atualizada neste PR."
-6. **Conferência.** `tools/ah doctor`, rodado de dentro do worktree da frente, sem aviso no item do pacote; `git diff` da frente sem valor de segredo; cada comando de conferência do passo 3 executado, com a saída real copiada para a página e registrada no ticket ou no PR. Conferência que depende de acesso ausente na máquina de quem gera o pacote fica registrada como não executada nesta máquina, com o motivo. O item "Harness nesta máquina" é conferido no clone novo do passo 2, e não no worktree da frente, onde o `init` já rodou.
+6. **Conferência.** `tools/ah doctor`, rodado de dentro do worktree da frente, sem aviso no item do pacote; `git diff` da frente sem valor de segredo; cada comando de conferência do passo 3 executado, com a saída real copiada para a página e registrada no ticket ou no PR. Conferência que depende de acesso ausente na máquina de quem gera o pacote fica registrada como não executada nesta máquina, com o motivo. O item "Harness nesta máquina" é conferido no clone novo do passo 2, e não no worktree da frente, onde o `init` já rodou. No clone novo, o `init` roda com `AH_ESTADO` apontada para a pasta vazia no mesmo comando; sem ela, o `init` trocaria a sigla da máquina de quem gera o pacote (revisão final).
 
 Critério de pronto: os seis itens acima, mais a revisão da `documentar` com a pergunta "alguma página afirma fato de domínio ou descreve o planejado como existente?". Sobre os princípios, a seção "Princípios" do `AGENTS.md` é o texto que vale; no relatório do método fica a origem de cada princípio; as páginas do pacote não repetem os princípios.
 
-Atualização do pacote: o agente compara a tabela de perguntas com as respostas registradas no ticket do pacote (pergunta sem resposta, resposta que mudou) e cada página com o esqueleto. Com um PR aberto que muda `docs/onboarding/`, o dono do projeto é avisado antes, porque as duas correções caem nas mesmas páginas. Corrigido no ensaio (rodada 3): antes, "refaça só o que mudou" não dizia como achar o que mudou.
+Atualização do pacote: as respostas ficam no ticket da frente que gerou ou atualizou o pacote, e o índice do pacote, na seção "Manutenção", lista esses tickets. O agente compara a tabela de perguntas com as respostas registradas em todos os tickets listados (pergunta sem resposta, resposta que mudou) e cada página com o esqueleto. Com um PR aberto que muda `docs/onboarding/`, o dono do projeto é avisado antes, porque as duas correções caem nas mesmas páginas. Corrigido no ensaio (rodada 3): antes, "refaça só o que mudou" não dizia como achar o que mudou.
 
 Ordem dos passos: só o passo 1 é feito na sessão do plano, com o dono do projeto, antes do plano. Os passos 2 a 6 viram tarefas do plano. Corrigido no ensaio: a regra anterior, da revisão da tarefa 2, punha os passos 1 e 3 antes do plano, mas o passo 3 depende do relatório do método, que é tarefa do plano.
 
@@ -194,13 +194,18 @@ Ordem dos passos: só o passo 1 é feito na sessão do plano, com o dono do proj
 
 Para o agente do desenvolvedor novo:
 
-1. Leia o índice. Comece o passo 3 junto com os passos 1 e 2: a instalação demora e não depende da leitura.
-2. No passo 3, execute a conferência de cada item e mostre o comando e a saída. O que falhar entra numa lista de achados do pacote. A lista fica na conversa até o passo 4 desta lista, em que a frente abre. A conferência de segredo mostra só o nome ou a presença, nunca o valor.
-3. Segredo: peça o acesso pela via que está em `acessos.md`. O valor nunca é pedido, colado nem repetido na conversa.
-4. Primeiro ticket: abra a frente com `tools/ah open`, como em qualquer trabalho. Registre a lista de achados num comentário do ticket.
-5. Primeiro PR: inclui a correção de cada achado na página do pacote, num commit próprio, na frente do primeiro ticket, mesmo quando a trilha é Um commit. Sem achado, o PR diz que o pacote foi seguido sem correção.
+1. Leia o índice. Comece o passo 3 logo depois do passo 0, junto com a leitura dos passos 1 e 2: a instalação demora e não depende da leitura.
+2. No passo 3, execute a conferência de cada item e mostre o comando e a saída. O que falhar entra numa lista de achados do pacote. A lista fica na conversa até o passo 4 desta lista, em que a frente abre. Na conferência de segredo aparece só o nome ou a presença, nunca o valor.
+3. Segredo: peça o acesso pela via que está em `acessos.md`. Nunca peça, cole nem repita o valor na conversa.
+4. Depois da máquina, siga os passos 4 a 6 do pacote, na ordem do índice. Primeiro ticket: abra a frente com `tools/ah open <nome> --tickets <número>`, como em qualquer trabalho. Registre a lista de achados num comentário do ticket.
+5. Primeiro PR: inclui a correção de cada achado na página do pacote, num commit próprio, na frente do primeiro ticket, mesmo quando a trilha é Um commit. Sem achado, fica no PR a nota de que o pacote foi seguido sem correção.
 
-O trabalho do desenvolvedor novo termina no PR aberto. A integração e o `tools/ah close` cabem a quem faz o merge, conforme `06-primeiro-pr.md`, mesmo que o último passo da trilha mande integrar e fechar.
+O trabalho do desenvolvedor novo vai até o PR aberto, e o merge fica com quem decide. O ciclo termina por um de dois caminhos, conforme a resposta 6 do dono do projeto. O caminho que vale fica em `06-primeiro-pr.md`:
+
+- padrão: depois do merge, o desenvolvedor novo atualiza o ramo de integração e roda `tools/ah close <nome>` na frente dele. O `close` grava a linha do histórico num commit no ramo de integração, e fica na página quem envia esse commit ao remoto;
+- outra pessoa fecha a frente: o desenvolvedor novo roda `tools/ah handoff <nome>` depois de abrir o PR. Essa pessoa retoma a frente com `tools/ah open <nome>` antes do merge e a fecha com `tools/ah close <nome>`. Na máquina do desenvolvedor novo, a frente fica passada, e o `close` dali tira só o registro e o worktree locais.
+
+Corrigido na revisão final: a regra anterior punha a integração e o `tools/ah close` com quem faz o merge. Isso não se cumpria: a frente está ativa na máquina do desenvolvedor novo, e de outra máquina o `open` e o `takeover` recusam. A retomada de outra máquina acha a passagem nos tickets, e por isso a frente do primeiro ticket abre com `--tickets`.
 
 Critério de pronto: a conferência final do passo 3 passou, e o primeiro PR foi aberto com os achados tratados.
 
@@ -212,24 +217,24 @@ Arquivos de `docs/onboarding/`, com dois dígitos no nome, como no projeto de or
 
 | Arquivo | Conteúdo |
 |---|---|
-| `README.md` | Índice: para que serve o pacote, a tabela dos passos na ordem, o aviso de começar o passo 3 junto com o 1 e o 2, "O que este pacote não é" e "Manutenção" |
+| `README.md` | Índice: para que serve o pacote, a tabela dos passos na ordem, o aviso de começar o passo 3 logo depois do passo 0, junto com a leitura do 1 e do 2, "O que este pacote não é" e "Manutenção" |
 | `00-boas-vindas.md` | Meta da primeira semana, roteiro por dia escrito a partir da meta (sugestão), quem decide, como falar com essa pessoa, o que o desenvolvedor novo faz e o que não faz |
 | `01-principios.md` | Ponteiro para a seção "Princípios" do `AGENTS.md`; diferença entre princípio (obrigatório) e método (sugestão) |
 | `02-mapa-do-sistema.md` | Ponteiro para `docs/arquitetura/README.md`; tabela "o quê, onde" (glossário, ADRs, wiki, specs e planos, regras das sessões) |
-| `03-maquina.md` | Itens na ordem do relatório da máquina nova; em cada item, o que o clone traz, o que instalar e a conferência; conferência final; "Conhecido e ainda não resolvido", com o ticket |
-| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que o relatório do método mostrou de próprio do projeto, com a data do relatório; contagem que muda a cada commit fica no relatório |
+| `03-maquina.md` | Itens na ordem do relatório da máquina nova; em cada item, o que já vem no clone, o que instalar e a conferência; conferência final; "Conhecido e ainda não resolvido", com o ticket |
+| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que é próprio do projeto no relatório do método, com a data do relatório; contagem que muda a cada commit fica no relatório |
 | `05-trilha-de-leitura.md` | Documentos do domínio na ordem, com o que tirar de cada um e o aviso do que é proposta |
-| `06-primeiro-pr.md` | O primeiro ticket; antes do código; frente e ramo; commits; verificação local; abertura do PR; revisão e merge; quem faz o merge e quem fecha a frente e o ticket depois do merge; o que o desenvolvedor novo nunca faz; "Achados do pacote". A trilha é escolhida pelo agente, como no `metodo.md`; o formato de commit e de ramo vem do `git log` e da configuração |
-| `acessos.md` | Tabela sem valores: o quê, como chega, onde fica na máquina, entra no git ou não. Aviso no topo: nenhum valor entra no git |
+| `06-primeiro-pr.md` | O primeiro ticket; antes do código; frente e ramo; commits; verificação local; abertura do PR; revisão e merge; quem faz o merge e quem fecha a frente e o ticket depois do merge (qual dos dois fins de ciclo de 6.2 vale); o que o desenvolvedor novo nunca faz; "Achados do pacote". A trilha é escolhida pelo agente, como no `metodo.md`; o formato de commit e de ramo vem do `git log` e da configuração |
+| `acessos.md` | Tabela sem valores: o quê, quem dá, como chega, onde fica na máquina, entra no git ou não. Aviso no topo: nenhum valor entra no git |
 | `cofre.md` | Só em projeto com cofre: como o agente confere o acesso sem mostrar valor, o que o agente não faz, máquina nova, variável nova |
 
-O projeto pode ter outras páginas de apoio na pasta, ligadas a partir do índice ou de um passo.
+O projeto pode ter outras páginas de apoio, ligadas a partir do índice ou de um passo. A página de apoio fica na própria pasta, sem subpasta, porque o `doctor` não lê subpasta.
 
-Seção "Manutenção" do índice: o responsável pela manutenção (pergunta 12); gatilhos (o PR que muda algo citado, o primeiro PR de cada pessoa nova, o `tools/ah doctor`); a caixa do modelo de PR.
+Seção "Manutenção" do índice: o responsável pela manutenção (pergunta 12); gatilhos (o PR que muda algo citado, o primeiro PR de cada pessoa nova, o `tools/ah doctor`, a atualização do harness no projeto); a caixa do modelo de PR; os tickets das frentes que geraram ou atualizaram o pacote.
 
 Ferramentas: toda ferramenta que a máquina precisa ter (git, Node, gh) é item de `03-maquina.md`, com instalação, entrada na conta quando houver (`gh auth login`) e conferência. Por ponteiro, sem pesquisa, vem só a explicação do que é do harness: ganchos (`tools/ah doctor`; a instalação na máquina fica no item "Harness nesta máquina"); skills e coleções (`tools/ah metodo instalar`); regras de frentes e sessões (`docs/agents/sessoes-paralelas.md`); o método (`docs/agents/metodo.md`). Corrigido no ensaio (rodada 2): a regra anterior punha Node e gh por ponteiro, e o gh ficou fora da página; o `doctor` só confere, sem ensinar a instalar nem a entrar na conta.
 
-Item fixo "Harness nesta máquina", em `03-maquina.md`, logo depois do clone do repositório. Num clone novo, faltam a sigla da máquina e os ramos locais, e o `tools/ah init` recusa na cópia instalada. O item manda baixar o agent-harness na versão dos campos versao e commit de `.harness/nucleo/MANIFEST.json`, conferir o commit, rodar o `init` desse clone na pasta do projeto com `--sigla` e `--sem-protecao` e conferir com `git status --short` vazio e `tools/ah doctor` sem falha. A proteção dos ramos no servidor é do dono do projeto. O resultado esperado do `init` é o código 0, com os ramos locais em "Criei"; com "Não sobrescrevi" ou outro código, o desenvolvedor novo para e fala com o dono do projeto, sem `--sobrescrever`. A sigla não é fixada na página: são 2 a 4 letras minúsculas ainda não usadas no histórico das frentes. O projeto não registra o endereço do agent-harness: quem gera o pacote escreve na página o endereço que a máquina dele usou (`git remote get-url origin` na origem de `origem.json`). Endereço que só vale na máquina de quem gera o pacote, ou que não é o da equipe, vira pergunta ao dono do projeto, com a resposta no ticket. O `doctor` exige zero falha; aviso que depende de decisão do dono do projeto vai para "Conhecido e ainda não resolvido", e o desenvolvedor novo não segue o "Faça" dele. O relatório da máquina nova é conferido num clone novo, com `AH_ESTADO` e `XDG_CACHE_HOME` em pastas vazias. O clone do repositório, em `03-maquina.md`, é feito no ramo de integração (`git clone --branch <ramo de integração>`), porque o ramo padrão do remoto pode não ter o que está só nele. As skills vêm no clone: o desenvolvedor novo não roda `tools/ah metodo instalar`.
+Item fixo "Harness nesta máquina", em `03-maquina.md`, logo depois do clone do repositório. Num clone novo, faltam a sigla da máquina e os ramos locais, e o `tools/ah init` recusa na cópia instalada. O item manda clonar o agent-harness e pô-lo no commit do campo commit de `.harness/nucleo/MANIFEST.json` (`git -C <cache> checkout --detach <commit>`, com a `<cache>` nomeada pelos 12 primeiros caracteres do commit), rodar o `init` desse clone na pasta do projeto com `--sigla` e `--sem-protecao` e conferir com `git status --short` vazio e `tools/ah doctor` sem falha. A proteção dos ramos no servidor é do dono do projeto. O resultado esperado do `init` é o código 0, com os ramos locais em "Criei"; com "Não sobrescrevi" ou outro código, o desenvolvedor novo para e fala com o dono do projeto, sem `--sobrescrever`. A sigla é da máquina, e não do projeto: sem a falha da sigla no `doctor`, o `init` roda sem `--sigla` e mantém a sigla gravada. A sigla não é fixada na página: são 2 a 4 letras minúsculas ainda não usadas no histórico das frentes. O projeto não registra o endereço do agent-harness: quem gera o pacote escreve na página o endereço que a máquina dele usou (`git remote get-url origin` na origem de `origem.json`). Endereço que só vale na máquina de quem gera o pacote, ou que não é o da equipe, vira pergunta ao dono do projeto, com a resposta no ticket. Os dois endereços da página, o do repositório do projeto e o do agent-harness, ficam sem usuário, senha ou token. Corrigido na revisão final: antes, o item clonava pela tag `v<versao>`, e o projeto instalado de um commit sem tag ficava sem caminho; agora vale o commit do manifesto, e a atualização do harness no projeto é gatilho de atualização do item. O `doctor` exige zero falha; aviso que depende de decisão do dono do projeto vai para "Conhecido e ainda não resolvido", e o desenvolvedor novo não segue o "Faça" dele. O relatório da máquina nova é conferido num clone novo, com `AH_ESTADO` e `XDG_CACHE_HOME` em pastas vazias. O clone do repositório, em `03-maquina.md`, é feito no ramo de integração (`git clone --branch <ramo de integração>`), porque o ramo padrão do remoto pode não ter o que está só nele. As skills vêm no clone: o desenvolvedor novo não roda `tools/ah metodo instalar`.
 
 Quando um item pode esperar um acesso (a chave do cofre), fica no "Confira" também a saída vista durante a espera.
 
@@ -251,7 +256,7 @@ Sem a pasta `docs/onboarding/`, o item fica `ok`. Com a pasta, confere:
 6. os links relativos da seção "Princípios" do `AGENTS.md`, quando a seção existe;
 7. nenhum caminho da lista `extensoes.metodo.onboarding.proibidos` aparece nas páginas, como trecho do texto da linha ou como alvo de link relativo resolvido a partir da raiz (`../velho.md` numa página do pacote é `docs/velho.md`). A lista é opcional e serve para documento aposentado que ainda existe.
 
-O detalhe do aviso traz os achados como `arquivo:linha: motivo`, os cinco primeiros e a contagem do resto. O conserto manda corrigir a página no mesmo PR.
+No detalhe do aviso ficam os achados como `arquivo:linha: motivo`, os que cabem em 280 caracteres (até cinco, ao menos um, e o primeiro cortado com `…` se sozinho passar do limite), e a contagem do resto. No conserto fica a ordem de corrigir a página no mesmo PR.
 
 ### 7.2 `Caminhos da arquitetura (metodo)`
 
@@ -282,6 +287,7 @@ Duas linhas novas (156 → 158, teto 160):
 - `nucleo/extensoes/metodo/skills/onboarding/` (novo, três arquivos);
 - `nucleo/extensoes/metodo/colecoes.json`: `onboarding` na coleção `agent-harness`, sem entrada em `extensoes`;
 - `nucleo/extensoes/metodo/caminhos.mjs` (novo) e dois itens em `doctor.mjs`;
+- `nucleo/extensoes/metodo/extensao.mjs`: a chave opcional `onboarding.proibidos` em `validarConfig`;
 - `nucleo/extensoes/metodo/modelos/metodo.md`: seção 8;
 - `nucleo/extensoes/metodo/skills/arquitetura/SKILL.md`: o critério de pronto cita o item do `doctor`;
 - testes: `teste/metodo-caminhos.test.mjs` (novo, as duas conferências), `teste/metodo-onboarding.test.mjs` (novo, partes essenciais dos textos), `teste/metodo-origem.test.mjs` e `teste/metodo-principios.test.mjs` (listas);
@@ -295,7 +301,7 @@ Numa loja descartável com o harness e o método instalados e o `gh` falso:
 
 1. um agente sem contexto recebe o pedido de gerar o pacote, com as respostas do dono do projeto num arquivo;
 2. outro agente sem contexto faz o papel do desenvolvedor novo e segue o pacote até abrir o primeiro PR;
-3. o registro traz o que faltou na skill e no esqueleto, e os consertos.
+3. no registro ficam o que faltou na skill e no esqueleto, e os consertos.
 
 Feito com subagentes desta sessão. O ensaio com agente instalado no laboratório depende do login de laboratório do autor.
 
