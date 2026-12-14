@@ -210,6 +210,37 @@ test('ponto 6: arquivo com CRLF dá o número de linha certo', t => {
   assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md'), [{ arquivo: 'docs/pagina.md', linha: 7, motivo: 'link quebrado: outro.md' }]);
 });
 
+test('revisão 1: link com ./ no índice e nas páginas vale como o link sem ./', t => {
+  const { raiz } = pasta(t);
+  pacoteCompleto(raiz);
+  escrever(raiz, 'docs/onboarding/README.md', `# Onboarding\n\n${PASSOS.map(n => `- [${n}](./${n}.md)`).join('\n')}\n`);
+  escrever(raiz, 'docs/onboarding/acessos.md', '# Acessos\n\n[índice](./README.md) e [sumiu](./sumiu.md)\n');
+  assert.deepEqual(conferirPacote(raiz), [{ arquivo: 'docs/onboarding/acessos.md', linha: 3, motivo: 'link quebrado: ./sumiu.md' }]);
+});
+
+test('revisão 2: alvo com um par de parênteses é conferido inteiro', t => {
+  const { raiz } = pasta(t);
+  escrever(raiz, 'docs/a_(b).md', '# A\n');
+  escrever(raiz, 'docs/pagina.md', '[a](a_(b).md) e [c](c_(d).md#x "título")\n');
+  assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md'), [{ arquivo: 'docs/pagina.md', linha: 1, motivo: 'link quebrado: c_(d).md#x' }]);
+});
+
+test('revisão 3: a cerca só fecha com o mesmo caractere, comprimento igual ou maior e sem texto depois', t => {
+  const { raiz } = pasta(t);
+  escrever(raiz, 'docs/pagina.md', [
+    '````markdown',
+    '```js',
+    '[x](sumiu-1.md)',
+    '```',
+    '[y](sumiu-2.md)',
+    '~~~~',
+    '````',
+    '[z](sumiu-3.md)',
+    '',
+  ].join('\n'));
+  assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md'), [{ arquivo: 'docs/pagina.md', linha: 8, motivo: 'link quebrado: sumiu-3.md' }]);
+});
+
 // ---------------------------------------------------------------- conferirArquitetura
 
 test('conferirArquitetura: null sem README; achados de link e de caminho nas páginas da pasta', t => {

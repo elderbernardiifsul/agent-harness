@@ -9,9 +9,11 @@ const PACOTE = 'docs/onboarding';
 const INDICE = `${PACOTE}/README.md`;
 const PASSOS = ['00', '01', '02', '03', '04', '05', '06'];
 
-const CERCA = /^ {0,3}(`{3,}|~{3,})/;              // abre ou fecha um bloco de código cercado
+const CERCA = /^ {0,3}(`{3,}|~{3,})(.*)$/;         // cerca de bloco de código, com o resto da linha
 const TITULO = /^(#{1,6})\s/;
-const LINK = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;   // [texto](alvo) ou [texto](alvo "título")
+// [texto](alvo) ou [texto](alvo "título"); o alvo aceita pares de parênteses, como a_(b).md. O formato
+// [texto](<alvo com espaço>) fica de fora.
+const LINK = /\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g;
 const CODIGO = /`([^`\n]+)`/g;
 const ESQUEMA = /^[a-z][a-z0-9+.-]*:/i;          // https:, mailto: ...
 const NAO_E_CAMINHO = /[<>*$(){}=,]|\.\.\./;
@@ -31,7 +33,8 @@ function existeNaRaiz(raiz, abs) {
 // O alvo de um link, sem âncora nem consulta e decodificado (%20); null quando não é link relativo.
 function caminhoDoLink(alvo) {
   if (ESQUEMA.test(alvo) || alvo.startsWith('/')) return null;
-  const semAncora = alvo.split(/[#?]/)[0];
+  // ./pagina.md é o mesmo que pagina.md.
+  const semAncora = alvo.split(/[#?]/)[0].replace(/^(\.\/)+/, '');
   if (!semAncora) return null;
   try { return decodeURIComponent(semAncora); } catch { return semAncora; }
 }
@@ -50,15 +53,15 @@ function caminhoDoCodigo(raiz, codigo) {
 // As linhas que contam, com o número de cada uma: fora dos blocos cercados e, com `secao`, só as da seção.
 function linhasQueContam(texto, secao) {
   const saida = [];
-  let cerca = null;                    // o caractere da cerca aberta (` ou ~), ou null
+  let cerca = null;                    // a cerca que abriu o bloco (``` ou ~~~~, por exemplo), ou null
   let dentro = secao === null;
   let nivel = 0;
   texto.split(/\r?\n/).forEach((linha, i) => {
     const m = linha.match(CERCA);
     if (m) {
-      if (!cerca) cerca = m[1][0];
-      else if (m[1][0] === cerca) cerca = null;
-      return;
+      // Só fecha o bloco a cerca do mesmo caractere, com comprimento igual ou maior e sem texto depois.
+      if (!cerca) { cerca = m[1]; return; }
+      if (m[1][0] === cerca[0] && m[1].length >= cerca.length && !m[2].trim()) { cerca = null; return; }
     }
     if (cerca) return;
     const t = linha.match(TITULO);
