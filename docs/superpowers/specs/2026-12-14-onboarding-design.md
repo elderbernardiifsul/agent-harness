@@ -2,7 +2,7 @@
 
 Data: 2026-12-14. Ramo: `onboarding`, a partir da `dev` em `ea2c903`.
 
-**Situação: rascunho.** As seções 1 a 4 estão prontas. A seção 5 lista as questões em aberto da issue, cada uma com a recomendação do agente. As decisões são do autor e ainda não foram tomadas. O desenho (seção 6 em diante) é escrito depois delas.
+**Situação: aprovado.** Em 14/12/2026 o autor aprovou as cinco recomendações da seção 5 ("esta ok") e pediu a leitura do pacote do projeto de origem (4.3). As decisões da seção 6 em diante são do agente, para o autor corrigir.
 
 ## 1. Intenção
 
@@ -12,9 +12,16 @@ Sem procedimento, a entrada depende de conversa com quem já está no projeto, o
 
 A frente entrega ao projeto que recebe o harness um meio de gerar o pacote de onboarding, de mantê-lo em dia e de acompanhar o desenvolvedor novo na entrada.
 
-## 2. Não objetivos e anti-objetivos
+## 2. Objetivos, não objetivos e anti-objetivos
 
-Os objetivos dependem das decisões da seção 5 e entram depois delas.
+Objetivos:
+
+- uma skill própria do harness, `onboarding`, sempre instalada com o método, com dois usos: gerar ou atualizar o pacote e acompanhar a entrada;
+- o esqueleto do pacote e o formato da pesquisa na pasta da skill (`referencia/`);
+- dois itens de aviso no `tools/ah doctor`, pela extensão `metodo`: o pacote de onboarding e os caminhos citados na arquitetura;
+- `metodo.md` com a entrada na triagem e a linha na tabela "Etapas, skills e motivos";
+- testes das conferências e das partes essenciais dos textos;
+- ensaio com agentes sem contexto num projeto descartável, registrado.
 
 Não objetivos:
 
@@ -24,7 +31,7 @@ Não objetivos:
 
 Anti-objetivos (falha mesmo com os testes verdes):
 
-- pacote que descreve como existente o que só está planejado;
+- pacote que descreve como existente o que só está planejado, ou que afirma fato de domínio em vez de apontar o documento que o contém;
 - pacote que repete o `metodo.md`, o `sessoes-paralelas.md`, a arquitetura, o glossário ou os ADRs em vez de apontar para eles;
 - valor de segredo em arquivo do pacote, ticket, PR ou conversa;
 - dependência nova no projeto (npm, Python, navegador) só para o onboarding;
@@ -83,9 +90,28 @@ Conclusões:
 
 A coleção superpowers (7.0.2) não tem skill de onboarding nem de guia.
 
+### 4.3 Pacote de onboarding do projeto de origem
+
+Lido em 14/12/2026, a pedido do autor, no repositório privado que serve de referência à issue. Só a forma foi observada: nenhum nome, texto ou dado de lá entra aqui. O que a leitura acrescenta à descrição da issue:
+
+| Prática observada | Efeito neste desenho |
+|---|---|
+| As decisões de conteúdo vieram de tickets (um mapa com pesquisas e decisões do dono), e cada página cita o ticket da decisão | As respostas do dono do projeto ficam no ticket da frente, e a página cita o ticket (6.1) |
+| Os princípios ficam só no `AGENTS.md`; o passo 1 é um ponteiro, porque o agente carrega o `AGENTS.md` em toda sessão | Princípios num lugar só (6.1, passo 3) |
+| A frente também criou a seção de princípios, o modelo de PR e o ponteiro no `README.md` da raiz | Ligações fora da pasta (6.1, passo 5) |
+| Arquivos numerados com dois dígitos, um por passo; passo curto fica curto | Nomes dos arquivos (6.3) |
+| O passo 3 segue a ordem do relatório, diz em cada item o que o clone traz, tem "Confira" por item, uma conferência final e a seção "Conhecido e ainda não resolvido", com ticket | Conteúdo do `03-maquina.md` (6.3) |
+| O relatório da máquina é uma tabela (item, versão vista, onde está, fonte), com ordem de instalação e lacunas numeradas; declara que nenhum valor de segredo foi lido | Formato do relatório (6.1, passo 2) |
+| O relatório do método parte do git, dos planos e dos tickets: resumo em cinco linhas, ciclos reais com commit, princípios com a origem, hábitos com contagem | Formato do relatório (6.1, passo 2) |
+| O pacote separa princípio (obrigatório) de metodologia (sugestão) e nunca afirma fato de domínio: aponta os documentos que existem | Conteúdo do `01`, do `04` e do `05`; pergunta da revisão (6.1) |
+| A conferência cobria as páginas, o `README.md` da raiz e a seção de princípios; tinha lista de caminhos proibidos (documento aposentado que ainda existe); listava `arquivo:linha` | Itens 5, 6 e 7 da conferência e formato do detalhe (7.1) |
+| A conferência era um comando próprio, que falhava com código 1 | Diferença mantida: aqui é aviso do `doctor` (5.3 e 11) |
+| O projeto adotou um cofre depois, e o pacote ganhou um guia do cofre para o agente | Página `cofre.md`, só em projeto com cofre (6.3). O harness não traz guia de um cofre específico (5.4) |
+| A verificação da frente incluiu o diff sem valor de segredo e a revisão com ênfase em "não afirma fato de domínio" | Critério de pronto (6.1) |
+
 ## 5. Questões em aberto da issue, com recomendação
 
-As recomendações são do agente. Cada decisão é do autor.
+As recomendações são do agente. O autor aprovou as cinco em 14/12/2026, e cada uma vale como decisão. A leitura do projeto de origem (4.3) acrescentou notas a 5.3 e a 5.4, sem mudar a decisão.
 
 ### 5.1 Skill própria, extensão separada ou trilha no `metodo.md`
 
@@ -109,14 +135,156 @@ Motivos: aviso não interrompe trabalho alheio ao pacote; o `doctor` já é o lu
 
 Alternativas: comando próprio, numa extensão `onboarding`; só a instrução na skill, sem código.
 
+Nota de 4.3: no projeto de origem, a conferência era um comando que falhava com código 1 e listava `arquivo:linha`. A decisão aprovada continua (aviso do `doctor`), e o detalhe do aviso passa a listar `arquivo:linha`. O comando com código de saída fica registrado na seção 11.
+
 ### 5.4 Acessos e segredos
 
 **Recomendação:** o harness gera só a tabela de acessos, sem valores (o que o desenvolvedor recebe, de quem, como chega, onde fica na máquina, se entra no git), e aponta o cofre que o projeto já usa. A skill pergunta ao dono do projeto qual é o cofre e proíbe valor de segredo no pacote, em ticket, em PR e na conversa. Sem guia de cofre específico.
+
+Nota de 4.3: em projeto com cofre, o pacote tem a página `cofre.md`, escrita a partir da pesquisa no próprio projeto (6.3). O harness continua sem trazer guia de um cofre específico.
 
 ### 5.5 Vídeos
 
 **Recomendação:** fora do escopo. O modelo de cada passo aceita uma linha opcional com o endereço de um vídeo, e o texto prevalece sobre a fala. O gerador de `docs/video/` é ferramenta deste repositório e não é instalado nos projetos.
 
-## 6. Desenho
+## 6. Skill `onboarding` (decisões do agente)
 
-A escrever depois das decisões da seção 5.
+Pasta `nucleo/extensoes/metodo/skills/onboarding/`, com três arquivos:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `SKILL.md` | Resultado esperado, os dois usos em passos e o critério de pronto de cada um |
+| `referencia/pesquisa.md` | Perguntas ao dono do projeto e formato dos dois relatórios |
+| `referencia/pacote.md` | Esqueleto do pacote: arquivos, conteúdo de cada página, índice, acessos, cofre e manutenção |
+
+A referência é carregada quando a etapa dela chega, como na skill `escrita`.
+
+### 6.1 Uso 1: gerar ou atualizar o pacote
+
+Feito numa frente comum, na trilha Plano de partida. Passos:
+
+1. **Perguntas ao dono do projeto.** As respostas ficam registradas no ticket da frente, cada pergunta com a resposta. Cada página cita o ticket da decisão que usa. Lista em `referencia/pesquisa.md`:
+   - público e meta da primeira semana;
+   - quem decide, e como falar com essa pessoa;
+   - o que o desenvolvedor novo faz e o que fica só com quem decide (merge, push, publicação);
+   - acessos: o que a pessoa recebe, de quem e por onde chega;
+   - cofre de segredos em uso, se houver;
+   - fluxo do PR: quem revisa e quem mescla;
+   - primeiro ticket, escolhido de antemão;
+   - trilha de leitura do domínio: documentos e ordem;
+   - modelo de PR: a caixa do onboarding entra no modelo que existe, ou o modelo é criado;
+   - vídeos: existem ou não.
+2. **Dois relatórios**, com a skill `research`, em `docs/research/onboarding/`:
+   - `<data>-maquina-nova.md`: tabela por item (item, versão vista, onde está, fonte), ordem de instalação e lacunas numeradas. "Onde está" tem três valores: repositório (o clone traz), máquina (é preciso instalar ou pedir) e misto. De variável de ambiente, só o nome. O relatório declara que nenhum valor de segredo foi lido;
+   - `<data>-metodo-praticado.md`: resumo em cinco linhas, um ou dois ciclos reais com ticket e commit, skill por etapa, princípios com a origem de cada um, hábitos com a contagem no git, lacunas e cuidados para quem chega. Fontes: o git, os tickets, os planos e o histórico das frentes.
+3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. O passo 1 do pacote aponta para ela e não a repete. Sem a seção, ela é escrita com o dono do projeto a partir do relatório do método, cada princípio com a origem.
+4. **Páginas** escritas com `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`.
+5. **Ligações fora da pasta.** O `README.md` da raiz aponta `docs/onboarding/README.md`. O modelo de PR ganha a caixa "Mudou algo citado em `docs/onboarding/`? A página foi atualizada neste PR."
+6. **Conferência.** `tools/ah doctor` sem aviso no item do pacote; `git diff` da frente sem valor de segredo; cada comando de conferência do passo 3 executado, com a saída no ticket ou no PR.
+
+Critério de pronto: os seis itens acima, mais a revisão da `documentar` com a pergunta "alguma página afirma fato de domínio ou descreve o planejado como existente?".
+
+### 6.2 Uso 2: acompanhar a entrada
+
+Para o agente do desenvolvedor novo:
+
+1. Leia o índice. Comece o passo 3 junto com os passos 1 e 2: a instalação demora e não depende da leitura.
+2. No passo 3, execute a conferência de cada item e mostre o comando e a saída. O que falhar entra numa lista de achados do pacote.
+3. Segredo: peça o acesso pela via que está em `acessos.md`. O valor nunca é pedido, colado nem repetido na conversa.
+4. Primeiro ticket: abra a frente com `tools/ah open`, como em qualquer trabalho. Registre a lista de achados num comentário do ticket.
+5. Primeiro PR: inclui a correção de cada achado na página do pacote. Sem achado, o PR diz que o pacote foi seguido sem correção.
+
+Critério de pronto: a conferência final do passo 3 passou, e o primeiro PR foi aberto com os achados tratados.
+
+### 6.3 Esqueleto do pacote (`referencia/pacote.md`)
+
+Arquivos de `docs/onboarding/`, com dois dígitos no nome, como no projeto de origem:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `README.md` | Índice: para que serve o pacote, a tabela dos passos na ordem, o aviso de começar o passo 3 junto com o 1 e o 2, "O que este pacote não é" e "Manutenção" |
+| `00-boas-vindas.md` | Meta da primeira semana, roteiro por dia (sugestão), quem decide, como falar com essa pessoa, o que o desenvolvedor novo faz e o que não faz |
+| `01-principios.md` | Ponteiro para a seção "Princípios" do `AGENTS.md`; diferença entre princípio (obrigatório) e método (sugestão) |
+| `02-mapa-do-sistema.md` | Ponteiro para `docs/arquitetura/README.md`; tabela "o quê, onde" (glossário, ADRs, wiki, specs e planos, regras das sessões) |
+| `03-maquina.md` | Itens na ordem do relatório da máquina nova; em cada item, o que o clone traz, o que instalar e a conferência; conferência final; "Conhecido e ainda não resolvido", com o ticket |
+| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que o relatório do método mostrou de próprio do projeto |
+| `05-trilha-de-leitura.md` | Documentos do domínio na ordem, com o que tirar de cada um e o aviso do que é proposta |
+| `06-primeiro-pr.md` | O primeiro ticket; antes do código; frente e ramo; commits; verificação local; abertura do PR; revisão e merge; o que o desenvolvedor novo nunca faz; "Achados do pacote" |
+| `acessos.md` | Tabela sem valores: o quê, como chega, onde fica na máquina, entra no git ou não. Aviso no topo: nenhum valor entra no git |
+| `cofre.md` | Só em projeto com cofre: como o agente confere o acesso sem mostrar valor, o que o agente não faz, máquina nova, variável nova |
+
+O projeto pode ter outras páginas de apoio na pasta, ligadas a partir do índice ou de um passo.
+
+Seção "Manutenção" do índice: dono; gatilhos (o PR que muda algo citado, o primeiro PR de cada pessoa nova, o `tools/ah doctor`); a caixa do modelo de PR.
+
+O que vem de ponteiro, sem pesquisa: Node, `gh`, ganchos e `tools/ah` (o `tools/ah doctor` confere a instalação do harness); skills e coleções (`tools/ah metodo instalar`); regras de frentes e sessões (`docs/agents/sessoes-paralelas.md`); o método (`docs/agents/metodo.md`).
+
+## 7. Conferências do `doctor` (decisões do agente)
+
+Módulo novo `nucleo/extensoes/metodo/caminhos.mjs`, com dois itens acrescentados a `doctor.mjs`. Os dois são aviso.
+
+### 7.1 `Pacote de onboarding (metodo)`
+
+Sem a pasta `docs/onboarding/`, o item fica `ok`. Com a pasta, confere:
+
+1. o índice `docs/onboarding/README.md` existe;
+2. há uma página para cada prefixo de `00-` a `06-`, e o índice liga as sete em ordem crescente;
+3. todo link relativo das páginas `.md` da pasta aponta para arquivo ou pasta que existe (a âncora é ignorada; endereço com esquema, como `https:`, fica fora);
+4. todo caminho citado em código inline existe (regra em 7.3);
+5. o `README.md` da raiz cita `docs/onboarding/`;
+6. os links relativos da seção "Princípios" do `AGENTS.md`, quando a seção existe;
+7. nenhum caminho da lista `extensoes.metodo.onboarding.proibidos` aparece nas páginas. A lista é opcional e serve para documento aposentado que ainda existe.
+
+O detalhe do aviso traz os achados como `arquivo:linha: motivo`, os cinco primeiros e a contagem do resto. O conserto manda corrigir a página no mesmo PR.
+
+### 7.2 `Caminhos da arquitetura (metodo)`
+
+Sem `docs/arquitetura/README.md`, o item fica `ok`. Com ele, confere os itens 3 e 4 de 7.1 nas páginas `.md` de `docs/arquitetura/`. Fecha a pendência da seção 5.5 do desenho da #1.
+
+### 7.3 Caminho citado em código inline
+
+Conta como caminho o código inline que:
+
+- não tem espaço e tem ao menos uma barra;
+- não começa com `/`, `~`, `-`, `@` nem com esquema (`https:`);
+- não tem `<`, `>`, `*`, `$`, `{`, `}`, `(`, `)`, `=`, `,` nem `...`;
+- tem o primeiro segmento presente na raiz do repositório.
+
+O sufixo `:<linha>` é retirado antes da conferência. O caminho é procurado a partir da raiz. Bloco de código cercado fica fora.
+
+A última condição evita aviso falso em nome de ramo (`origin/develop`, `feature/pix`) e em rota (`pedidos/123`). O custo é conhecido: caminho cuja pasta de topo foi removida ou renomeada não é acusado.
+
+## 8. `metodo.md` (decisões do agente)
+
+Duas linhas novas (156 → 158, teto 160):
+
+- em "Triagem antes da trilha": **Desenvolvedor novo no projeto.** Quando o desenvolvedor avisa que uma pessoa vai entrar no projeto, ou que ele mesmo acabou de entrar, carregue a skill `onboarding`. Sem `docs/onboarding/README.md`, sugira uma frente para gerar o pacote, na trilha Plano de partida;
+- na tabela "Etapas, skills e motivos": linha "Entrada de desenvolvedor novo", com as skills `onboarding`, `research` e `documentar`, o que fica escrito (`docs/onboarding/` e os relatórios em `docs/research/onboarding/`) e o motivo.
+
+## 9. Mudanças nos arquivos
+
+- `nucleo/extensoes/metodo/skills/onboarding/` (novo, três arquivos);
+- `nucleo/extensoes/metodo/colecoes.json`: `onboarding` na coleção `agent-harness`, sem entrada em `extensoes`;
+- `nucleo/extensoes/metodo/caminhos.mjs` (novo) e dois itens em `doctor.mjs`;
+- `nucleo/extensoes/metodo/modelos/metodo.md`: seção 8;
+- `nucleo/extensoes/metodo/skills/arquitetura/SKILL.md`: o critério de pronto cita o item do `doctor`;
+- testes: `teste/metodo-caminhos.test.mjs` (novo, as duas conferências), `teste/metodo-onboarding.test.mjs` (novo, partes essenciais dos textos), `teste/metodo-origem.test.mjs` e `teste/metodo-principios.test.mjs` (listas);
+- `docs/referencia/comandos.md`: os dois itens na tabela "Conferências do `doctor`" do `metodo` e a chave `onboarding.proibidos`;
+- `README.md` (onze skills do harness) e `docs/guia/comecar.md` (item da triagem);
+- registro em `docs/superpowers/plans/`, com o ensaio.
+
+## 10. Ensaio (critério de aceite 6)
+
+Numa loja descartável com o harness e o método instalados e o `gh` falso:
+
+1. um agente sem contexto recebe o pedido de gerar o pacote, com as respostas do dono do projeto num arquivo;
+2. outro agente sem contexto faz o papel do desenvolvedor novo e segue o pacote até abrir o primeiro PR;
+3. o registro traz o que faltou na skill e no esqueleto, e os consertos.
+
+Feito com subagentes desta sessão. O ensaio com agente instalado no laboratório depende do login de laboratório do autor.
+
+## 11. Fora desta frente
+
+- comando com código de saída para a CI (`tools/ah onboarding conferir`). No projeto de origem, a conferência era um comando que falhava com código 1. Aqui ela é aviso do `doctor`, por decisão do autor (5.3);
+- skill `wizard` para os passos manuais do preparo da máquina;
+- vídeos (5.5).
