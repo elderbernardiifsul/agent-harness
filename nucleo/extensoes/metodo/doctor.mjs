@@ -8,6 +8,7 @@ import { DOCUMENTO_DO_METODO, MODELO_DO_METODO, hashDoDocumento, lerDocumento } 
 import { trechoDe } from './trecho.mjs';
 import { pluginsDuplicados } from './plugins.mjs';
 import { ARQUIVO_TRAVA, conferir, hashesDe, lerTrava } from './trava.mjs';
+import { conferirArquitetura, conferirPacote } from './caminhos.mjs';
 
 const DO_HARNESS = 'agent-harness';
 const curto = h => String(h).slice(0, 7);
@@ -42,6 +43,15 @@ function pastasIlegiveis(raiz, trava) {
     }
   }
   return ruins;
+}
+
+// Achados de caminhos (caminhos.mjs) em forma de item: `ok` sem achado (ou sem a pasta), senão aviso com os cinco
+// primeiros como `arquivo:linha: motivo` e a contagem do resto.
+function avisoDosAchados(achados, conserto) {
+  if (!achados?.length) return { estado: 'ok' };
+  const primeiros = achados.slice(0, 5).map(a => `${a.arquivo}:${a.linha}: ${a.motivo}`).join('; ');
+  const resto = achados.length > 5 ? ` e mais ${achados.length - 5}` : '';
+  return { estado: 'aviso', detalhe: `${achados.length} achado(s): ${primeiros}${resto}`, conserto };
 }
 
 const CONSERTO_ILEGIVEL = 'devolva a permissão de leitura (ou apague o arquivo ou link quebrado) e rode ah doctor de novo; se a skill não for sua, rode tools/ah metodo instalar --forcar';
@@ -241,6 +251,21 @@ export const verificacoes = [
         detalhe: `${faltam.length} citada(s) e fora da trava: ${faltam.slice(0, 5).join(', ')}${faltam.length > 5 ? ` e mais ${faltam.length - 5}` : ''}`,
         conserto: 'rode tools/ah metodo instalar; se o aviso continuar, o texto cita uma skill que o método não instala',
       };
+    },
+  },
+  {
+    item: 'Pacote de onboarding',
+    // Página do pacote que cita arquivo que mudou de lugar engana quem acabou de chegar. Só com docs/onboarding/.
+    conferir(ctx) {
+      const achados = conferirPacote(ctx.raiz, { proibidos: ctx.config.onboarding?.proibidos ?? [] });
+      return avisoDosAchados(achados, 'corrija a página no mesmo PR e rode tools/ah doctor de novo (skill onboarding)');
+    },
+  },
+  {
+    item: 'Caminhos da arquitetura',
+    // A skill arquitetura promete que cada caminho citado existe; aqui isso é conferido. Só com docs/arquitetura/README.md.
+    conferir(ctx) {
+      return avisoDosAchados(conferirArquitetura(ctx.raiz), 'atualize docs/arquitetura/ com a skill arquitetura e rode tools/ah doctor de novo');
     },
   },
 ];
