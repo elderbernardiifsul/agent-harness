@@ -11,25 +11,32 @@ Execução por subagentes (implementador por tarefa e revisor novo depois de cad
 | 1. Conferências no `doctor` | `5b9e026`, `f2502fa`, `9c1cd75` | aprovada; 3 menores consertados em `9c1cd75` |
 | 2. Skill `onboarding` | `6019da6`, `61a433b` | 3 importantes e 7 menores; consertados na rodada 1 (`61a433b`); re-revisão limpa |
 | 3. `metodo.md`, skill `arquitetura` e guia | `370c212` | aprovada |
-| 4. Ensaio e consertos | `6ed0b51`, `9c17741`, `ac080d3`, `66ecc43`, `c18da35`, `52eb08e` | ver "Ensaio" |
+| 4. Ensaio e consertos | `6ed0b51`, `9c17741`, `ac080d3`, `66ecc43`, `c18da35`, `52eb08e` | 1 importante e 9 menores; consertados na rodada 1 (`52eb08e`); re-revisão limpa |
+| Revisão final do ramo | `ac8292a`, `8d056ff`, `454fa89` | sem crítico; 5 importantes e 17 menores; onda única de consertos; re-revisão limpa |
+| Retoque depois da última repetição do ensaio | `58891ac` | re-revisão limpa; 3 menores deixados |
 
-Commits só de documentação: `bcc42f1` e `f702f70` (desenho), `c88ec05` (plano).
+Commits só de documentação: `bcc42f1` e `f702f70` (desenho), `c88ec05` (plano), `6e9ecc0` e o commit final deste registro.
 
 ## Desvios do plano e motivos
 
 - **Detalhe do `doctor` em 280 caracteres.** O núcleo corta o detalhe de cada item em 300 caracteres e cortaria o sufixo ` e mais <k>`. O núcleo ficou como está; os dois itens novos limitam o próprio detalhe (`f2502fa`).
 - **Ordem dos passos do uso 1.** A revisão da tarefa 2 levou a pôr o passo dos princípios antes do plano. O ensaio mostrou que a ordem era impossível: os princípios dependem do relatório do método, que é tarefa do plano. Vale agora: só as perguntas antes do plano; os princípios são propostos no ticket depois do relatório e entram no `AGENTS.md` com a resposta do dono do projeto.
-- **Dois consertos no `init`, fora do escopo estrito da issue.** O ensaio mostrou dois defeitos do núcleo que impedem a entrada numa segunda máquina. Cada um está num commit próprio, para o autor poder separá-los: `ac080d3` (os ramos locais que faltam nascem do remoto) e `c18da35` (o histórico das frentes nunca é sobrescrito). Desenho, seção 12.
+- **Três consertos no `init`, fora do escopo estrito da issue.** O ensaio e a revisão final mostraram defeitos do núcleo que atrapalham a entrada numa segunda máquina. Cada um está num commit próprio, para o autor poder separá-los: `ac080d3` (os ramos locais que faltam nascem do remoto), `c18da35` (o histórico das frentes nunca é sobrescrito) e `8d056ff` (o ramo ausente no remoto nasce de um protegido, e não do ramo atual). Desenho, seção 12.
 - **Doze perguntas, e não dez.** O ensaio mostrou o que o esqueleto pedia e nenhuma pergunta coletava: os princípios e o responsável pela manutenção. Duas perguntas existentes foram ampliadas (cofre; quem fecha a frente e o ticket).
+- **Fim do ciclo do desenvolvedor novo.** O desenho dizia que a integração e o `tools/ah close` cabiam a quem faz o merge. A revisão final mostrou que a frente fica ativa na máquina do desenvolvedor novo e não se fecha de outra. Vale agora: por padrão, o desenvolvedor novo fecha a própria frente depois do merge; quando outra pessoa fecha, ele passa a frente com `tools/ah handoff` depois de abrir o PR.
+- **O item "Harness nesta máquina" usa o commit do manifesto.** A primeira versão clonava pela tag da versão e parava quando o commit não batia. Projeto instalado de um commit sem tag ficava sem caminho. Vale agora: clone inteiro e `git checkout --detach <commit>`.
+- **Retoque depois da onda única.** O `subagent-driven-development` não prevê segunda onda depois da revisão final. A última repetição do ensaio achou lacunas de texto na skill, e elas entraram num commit pequeno, com re-revisão própria.
 - **Títulos do plano.** O script `task-brief` do `subagent-driven-development` só aceita títulos "Task". O plano ficou em português, e os resumos das tarefas foram extraídos à mão.
 
 ## Ensaio
 
-Laboratório fora do repositório: a loja (dois componentes, sete testes, um segredo só pelo nome, glossário, um ADR, a arquitetura), com o harness e o método instalados por `tools/ah metodo instalar`, ramo de integração `develop`, remoto local e um `gh` falso que grava os PRs num arquivo. As respostas da dona do projeto, Carla Dias, ficaram num arquivo fora da loja. Três agentes sem contexto, sem acesso ao desenho nem ao plano, cada um com um diário:
+Laboratório fora do repositório: a loja (dois componentes, sete testes, um segredo só pelo nome, glossário, um ADR, a arquitetura), com o harness e o método instalados por `tools/ah metodo instalar`, ramo de integração `develop`, remoto local e um `gh` falso que grava os PRs num arquivo. As respostas da dona do projeto, Carla Dias, ficaram num arquivo fora da loja. Cinco agentes sem contexto, sem acesso ao desenho nem ao plano, cada um com um diário:
 
-1. **Quem gera o pacote** (pedido: "gere o pacote de onboarding", ticket #11). Abriu a frente, fez as perguntas, escreveu os dois relatórios, as dez páginas, a seção "Princípios" do `AGENTS.md`, o ponteiro no `README.md` e o modelo de PR com a caixa. Integrou e fechou a frente. Depois do merge, `tools/ah doctor`: `ok Pacote de onboarding (metodo)`, `0 falha(s), 1 aviso(s).` (o aviso é o da CI sem comando de teste). Busca por valor de segredo no diff do pacote: só o nome da variável. O diário trouxe 22 tropeços.
-2. **A desenvolvedora nova**, Ana Souza (pedido: "acabei de entrar no projeto"), num clone novo, com o estado do harness vazio. Leu o pacote na ordem, conferiu a máquina, abriu a frente do ticket #12, escreveu o teste e o código do frete no resumo do pedido e abriu o PR pelo `gh` falso (`https://github.com/exemplo/loja/pull/101`, base `develop`). Oito achados do pacote, registrados no ticket e corrigidos no mesmo PR, num commit próprio. Não fez merge. O diário trouxe 18 tropeços.
-3. **Repetição, depois dos consertos** (pedido: "atualize o pacote de onboarding", ticket #13). A loja recebeu o harness consertado pelo `atualizar`. O agente perguntou só o que a skill passou a pedir, atualizou sete páginas e os relatórios, executou cada conferência de `03-maquina.md` num clone novo e integrou. O diário trouxe 23 tropeços, a maioria de outras skills.
+1. **Quem gera o pacote** (pedido: "gere o pacote de onboarding", ticket #11). Abriu a frente, fez as perguntas, escreveu os dois relatórios, as dez páginas, a seção "Princípios" do `AGENTS.md`, o ponteiro no `README.md` e o modelo de PR com a caixa. Integrou e fechou a frente. Depois do merge, `tools/ah doctor`: `ok Pacote de onboarding (metodo)`, `0 falha(s), 1 aviso(s).` (o aviso é o da CI sem comando de teste). Busca por valor de segredo no diff do pacote: só o nome da variável. No diário, 22 tropeços.
+2. **A desenvolvedora nova**, Ana Souza (pedido: "acabei de entrar no projeto"), num clone novo, com o estado do harness vazio. Leu o pacote na ordem, conferiu a máquina, abriu a frente do ticket #12, escreveu o teste e o código do frete no resumo do pedido e abriu o PR pelo `gh` falso (`https://github.com/exemplo/loja/pull/101`, base `develop`). Oito achados do pacote, registrados no ticket e corrigidos no mesmo PR, num commit próprio. Não fez merge. No diário, 18 tropeços.
+3. **Repetição, depois dos consertos** (pedido: "atualize o pacote de onboarding", ticket #13). A loja recebeu o harness consertado pelo `atualizar`. O agente perguntou só o que a skill passou a pedir, atualizou sete páginas e os relatórios, executou cada conferência de `03-maquina.md` num clone novo e integrou. No diário, 23 tropeços, a maioria de outras skills.
+4. **Segunda atualização, com a skill da revisão final** (ticket #14). O agente perguntou o que mudou, refez o item do harness pelo commit do manifesto e executou as conferências num clone novo, com o estado e o cache vazios. No diário, 15 pontos da skill, nenhum impeditivo.
+5. **O segundo desenvolvedor novo**, num clone novo. Seguiu `03-maquina.md` ao pé da letra: `tools/ah doctor` com 2 falhas antes do item do harness; `init --sigla <sigla> --sem-protecao` com código 0; `git status --short` vazio; `tools/ah doctor` com `0 falha(s), 1 aviso(s)`. Abriu a frente do ticket #15, escreveu o teste e o código e abriu o PR (`https://github.com/exemplo/loja/pull/102`), com seis achados do pacote corrigidos num commit próprio. Depois do merge, feito pelo controlador no papel da dona do projeto, rodou `git pull`, `tools/ah close itens-no-resumo` e `git push origin develop`, os três com código 0. A frente ficou fechada, e o ramo de integração local, igual ao remoto.
 
 ### O que faltou e o conserto
 
@@ -51,21 +58,41 @@ Laboratório fora do repositório: a loja (dois componentes, sete testes, um seg
 | O `init` rodado de novo saía com código 1 e sugeria `--sobrescrever`, por causa do histórico das frentes (3) | `c18da35`: o `init` nunca sobrescreve o histórico das frentes |
 | O clone sem ramo caía no `main`, sem o `tools/ah` (3) | O item do clone usa o ramo de integração |
 | "Refaça só o que mudou" não dizia como achar o que mudou quando a skill muda (3) | Atualização: perguntas sem resposta registrada e páginas comparadas com o esqueleto |
+| O aviso que o esqueleto manda pôr no índice dava "passos fora de ordem" (revisão final) | `ac8292a`: a ordem vale como subsequência dos links do índice |
+| `onboarding.proibidos` não acusava a citação por link relativo (revisão final) | `ac8292a`: o alvo resolvido de cada link também é comparado com a lista |
+| O endereço do remoto copiado para a página podia levar credencial (revisão final) | A skill manda escrever o endereço sem usuário, senha ou token |
+| O clone só com o endereço caiu no `main`, sem o harness nem o pacote (5) | `58891ac`: a skill manda conferir o ramo antes de concluir que o pacote não existe; o endereço vai sempre com o ramo de integração |
+| A linha do histórico das frentes saiu com o título do commit das correções do pacote (5) | `58891ac`: `tools/ah close` com `--resumo` no fim do uso 2 |
+| Nenhuma página dizia por onde pedir o acesso ao cofre (5) | `58891ac`: a pergunta 4 pede também por onde se pede cada acesso |
 
 ### O que escapou
 
 - O pacote gerado na primeira rodada afirmava contagens que mudam a cada commit e uma saída esperada escrita de memória. As duas regras entraram no esqueleto.
 - A seção "Princípios" foi escrita no `AGENTS.md` na primeira rodada sem a aprovação da dona do projeto. A regra nova exige a resposta.
 - Nenhum agente abriu subagente: a revisão de escrita da `documentar` e a revisão final do `executing-plans` foram feitas na mesma sessão, em passada separada. O ensaio não mede a revisão por subagente.
+- Nas rodadas 3 e anteriores, a loja tinha o harness instalado de um commit sem tag, e a tag da versão foi movida numa cópia do agent-harness só do laboratório, para o procedimento por tag poder rodar. O procedimento pelo commit do manifesto, que substituiu o da tag, foi ensaiado sem esse artifício, nas rodadas 4 e 5.
+- O retoque final mudou a skill depois da última repetição. Esses textos passaram por teste e por re-revisão, e não por um agente sem contexto.
+- O caminho "outra pessoa fecha a frente" (com `tools/ah handoff`) não foi ensaiado: foi conferido contra a referência dos comandos, na re-revisão.
 - O `gh` do laboratório é falso: não imprime versão nem situação da conta, e todos os comentários saem com um só login. As saídas do gh nas páginas ficaram como lacuna.
+
+## Critérios de aceite da issue
+
+- [x] Pesquisa das skills existentes, com relatório da escolha: desenho, seção 4 (sete skills públicas, as coleções fixadas e o pacote do projeto de origem).
+- [x] Desenho com as decisões das questões em aberto: seção 5.
+- [x] `metodo.md` atualizado: entrada na triagem e linha "Entrada de desenvolvedor novo" na tabela de etapas (`370c212`).
+- [x] Modelos do pacote e conferência com teste: `referencia/pacote.md` e `referencia/pesquisa.md` na skill; itens `Pacote de onboarding` e `Caminhos da arquitetura` do `doctor`, com `teste/metodo-caminhos.test.mjs`. Decisão aprovada: aviso do `doctor`, e não comando novo.
+- [x] `docs/referencia/comandos.md` atualizado: chave `onboarding.proibidos`, os dois itens do `doctor` com os limites conhecidos, e, no `init`, a segunda máquina, a origem dos ramos locais e o histórico das frentes.
+- [x] Ensaio num projeto descartável, com registro do que faltou: seção "Ensaio". Dois agentes no papel de desenvolvedor novo chegaram ao primeiro PR; o segundo fechou a frente depois do merge.
 
 ## Pendências
 
 Para o autor decidir:
 
 - **Segunda máquina sem caminho curto.** O `tools/ah init` recusa na cópia instalada, e o desenvolvedor novo precisa de um clone do agent-harness só para gravar a sigla e criar os ramos locais. Um comando da cópia instalada que prepare só a máquina dispensaria o clone. É decisão de desenho do núcleo.
-- **O projeto não registra o endereço do agent-harness.** O manifesto tem a versão e o commit. A skill manda quem gera o pacote escrever o endereço na página.
-- **Instalação feita de um commit sem tag.** A tag `v<versão>` dá outro commit, e o `init` dele mudaria arquivos rastreados. A página manda conferir o commit e parar. O caso não foi ensaiado.
+- **O projeto não registra o endereço do agent-harness.** O manifesto tem a versão e o commit. A skill manda quem gera o pacote escrever o endereço na página, sem credencial.
+- **Commit do histórico no fim do ciclo.** O `tools/ah close` do desenvolvedor novo grava um commit no ramo de integração local. O envio ao remoto depende de ordem do dono do projeto na página do primeiro PR. Sem a ordem, o commit fica só na máquina de quem chegou.
+- **Merge por squash.** Com o ramo remoto apagado depois de um merge por squash, o `tools/ah close` do desenvolvedor novo pode recusar ("perderia trabalho"). Não foi ensaiado.
+- **Três commits `fix(init)`** (`ac080d3`, `c18da35`, `8d056ff`): entraram por causa do ensaio e da revisão final, fora do escopo estrito da issue.
 - **Conferência com código de saída para a CI** (desenho, seção 11): na origem, a conferência do pacote era um comando que falhava; aqui é aviso do `doctor`.
 - **Página `cofre.md` só em projeto com cofre**: adotado sem confirmação do autor.
 
@@ -73,9 +100,47 @@ Achadas no ensaio, fora do escopo da #2:
 
 - o `executing-plans` e o `task-brief` recusam títulos "Tarefa": plano em português precisa de títulos "Task";
 - o `executing-plans` exige a `test-driven-development` e um teste que falha em trabalho só de texto;
-- `tools/ah registros guardar` deixa no worktree os arquivos de teste do `executing-plans`, e o `tools/ah close` recusa até a segunda chamada;
+- `tools/ah registros guardar` deixa no worktree os arquivos de teste do `executing-plans`, e o `tools/ah close` recusa até a segunda chamada ou até o `--descartar-ignorados`;
 - as linhas do diário do `executing-plans` escritas à mão, fora do formato, só são acusadas no `registros guardar`;
 - a trilha Plano de partida pede sessão nova e revisão do plano pelo dono do projeto, sem dizer o que fazer quando ele não está na sessão;
 - `tools/ah open --plano` não diz que leu o plano;
+- depois de um `tools/ah handoff`, o `tools/ah close` não apagou o ramo local já integrado (o git recusou por causa do upstream), e o ramo remoto da frente ficou no remoto;
+- o `AGENTS.md` instalado manda seguir o "Faça" de cada aviso do `tools/ah doctor`, inclusive o que depende de decisão do dono do projeto;
+- o `init` sai com código 1 e sugere `--sobrescrever` quando um arquivo que ele nunca sobrescreve é link simbólico;
 - o comentário de abertura da frente é assinado pelo login do `gh`, que pode não ser quem conduz a sessão;
 - o `gh` falso do laboratório trava ou grava corpo vazio com `--body-file` e trava com `--jq`.
+
+Pontos da skill `onboarding` vistos na última repetição e deixados para uma rodada de polimento:
+
+- na atualização, a skill não diz o que fazer quando muda a resposta citada como origem de um princípio;
+- o relatório refeito no mesmo dia não tem regra de nome (arquivo novo ou o mesmo);
+- a página não prevê que o grep da máquina muda a mensagem de erro da conferência do cofre;
+- a escolha entre as respostas 3 e 6 quando elas se cruzam (o que só o dono do projeto faz e o push do fim do ciclo) fica com quem escreve a página.
+
+Menores das revisões deixados como estão:
+
+- `raizDoTrabalho` tem duas cópias iguais, nas extensões `wiki` e `metodo`;
+- na triagem do `metodo.md`, o item do desenvolvedor novo não manda registrar a resposta no ticket;
+- em `teste/metodo-principios.test.mjs`, a asserção do guia acha a linha pela primeira que contém "onboarding";
+- os testes de texto da skill fixam frases literais: mudar a redação exige mudar o teste;
+- no uso 2 da skill, "procure o ramo de integração com `git branch -r`" não dá critério para escolher entre os ramos remotos;
+- em `referencia/pacote.md`, a frase da conferência da sigla com o dono do projeto tem 26 palavras;
+- em `caminhos.mjs`, o alvo de link ainda é cortado no primeiro `#`, e o caminho em código inline, só na âncora do último segmento;
+- limites dos dois itens do `doctor`, registrados em `docs/referencia/comandos.md`: link por referência, título entre aspas simples, link que começa com `/`, cerca de código com recuo de quatro espaços ou mais e subpasta de `docs/onboarding/`.
+
+## Verificação final
+
+Depois do retoque (`58891ac`), nesta máquina (Linux):
+
+```
+$ node ferramentas/verifica.mjs --node "$(mise where node@22)/bin/node" --node "$(command -v node)"
+ok      suíte no Node v22.23.5: 1625 testes, 1624 passaram, 0 falharam, 1 pulados
+ok      suíte no Node v26.13.1: 1625 testes, 1624 passaram, 0 falharam, 1 pulados
+ok      varredura de termos
+```
+
+Código de saída 0. O commit deste registro muda só este arquivo; a verificação foi repetida depois dele, antes do merge na `dev`, com o mesmo resultado.
+
+Uma rodada anterior, em `454fa89`, feita com dois agentes do ensaio ocupando a máquina, teve uma falha no Node v26.13.1: o teste de tempo `cadeia de eval tem orçamento global`, de `teste/shell.test.mjs`, arquivo em que o ramo não mexe. Rodado sozinho, o teste passou três vezes em três.
+
+Conferência no laboratório, com o harness de `52eb08e` e depois com o de `454fa89`: num clone novo, com pasta pessoal, estado e cache vazios, o `tools/ah doctor` deu `2 falha(s), 1 aviso(s)`; o `init --sigla <sigla> --sem-protecao` saiu com código 0, criou `stage` e `main` nos commits do remoto e manteve o histórico das frentes; `git status --short` saiu vazio; o `tools/ah doctor` deu `0 falha(s), 1 aviso(s)`.
