@@ -100,7 +100,7 @@ test('princípios: proposta no ticket depois do relatório do método, e a seç�
 test('conferência sem o acesso na máquina fica registrada como não executada, com o motivo', () => {
   const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
   const passo6 = gerar.split('\n').find(l => l.startsWith('6. '));
-  assert.match(passo6, /depende de acesso ausente na máquina[^.]*não executada nesta máquina, com o motivo/);
+  assert.match(passo6, /[Rr]egistre como não executada nesta máquina, com o motivo, a conferência que depende de acesso ausente na máquina/);
   assert.match(gerar.slice(gerar.indexOf('Critério de pronto')), /cada comando de conferência[^;]*foi executado, ou está registrado como não executado, com o motivo/);
 });
 
@@ -134,7 +134,7 @@ test('o relatório da máquina nova é conferido num clone novo, com AH_ESTADO n
 test('03-maquina.md tem o item "Harness nesta máquina", com o init a partir do clone do agent-harness', () => {
   const maquina = secao(ler(PACOTE), /^## Preparo da máquina/);
   assert.match(maquina, /"Harness nesta máquina"[^.]*depois do clone do repositório/);
-  for (const trecho of ['.harness/nucleo/MANIFEST.json', 'git clone --depth 1 --branch v<versao>', 'rev-parse HEAD', 'nucleo/bin/ah.mjs init --sigla', 'git status --short', 'origem.json', 'remote get-url origin']) {
+  for (const trecho of ['.harness/nucleo/MANIFEST.json', 'git clone --depth 1 --branch v<versao>', 'rev-parse HEAD', 'nucleo/bin/ah.mjs init --sigla <sigla> --sem-protecao', 'git status --short', 'origem.json', 'remote get-url origin']) {
     assert.ok(maquina.includes(trecho), trecho);
   }
   assert.match(maquina, /endereço e a versão por extenso/);
@@ -144,6 +144,7 @@ test('03-maquina.md tem o item "Harness nesta máquina", com o init a partir do 
   assert.match(maquina, /desenvolvedor novo não segue o "Faça" desse aviso/);
   // K: a saída vista durante a espera por um acesso.
   assert.match(maquina, /pode esperar um acesso[^.]*saída vista durante a espera/);
+  assert.doesNotMatch(maquina, /"Confira" traz/);
 });
 
 test('04-metodologia.md: fatos com a data do relatório; contagem que muda fica no relatório', () => {
@@ -156,13 +157,15 @@ test('06-primeiro-pr.md segue o método: trilha do agente, formato copiado, quem
   const pr = secao(ler(PACOTE), /^## Primeiro PR/);
   assert.match(pr, /trilha é escolhida pelo agente e dita ao desenvolvedor[^.]*`docs\/agents\/metodo\.md`/);
   assert.match(pr, /formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto[^.]*nunca inventado/);
-  assert.match(pr, /quem integra e quem fecha a frente depois do merge/);
+  // Os termos da pergunta 6 (revisão, menor 6).
+  assert.match(pr, /quem faz o merge e quem fecha a frente e o ticket depois do merge/);
+  assert.doesNotMatch(pr, /quem integra/);
 });
 
 test('uso 2: passo citado sem ambiguidade, commit próprio das correções e fim no PR aberto', () => {
   const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
   assert.match(entrada.split('\n').find(l => l.startsWith('2. ')), /até o passo 4 desta seção, em que a frente abre/);
-  assert.match(entrada, /correções do pacote vão num commit próprio, na frente do primeiro ticket, mesmo quando a trilha é Um commit/);
+  assert.match(entrada, /[Ff]aça as correções do pacote num commit próprio, na frente do primeiro ticket, mesmo quando a trilha é Um commit/);
   assert.match(entrada, /trabalho do desenvolvedor novo termina no PR aberto/);
   assert.match(entrada, /integração e o `tools\/ah close` cabem a quem faz o merge, conforme `06-primeiro-pr\.md`, mesmo que o último passo da trilha mande integrar e fechar/);
 });
@@ -242,4 +245,65 @@ test('toda skill citada nos três arquivos é conhecida', () => {
   for (const arquivo of [SKILL, PESQUISA, PACOTE]) {
     assert.deepEqual(skillsCitadas(ler(arquivo)).filter(s => !ok.has(s)), [], arquivo);
   }
+});
+
+// ---------------------------------------------------------------- rodada 3: revisão da tarefa e repetição do ensaio
+
+test('revisão: ponteiro dos ganchos sem colidir com o item fixo; regra 2.1 nas frases apontadas', () => {
+  const pacote = ler(PACOTE);
+  const ponteiro = secao(pacote, /^## Itens que vêm de ponteiro/);
+  assert.match(ponteiro, /^\| Ganchos \| [^|]*"Harness nesta máquina"[^|]*\|$/m);
+  assert.doesNotMatch(ponteiro, /instalação do harness \|/);
+  assert.doesNotMatch(pacote, /saída do `tools\/ah doctor` não traz/);
+  assert.doesNotMatch(ler(PESQUISA), /não mostra a falta/);
+});
+
+test('revisão: o passo 6 diz onde conferir o item "Harness nesta máquina"', () => {
+  const passo6 = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('6. '));
+  assert.match(passo6, /"Harness nesta máquina"[^.]*clone novo[^.]*`referencia\/pesquisa\.md`/);
+  assert.match(passo6, /não no worktree da frente/);
+});
+
+test('revisão: a segunda máquina na referência só promete arquivo intacto com o clone no commit do manifesto', () => {
+  const init = ler('docs/referencia/comandos.md');
+  assert.match(init, /Com o clone do agent-harness no commit de `\.harness\/nucleo\/MANIFEST\.json`, nenhum arquivo rastreado muda/);
+  assert.doesNotMatch(init, /\. Nenhum arquivo rastreado muda, e os ramos/);
+});
+
+test('Harness nesta máquina: --sem-protecao, resultado do init, sigla e endereço', () => {
+  const harness = secao(ler(PACOTE), /^## Preparo da máquina/).split('### Harness nesta máquina')[1];
+  assert.ok(harness, 'falta a subseção');
+  assert.match(harness, /proteção dos ramos no servidor é do dono do projeto/);
+  assert.match(harness, /código 0[^.]*"Criei"/);
+  assert.match(harness, /"Não sobrescrevi"[^.]*não rode `ah init --sobrescrever`[^.]*fale com o dono do projeto/);
+  assert.match(harness, /[Nn]ão fixe a sigla na página/);
+  assert.match(harness, /ainda não usadas em `docs\/agents\/historico-das-frentes\.md`/);
+  assert.match(harness, /[Ee]xemplo[^.]*`--sigla as`/);
+  assert.match(harness, /só vale na máquina de quem gera o pacote[^.]*caminho local[^.]*pergunte ao dono do projeto/);
+  assert.match(harness, /não é o que a equipe usa\. Registre a resposta no ticket/);
+  // V: as skills vêm no clone.
+  assert.match(ler(PACOTE), /skills vêm no clone do repositório[^.]*não roda `tools\/ah metodo instalar`/);
+});
+
+test('clone no ramo de integração, e conferência num clone novo de verdade (estado e cache vazios)', () => {
+  assert.ok(secao(ler(PACOTE), /^## Preparo da máquina/).includes('git clone --branch <ramo de integração> <endereço>'));
+  const pesquisa = secao(ler(PESQUISA), /^## Relatório da máquina nova/);
+  assert.ok(pesquisa.includes('git clone --branch <ramo de integração> <endereço>'));
+  assert.match(pesquisa, /`XDG_CACHE_HOME`[^.]*pasta vazia/);
+});
+
+test('atualização do pacote: como achar o que mudou, e o PR aberto que muda docs/onboarding/', () => {
+  const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
+  const atualizacao = gerar.split('\n').find(l => l.startsWith('Na atualização'));
+  assert.match(atualizacao, /[Cc]ompare a tabela de perguntas com as respostas registradas no ticket do pacote/);
+  assert.match(atualizacao, /pergunta sem resposta registrada/);
+  assert.match(atualizacao, /alguma resposta registrada mudou/);
+  assert.match(atualizacao, /[Cc]ompare cada página com o esqueleto de `referencia\/pacote\.md`/);
+  assert.match(atualizacao, /PR aberto que muda `docs\/onboarding\/`[^.]*avise o dono do projeto antes de começar/);
+});
+
+test('seção Princípios que já existe sem aprovação vai ao dono do projeto como a proposta', () => {
+  const passo3 = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('3. '));
+  assert.match(passo3, /seção "Princípios" que já existe[^.]*sem aprovação registrada[^.]*como a proposta/);
+  assert.match(passo3, /[Nn]ão a apague nem a reescreva sem a resposta/);
 });

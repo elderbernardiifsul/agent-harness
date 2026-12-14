@@ -33,7 +33,7 @@ Arquivo: `docs/research/onboarding/<data>-maquina-nova.md`, com a data no format
 
 Fontes: os manifestos de dependências, os arquivos de versão de ferramenta, o README, a configuração da CI, os scripts do projeto, o exemplo de variáveis de ambiente e o histórico do git. Em cada linha da tabela, fica a fonte em que o item foi visto.
 
-Confira o relatório num clone novo do repositório, numa pasta temporária, com a variável `AH_ESTADO` apontada para uma pasta vazia. A variável troca a pasta do estado local do harness, onde ficam a sigla da máquina e o estado das frentes. Ali, o `tools/ah doctor` mostra o que falta numa máquina nova, como a sigla e os ramos locais. A máquina de quem gera o pacote já tem esses itens e não mostra a falta.
+Confira o relatório num clone novo do repositório, numa pasta temporária, com `AH_ESTADO` apontada para uma pasta vazia. Aponte também `XDG_CACHE_HOME` para outra pasta vazia. Faça o clone no ramo de integração: `git clone --branch <ramo de integração> <endereço> <pasta temporária>`. Em `AH_ESTADO` fica o estado local do harness, com a sigla da máquina e as frentes. Em `XDG_CACHE_HOME` fica a cópia do agent-harness baixada pela máquina. Ali, o `tools/ah doctor` mostra o que falta numa máquina nova, como a sigla e os ramos locais. O item "Harness nesta máquina" baixa o agent-harness como numa máquina nova. Na máquina de quem gera o pacote, esses itens já existem, e a falta não aparece.
 
 Seções, nesta ordem:
 

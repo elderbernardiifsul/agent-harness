@@ -712,21 +712,21 @@ test('segunda máquina: init no clone novo grava a sigla, cria stage e main a pa
   exigirGit(p, ['commit', '-am', 'chore: fecha a frente as-1']);
   // stage e main em commits diferentes do ramo de integração (develop), e diferentes entre si.
   for (const ramo of ['stage', 'main']) {
-    p.git(['switch', ramo]);
+    exigirGit(p, ['switch', ramo]);
     fs.writeFileSync(path.join(p.raiz, `${ramo}.txt`), `${ramo}\n`);
-    p.git(['add', `${ramo}.txt`]);
-    p.git(['commit', '-m', `publica ${ramo}`]);
+    exigirGit(p, ['add', `${ramo}.txt`]);
+    exigirGit(p, ['commit', '-m', `publica ${ramo}`]);
   }
-  p.git(['switch', 'develop']);
-  const empurra = p.git(['push', 'origin', 'develop', 'stage', 'main']);
-  assert.equal(empurra.codigo, 0, empurra.erro);
+  exigirGit(p, ['switch', 'develop']);
+  exigirGit(p, ['push', 'origin', 'develop', 'stage', 'main']);
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-segunda-maquina-')));
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));
   const clone = path.join(base, 'loja');
   const env = { AH_ESTADO: path.join(base, 'estado'), AH_WORKTREES: path.join(base, 'wt') };
-  assert.equal(p.git(['clone', '-b', 'develop', '--', p.remoto, clone], { cwd: base }).codigo, 0);
-  const noClone = args => p.git(args, { cwd: clone });
-  const r = p.ah(['init', '--sigla', 'cs'], { cwd: clone, env });
+  exigirGit(p, ['clone', '-b', 'develop', '--', p.remoto, clone], { cwd: base });
+  const noClone = args => exigirGit(p, args, { cwd: clone });
+  // --sem-protecao: a proteção dos ramos no servidor é do dono do projeto, não da conta de quem chega.
+  const r = p.ah(['init', '--sigla', 'cs', '--sem-protecao'], { cwd: clone, env });
   assert.equal(r.codigo, 0, r.erro);
   assert.ok(fs.existsSync(path.join(base, 'estado', 'loja', 'origem.json')), 'o clone de origem fica no estado da máquina');
   assert.match(r.saida, /ramo stage \(local\)[\s\S]*ramo main \(local\)/);

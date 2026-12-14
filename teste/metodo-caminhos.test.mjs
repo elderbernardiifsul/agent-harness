@@ -383,7 +383,8 @@ test('doctor: os dois itens conferem o checkout em que o comando roda (worktree 
   const fora = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-caminhos-wt-')));
   t.after(() => fs.rmSync(fora, { recursive: true, force: true }));
   const wt = path.join(fora, 'frente');
-  p.git(['worktree', 'add', '-b', 'frente-onboarding', wt]);
+  const add = p.git(['worktree', 'add', '-b', 'frente-onboarding', wt]);
+  assert.equal(add.codigo, 0, add.erro);
   pacoteCompleto(wt);
   escrever(wt, 'docs/onboarding/03-maquina.md', '# Máquina\n\nVeja [o guia](sumiu.md).\n');
   escrever(wt, 'docs/arquitetura/README.md', '# Arquitetura\n\nOs pedidos ficam em `docs/agents/pedidos.mjs`.\n');
