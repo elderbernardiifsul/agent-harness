@@ -83,7 +83,7 @@ Na arquitetura fica só o estado atual do código. O resto fica no lugar própri
 
 ## Critério de pronto
 
-- cada caminho citado existe: o item `Caminhos da arquitetura (metodo)` do `tools/ah doctor` está sem aviso, com o comando e a saída mostrados ao desenvolvedor. Fora do harness, um comando lista os caminhos do documento e confere cada um, por exemplo com `test -e`;
+- cada caminho citado existe: o item `Caminhos da arquitetura (metodo)` do `tools/ah doctor`, rodado de dentro do worktree da frente, está sem aviso, com o comando e a saída mostrados ao desenvolvedor. Fora do harness, um comando lista os caminhos do documento e confere cada um, por exemplo com `test -e`;
 - cada componente da tabela aparece num diagrama ou num fluxo;
 - nada no documento é só planejado;
 - a data e o commit conferido estão atualizados;

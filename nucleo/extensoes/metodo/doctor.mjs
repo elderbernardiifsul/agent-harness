@@ -69,6 +69,13 @@ function avisoDosAchados(achados, conserto) {
   return { estado: 'aviso', detalhe: `${cabeca}${corpo}${fim}`, conserto };
 }
 
+// A raiz do checkout em que o comando roda, como no `ah wiki conferir`: dentro do worktree de uma frente, o pacote
+// e a arquitetura conferidos são os dele, e não os do checkout principal (ctx.raiz).
+function raizDoTrabalho(ctx) {
+  const r = ctx.git(['rev-parse', '--show-toplevel'], { cwd: ctx.cwd ?? ctx.raiz });
+  return r.codigo === 0 && r.saida.trim() ? r.saida.trim() : ctx.raiz;
+}
+
 const CONSERTO_ILEGIVEL = 'devolva a permissão de leitura (ou apague o arquivo ou link quebrado) e rode ah doctor de novo; se a skill não for sua, rode tools/ah metodo instalar --forcar';
 
 export const verificacoes = [
@@ -272,7 +279,7 @@ export const verificacoes = [
     item: 'Pacote de onboarding',
     // Página do pacote que cita arquivo que mudou de lugar engana quem acabou de chegar. Só com docs/onboarding/.
     conferir(ctx) {
-      const achados = conferirPacote(ctx.raiz, { proibidos: ctx.config.onboarding?.proibidos ?? [] });
+      const achados = conferirPacote(raizDoTrabalho(ctx), { proibidos: ctx.config.onboarding?.proibidos ?? [] });
       return avisoDosAchados(achados, 'corrija a página no mesmo PR e rode tools/ah doctor de novo (skill onboarding)');
     },
   },
@@ -280,7 +287,7 @@ export const verificacoes = [
     item: 'Caminhos da arquitetura',
     // A skill arquitetura promete que cada caminho citado existe; aqui isso é conferido. Só com docs/arquitetura/README.md.
     conferir(ctx) {
-      return avisoDosAchados(conferirArquitetura(ctx.raiz), 'atualize docs/arquitetura/ com a skill arquitetura e rode tools/ah doctor de novo');
+      return avisoDosAchados(conferirArquitetura(raizDoTrabalho(ctx)), 'atualize docs/arquitetura/ com a skill arquitetura e rode tools/ah doctor de novo');
     },
   },
 ];

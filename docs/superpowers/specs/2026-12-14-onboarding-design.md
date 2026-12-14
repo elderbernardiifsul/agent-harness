@@ -223,7 +223,7 @@ O que vem de ponteiro, sem pesquisa: Node, `gh`, ganchos e `tools/ah` (o `tools/
 
 ## 7. Conferências do `doctor` (decisões do agente)
 
-Módulo novo `nucleo/extensoes/metodo/caminhos.mjs`, com dois itens acrescentados a `doctor.mjs`. Os dois são aviso.
+Módulo novo `nucleo/extensoes/metodo/caminhos.mjs`, com dois itens acrescentados a `doctor.mjs`. Os dois são aviso. Os dois conferem o checkout em que o comando roda, como o `ah wiki conferir`: dentro do worktree de uma frente, valem as páginas do worktree. A lista `onboarding.proibidos` vem da configuração do projeto. (Corrigido no ensaio: antes, os dois conferiam o checkout principal, e o aviso só aparecia depois do merge.)
 
 ### 7.1 `Pacote de onboarding (metodo)`
 

@@ -22,7 +22,7 @@ Na atualização, refaça só o que mudou: a pergunta cuja resposta mudou, o ite
 3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. Sem a seção, escreva-a com o dono do projeto a partir do relatório do método, cada princípio com a origem.
 4. **Páginas.** Escreva as páginas com as skills `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`. No mapa do sistema, ponha o ponteiro para `docs/arquitetura/README.md`, mantido com a skill `arquitetura`. Sem `docs/arquitetura/README.md`, marque a lacuna no mapa do sistema e sugira ao desenvolvedor uma frente com a skill `arquitetura`, como na triagem do método. Sem resposta na pesquisa, marque a lacuna na página, sem inventar.
 5. **Ligações fora da pasta.** No `README.md` da raiz, aponte para `docs/onboarding/README.md`. No modelo de PR (em geral, `.github/pull_request_template.md`), inclua a caixa do onboarding, cujo texto está em `referencia/pacote.md`.
-6. **Conferência.** Rode `tools/ah doctor` e corrija cada aviso do item `Pacote de onboarding (metodo)`. Execute cada comando de conferência de `03-maquina.md`. Antes de registrar o comando e a saída no ticket ou no PR, confira que a saída está sem valor de segredo. Leia o `git diff` da frente à procura de valor de segredo.
+6. **Conferência.** De dentro do worktree da frente, rode `tools/ah doctor` e corrija cada aviso do item `Pacote de onboarding (metodo)`. Execute cada comando de conferência de `03-maquina.md`. Antes de registrar o comando e a saída no ticket ou no PR, confira que a saída está sem valor de segredo. Leia o `git diff` da frente à procura de valor de segredo.
 
 Critério de pronto:
 

@@ -309,7 +309,8 @@ test('doctor: sem docs/onboarding/, ok; com link quebrado, aviso com arquivo:lin
 const CONSERTO_DO_PACOTE = 'corrija a página no mesmo PR e rode tools/ah doctor de novo (skill onboarding)';
 // O detalhe na saída JSON do doctor: o campo `fazer` sem o conserto do fim.
 const detalheDe = i => { assert.ok(i.fazer.endsWith(`; ${CONSERTO_DO_PACOTE}`), i.fazer); return i.fazer.slice(0, -(CONSERTO_DO_PACOTE.length + 2)); };
-const detalheDireto = raiz => verificacoes.find(x => x.item === 'Pacote de onboarding').conferir({ raiz, config: { agentes: ['claude-code'] } });
+// Contexto mínimo: a pasta não é repositório git, e o git sem resposta faz a conferência ficar em ctx.raiz.
+const detalheDireto = raiz => verificacoes.find(x => x.item === 'Pacote de onboarding').conferir({ raiz, config: { agentes: ['claude-code'] }, git: () => ({ codigo: 128, saida: '' }) });
 
 test('doctor: com sete achados curtos, os cinco primeiros e " e mais 2"', t => {
   const p = projeto(t);
@@ -373,4 +374,28 @@ test('doctor: Caminhos da arquitetura ok sem README; aviso com caminho ausente',
   const i = itemDe(p, 'Caminhos da arquitetura');
   assert.equal(i.estado, 'aviso');
   assert.equal(i.fazer, '1 achado(s): docs/arquitetura/README.md:3: caminho citado não existe: docs/agents/pedidos.mjs; atualize docs/arquitetura/ com a skill arquitetura e rode tools/ah doctor de novo');
+});
+
+// O pacote e a arquitetura nascem no worktree de uma frente: o doctor confere o checkout em que roda, como o
+// `ah wiki conferir`. Do checkout principal, o que só existe no worktree não conta.
+test('doctor: os dois itens conferem o checkout em que o comando roda (worktree da frente)', t => {
+  const p = projeto(t);
+  const fora = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-caminhos-wt-')));
+  t.after(() => fs.rmSync(fora, { recursive: true, force: true }));
+  const wt = path.join(fora, 'frente');
+  p.git(['worktree', 'add', '-b', 'frente-onboarding', wt]);
+  pacoteCompleto(wt);
+  escrever(wt, 'docs/onboarding/03-maquina.md', '# Máquina\n\nVeja [o guia](sumiu.md).\n');
+  escrever(wt, 'docs/arquitetura/README.md', '# Arquitetura\n\nOs pedidos ficam em `docs/agents/pedidos.mjs`.\n');
+  const itemEm = (cwd, nome) => JSON.parse(p.ah(['doctor', '--json'], { cwd }).saida).itens.find(x => x.item === `${nome} (metodo)`);
+  const pacote = itemEm(wt, 'Pacote de onboarding');
+  assert.equal(pacote.estado, 'aviso');
+  assert.match(pacote.fazer, /docs\/onboarding\/03-maquina\.md:3: link quebrado: sumiu\.md/);
+  const arq = itemEm(wt, 'Caminhos da arquitetura');
+  assert.equal(arq.estado, 'aviso');
+  assert.match(arq.fazer, /docs\/arquitetura\/README\.md:3: caminho citado não existe/);
+  // Numa subpasta do worktree vale o mesmo checkout.
+  assert.equal(itemEm(path.join(wt, 'docs'), 'Pacote de onboarding').estado, 'aviso');
+  assert.equal(itemEm(p.raiz, 'Pacote de onboarding').estado, 'ok');
+  assert.equal(itemEm(p.raiz, 'Caminhos da arquitetura').estado, 'ok');
 });
