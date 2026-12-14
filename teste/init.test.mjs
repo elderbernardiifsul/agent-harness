@@ -741,3 +741,30 @@ test('segunda máquina: init no clone novo grava a sigla, cria stage e main a pa
     assert.notEqual(i.estado, 'falha', `${nome}: ${i.fazer}`);
   }
 });
+
+// Revisão final da #2 (C5): com origin/main e sem origin/stage, a stage local nascia do ramo atual, com trabalho
+// ainda não publicado. A ordem da origem é: <remoto>/<ramo>, protegido local, protegido do remoto, ramo atual.
+test('segunda máquina: ramo protegido ausente no remoto nasce do primeiro protegido que o remoto tem', t => {
+  const p = criarProjeto();
+  exigirGit(p, ['switch', 'main']);
+  fs.writeFileSync(path.join(p.raiz, 'main.txt'), 'main\n');
+  exigirGit(p, ['add', 'main.txt']);
+  exigirGit(p, ['commit', '-m', 'publica main']);
+  exigirGit(p, ['switch', 'develop']);
+  exigirGit(p, ['push', 'origin', 'develop', 'main']);
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-segunda-maquina-')));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const clone = path.join(base, 'loja');
+  const env = { AH_ESTADO: path.join(base, 'estado'), AH_WORKTREES: path.join(base, 'wt') };
+  exigirGit(p, ['clone', '-b', 'develop', '--', p.remoto, clone], { cwd: base });
+  const noClone = args => exigirGit(p, args, { cwd: clone });
+  // Trabalho local ainda não publicado no ramo atual: não pode chegar à stage.
+  fs.writeFileSync(path.join(clone, 'rascunho.txt'), 'rascunho\n');
+  noClone(['add', 'rascunho.txt']);
+  noClone(['commit', '-m', 'rascunho local']);
+  const r = p.ah(['init', '--sigla', 'cs', '--sem-protecao'], { cwd: clone, env });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(noClone(['ls-remote', '--heads', 'origin', 'stage']).saida, '', 'o remoto não tem stage');
+  assert.equal(noClone(['rev-parse', 'stage']).saida, noClone(['rev-parse', 'origin/main']).saida);
+  assert.equal(noClone(['rev-parse', 'main']).saida, noClone(['rev-parse', 'origin/main']).saida);
+});
