@@ -13,26 +13,28 @@ Valor de segredo nunca entra no pacote, em ticket, em PR nem na conversa. Do seg
 
 ## Gerar ou atualizar o pacote
 
-O trabalho é uma frente comum, na trilha Plano de partida de `docs/agents/metodo.md`. Abra a frente com `tools/ah open` antes do primeiro arquivo. Os passos 1 e 3 são feitos na sessão do plano, com o dono do projeto, antes do plano. Os passos 2, 4, 5 e 6 viram tarefas do plano.
+O trabalho é uma frente comum, na trilha Plano de partida de `docs/agents/metodo.md`. Abra a frente com `tools/ah open` antes do primeiro arquivo. Só o passo 1 é feito na sessão do plano, com o dono do projeto, antes do plano. Os passos 2 a 6 viram tarefas do plano.
 
 Na atualização, refaça só o que mudou: a pergunta cuja resposta mudou, o item do relatório e a página afetada. Depois, rode a conferência do passo 6 inteira.
 
 1. **Perguntas ao dono do projeto.** Faça as perguntas de `referencia/pesquisa.md`. Registre num comentário do ticket da frente cada pergunta com a resposta. Em cada página, cite o ticket da decisão usada.
 2. **Dois relatórios.** Com a skill `research`, escreva em `docs/research/onboarding/` o relatório da máquina nova e o do método praticado. O formato de cada relatório está em `referencia/pesquisa.md`.
-3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. Sem a seção, escreva-a com o dono do projeto a partir do relatório do método, cada princípio com a origem.
+3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. Sem a seção, depois do relatório do método, proponha-a num comentário do ticket, cada princípio com a origem. Parta do relatório e da resposta à pergunta 11 de `referencia/pesquisa.md`. A seção entra no `AGENTS.md` com a resposta do dono do projeto. Sem a resposta, a seção não entra, e `01-principios.md` fica com a lacuna.
 4. **Páginas.** Escreva as páginas com as skills `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`. No mapa do sistema, ponha o ponteiro para `docs/arquitetura/README.md`, mantido com a skill `arquitetura`. Sem `docs/arquitetura/README.md`, marque a lacuna no mapa do sistema e sugira ao desenvolvedor uma frente com a skill `arquitetura`, como na triagem do método. Sem resposta na pesquisa, marque a lacuna na página, sem inventar.
 5. **Ligações fora da pasta.** No `README.md` da raiz, aponte para `docs/onboarding/README.md`. No modelo de PR (em geral, `.github/pull_request_template.md`), inclua a caixa do onboarding, cujo texto está em `referencia/pacote.md`.
-6. **Conferência.** De dentro do worktree da frente, rode `tools/ah doctor` e corrija cada aviso do item `Pacote de onboarding (metodo)`. Execute cada comando de conferência de `03-maquina.md`. Antes de registrar o comando e a saída no ticket ou no PR, confira que a saída está sem valor de segredo. Leia o `git diff` da frente à procura de valor de segredo.
+6. **Conferência.** De dentro do worktree da frente, rode `tools/ah doctor` e corrija cada aviso do item `Pacote de onboarding (metodo)`. Execute cada comando de conferência de `03-maquina.md` e copie a saída real para a página. Conferência que depende de acesso ausente na máquina fica registrada como não executada nesta máquina, com o motivo. Antes de registrar o comando e a saída na página, no ticket ou no PR, confira que a saída está sem valor de segredo. Leia o `git diff` da frente à procura de valor de segredo.
 
 Critério de pronto:
 
 - as respostas do dono do projeto estão no ticket da frente;
 - os dois relatórios estão em `docs/research/onboarding/`;
-- os princípios estão só no `AGENTS.md`, e `01-principios.md` tem o ponteiro para eles;
+- a seção "Princípios" do `AGENTS.md` é o texto que vale, e no relatório do método fica a origem de cada princípio;
+- as páginas do pacote não repetem os princípios, e `01-principios.md` tem o ponteiro para a seção;
 - as páginas seguem o esqueleto de `referencia/pacote.md`;
 - o `README.md` da raiz tem o ponteiro para o pacote, e o modelo de PR tem a caixa do onboarding;
 - o item `Pacote de onboarding (metodo)` do `tools/ah doctor` está sem aviso;
-- cada comando de conferência de `03-maquina.md` foi executado, com o comando e a saída no ticket ou no PR;
+- cada comando de conferência de `03-maquina.md` foi executado, ou está registrado como não executado, com o motivo;
+- o comando e a saída de cada conferência executada estão no ticket ou no PR;
 - o `git diff` da frente não tem valor de segredo;
 - na revisão da skill `documentar`, a resposta é "não" para a pergunta "alguma página afirma fato de domínio ou descreve o planejado como existente?".
 

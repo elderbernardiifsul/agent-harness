@@ -168,23 +168,25 @@ Feito numa frente comum, na trilha Plano de partida. Passos:
    - quem decide, e como falar com essa pessoa;
    - o que o desenvolvedor novo faz e o que fica só com quem decide (merge, push, publicação);
    - acessos: o que a pessoa recebe, de quem e por onde chega;
-   - cofre de segredos em uso, se houver;
-   - fluxo do PR: quem revisa e quem mescla;
+   - cofre de segredos em uso, se houver: quem dá o acesso, como listar os nomes dos itens sem mostrar valor e quem cadastra variável nova;
+   - fluxo do PR: quem revisa, quem mescla e quem fecha a frente e o ticket depois do merge;
    - primeiro ticket, escolhido de antemão;
    - trilha de leitura do domínio: documentos e ordem;
    - modelo de PR: a caixa do onboarding entra no modelo que existe, ou o modelo é criado;
-   - vídeos: existem ou não.
+   - vídeos: existem ou não;
+   - princípios: o que vale sempre no projeto, para pessoa e para agente, e o que nunca se faz;
+   - quem responde pela manutenção do pacote.
 2. **Dois relatórios**, com a skill `research`, em `docs/research/onboarding/`:
    - `<data>-maquina-nova.md`: tabela por item (item, versão vista, onde está, fonte), ordem de instalação e lacunas numeradas. "Onde está" tem três valores: repositório (o clone traz), máquina (é preciso instalar ou pedir) e misto. De variável de ambiente, só o nome. O relatório declara que nenhum valor de segredo foi lido;
    - `<data>-metodo-praticado.md`: resumo em cinco linhas, um ou dois ciclos reais com ticket e commit, skill por etapa, princípios com a origem de cada um, hábitos com a contagem no git, lacunas e cuidados para quem chega. Fontes: o git, os tickets, os planos e o histórico das frentes.
-3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. O passo 1 do pacote aponta para ela e não a repete. Sem a seção, ela é escrita com o dono do projeto a partir do relatório do método, cada princípio com a origem.
+3. **Princípios num lugar só.** Os princípios ficam na seção "Princípios" do `AGENTS.md`, fora das marcas do harness. O passo 1 do pacote aponta para ela e não a repete. Sem a seção, depois do relatório do método, o agente propõe a seção num comentário do ticket, cada princípio com a origem. A seção entra no `AGENTS.md` com a resposta do dono do projeto; sem a resposta, não entra, e `01-principios.md` fica com a lacuna.
 4. **Páginas** escritas com `documentar` e `escrita`, pelo esqueleto de `referencia/pacote.md`.
 5. **Ligações fora da pasta.** O `README.md` da raiz aponta `docs/onboarding/README.md`. O modelo de PR ganha a caixa "Mudou algo citado em `docs/onboarding/`? A página foi atualizada neste PR."
-6. **Conferência.** `tools/ah doctor` sem aviso no item do pacote; `git diff` da frente sem valor de segredo; cada comando de conferência do passo 3 executado, com a saída no ticket ou no PR.
+6. **Conferência.** `tools/ah doctor`, rodado de dentro do worktree da frente, sem aviso no item do pacote; `git diff` da frente sem valor de segredo; cada comando de conferência do passo 3 executado, com a saída real copiada para a página e registrada no ticket ou no PR. Conferência que depende de acesso ausente na máquina de quem gera o pacote fica registrada como não executada nesta máquina, com o motivo.
 
-Critério de pronto: os seis itens acima, mais a revisão da `documentar` com a pergunta "alguma página afirma fato de domínio ou descreve o planejado como existente?".
+Critério de pronto: os seis itens acima, mais a revisão da `documentar` com a pergunta "alguma página afirma fato de domínio ou descreve o planejado como existente?". Sobre os princípios, a seção "Princípios" do `AGENTS.md` é o texto que vale; no relatório do método fica a origem de cada princípio; as páginas do pacote não repetem os princípios.
 
-Decisão do agente, tomada na revisão da tarefa 2: os passos 1 e 3 são feitos na sessão do plano, com o dono do projeto, antes do plano. Os passos 2, 4, 5 e 6 viram tarefas do plano.
+Ordem dos passos: só o passo 1 é feito na sessão do plano, com o dono do projeto, antes do plano. Os passos 2 a 6 viram tarefas do plano. Corrigido no ensaio: a regra anterior, da revisão da tarefa 2, punha os passos 1 e 3 antes do plano, mas o passo 3 depende do relatório do método, que é tarefa do plano.
 
 ### 6.2 Uso 2: acompanhar a entrada
 
@@ -205,7 +207,7 @@ Arquivos de `docs/onboarding/`, com dois dígitos no nome, como no projeto de or
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | Índice: para que serve o pacote, a tabela dos passos na ordem, o aviso de começar o passo 3 junto com o 1 e o 2, "O que este pacote não é" e "Manutenção" |
-| `00-boas-vindas.md` | Meta da primeira semana, roteiro por dia (sugestão), quem decide, como falar com essa pessoa, o que o desenvolvedor novo faz e o que não faz |
+| `00-boas-vindas.md` | Meta da primeira semana, roteiro por dia escrito a partir da meta (sugestão), quem decide, como falar com essa pessoa, o que o desenvolvedor novo faz e o que não faz |
 | `01-principios.md` | Ponteiro para a seção "Princípios" do `AGENTS.md`; diferença entre princípio (obrigatório) e método (sugestão) |
 | `02-mapa-do-sistema.md` | Ponteiro para `docs/arquitetura/README.md`; tabela "o quê, onde" (glossário, ADRs, wiki, specs e planos, regras das sessões) |
 | `03-maquina.md` | Itens na ordem do relatório da máquina nova; em cada item, o que o clone traz, o que instalar e a conferência; conferência final; "Conhecido e ainda não resolvido", com o ticket |
@@ -217,9 +219,11 @@ Arquivos de `docs/onboarding/`, com dois dígitos no nome, como no projeto de or
 
 O projeto pode ter outras páginas de apoio na pasta, ligadas a partir do índice ou de um passo.
 
-Seção "Manutenção" do índice: dono; gatilhos (o PR que muda algo citado, o primeiro PR de cada pessoa nova, o `tools/ah doctor`); a caixa do modelo de PR.
+Seção "Manutenção" do índice: o responsável pela manutenção (pergunta 12); gatilhos (o PR que muda algo citado, o primeiro PR de cada pessoa nova, o `tools/ah doctor`); a caixa do modelo de PR.
 
-O que vem de ponteiro, sem pesquisa: Node, `gh`, ganchos e `tools/ah` (o `tools/ah doctor` confere a instalação do harness); skills e coleções (`tools/ah metodo instalar`); regras de frentes e sessões (`docs/agents/sessoes-paralelas.md`); o método (`docs/agents/metodo.md`).
+O que vem de ponteiro, sem pesquisa: Node e `gh` para o `tools/ah`, ganchos e o próprio `tools/ah` (o `tools/ah doctor` confere a instalação do harness); skills e coleções (`tools/ah metodo instalar`); regras de frentes e sessões (`docs/agents/sessoes-paralelas.md`); o método (`docs/agents/metodo.md`). A ferramenta que o próprio projeto usa, como o Node dos testes do projeto, é item do projeto no relatório da máquina nova e em `03-maquina.md`.
+
+No preparo da máquina, a saída esperada de cada "Confira" é copiada da execução real do passo 6, com a versão da ferramenta quando a saída muda com ela. Nos exemplos, Carla é a dona do projeto e Ana Souza, a desenvolvedora nova.
 
 ## 7. Conferências do `doctor` (decisões do agente)
 

@@ -4,7 +4,7 @@ A pesquisa tem duas partes: as perguntas ao dono do projeto e os dois relatório
 
 ## Perguntas ao dono do projeto
 
-Faça as dez perguntas antes dos relatórios. Registre num comentário do ticket da frente cada pergunta com a resposta. Pergunta sem resposta fica no ticket como lacuna, e a lacuna fica marcada na página que depende dela.
+Faça as doze perguntas antes dos relatórios. Registre num comentário do ticket da frente cada pergunta com a resposta. Pergunta sem resposta fica no ticket como lacuna, e a lacuna fica marcada na página que depende dela.
 
 | Nº | Assunto | Pergunta | Página que usa a resposta |
 |---|---|---|---|
@@ -12,16 +12,20 @@ Faça as dez perguntas antes dos relatórios. Registre num comentário do ticket
 | 2 | Quem decide | Quem decide o quê no projeto (produto, revisão, merge, publicação), e como falar com cada pessoa? | `00-boas-vindas.md` |
 | 3 | O que fica só com quem decide | O que o desenvolvedor novo faz sozinho, e o que fica só com quem decide (merge, push, publicação)? | `00-boas-vindas.md`, `06-primeiro-pr.md` |
 | 4 | Acessos | Que acessos o desenvolvedor novo recebe, de quem e por onde cada um chega? | `acessos.md` |
-| 5 | Cofre | O projeto usa um cofre de segredos? Qual, e quem dá o acesso a ele? | `acessos.md`, `cofre.md` |
-| 6 | Revisão e merge | No fluxo do PR, quem revisa e quem faz o merge? | `06-primeiro-pr.md` |
+| 5 | Cofre | O projeto usa um cofre de segredos? Qual, quem dá o acesso, como listar os nomes dos itens sem mostrar valor e quem cadastra variável nova? | `acessos.md`, `cofre.md` |
+| 6 | Revisão e merge | No fluxo do PR, quem revisa, quem faz o merge e quem fecha a frente e o ticket depois do merge? | `06-primeiro-pr.md` |
 | 7 | Primeiro ticket | Qual é o primeiro ticket do desenvolvedor novo? | `06-primeiro-pr.md` |
 | 8 | Trilha de leitura | Que documentos do domínio o desenvolvedor novo lê, e em que ordem? | `05-trilha-de-leitura.md` |
 | 9 | Modelo de PR | A caixa do onboarding entra no modelo de PR que existe, ou o modelo é criado? | modelo de PR |
 | 10 | Vídeos | Há vídeos de apoio para algum passo? Onde estão? | linha opcional em cada passo |
+| 11 | Princípios | O que vale sempre no projeto, para pessoa e para agente, e o que nunca se faz? | seção "Princípios" do `AGENTS.md`, `01-principios.md` |
+| 12 | Manutenção | Quem responde pela manutenção do pacote? | `README.md` do pacote, seção "Manutenção" |
 
 O primeiro ticket é escolhido de antemão, com três critérios: pequeno, com teste ligado ao comportamento e longe das partes que todos usam. Quando o dono do projeto não tem um ticket assim, proponha dois ou três candidatos e registre a escolha dele.
 
-Na resposta 5, entram só o nome do cofre e a via de acesso. O harness não escolhe nem instala cofre.
+Na resposta 5, nenhum valor de segredo entra: só o nome do cofre, a via de acesso, o comando que lista os nomes e quem cadastra variável nova. O harness não escolhe nem instala cofre.
+
+A resposta 11 é a base da proposta da seção "Princípios", feita depois do relatório do método (passo 3 do `SKILL.md`).
 
 ## Relatório da máquina nova
 
@@ -47,7 +51,7 @@ De variável de ambiente, entra só o nome. Exemplo de linhas, da loja:
 | Dependências npm | travadas | misto | `package-lock.json` |
 | Variável `PAGAMENTO_CHAVE` | não se aplica | máquina | `.env.example` |
 
-O que o harness já confere fica fora da pesquisa: Node e gh para o `tools/ah`, os ganchos e as skills instaladas. No pacote, esses itens entram como ponteiro (`referencia/pacote.md`, seção "Itens que vêm de ponteiro").
+O que o harness já confere fica fora da pesquisa: Node e gh para o `tools/ah`, os ganchos e as skills instaladas. No pacote, esses itens entram como ponteiro (`referencia/pacote.md`, seção "Itens que vêm de ponteiro"). A ferramenta que o próprio projeto usa, como o Node dos testes do projeto, é item do projeto no relatório e em `03-maquina.md`.
 
 ## Relatório do método praticado
 

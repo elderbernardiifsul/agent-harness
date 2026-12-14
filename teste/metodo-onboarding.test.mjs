@@ -73,10 +73,57 @@ test('a lista de achados fica na conversa até a frente abrir', () => {
   assert.match(pr, /"Achados do pacote"[^.]*comentário do ticket[^.]*correção da página no primeiro PR/);
 });
 
+// Ensaio, rodada 1: o passo 3 (princípios) depende do relatório do método, que é tarefa do plano. Só as perguntas
+// ficam antes do plano.
 test('o uso 1 diz onde cada passo cai na trilha Plano de partida', () => {
   const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
-  assert.match(gerar, /[Oo]s passos 1 e 3[^.]*sessão do plano[^.]*antes do plano/);
-  assert.match(gerar, /[Oo]s passos 2, 4, 5 e 6[^.]*tarefas do plano/);
+  assert.match(gerar, /[Ss]ó o passo 1[^.]*sessão do plano[^.]*antes do plano/);
+  assert.match(gerar, /[Oo]s passos 2 a 6[^.]*tarefas do plano/);
+  assert.doesNotMatch(gerar, /passos 1 e 3/);
+});
+
+test('princípios: proposta no ticket depois do relatório do método, e a seção do AGENTS.md é o texto que vale', () => {
+  const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
+  const passo3 = gerar.split('\n').find(l => l.startsWith('3. '));
+  assert.match(passo3, /[Dd]epois do relatório do método[^.]*comentário do ticket/);
+  assert.match(passo3, /cada princípio com a origem/);
+  assert.match(passo3, /resposta do dono do projeto/);
+  assert.match(passo3, /[Ss]em a resposta, a seção não entra[^.]*`01-principios\.md`[^.]*lacuna/);
+  const pronto = gerar.slice(gerar.indexOf('Critério de pronto'));
+  assert.match(pronto, /seção "Princípios" do `AGENTS\.md` é o texto que vale/);
+  assert.match(pronto, /relatório do método[^;]*origem de cada princípio/);
+  assert.match(pronto, /páginas do pacote não repetem os princípios/);
+  assert.doesNotMatch(pronto, /só no `AGENTS\.md`/);
+});
+
+// Ensaio, rodada 1: na máquina de quem gera o pacote pode faltar o acesso de quem entra (o .env, por exemplo).
+test('conferência sem o acesso na máquina fica registrada como não executada, com o motivo', () => {
+  const gerar = secao(ler(SKILL), /^## Gerar ou atualizar/);
+  const passo6 = gerar.split('\n').find(l => l.startsWith('6. '));
+  assert.match(passo6, /depende de acesso ausente na máquina[^.]*não executada nesta máquina, com o motivo/);
+  assert.match(gerar.slice(gerar.indexOf('Critério de pronto')), /cada comando de conferência[^;]*foi executado, ou está registrado como não executado, com o motivo/);
+});
+
+test('ajustes do ensaio no pacote.md: roteiro, saída esperada e ferramenta do projeto', () => {
+  const pacote = ler(PACOTE);
+  assert.match(pacote.split('\n').find(l => l.startsWith('| `00-boas-vindas.md`')), /roteiro por dia[^|]*a partir da meta da primeira semana/);
+  const maquina = secao(pacote, /^## Preparo da máquina/);
+  assert.match(maquina, /saída esperada[^.]*copiada da execução real do passo 6/);
+  assert.match(maquina, /com que versão ela foi vista/);
+  const ponteiro = secao(pacote, /^## Itens que vêm de ponteiro/);
+  assert.match(ponteiro, /Node e gh para o `tools\/ah`/);
+  assert.match(ponteiro, /ferramenta que o próprio projeto usa[^.]*item do projeto[^.]*`03-maquina\.md`/);
+  assert.match(ler(PESQUISA), /ferramenta que o próprio projeto usa[^.]*item do projeto/);
+});
+
+test('nos exemplos, Carla é a dona do projeto e Ana Souza a desenvolvedora nova', () => {
+  for (const arquivo of [SKILL, PESQUISA, PACOTE]) {
+    for (const linha of ler(arquivo).split('\n').filter(l => l.includes('Ana Souza'))) assert.match(linha, /desenvolvedora nova/, `${arquivo}: ${linha}`);
+    for (const linha of ler(arquivo).split('\n').filter(l => /\bCarla\b/.test(l) && !l.startsWith('|'))) assert.match(linha, /dona do projeto/, `${arquivo}: ${linha}`);
+  }
+  const acessos = secao(ler(PACOTE), /^## Acessos/);
+  assert.match(acessos, /^\| Chave do serviço de pagamentos \| Carla \|/m);
+  assert.match(acessos, /Carla[^.\n]*dona do projeto/);
 });
 
 test('ajustes menores da revisão da tarefa 2', () => {
@@ -112,13 +159,21 @@ test('o pesquisa.md tem os dois relatórios e as colunas da máquina', () => {
   assert.ok(pesquisa.includes('| Item | Versão vista | Onde está | Fonte |'), 'cabeçalho da tabela da máquina');
 });
 
-test('o pesquisa.md tem as dez perguntas ao dono do projeto', () => {
-  const linhas = secao(ler(PESQUISA), /^## Perguntas ao dono do projeto/).split('\n').filter(l => /^\| \d+ \|/.test(l));
-  assert.deepEqual(linhas.map(l => Number(l.split('|')[1])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+test('o pesquisa.md tem as doze perguntas ao dono do projeto', () => {
+  const pesquisa = secao(ler(PESQUISA), /^## Perguntas ao dono do projeto/);
+  const linhas = pesquisa.split('\n').filter(l => /^\| \d+ \|/.test(l));
+  assert.deepEqual(linhas.map(l => Number(l.split('|')[1])), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.match(pesquisa, /[Ff]aça as doze perguntas/);
   const tabela = linhas.join('\n');
   const assuntos = [/meta da primeira semana/i, /quem decide o quê/i, /acessos?/i, /cofre/i, /quem revisa[^\n]*quem faz o merge/i,
-    /primeiro ticket/i, /trilha de leitura/i, /modelo de PR/, /vídeos?/i, /só com quem decide/i];
+    /primeiro ticket/i, /trilha de leitura/i, /modelo de PR/, /vídeos?/i, /só com quem decide/i,
+    /princípios[^\n]*vale sempre no projeto[^\n]*nunca se faz/i, /manutenção do pacote/i];
   for (const re of assuntos) assert.match(tabela, re);
+  // Ensaio, rodada 1: o cofre.md e o close da frente pediam o que nenhuma pergunta coletava.
+  const cofre = linhas.find(l => l.startsWith('| 5 |'));
+  assert.match(cofre, /listar os nomes[^|]*sem mostrar (o )?valor/);
+  assert.match(cofre, /quem cadastra variável nova/);
+  assert.match(linhas.find(l => l.startsWith('| 6 |')), /quem fecha a frente e o ticket depois do merge/);
 });
 
 test('os três arquivos tratam a pessoa por desenvolvedor', () => {
