@@ -298,9 +298,10 @@ export async function executar(args, amb) {
   // 3. Entrada do harness e documentos.
   colocar('tools/ah', fs.readFileSync(path.join(dirModelos, 'ah')), { modo: 0o755 });
   colocar('tools/ah.cmd', fs.readFileSync(path.join(dirModelos, 'ah.cmd')));
-  for (const doc of ['sessoes-paralelas.md', 'historico-das-frentes.md']) {
-    colocar(`docs/agents/${doc}`, fs.readFileSync(path.join(dirModelos, doc)));
-  }
+  colocar('docs/agents/sessoes-paralelas.md', fs.readFileSync(path.join(dirModelos, 'sessoes-paralelas.md')));
+  // O histórico das frentes é dado do projeto (o close grava nele), como a configuração: nasce do modelo
+  // quando falta e nunca é trocado, nem com --sobrescrever.
+  colocar('docs/agents/historico-das-frentes.md', fs.readFileSync(path.join(dirModelos, 'historico-das-frentes.md')), { nunca: true });
 
   // AGENTS.md: o trecho do harness entre marcas; o resto do arquivo fica.
   // Link simbólico: não é trocado por arquivo nem com --sobrescrever; o init diz o que fazer.
@@ -345,12 +346,26 @@ export async function executar(args, amb) {
     gravarJson(path.join(caminhoDoEstado(projeto, amb.env, process.platform, os.homedir()), 'origem.json'), { clone: fs.realpathSync(RAIZ_DO_HARNESS) });
   } catch { /* sem como registrar: o doctor só não confere a origem */ }
 
-  // 5. Ramos locais que faltam (sem trocar de ramo e sem empurrar).
+  // 5. Ramos locais que faltam (sem trocar de ramo e sem empurrar). Numa segunda máquina, o clone novo só tem o
+  // ramo de integração, às vezes com trabalho ainda não publicado. A origem do ramo que falta é, nesta ordem:
+  // o mesmo ramo no remoto (origin/stage); o primeiro protegido local; o primeiro protegido do remoto (origin/main);
+  // o ramo atual.
   const nomesRamos = [configFinal.git.base, ...configFinal.git.protegidos];
-  const origem = configFinal.git.protegidos.find(r => existeRamo(raiz, r, { env: amb.env })) ?? ramoAtual(raiz, amb.env) ?? 'HEAD';
+  const remotoDosRamos = configFinal.git.remoto;
+  const noRemoto = r => existeRamo(raiz, r, { remoto: remotoDosRamos, env: amb.env });
+  const doRemoto = r => `refs/remotes/${remotoDosRamos}/${r}`;
+  const origemDe = ramo => {
+    if (noRemoto(ramo)) return doRemoto(ramo);
+    const local = configFinal.git.protegidos.find(r => existeRamo(raiz, r, { env: amb.env }));
+    if (local) return local;
+    const remoto = configFinal.git.protegidos.find(noRemoto);
+    if (remoto) return doRemoto(remoto);
+    return ramoAtual(raiz, amb.env) ?? 'HEAD';
+  };
   const ramosCriados = [];
   for (const ramo of nomesRamos) {
     if (existeRamo(raiz, ramo, { env: amb.env })) continue;
+    const origem = origemDe(ramo);
     const r = !ramo.startsWith('-') && git(['branch', ramo, origem], { cwd: raiz, env: amb.env });
     if (r && r.codigo === 0) ramosCriados.push(ramo);
     else amb.avisar(`Não criei o ramo ${ramo.slice(0, 60)}: ${(r ? r.erro.trim() : 'nome inválido') || 'o git recusou'}\n`);

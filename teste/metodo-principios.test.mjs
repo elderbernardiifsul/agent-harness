@@ -377,3 +377,21 @@ test('o brainstorming recebe a lista dos lugares onde estão as decisões', () =
     assert.ok(passo.includes(lugar), `o passo do brainstorming não cita ${lugar}`);
   }
 });
+
+test('a triagem e a tabela de etapas tratam a entrada de desenvolvedor novo', () => {
+  const texto = ler(METODO);
+  const triagem = secao(texto, '## Triagem antes da trilha').split('\n').find(l => l.includes('`onboarding`'));
+  assert.ok(triagem, 'a triagem não cita a skill onboarding');
+  assert.ok(triagem.includes('docs/onboarding/README.md'), triagem);
+  assert.match(triagem, /Plano de partida/);
+  const tabela = secao(texto, '## Etapas, skills e motivos');
+  const linha = tabela.split('\n').find(l => l.startsWith('| Entrada de desenvolvedor novo |'));
+  assert.ok(linha, 'falta a linha Entrada de desenvolvedor novo');
+  const colunas = linha.split('|').slice(1, -1).map(c => c.trim());
+  assert.equal(colunas.length, 4, linha);
+  assert.ok(colunas.every(c => c.length > 0), linha);
+  assert.deepEqual(skillsCitadas(colunas[1]), ['documentar', 'onboarding', 'research']);
+  assert.ok(colunas[2].includes('docs/onboarding/') && colunas[2].includes('docs/research/onboarding/'), linha);
+  const guia = secao(ler(GUIA), '## 3. Abrir a primeira sessão').split('\n').find(l => l.includes('`onboarding`'));
+  assert.ok(guia && guia.includes('docs/onboarding/README.md'), 'o guia não cita a skill onboarding na primeira sessão');
+});

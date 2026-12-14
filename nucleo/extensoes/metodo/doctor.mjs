@@ -8,6 +8,7 @@ import { DOCUMENTO_DO_METODO, MODELO_DO_METODO, hashDoDocumento, lerDocumento } 
 import { trechoDe } from './trecho.mjs';
 import { pluginsDuplicados } from './plugins.mjs';
 import { ARQUIVO_TRAVA, conferir, hashesDe, lerTrava } from './trava.mjs';
+import { conferirArquitetura, conferirPacote } from './caminhos.mjs';
 
 const DO_HARNESS = 'agent-harness';
 const curto = h => String(h).slice(0, 7);
@@ -42,6 +43,37 @@ function pastasIlegiveis(raiz, trava) {
     }
   }
   return ruins;
+}
+
+// Achados de caminhos (caminhos.mjs) em forma de item: `ok` sem achado (ou sem a pasta), senão aviso com os
+// achados como `arquivo:linha: motivo`. O núcleo corta o detalhe em 300 caracteres; para a contagem do resto nunca
+// sumir, a lista para no que cabe em LIMITE_DO_DETALHE (até cinco, ao menos um) e termina com ` e mais <k>`.
+const LIMITE_DO_DETALHE = 280;
+
+function avisoDosAchados(achados, conserto) {
+  if (!achados?.length) return { estado: 'ok' };
+  const cabeca = `${achados.length} achado(s): `;
+  const sufixo = listados => (achados.length > listados ? ` e mais ${achados.length - listados}` : '');
+  const textos = achados.slice(0, 5).map(a => `${a.arquivo}:${a.linha}: ${a.motivo}`);
+  let lista = [textos[0]];
+  for (const t of textos.slice(1)) {
+    const nova = [...lista, t];
+    if ((cabeca + nova.join('; ') + sufixo(nova.length)).length > LIMITE_DO_DETALHE) break;
+    lista = nova;
+  }
+  const fim = sufixo(lista.length);
+  // Só o primeiro achado pode passar do limite sozinho: o texto dele é cortado, e o sufixo fica inteiro.
+  const cabe = LIMITE_DO_DETALHE - cabeca.length - fim.length;
+  let corpo = lista.join('; ');
+  if (corpo.length > cabe) corpo = `${corpo.slice(0, cabe - 1)}…`;
+  return { estado: 'aviso', detalhe: `${cabeca}${corpo}${fim}`, conserto };
+}
+
+// A raiz do checkout em que o comando roda, como no `ah wiki conferir`: dentro do worktree de uma frente, o pacote
+// e a arquitetura conferidos são os dele, e não os do checkout principal (ctx.raiz).
+function raizDoTrabalho(ctx) {
+  const r = ctx.git(['rev-parse', '--show-toplevel'], { cwd: ctx.cwd ?? ctx.raiz });
+  return r.codigo === 0 && r.saida.trim() ? r.saida.trim() : ctx.raiz;
 }
 
 const CONSERTO_ILEGIVEL = 'devolva a permissão de leitura (ou apague o arquivo ou link quebrado) e rode ah doctor de novo; se a skill não for sua, rode tools/ah metodo instalar --forcar';
@@ -241,6 +273,21 @@ export const verificacoes = [
         detalhe: `${faltam.length} citada(s) e fora da trava: ${faltam.slice(0, 5).join(', ')}${faltam.length > 5 ? ` e mais ${faltam.length - 5}` : ''}`,
         conserto: 'rode tools/ah metodo instalar; se o aviso continuar, o texto cita uma skill que o método não instala',
       };
+    },
+  },
+  {
+    item: 'Pacote de onboarding',
+    // Página do pacote que cita arquivo que mudou de lugar engana quem acabou de chegar. Só com docs/onboarding/.
+    conferir(ctx) {
+      const achados = conferirPacote(raizDoTrabalho(ctx), { proibidos: ctx.config.onboarding?.proibidos ?? [] });
+      return avisoDosAchados(achados, 'corrija a página no mesmo PR e rode tools/ah doctor de novo (skill onboarding)');
+    },
+  },
+  {
+    item: 'Caminhos da arquitetura',
+    // A skill arquitetura promete que cada caminho citado existe; aqui isso é conferido. Só com docs/arquitetura/README.md.
+    conferir(ctx) {
+      return avisoDosAchados(conferirArquitetura(raizDoTrabalho(ctx)), 'atualize docs/arquitetura/ com a skill arquitetura e rode tools/ah doctor de novo');
     },
   },
 ];

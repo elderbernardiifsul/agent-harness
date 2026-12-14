@@ -673,3 +673,98 @@ test('init de novo com agentes ["claude-code","antigravity"] na configuração: 
   assert.doesNotMatch(r.saida, /Mantive|Acrescentei|Atualizei|Sobrescrevi/, r.saida);
   assert.equal(p.git(['status', '--porcelain']).saida, '');
 });
+
+// Linha de frente fechada, como o close grava no histórico (o arquivo passa a diferir do modelo).
+const LINHA_DE_FRENTE = '- 2026-12-14 · as-1 · onboarding · @carla · #11 · pacote de onboarding da loja\n';
+
+// git que precisa dar certo: o teste para na hora, com o erro do git.
+function exigirGit(p, args, opcoes) {
+  const r = p.git(args, opcoes);
+  assert.equal(r.codigo, 0, `git ${args.join(' ')}: ${r.erro}`);
+  return r;
+}
+
+// Ensaio da #2, rodada 3: o histórico das frentes é dado do projeto. O init de novo (segunda máquina, troca de
+// sigla) não pode parar nele, e o --sobrescrever não pode apagá-lo.
+test('init de novo mantém o histórico das frentes, também com --sobrescrever', () => {
+  const p = criarProjeto();
+  const rel = 'docs/agents/historico-das-frentes.md';
+  fs.appendFileSync(path.join(p.raiz, rel), LINHA_DE_FRENTE);
+  exigirGit(p, ['commit', '-am', 'chore: fecha a frente as-1']);
+  const antes = fs.readFileSync(path.join(p.raiz, rel));
+  const r = p.ah(['init', '--sem-protecao']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /Mantive como estavam:\n(?:  .*\n)*  docs\/agents\/historico-das-frentes\.md\n/);
+  assert.ok(fs.readFileSync(path.join(p.raiz, rel)).equals(antes));
+  const r2 = p.ah(['init', '--sem-protecao', '--sobrescrever']);
+  assert.equal(r2.codigo, 0, r2.erro);
+  assert.doesNotMatch(r2.saida, /Sobrescrevi:[\s\S]*historico-das-frentes/);
+  assert.ok(fs.readFileSync(path.join(p.raiz, rel)).equals(antes));
+  assert.equal(p.git(['status', '--porcelain']).saida, '');
+});
+
+// Ensaio da #2: a desenvolvedora nova clona o projeto já instalado. Só o ramo de integração existe localmente;
+// stage e main locais precisam nascer de origin/stage e origin/main, e não do ramo de integração.
+test('segunda máquina: init no clone novo grava a sigla, cria stage e main a partir do remoto e não muda arquivo rastreado', t => {
+  const p = criarProjeto();
+  // Uma frente já fechada: o histórico difere do modelo, como num projeto em uso.
+  fs.appendFileSync(path.join(p.raiz, 'docs/agents/historico-das-frentes.md'), LINHA_DE_FRENTE);
+  exigirGit(p, ['commit', '-am', 'chore: fecha a frente as-1']);
+  // stage e main em commits diferentes do ramo de integração (develop), e diferentes entre si.
+  for (const ramo of ['stage', 'main']) {
+    exigirGit(p, ['switch', ramo]);
+    fs.writeFileSync(path.join(p.raiz, `${ramo}.txt`), `${ramo}\n`);
+    exigirGit(p, ['add', `${ramo}.txt`]);
+    exigirGit(p, ['commit', '-m', `publica ${ramo}`]);
+  }
+  exigirGit(p, ['switch', 'develop']);
+  exigirGit(p, ['push', 'origin', 'develop', 'stage', 'main']);
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-segunda-maquina-')));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const clone = path.join(base, 'loja');
+  const env = { AH_ESTADO: path.join(base, 'estado'), AH_WORKTREES: path.join(base, 'wt') };
+  exigirGit(p, ['clone', '-b', 'develop', '--', p.remoto, clone], { cwd: base });
+  const noClone = args => exigirGit(p, args, { cwd: clone });
+  // --sem-protecao: a proteção dos ramos no servidor é do dono do projeto, não da conta de quem chega.
+  const r = p.ah(['init', '--sigla', 'cs', '--sem-protecao'], { cwd: clone, env });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.ok(fs.existsSync(path.join(base, 'estado', 'loja', 'origem.json')), 'o clone de origem fica no estado da máquina');
+  assert.match(r.saida, /ramo stage \(local\)[\s\S]*ramo main \(local\)/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(base, 'estado', 'maquina.json'), 'utf8')).sigla, 'cs');
+  for (const ramo of ['stage', 'main']) assert.equal(noClone(['rev-parse', ramo]).saida, noClone(['rev-parse', `origin/${ramo}`]).saida, ramo);
+  assert.equal(noClone(['branch', '--show-current']).saida.trim(), 'develop');
+  assert.equal(noClone(['status', '--short']).saida, '');
+  const doctor = JSON.parse(p.ah(['doctor', '--json'], { cwd: clone, env }).saida);
+  for (const nome of ['Sigla sem choque', 'Ramo base e ramos protegidos']) {
+    const i = doctor.itens.find(x => x.item === nome);
+    assert.ok(i, nome);
+    assert.notEqual(i.estado, 'falha', `${nome}: ${i.fazer}`);
+  }
+});
+
+// Revisão final da #2 (C5): com origin/main e sem origin/stage, a stage local nascia do ramo atual, com trabalho
+// ainda não publicado. A ordem da origem é: <remoto>/<ramo>, protegido local, protegido do remoto, ramo atual.
+test('segunda máquina: ramo protegido ausente no remoto nasce do primeiro protegido que o remoto tem', t => {
+  const p = criarProjeto();
+  exigirGit(p, ['switch', 'main']);
+  fs.writeFileSync(path.join(p.raiz, 'main.txt'), 'main\n');
+  exigirGit(p, ['add', 'main.txt']);
+  exigirGit(p, ['commit', '-m', 'publica main']);
+  exigirGit(p, ['switch', 'develop']);
+  exigirGit(p, ['push', 'origin', 'develop', 'main']);
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ah-segunda-maquina-')));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const clone = path.join(base, 'loja');
+  const env = { AH_ESTADO: path.join(base, 'estado'), AH_WORKTREES: path.join(base, 'wt') };
+  exigirGit(p, ['clone', '-b', 'develop', '--', p.remoto, clone], { cwd: base });
+  const noClone = args => exigirGit(p, args, { cwd: clone });
+  // Trabalho local ainda não publicado no ramo atual: não pode chegar à stage.
+  fs.writeFileSync(path.join(clone, 'rascunho.txt'), 'rascunho\n');
+  noClone(['add', 'rascunho.txt']);
+  noClone(['commit', '-m', 'rascunho local']);
+  const r = p.ah(['init', '--sigla', 'cs', '--sem-protecao'], { cwd: clone, env });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(noClone(['ls-remote', '--heads', 'origin', 'stage']).saida, '', 'o remoto não tem stage');
+  assert.equal(noClone(['rev-parse', 'stage']).saida, noClone(['rev-parse', 'origin/main']).saida);
+  assert.equal(noClone(['rev-parse', 'main']).saida, noClone(['rev-parse', 'origin/main']).saida);
+});
