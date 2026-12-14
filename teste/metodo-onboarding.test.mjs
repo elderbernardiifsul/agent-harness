@@ -110,10 +110,61 @@ test('ajustes do ensaio no pacote.md: roteiro, saída esperada e ferramenta do p
   const maquina = secao(pacote, /^## Preparo da máquina/);
   assert.match(maquina, /saída esperada[^.]*copiada da execução real do passo 6/);
   assert.match(maquina, /com que versão ela foi vista/);
+});
+
+// Ensaio, rodada 2 (corrige a regra do ponteiro da rodada 1): o gh ficou fora da página porque o doctor o confere.
+test('toda ferramenta que a máquina precisa ter é item de 03-maquina.md; por ponteiro, só a explicação do harness', () => {
+  const pacote = ler(PACOTE);
+  const maquina = secao(pacote, /^## Preparo da máquina/);
+  assert.match(maquina, /[Tt]oda ferramenta que a máquina precisa ter \(git, Node e gh\)[^.]*instalação[^.]*`gh auth login`[^.]*conferência/);
   const ponteiro = secao(pacote, /^## Itens que vêm de ponteiro/);
-  assert.match(ponteiro, /Node e gh para o `tools\/ah`/);
-  assert.match(ponteiro, /ferramenta que o próprio projeto usa[^.]*item do projeto[^.]*`03-maquina\.md`/);
-  assert.match(ler(PESQUISA), /ferramenta que o próprio projeto usa[^.]*item do projeto/);
+  assert.doesNotMatch(ponteiro, /^\| [^|]*(Node|\bgh\b)[^|]*\|/m, 'ferramenta não é linha da tabela de ponteiros');
+  assert.match(ponteiro, /git, Node e gh são itens de `03-maquina\.md`/);
+  const pesquisa = ler(PESQUISA);
+  assert.match(pesquisa, /[Tt]oda ferramenta que a máquina precisa ter \(git, Node, gh\) é item do relatório/);
+  assert.doesNotMatch(pesquisa, /fica fora da pesquisa: Node e gh/);
+});
+
+test('o relatório da máquina nova é conferido num clone novo, com AH_ESTADO numa pasta vazia', () => {
+  const pesquisa = secao(ler(PESQUISA), /^## Relatório da máquina nova/);
+  assert.match(pesquisa, /clone novo do repositório[^.]*pasta temporária[^.]*`AH_ESTADO`[^.]*pasta vazia/);
+  assert.match(pesquisa, /`tools\/ah doctor` mostra o que falta numa máquina nova/);
+});
+
+test('03-maquina.md tem o item "Harness nesta máquina", com o init a partir do clone do agent-harness', () => {
+  const maquina = secao(ler(PACOTE), /^## Preparo da máquina/);
+  assert.match(maquina, /"Harness nesta máquina"[^.]*depois do clone do repositório/);
+  for (const trecho of ['.harness/nucleo/MANIFEST.json', 'git clone --depth 1 --branch v<versao>', 'rev-parse HEAD', 'nucleo/bin/ah.mjs init --sigla', 'git status --short', 'origem.json', 'remote get-url origin']) {
+    assert.ok(maquina.includes(trecho), trecho);
+  }
+  assert.match(maquina, /endereço e a versão por extenso/);
+  // I.3: zero falha; aviso que depende do dono do projeto não tem o "Faça" seguido.
+  assert.match(maquina, /`tools\/ah doctor` exige zero falha/);
+  assert.match(maquina, /[Aa]viso que depende de decisão do dono do projeto vai para "Conhecido e ainda não resolvido", com o ticket/);
+  assert.match(maquina, /desenvolvedor novo não segue o "Faça" desse aviso/);
+  // K: a saída vista durante a espera por um acesso.
+  assert.match(maquina, /pode esperar um acesso[^.]*saída vista durante a espera/);
+});
+
+test('04-metodologia.md: fatos com a data do relatório; contagem que muda fica no relatório', () => {
+  const metodologia = secao(ler(PACOTE), /^## Metodologia/);
+  assert.match(metodologia, /`04-metodologia\.md` com a data do relatório/);
+  assert.match(metodologia, /[Cc]ontagem que muda a cada commit[^.]*fica no relatório[^.]*aponta/);
+});
+
+test('06-primeiro-pr.md segue o método: trilha do agente, formato copiado, quem integra e fecha', () => {
+  const pr = secao(ler(PACOTE), /^## Primeiro PR/);
+  assert.match(pr, /trilha é escolhida pelo agente e dita ao desenvolvedor[^.]*`docs\/agents\/metodo\.md`/);
+  assert.match(pr, /formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto[^.]*nunca inventado/);
+  assert.match(pr, /quem integra e quem fecha a frente depois do merge/);
+});
+
+test('uso 2: passo citado sem ambiguidade, commit próprio das correções e fim no PR aberto', () => {
+  const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
+  assert.match(entrada.split('\n').find(l => l.startsWith('2. ')), /até o passo 4 desta seção, em que a frente abre/);
+  assert.match(entrada, /correções do pacote vão num commit próprio, na frente do primeiro ticket, mesmo quando a trilha é Um commit/);
+  assert.match(entrada, /trabalho do desenvolvedor novo termina no PR aberto/);
+  assert.match(entrada, /integração e o `tools\/ah close` cabem a quem faz o merge, conforme `06-primeiro-pr\.md`, mesmo que o último passo da trilha mande integrar e fechar/);
 });
 
 test('nos exemplos, Carla é a dona do projeto e Ana Souza a desenvolvedora nova', () => {

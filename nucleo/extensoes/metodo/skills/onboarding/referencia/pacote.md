@@ -13,7 +13,7 @@ Os passos têm dois dígitos no nome, um arquivo por passo. Passo com pouco cont
 | `01-principios.md` | Ponteiro para a seção "Princípios" do `AGENTS.md`; a diferença entre princípio (obrigatório) e método (sugestão) |
 | `02-mapa-do-sistema.md` | Ponteiro para `docs/arquitetura/README.md`; tabela "o quê, onde" com o glossário, os ADRs, a wiki, as specs e os planos e as regras das sessões |
 | `03-maquina.md` | Itens na ordem do relatório da máquina nova, a conferência final e a seção "Conhecido e ainda não resolvido" |
-| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que o relatório do método mostrou de próprio do projeto |
+| `04-metodologia.md` | Ponteiro para `docs/agents/metodo.md` e `docs/agents/sessoes-paralelas.md`; o que o relatório do método mostrou de próprio do projeto, com a data do relatório |
 | `05-trilha-de-leitura.md` | Documentos do domínio na ordem, com o que tirar de cada um e o aviso do que é proposta |
 | `06-primeiro-pr.md` | O primeiro ticket; antes do código; frente e ramo; commits; verificação local; abertura do PR; revisão e merge; quem fecha a frente e o ticket depois do merge; o que o desenvolvedor novo nunca faz; a seção "Achados do pacote" |
 | `acessos.md` | Tabela de acessos sem valores, com o aviso no topo |
@@ -61,32 +61,56 @@ Caixa do modelo de PR, com o texto pronto:
 
 ## Preparo da máquina
 
-Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da máquina nova. Cada item tem três partes:
+Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da máquina nova. Toda ferramenta que a máquina precisa ter (git, Node e gh) é item da página, com a instalação, a entrada na conta quando houver (`gh auth login`) e a conferência. Cada item tem três partes:
 
 1. o que o clone traz;
 2. o que instalar ou pedir, com o comando;
 3. "Confira": o comando de verificação e a saída esperada.
 
-A saída esperada de cada "Confira" é copiada da execução real do passo 6 da skill, e não escrita de memória. Quando a saída muda com a versão da ferramenta, a página diz com que versão ela foi vista.
+A saída esperada de cada "Confira" é copiada da execução real do passo 6 da skill, e não escrita de memória. Quando a saída muda com a versão da ferramenta, a página diz com que versão ela foi vista. Quando o item pode esperar um acesso, como a chave do cofre, o "Confira" traz também a saída vista durante a espera.
 
 Na conferência de segredo, a saída do comando tem só o nome ou a presença, nunca o valor. Exemplo, da loja: `grep -c '^PAGAMENTO_CHAVE=' .env` conta a linha da variável sem imprimir o valor. Item sem comando de verificação não entra. Depois dos itens, vem uma conferência final: um comando que testa o projeto inteiro, como a suíte de testes. A seção "Conhecido e ainda não resolvido" lista cada problema sabido, com o ticket.
 
+### Harness nesta máquina
+
+O item fixo "Harness nesta máquina" vem logo depois do clone do repositório. Num clone novo, o `tools/ah doctor` falha até esse item: faltam a sigla da máquina e os ramos locais. O `tools/ah init` recusa na cópia instalada, porque o `ah init` roda a partir de um clone do agent-harness na versão que o projeto usa.
+
+Escreva o item com o endereço e a versão por extenso: na página, `<endereço>` e `<versao>` dos passos abaixo dão lugar aos valores. Onde achar os dois:
+
+- a versão está nos campos versao e commit de `.harness/nucleo/MANIFEST.json`;
+- o endereço não fica registrado no projeto. Escreva o endereço de onde a máquina de quem gera o pacote trouxe o harness: `git -C <origem> remote get-url origin`, com a `<origem>` do campo clone de `<estado>/<projeto>/origem.json`. O `<estado>` é a pasta de `AH_ESTADO` ou, sem ela, a pasta de estado padrão da máquina, descrita na skill `preparar-projeto`. Sem esse registro, use o endereço que está na mesma skill.
+
+Passos do item, para o desenvolvedor novo:
+
+1. Baixe o agent-harness fora do projeto: `git clone --depth 1 --branch v<versao> <endereço> <cache>`, com a `<cache>` em `${XDG_CACHE_HOME:-$HOME/.cache}/agent-harness/v<versao>`.
+2. Confira que `git -C <cache> rev-parse HEAD` dá o commit do manifesto. Com outro commit, o `ah init` muda arquivos do projeto: pare e fale com o dono do projeto.
+3. Na pasta do projeto, rode `node <cache>/nucleo/bin/ah.mjs init --sigla <sigla>`, com 2 a 4 letras minúsculas. Exemplo de Ana Souza, a desenvolvedora nova: `--sigla as`.
+4. Confira: `git status --short` sai vazio, e o `tools/ah doctor` termina sem falha.
+
+O item do `tools/ah doctor` exige zero falha. Aviso que depende de decisão do dono do projeto vai para "Conhecido e ainda não resolvido", com o ticket. Ali fica a nota de que o desenvolvedor novo não segue o "Faça" desse aviso.
+
 ## Itens que vêm de ponteiro
 
-Estes itens entram sem pesquisa, como ponteiro:
+A explicação do que é do harness entra sem pesquisa, como ponteiro, sem repetir o documento apontado:
 
 | Item | Ponteiro |
 |---|---|
-| Node e gh para o `tools/ah`, ganchos e o próprio `tools/ah` | `tools/ah doctor`, que confere a instalação do harness |
+| Ganchos e instalação do harness | `tools/ah doctor`, que confere a instalação do harness |
 | Skills e coleções | `tools/ah metodo instalar` |
 | Regras de frentes e sessões | `docs/agents/sessoes-paralelas.md` |
 | Método de trabalho | `docs/agents/metodo.md` |
 
-A ferramenta que o próprio projeto usa, como o Node dos testes do projeto, não vem de ponteiro: é item do projeto no relatório da máquina nova e em `03-maquina.md`.
+Ferramenta não vem de ponteiro: git, Node e gh são itens de `03-maquina.md`, mesmo quando o `tools/ah doctor` também os confere. A saída do `tools/ah doctor` não traz a instalação nem a entrada na conta.
+
+## Metodologia
+
+O que vem do relatório do método entra em `04-metodologia.md` com a data do relatório. Contagem que muda a cada commit, como o número de commits ou de frentes, fica no relatório, e a página aponta para ele.
 
 ## Primeiro PR
 
 Em `06-primeiro-pr.md`, na seção "Achados do pacote", consta que os achados vão num comentário do ticket e, depois, na correção da página no primeiro PR. Sem achado, a nota de que o pacote foi seguido sem correção vai no primeiro PR. O que o desenvolvedor novo nunca faz vem da resposta do dono do projeto (merge, push e publicação, por exemplo).
+
+A trilha é escolhida pelo agente e dita ao desenvolvedor, como em `docs/agents/metodo.md`: a página aponta para o método, sem outra descrição da escolha. O formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto, e nunca inventado. Pela resposta 6 do dono do projeto, ficam na página quem integra e quem fecha a frente depois do merge.
 
 ## Acessos
 

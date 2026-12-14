@@ -33,6 +33,8 @@ Arquivo: `docs/research/onboarding/<data>-maquina-nova.md`, com a data no format
 
 Fontes: os manifestos de dependências, os arquivos de versão de ferramenta, o README, a configuração da CI, os scripts do projeto, o exemplo de variáveis de ambiente e o histórico do git. Em cada linha da tabela, fica a fonte em que o item foi visto.
 
+Confira o relatório num clone novo do repositório, numa pasta temporária, com a variável `AH_ESTADO` apontada para uma pasta vazia. A variável troca a pasta do estado local do harness, onde ficam a sigla da máquina e o estado das frentes. Ali, o `tools/ah doctor` mostra o que falta numa máquina nova, como a sigla e os ramos locais. A máquina de quem gera o pacote já tem esses itens e não mostra a falta.
+
 Seções, nesta ordem:
 
 1. **Declaração.** Primeira linha do relatório: "Nenhum valor de segredo foi lido nesta pesquisa."
@@ -51,7 +53,7 @@ De variável de ambiente, entra só o nome. Exemplo de linhas, da loja:
 | Dependências npm | travadas | misto | `package-lock.json` |
 | Variável `PAGAMENTO_CHAVE` | não se aplica | máquina | `.env.example` |
 
-O que o harness já confere fica fora da pesquisa: Node e gh para o `tools/ah`, os ganchos e as skills instaladas. No pacote, esses itens entram como ponteiro (`referencia/pacote.md`, seção "Itens que vêm de ponteiro"). A ferramenta que o próprio projeto usa, como o Node dos testes do projeto, é item do projeto no relatório e em `03-maquina.md`.
+Toda ferramenta que a máquina precisa ter (git, Node, gh) é item do relatório, com a versão vista, mesmo quando o `tools/ah doctor` também a confere. Fica fora da pesquisa só a explicação do que é do harness: ganchos, skills, frentes e sessões. No pacote, essa explicação entra como ponteiro (`referencia/pacote.md`, seção "Itens que vêm de ponteiro").
 
 ## Relatório do método praticado
 

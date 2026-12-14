@@ -43,13 +43,15 @@ Critério de pronto:
 Sem `docs/onboarding/README.md`, o pacote ainda não existe. Avise o desenvolvedor novo e sugira que o dono do projeto gere o pacote, como em "Gerar ou atualizar o pacote".
 
 1. Leia o índice, `docs/onboarding/README.md`, e as boas-vindas (passo 0). Logo depois do passo 0, comece o preparo da máquina (passo 3) junto com a leitura dos passos 1 e 2. A ordem tem um motivo: a instalação demora e não depende da leitura.
-2. No passo 3, execute a conferência de cada item. Antes de mostrar o comando e a saída ao desenvolvedor novo, confira que a saída está sem valor de segredo. Anote na lista de achados do pacote cada conferência que falhou e cada instrução errada ou ausente. A lista fica na conversa até o passo 4. Nenhuma página do pacote é editada antes de a frente abrir.
+2. No passo 3, execute a conferência de cada item. Antes de mostrar o comando e a saída ao desenvolvedor novo, confira que a saída está sem valor de segredo. Anote na lista de achados do pacote cada conferência que falhou e cada instrução errada ou ausente. A lista fica na conversa até o passo 4 desta seção, em que a frente abre. Nenhuma página do pacote é editada antes de a frente abrir.
 3. Para segredo, peça o acesso pela via de `docs/onboarding/acessos.md`. O valor nunca é pedido, colado nem repetido na conversa.
 4. Abra a frente do primeiro ticket com `tools/ah open`, como em qualquer trabalho. Registre a lista de achados num comentário do ticket.
-5. No primeiro PR, inclua a correção de cada achado na página do pacote. Sem achado, escreva no PR que o pacote foi seguido sem correção.
+5. No primeiro PR, inclua a correção de cada achado na página do pacote. As correções do pacote vão num commit próprio, na frente do primeiro ticket, mesmo quando a trilha é Um commit. Sem achado, escreva no PR que o pacote foi seguido sem correção.
+
+O trabalho do desenvolvedor novo termina no PR aberto. A integração e o `tools/ah close` cabem a quem faz o merge, conforme `06-primeiro-pr.md`, mesmo que o último passo da trilha mande integrar e fechar.
 
 Critério de pronto:
 
 - a conferência final de `03-maquina.md` passou, com o comando e a saída mostrados ao desenvolvedor novo;
 - a lista de achados está no ticket;
-- o primeiro PR foi aberto com os achados corrigidos no pacote, ou com a nota de que o pacote foi seguido sem correção.
+- o primeiro PR foi aberto com os achados corrigidos no pacote, num commit próprio, ou com a nota de que o pacote foi seguido sem correção.
