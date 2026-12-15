@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { arquivoDaMaquina } from './caminhos.mjs';
 import { lerJson } from './estado.mjs';
+import { TRABALHOS_DA_CI } from './ci.mjs';
 
 const TEMPO_LIMITE_MS = 15000;
 
@@ -50,12 +51,31 @@ export function criarRotulo(rotulo, o = {}) {
   return gh(['label', 'create', rotulo, '--color', 'FBCA04', '--description', 'reservado por uma frente do agent-harness', '--force'], o).codigo === 0;
 }
 
-const CORPO_DA_PROTECAO = {
-  required_status_checks: null,
+// A proteção que o harness cria. `exigidas`: as verificações de CI que o PR precisa passar (nenhuma: null).
+// `strict: false`: o PR não precisa ser atualizado a cada merge no ramo de destino.
+const corpoDaProtecao = exigidas => ({
+  required_status_checks: exigidas.length ? { strict: false, contexts: exigidas } : null,
   enforce_admins: true,
   required_pull_request_reviews: { required_approving_review_count: 0 },
   restrictions: null,
-};
+});
+
+// As verificações exigidas na resposta do GitHub: `contexts` (em descontinuação) e `checks` dizem o mesmo.
+const exigidasEm = p => [...new Set([
+  ...(p.required_status_checks?.contexts ?? []), ...(p.required_status_checks?.checks ?? []).map(c => c.context),
+])];
+
+// A proteção `p` (resposta do GET) é a que o harness cria? Só essa pode ser regravada: o PUT troca todas as regras. Na
+// dúvida, não é: regra desconhecida ligada, aprovação pedida ou verificação que não é do ah-ci.yml são do projeto.
+function eDoHarness(p) {
+  const { required_status_checks: ci, required_pull_request_reviews: pr, enforce_admins: admins, ...outras } = p;
+  const { required_approving_review_count: aprovacoes, ...outrasDoPr } = pr ?? {};
+  const eEndereco = v => typeof v === 'string';
+  return admins?.enabled === true && aprovacoes === 0
+    && Object.values(outrasDoPr).every(v => v === false || eEndereco(v))
+    && Object.values(outras).every(v => v === null || v.enabled === false || eEndereco(v))
+    && ci?.strict !== true && exigidasEm(p).every(nome => Object.hasOwn(TRABALHOS_DA_CI, nome));
+}
 
 const caminhoDaProtecao = (repo, ramo) => `repos/${repo}/branches/${ramo.split('/').map(encodeURIComponent).join('/')}/protection`;
 
@@ -89,28 +109,32 @@ export function prsIntegrados(ramo, base, o = {}) {
   return { prs: lista.filter(p => p.baseRefName === base) };
 }
 
-// Protege o ramo no servidor: PR obrigatório (sem exigir aprovação) e valendo para administradores.
+// Protege o ramo no servidor: PR obrigatório (sem exigir aprovação), com as verificações de CI de `o.exigidas`, e
+// valendo para administradores.
 // ATENÇÃO: o PUT substitui as regras que já existirem; quem chama consulta antes.
 // `o.repo` (opcional) é o dono/nome; sem ele vale o repositório atual. Nunca lança.
 export function protegerRamo(ramo, o = {}) {
   const repo = o.repo ?? repoAtual(o);
   if (!repo) return { ok: false, motivo: 'não consegui descobrir o repositório do GitHub' };
-  const r = gh(['api', '-X', 'PUT', caminhoDaProtecao(repo, ramo), '--input', '-'], { ...o, entrada: JSON.stringify(CORPO_DA_PROTECAO) });
+  const r = gh(['api', '-X', 'PUT', caminhoDaProtecao(repo, ramo), '--input', '-'], { ...o, entrada: JSON.stringify(corpoDaProtecao(o.exigidas ?? [])) });
   return r.codigo === 0 ? { ok: true } : { ok: false, motivo: motivoDe(r) };
 }
 
 // {estado: 'protegido' | 'sem-protecao' | 'desconhecido', motivo?}. Só 404 "Branch not protected" é sem-protecao.
+// Protegido traz também `exigidas` (as verificações de CI exigidas; null se a resposta não se lê) e `doHarness`.
 export function consultarProtecao(ramo, o = {}) {
   const repo = o.repo ?? repoAtual(o);
   if (!repo) return { estado: 'desconhecido', motivo: 'não consegui descobrir o repositório do GitHub' };
   const r = gh(['api', caminhoDaProtecao(repo, ramo)], o);
-  if (r.codigo === 0) return { estado: 'protegido' };
+  if (r.codigo === 0) {
+    try {
+      const p = JSON.parse(r.saida);
+      if (!Array.isArray(p)) return { estado: 'protegido', exigidas: exigidasEm(p), doHarness: eDoHarness(p) };
+    } catch { /* não é JSON, ou não tem a forma de uma proteção */ }
+    return { estado: 'protegido', exigidas: null, doHarness: false };
+  }
   if (/Branch not protected/i.test(`${r.erro}\n${r.saida}`)) return { estado: 'sem-protecao' };
   return { estado: 'desconhecido', motivo: motivoDe(r) };
-}
-
-export function protecaoDoRamo(ramo, o = {}) {
-  return consultarProtecao(ramo, o).estado;
 }
 
 // Login de quem age: o do gh; sem rede, o da máquina; por fim o de quem abriu a frente.

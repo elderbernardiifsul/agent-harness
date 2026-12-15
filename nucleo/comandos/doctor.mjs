@@ -14,7 +14,8 @@ import { consertoDaLinhaDePendentes, worktreeSumiu } from '../lib/varredura.mjs'
 import { idCurto, lerSessao } from '../lib/sessao.mjs';
 import { aberturaParada, frenteOrfa, inicioDoProcesso, vidaDaDona } from '../lib/vida.mjs';
 import { existeRamo, git } from '../lib/git.mjs';
-import { gh, protecaoDoRamo, repoAtual } from '../lib/github.mjs';
+import { verificacoesExigiveis } from '../lib/ci.mjs';
+import { consultarProtecao, gh, repoAtual } from '../lib/github.mjs';
 import { LINHA_DO_CLAUDE, claudeEhLinkParaAgents } from './init.mjs';
 import { INSTALACAO, mesclarGanchos } from '../lib/ganchos.mjs';
 import { ADAPTADORES, O_QUE_SE_PERDE, agenteEmUso, avisoSemGancho } from '../adaptadores/registro.mjs';
@@ -52,6 +53,16 @@ function caminhoDoRoteiro(raiz) {
     return (rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : path.resolve(c)).replaceAll('\\', '/');
   }
   return 'docs/agentes/README.md, no clone do agent-harness';
+}
+
+// Um ramo protegido `ramo` (consultarProtecao: `p`) exige as verificações da CI do harness?
+function ciExigida(ramo, p, exigiveis) {
+  const item = `CI exigida em ${ramo}`;
+  if (p.exigidas === null) return aviso(item, `não consegui ler a proteção de ${ramo}; confira no GitHub se ela exige ${exigiveis.join(', ')}`);
+  const faltam = exigiveis.filter(v => !p.exigidas.includes(v)).join(', ');
+  if (!faltam) return ok(item);
+  return aviso(item, `a proteção não exige ${faltam}, e um PR pode ser mesclado com a CI vermelha; ${p.doHarness
+    ? 'rode o init a partir do clone do agent-harness' : `no GitHub, na proteção do ramo, marque ${faltam} entre as verificações exigidas`}`);
 }
 
 // Item do doctor para o agente em uso; null quando nenhum agente se identifica (terminal comum).
@@ -486,11 +497,12 @@ export const VERIFICACOES = [
     const o = { cwd: amb.raiz, env: amb.env };
     const repo = amb.config.github?.repo ?? repoAtual(o);
     if (!amb.config.git.protegidos.length) return aviso(nome, 'não há ramo protegido para conferir no servidor; defina git.protegidos em .harness/config.json');
-    return amb.config.git.protegidos.map(ramo => {
+    const exigiveis = verificacoesExigiveis(amb.raiz, amb.config.ci);
+    return amb.config.git.protegidos.flatMap(ramo => {
       const item = `Proteção de ${ramo} no servidor`;
-      const r = protecaoDoRamo(ramo, { ...o, repo });
-      if (r === 'protegido') return ok(item);
-      if (r === 'sem-protecao') return aviso(item, 'sem proteção no servidor: só a trava local protege; rode ah init');
+      const p = consultarProtecao(ramo, { ...o, repo });
+      if (p.estado === 'protegido') return [ok(item), ...(exigiveis.length ? [ciExigida(ramo, p, exigiveis)] : [])];
+      if (p.estado === 'sem-protecao') return aviso(item, 'sem proteção no servidor: só a trava local protege; rode ah init');
       return aviso(item, `não consegui conferir a proteção de ${ramo}; confira o login do gh e o acesso ao repositório`);
     });
   }),

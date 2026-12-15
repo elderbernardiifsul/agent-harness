@@ -32,11 +32,11 @@ Uma **verificação exigível** é um trabalho do `.github/workflows/ah-ci.yml` 
 | Situação do ramo no servidor | O que o `init` faz |
 |---|---|
 | Sem proteção | protege e exige as verificações exigíveis |
-| Com a proteção que o próprio harness criou, sem alguma verificação exigível | regrava a mesma proteção com as que faltam, mantendo as já exigidas |
+| Com a proteção que o próprio harness criou, sem alguma verificação exigível | regrava a mesma proteção com as que faltam, mantendo as do harness que já eram exigidas |
 | Com outra proteção, sem alguma verificação exigível | não altera e avisa o que marcar no GitHub |
 | Com todas exigidas | não altera |
 
-A segunda linha é necessária porque o caso comum é proteger antes de ter teste: o projeto nasce sem comando de teste, e o comando vem semanas depois. A proteção do harness é reconhecida pelo conteúdo: administradores incluídos, PR obrigatório com zero aprovações, sem restrição de quem envia e todas as outras regras desligadas. Campo desconhecido ligado conta como proteção alheia.
+A segunda linha é necessária porque o caso comum é proteger antes de ter teste: o projeto nasce sem comando de teste, e o comando vem semanas depois. A proteção do harness é reconhecida pelo conteúdo: administradores incluídos, PR obrigatório com zero aprovações, sem restrição de quem envia e todas as outras regras desligadas. Campo desconhecido ligado conta como proteção alheia, assim como a exigência de uma verificação que não é do harness.
 
 O servidor pode recusar a exigência: a documentação do GitHub fala em verificação concluída no repositório nos últimos sete dias. Num ramo ainda sem proteção, o `init` protege sem a exigência, para não deixar o ramo aberto, e avisa para rodar de novo depois da primeira CI.
 
@@ -48,7 +48,7 @@ O `doctor` ganha um item por ramo protegido, `CI exigida em <ramo>`, só quando 
 
 Documentação do GitHub, lida em 15/12/2026:
 
-- [API de proteção de ramo](https://docs.github.com/en/rest/branches/branch-protection): `strict` e `contexts` são obrigatórios em `required_status_checks`; `contexts` está em descontinuação, e `checks` é o substituto. O corpo leva os dois.
+- [API de proteção de ramo](https://docs.github.com/en/rest/branches/branch-protection): `strict` e `contexts` são obrigatórios em `required_status_checks`; `contexts` está em descontinuação, e `checks` é o substituto opcional. O corpo leva só os dois campos obrigatórios, como no exemplo da página.
 - [Verificações exigidas](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks): trabalho pulado por condicional conta como sucesso; fluxo que não roda deixa a verificação pendente e bloqueia o merge. Por isso o trabalho sem comando continua no arquivo, com `if: false`, em vez de sair dele.
 
 ## 3. Segurança
