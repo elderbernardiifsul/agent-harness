@@ -105,13 +105,7 @@ export async function executar(args, amb) {
     const refRemoto = `refs/remotes/${remoto}/${frente.ramo}`;
     const temRamo = existeRef(refRamo, `se o ramo ${frente.ramo} existe`);
     const temRamoRemoto = existeRef(refRemoto, `se o ramo ${frente.ramo} existe no remoto`);
-    let soNoRemoto = false;
-    if (temRamo) {
-      const m = g(['merge-base', '--is-ancestor', refRamo, `refs/heads/${base}`]);
-      if (m.codigo > 1) throw falhou(`se o ramo ${frente.ramo} está na ${base}`, m);
-      soNoRemoto = m.codigo === 1;
-    }
-    return { wt: frente.worktree, temWt: fs.existsSync(frente.worktree), refRamo, refRemoto, temRamo, temRamoRemoto, soNoRemoto };
+    return { wt: frente.worktree, temWt: fs.existsSync(frente.worktree), refRamo, refRemoto, temRamo, temRamoRemoto };
   };
   // Os ignorados de que as extensões cuidam (P5, interface.md): lidos na fase 1, para a frente, e reusados na
   // conferência final. A extensão que falha avisa, e os itens dela seguem a conferência de sempre.
@@ -615,7 +609,7 @@ export async function executar(args, amb) {
     if (ramoAtual(raiz, env) !== base) throw foraDaBase(depois);
     // 4. Reconfere (os comentários demoram) e remove o worktree: depois daqui o que falhar vira aviso.
     const refs = lerRefs(frente);
-    const { wt, temWt, refRamo, refRemoto, temRamo, temRamoRemoto, soNoRemoto } = refs;
+    const { wt, temWt, refRamo, refRemoto, temRamo, temRamoRemoto } = refs;
     // O PR só vale se o topo do ramo ainda é o dele, conferido na fase 2.
     const peloPr = Boolean(prDoRamo) && temRamo && topoDe(refRamo) === prDoRamo.headRefOid;
     const novos = conferir(frente, refs, peloPr);
@@ -631,16 +625,22 @@ export async function executar(args, amb) {
     } else {
       g(['worktree', 'prune']);
     }
-    // O -D só vale se o topo do ramo continua no ref remoto. Com o PR, só se o topo ainda é o dele, lido depois da
-    // remoção do worktree (apagarRamoDoPr).
-    const salvoNoRemoto = !soNoRemoto || (temRamoRemoto && g(['merge-base', '--is-ancestor', refRamo, refRemoto]).codigo === 0);
+    // O -D só vale se o topo do ramo, lido depois da remoção do worktree, ainda está na base ou no ref remoto. Com o
+    // PR, só se o topo ainda é o dele (apagarRamoDoPr). O -d não serve: com upstream (o push -u do handoff), o git
+    // compara o ramo com ele, e não com a base, e recusa o ramo integrado cujo upstream ficou atrás.
+    const ancestral = ref => g(['merge-base', '--is-ancestor', refRamo, ref]).codigo === 0;
+    const salvo = ancestral(`refs/heads/${base}`) || (temRamoRemoto && ancestral(refRemoto));
     let ramoAvancou = false;
     if (temRamo && peloPr) ramoAvancou = apagarRamoDoPr(refRamo);
-    else if (temRamo && !salvoNoRemoto) {
-      amb.avisar(`Aviso: não apaguei o ramo ${frente.ramo}: o topo dele não está mais no remoto. Confira e apague à mão se quiser: git branch -D ${frente.ramo}\n`);
+    else if (temRamo && !salvo) {
+      amb.avisar(`Aviso: não apaguei o ramo ${frente.ramo}: o topo dele não está mais na ${base} nem no remoto.\n`
+        + `Faça: confira o ramo (git log ${frente.ramo}) e, se o trabalho dele já foi integrado, apague: git branch -D ${frente.ramo}\n`);
     } else if (temRamo) {
-      const r = g(['branch', soNoRemoto ? '-D' : '-d', '--', frente.ramo]);
-      if (r.codigo !== 0) amb.avisar(`Aviso: não apaguei o ramo ${frente.ramo} (${r.erro.trim().split('\n')[0]}). Apague à mão: git branch -D ${frente.ramo}\n`);
+      const r = g(['branch', '-D', '--', frente.ramo]);
+      if (r.codigo !== 0) {
+        amb.avisar(`Aviso: não apaguei o ramo ${frente.ramo} (${(r.erro || r.saida || `código ${r.codigo}`).trim().split('\n')[0]}).\n`
+          + `Faça: resolva o que o git descreve e apague: git branch -D ${frente.ramo}\n`);
+      }
     }
 
     // 5. Histórico (não no fechamento só local: a frente continua em outra máquina).
