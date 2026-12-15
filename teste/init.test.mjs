@@ -115,8 +115,9 @@ test('entrada hostil recusa com saída, sem criar nada', () => {
   assert.equal(fs.existsSync(path.join(p.raiz, 'tools')), false);
 });
 
-test('a cópia já instalada recusa rodar o init', () => {
+test('a cópia instalada num projeto sem .harness/config.json recusa rodar o init', () => {
   const p = criarProjeto();
+  fs.rmSync(path.join(p.raiz, '.harness/config.json'));
   const r = spawnSync(process.execPath, [path.join(p.raiz, '.harness/nucleo/bin/ah.mjs'), 'init', '--sigla', 'as'], { cwd: p.raiz, env: p.env, encoding: 'utf8' });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /rode o init a partir do clone do agent-harness/);
