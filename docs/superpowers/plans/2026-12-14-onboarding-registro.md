@@ -167,7 +167,7 @@ Revisões independentes:
 
 Para o autor decidir:
 
-- **Ramo apagado no servidor sem integração.** Para o `close`, "no remoto" é a referência local `origin/<ramo>`, lida sem consultar o servidor. Se o ramo foi apagado no servidor sem integração, o `close` apaga o ramo local, e os commits ficam sem referência depois do `git fetch --prune`. O defeito é anterior a estas mudanças; a revisão o reproduziu no código antigo e no novo. Correção sugerida: confirmar com `git ls-remote` antes de apagar quando o topo só está no ramo remoto.
+- **Ramo apagado no servidor sem integração.** Resolvido em 15/12/2026: desenho em `docs/superpowers/specs/2026-12-15-close-confere-o-servidor-design.md`, registro em `docs/superpowers/plans/2026-12-15-close-confere-o-servidor.md`. O texto original da pendência segue. Para o `close`, "no remoto" é a referência local `origin/<ramo>`, lida sem consultar o servidor. Se o ramo foi apagado no servidor sem integração, o `close` apaga o ramo local, e os commits ficam sem referência depois do `git fetch --prune`. O defeito é anterior a estas mudanças; a revisão o reproduziu no código antigo e no novo. Correção sugerida: confirmar com `git ls-remote` antes de apagar quando o topo só está no ramo remoto.
 
 Menores da revisão do `close`, deixados como estão:
 
