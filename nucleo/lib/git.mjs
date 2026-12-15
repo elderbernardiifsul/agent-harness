@@ -32,11 +32,15 @@ export function existeRamo(cwd, ramo, { remoto = false, env } = {}) {
   return git(['show-ref', '--verify', '--quiet', ref], { cwd, env }).codigo === 0;
 }
 
+// O ambiente das chamadas de rede que o harness faz sozinho: sem credencial guardada, o git falha na hora, em vez
+// de esperar no terminal um nome de usuário ou uma senha que o agente não digita.
+export const semPedidoDeSenha = env => ({ ...(env ?? process.env), GIT_TERMINAL_PROMPT: '0' });
+
 // O topo do ramo no servidor do remoto, perguntado agora (`git ls-remote`), e não lido da referência local, que
 // pode ser antiga. Devolve `{ oid }` (null se o ramo não existe lá) ou `{ falha }` se a consulta não rodou.
 export function ramoNoServidor(remoto, ramo, { cwd, env, timeoutMs } = {}) {
   const ref = `refs/heads/${ramo}`;
-  const r = git(['ls-remote', '--', remoto, ref], { cwd, env, timeoutMs });
+  const r = git(['ls-remote', '--', remoto, ref], { cwd, env: semPedidoDeSenha(env), timeoutMs });
   if (r.codigo !== 0) {
     if (timeoutMs && /ETIMEDOUT/.test(r.erro)) return { falha: `o servidor não respondeu em ${String(timeoutMs / 1000).replace('.', ',')} s` };
     // A linha do erro do git; antes dela pode vir aviso de outro programa (o do ssh, por exemplo).

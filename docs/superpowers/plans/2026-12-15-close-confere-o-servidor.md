@@ -87,3 +87,5 @@ Código de saída 0. Antes da mudança a suíte tinha 1691 testes; os 15 novos s
 - Sem teste: frente passada ou fechamento só local com o ramo apagado no servidor; frente sem worktree nesse caso; o caminho apagado com o `gh` falhando. A revisão os leu no código e não achou defeito.
 - O prazo da consulta (20 s) não tem troca por variável de ambiente, e o teste do prazo é o de `ramoNoServidor`, com 0,3 s.
 - A consulta `git ls-remote` não desliga o pedido de senha do git no terminal; o prazo de 20 s a encerra. O push que apaga o ramo remoto já tinha o mesmo comportamento.
+
+Em 15/12/2026 o autor confirmou as cinco decisões do desenho, e estas pendências foram tratadas ou mantidas como limite. O resultado de cada uma está em [`2026-12-15-close-pendencias.md`](2026-12-15-close-pendencias.md).
