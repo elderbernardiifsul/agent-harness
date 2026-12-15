@@ -14,11 +14,14 @@ import { baiaCalada, textoDaAbertura } from '../marca/baia.mjs';
 import { arquivosDaCopia, commitDoClone, listarArquivosDoNucleo, listaDoManifesto, montarManifesto } from '../lib/copia.mjs';
 
 export const descricao = 'instala o harness neste projeto, a partir do clone do agent-harness; pela cópia instalada, prepara só esta máquina';
-export const uso = 'ah init [--projeto <nome>] [--sigla <sigla>] [--agentes claude-code,antigravity] [--teste "<comando>"] [--sem-protecao] [--sobrescrever]';
+export const uso = 'ah init [--projeto <nome>] [--sigla <sigla>] [--agentes claude-code,antigravity|nenhum] [--teste "<comando>"] [--sem-protecao] [--sobrescrever]';
 export const requisitos = { config: false, sessao: false };
 
 const RAIZ_DO_HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const AGENTES_SUPORTADOS = Object.keys(INSTALACAO);
+// `--agentes nenhum`: projeto sem ganchos (só de Codex ou OpenCode, que ainda não têm adaptador).
+const NENHUM = 'nenhum';
+const SEM_ADAPTADOR = ['codex', 'opencode'];
 const ENTRADA_GITKEEP = '.harness/extensoes/.gitkeep';
 const PREFIXO_NUCLEO = '.harness/nucleo/';
 const COM_VALOR = new Set(['--projeto', '--sigla', '--agentes', '--teste']);
@@ -66,11 +69,17 @@ function montarConfig(modeloJson, o, raiz) {
   if (typeof cfg.ci.comandoDeTeste === 'string') textoDeYaml(cfg.ci.comandoDeTeste, 'ci.comandoDeTeste');
   if (o.agentes !== undefined) {
     const lista = o.agentes.split(',').map(s => s.trim()).filter(Boolean);
-    const ruim = lista.find(a => !AGENTES_SUPORTADOS.includes(a));
-    if (lista.length === 0 || ruim) {
-      throw new ErroDeUso(`Agente não suportado: ${String(ruim ?? o.agentes).slice(0, 40)}\nPróximo passo: use --agentes ${AGENTES_SUPORTADOS.join(',')}`);
+    if (lista.includes(NENHUM) && lista.length > 1) {
+      throw new ErroDeUso(`--agentes ${NENHUM} não se mistura com outros agentes: ${lista.join(',').slice(0, 60)}\nPróximo passo: use --agentes ${NENHUM} sozinho (projeto sem ganchos) ou só a lista dos agentes, como --agentes ${AGENTES_SUPORTADOS.join(',')}`);
     }
-    cfg.agentes = lista;
+    const ruim = lista.find(a => a !== NENHUM && !AGENTES_SUPORTADOS.includes(a));
+    if (SEM_ADAPTADOR.includes(ruim)) {
+      throw new ErroDeUso(`o ${ruim} ainda não tem adaptador de ganchos, e o init não tem o que instalar para ele\nPróximo passo: num projeto só de Codex ou OpenCode, use --agentes ${NENHUM}; com o Claude Code ou o Antigravity no grupo, use --agentes ${AGENTES_SUPORTADOS.join(',')} (só os que vão usar)`);
+    }
+    if (lista.length === 0 || ruim) {
+      throw new ErroDeUso(`Agente não suportado: ${String(ruim ?? o.agentes).slice(0, 40)}\nPróximo passo: use --agentes ${AGENTES_SUPORTADOS.join(',')}, ou --agentes ${NENHUM} para um projeto sem ganchos`);
+    }
+    cfg.agentes = lista[0] === NENHUM ? [] : lista;
   }
   const v = validarConfig(cfg);
   if (!v.ok) {
@@ -223,7 +232,7 @@ export async function executar(args, amb) {
     const atuais = Array.isArray(configLida?.agentes) ? configLida.agentes : [];
     const igual = cfg.agentes.length === atuais.length && cfg.agentes.every(a => atuais.includes(a));
     if (!igual) {
-      throw new ErroDeUso(`a configuração já existe e o init não a reescreve: --agentes ${cfg.agentes.join(',')} não seria aplicado (agentes atuais: ${atuais.length ? atuais.join(',').slice(0, 80) : 'nenhum'})\nPróximo passo: ponha a lista em agentes no .harness/config.json e rode ah init de novo; o init instala os ganchos dos agentes de lá`);
+      throw new ErroDeUso(`a configuração já existe e o init não a reescreve: --agentes ${cfg.agentes.join(',') || NENHUM} não seria aplicado (agentes atuais: ${atuais.length ? atuais.join(',').slice(0, 80) : 'nenhum'})\nPróximo passo: ponha a lista em agentes no .harness/config.json e rode ah init de novo; o init instala os ganchos dos agentes de lá`);
     }
   }
   // Os agentes que valem são os da configuração: comparada com a lista padrão, uma instalação feita com
@@ -409,7 +418,9 @@ export async function executar(args, amb) {
     amb.avisar(`Não sobrescrevi:\n${conflitos.map(r => `  ${r}`).join('\n')}\nFaça: confira a diferença e rode ah init --sobrescrever se quiser trocar esses arquivos\n`);
     return 1;
   }
-  amb.escrever(passosDoCommit(raiz, configFinal.git.base, amb.env, { caminhos: [...CAMINHOS_DO_COMMIT, ...ganchos.map(g => g.arquivo)] }));
+  // O CLAUDE.md só é do harness com o Claude Code: sem ele, o do projeto não entra no commit.
+  const caminhos = CAMINHOS_DO_COMMIT.filter(c => c !== ARQUIVO_CLAUDE_MD || agentesFinais?.includes?.('claude-code'));
+  amb.escrever(passosDoCommit(raiz, configFinal.git.base, amb.env, { caminhos: [...caminhos, ...ganchos.map(g => g.arquivo)] }));
   return 0;
 }
 
