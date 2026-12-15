@@ -32,15 +32,16 @@ export function existeRamo(cwd, ramo, { remoto = false, env } = {}) {
   return git(['show-ref', '--verify', '--quiet', ref], { cwd, env }).codigo === 0;
 }
 
-const OPERACOES = [['rebase-merge', 'rebase'], ['rebase-apply', 'rebase'], ['MERGE_HEAD', 'merge'], ['CHERRY_PICK_HEAD', 'cherry-pick']];
+const OPERACOES = [['rebase-merge', 'rebase'], ['rebase-apply', 'rebase'], ['MERGE_HEAD', 'merge'], ['CHERRY_PICK_HEAD', 'cherry-pick'], ['BISECT_LOG', 'bisect']];
 // Como terminar ou abortar cada operação.
 export const SAIDA_DA_OPERACAO = {
   rebase: 'git rebase --continue (ou git rebase --abort)',
   merge: 'git commit para terminar o merge (ou git merge --abort)',
   'cherry-pick': 'git cherry-pick --continue (ou git cherry-pick --abort)',
+  bisect: 'git bisect reset',
 };
 
-// Operação do git em andamento no worktree (`rebase`, `merge`, `cherry-pick`) ou null; o caminho de cada
+// Operação do git em andamento no worktree (`rebase`, `merge`, `cherry-pick`, `bisect`) ou null; o caminho de cada
 // marca vem de `git rev-parse --git-path`, resolvido no próprio worktree.
 export function operacaoEmAndamento(wt, env) {
   for (const [arquivo, nome] of OPERACOES) {

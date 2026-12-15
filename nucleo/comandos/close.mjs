@@ -4,7 +4,7 @@ import { ErroDeUso } from '../lib/caminhos.mjs';
 import { comTrava, registrarEvento } from '../lib/estado.mjs';
 import { expandirPastasMaes, ignoradosDasExtensoes, reagir, recusaAntesDeFechar, separarIgnorados } from '../lib/extensoes.mjs';
 import { frentesDa, gravarFrente, lerFrente, linhaDoHistorico, listarFrentesTolerante, nomeValido, removerFrente } from '../lib/frente.mjs';
-import { existeRamo, ramoAtual, git } from '../lib/git.mjs';
+import { SAIDA_DA_OPERACAO, existeRamo, git, operacaoEmAndamento, ramoAtual } from '../lib/git.mjs';
 import { loginAtual, prsIntegrados } from '../lib/github.mjs';
 import { reenviarComAviso, temDoTicket } from '../lib/pendentes.mjs';
 import { apagarFechamento, fechamentoDa, gravarFechamento } from '../lib/fechamento.mjs';
@@ -132,6 +132,21 @@ export async function executar(args, amb) {
     const problemas = [];
     const problema = (texto, itens, commits = 0) => problemas.push({ texto, itens, commits });
     if (temWt) {
+      // O git worktree remove apaga o estado da operação em andamento e o reflog do worktree. Com a operação, o
+      // HEAD é passageiro: ela vem antes. Sem ela, contam os commits do HEAD fora de todo ramo local e do remoto
+      // (HEAD solto com commit novo); o HEAD no ramo da frente ou em outro ramo não deixa nenhum.
+      const op = operacaoEmAndamento(wt, env);
+      if (op) {
+        problema(`um ${op} em andamento no worktree; saída: termine ou aborte a operação no worktree ${wt} (${SAIDA_DA_OPERACAO[op]}) e repita ah close`, []);
+      } else {
+        const h = g(['log', '--format=%h %s', 'HEAD', '--not', '--branches', `--remotes=${remoto}`], wt);
+        if (h.codigo !== 0) throw falhou(`os commits do HEAD do worktree ${wt}`, h);
+        const soltos = h.saida.split('\n').filter(Boolean);
+        if (soltos.length) {
+          const onde = ramoAtual(wt, env) ?? 'HEAD solto';
+          problema(`commits do HEAD do worktree (${onde}) que não estão em nenhum ramo local nem no remoto (${soltos.length}); saída: guarde-os num ramo (git -C ${wt} branch <nome-novo>) ou leve-os para o ramo da frente (git -C ${wt} switch ${frente.ramo} e git -C ${wt} cherry-pick <commits>), e repita ah close`, listaCortada(soltos, 'commits'));
+        }
+      }
       const st = g(['status', '--porcelain'], wt);
       if (st.codigo !== 0) throw falhou(`as alterações do worktree ${wt}`, st);
       const sujos = st.saida.split('\n').filter(Boolean);
