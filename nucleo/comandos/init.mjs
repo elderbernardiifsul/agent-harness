@@ -238,6 +238,8 @@ export async function executar(args, amb) {
   // Os agentes que valem são os da configuração: comparada com a lista padrão, uma instalação feita com
   // --agentes sairia como "Mantive como estavam: .harness/config.json" a cada init, sem ninguém ter mexido nela.
   if (configExiste && Array.isArray(configLida?.agentes)) cfg.agentes = configLida.agentes;
+  // Pela mesma razão, o ramo de integração gravado (a dev adotada na primeira instalação, por exemplo).
+  if (configExiste && typeof configLida?.git?.base === 'string') cfg.git.base = configLida.git.base;
   const configFinal = configExiste
     ? { git: { ...PADROES.git, ...(configLida?.git ?? {}) }, github: { ...PADROES.github, ...(configLida?.github ?? {}) }, ci: { ...PADROES.ci, ...(configLida?.ci ?? {}) } }
     : cfg;

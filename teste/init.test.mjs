@@ -813,6 +813,11 @@ for (const remoto of [true, false]) {
     assert.deepEqual(passosImpressos(r.saida)[0], ['switch', 'dev']);
     for (const args of passosImpressos(r.saida)) exigirGit(p, args);
     assert.equal(p.git(['cat-file', '-e', 'dev:tools/ah']).codigo, 0);
+    // Repetido, nada muda: a configuração com dev não sai como "mantida" e não há nova adoção.
+    const s = initLoja(p);
+    assert.equal(s.codigo, 0, s.erro);
+    assert.doesNotMatch(s.saida, /Mantive|Adotei|Criei/, s.saida);
+    assert.equal(p.git(['status', '--porcelain']).saida, '');
   });
 }
 
