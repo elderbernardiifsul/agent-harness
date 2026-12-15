@@ -104,7 +104,7 @@ test('CI com comando de teste', () => {
   assert.equal(r.codigo, 0, r.erro);
   const y = ler(p, ARQ);
   assert.match(y, /run: 'npm test'/);
-  assert.doesNotMatch(y, /if: false/);
+  assert.doesNotMatch(y.split('  seguranca:')[0], /if: false/);
   assert.match(y, /branches: \[ ?'develop' ?\]/);
   assert.match(y, /pull_request/);
   assert.match(y, /permissions:\n  contents: read/);
@@ -129,7 +129,7 @@ test('definir o comando na configuração e rodar o init de novo liga a CI', () 
   const r = p.ah(['init', '--sigla', 'as', '--sem-protecao']);
   assert.equal(r.codigo, 0, r.erro);
   assert.match(ler(p, ARQ), /run: 'make check'/);
-  assert.doesNotMatch(ler(p, ARQ), /if: false/);
+  assert.doesNotMatch(ler(p, ARQ).split('  seguranca:')[0], /if: false/);
 });
 
 test('CI editada à mão (sem a marca do harness) não é sobrescrita sem --sobrescrever', () => {
@@ -159,7 +159,7 @@ test('o comando de teste vai ao run: exatamente como veio', () => {
     assert.equal(r.codigo, 0, r.erro);
     const y = ler(p, ARQ);
     assert.ok(y.includes(`      - run: '${cmd.replaceAll("'", "''")}'\n`), `${cmd}\n${y}`);
-    assert.equal(y.split('\n').length, 18);
+    assert.equal(y.split('\n').length, 26);
   }
 });
 

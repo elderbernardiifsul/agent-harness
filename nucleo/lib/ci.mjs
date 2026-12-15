@@ -7,7 +7,7 @@ export const MARCA_DA_CI = '# Gerado pelo agent-harness (ah init)';
 
 // Trabalho do ah-ci.yml -> chave de `ci` na configuração com o comando dele. O nome do trabalho é o da verificação no
 // GitHub; trabalho sem comando fica no arquivo com `if: false`, e o GitHub conta o pulado como sucesso.
-export const TRABALHOS_DA_CI = { testes: 'comandoDeTeste' };
+export const TRABALHOS_DA_CI = { testes: 'comandoDeTeste', seguranca: 'comandoDeSeguranca' };
 
 export const temComando = comando => typeof comando === 'string' && comando.length > 0;
 

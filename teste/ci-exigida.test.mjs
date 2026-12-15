@@ -158,3 +158,67 @@ test('doctor sem comando de teste não fala em CI exigida', () => {
   responder(p, { main: doHarness(), stage: doHarness() });
   assert.doesNotMatch(p.ah(['doctor']).saida, /CI exigida/);
 });
+
+// --- ci.comandoDeSeguranca (desenho, seção 3) ---
+
+const ler = (p, rel) => fs.readFileSync(path.join(p.raiz, rel), 'utf8');
+function comSeguranca(p, comando) {
+  const cfg = JSON.parse(ler(p, '.harness/config.json'));
+  cfg.ci.comandoDeSeguranca = comando;
+  fs.writeFileSync(path.join(p.raiz, '.harness/config.json'), JSON.stringify(cfg));
+}
+// O texto de um trabalho do workflow: as linhas recuadas depois do nome dele.
+const trabalho = (yaml, nome) => yaml.match(new RegExp(`^  ${nome}:\\n((?:    .*\\n)+)`, 'm'))?.[1];
+
+test('o trabalho seguranca nasce desligado e baixa o histórico inteiro', () => {
+  const p = criarRepo();
+  init(p, '--teste', 'npm test', '--sem-protecao');
+  const t = trabalho(ler(p, ARQ), 'seguranca');
+  assert.match(t, /^    if: false$/m);
+  assert.match(t, /^          fetch-depth: 0$/m);
+  assert.doesNotMatch(trabalho(ler(p, ARQ), 'testes'), /if: false|fetch-depth/);
+  assert.match(p.ah(['doctor']).saida, /^aviso\s+CI com comando de segurança: .*skill seguranca.*ci\.comandoDeSeguranca/m);
+});
+
+test('com ci.comandoDeSeguranca, o trabalho roda o comando e a proteção o exige', () => {
+  const p = projeto({ main: doHarness(exige('testes')), stage: doHarness(exige('testes')) });
+  init(p, '--teste', 'npm test');
+  comSeguranca(p, "sh ferramentas/seguranca.sh 'tudo'");
+  const r = p.ah(['init']);
+  assert.equal(r.codigo, 0, r.erro);
+  const t = trabalho(ler(p, ARQ), 'seguranca');
+  assert.ok(t.includes("      - run: 'sh ferramentas/seguranca.sh ''tudo'''\n"), t);
+  assert.doesNotMatch(t, /if: false/);
+  assert.deepEqual(puts(p).map(c => exigidasNoPut(c).contexts), [['testes', 'seguranca'], ['testes', 'seguranca']]);
+  assert.match(r.saida, /main: a proteção passou a exigir a CI \(seguranca\)/);
+  assert.match(p.ah(['doctor']).saida, /^ok\s+CI com comando de segurança$/m);
+});
+
+test('a segurança pode ser exigida sem comando de teste', () => {
+  const p = projeto({ main: null, stage: null });
+  init(p, '--sem-protecao');
+  comSeguranca(p, 'sh ferramentas/seguranca.sh');
+  p.ah(['init']);
+  assert.deepEqual(puts(p).map(c => exigidasNoPut(c).contexts), [['seguranca'], ['seguranca']]);
+});
+
+test('ci.comandoDeSeguranca inválido é recusado antes de gravar', () => {
+  const p = criarRepo();
+  init(p, '--sem-protecao');
+  const antes = ler(p, ARQ);
+  comSeguranca(p, 'sh x.sh\nrm y');
+  const r = p.ah(['init', '--sem-protecao']);
+  assert.notEqual(r.codigo, 0);
+  assert.match(r.erro, /Valor inválido para ci\.comandoDeSeguranca/);
+  assert.equal(ler(p, ARQ), antes);
+});
+
+test('configuração de versão anterior, sem a chave, continua válida', () => {
+  const p = criarRepo();
+  init(p, '--teste', 'npm test', '--sem-protecao');
+  const cfg = JSON.parse(ler(p, '.harness/config.json'));
+  delete cfg.ci.comandoDeSeguranca;
+  fs.writeFileSync(path.join(p.raiz, '.harness/config.json'), JSON.stringify(cfg));
+  assert.equal(p.ah(['init', '--sem-protecao']).codigo, 0);
+  assert.match(p.ah(['doctor']).saida, /^ok\s+\.harness\/config\.json válido$/m);
+});

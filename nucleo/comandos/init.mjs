@@ -23,7 +23,6 @@ const AGENTES_SUPORTADOS = Object.keys(INSTALACAO);
 const ENTRADA_GITKEEP = '.harness/extensoes/.gitkeep';
 const PREFIXO_NUCLEO = '.harness/nucleo/';
 const COM_VALOR = new Set(['--projeto', '--sigla', '--agentes', '--teste']);
-const COMANDO_DA_CI_DESLIGADA = 'echo "defina ci.comandoDeTeste em .harness/config.json"';
 const ARQUIVO_AGENTS = 'AGENTS.md';
 const ARQUIVO_CLAUDE_MD = 'CLAUDE.md';
 // O Claude Code ignora o AGENTS.md quando existe um CLAUDE.md; a linha abaixo importa o AGENTS.md para dentro dele.
@@ -86,21 +85,23 @@ export function textoDeYaml(texto, campo) {
     throw new ErroDeUso(`Valor inválido para ${campo}: não pode ter quebra de linha nem caractere de controle\nPróximo passo: escreva o comando numa linha só (use um script do projeto se precisar de vários passos)`);
   }
   if (texto.includes('${{')) {
-    throw new ErroDeUso(`Valor inválido para ${campo}: expressões do Actions (\${{ }}) não entram pelo comando de teste\nPróximo passo: edite o arquivo da CI (${ARQUIVO_CI}) à mão`);
+    throw new ErroDeUso(`Valor inválido para ${campo}: expressões do Actions (\${{ }}) não entram pelo comando da CI\nPróximo passo: edite o arquivo da CI (${ARQUIVO_CI}) à mão`);
   }
   return `'${texto.replaceAll("'", "''")}'`;
 }
 
-// Texto do workflow a partir do modelo; sem comando, o trabalho nasce desligado.
+// Texto do workflow a partir do modelo; trabalho sem comando nasce desligado.
 // Substituição por função: o texto do usuário nunca é lido como padrão ($$, $&, $').
-function textoDaCi(modelo, base, comando) {
-  const ligado = temComando(comando);
-  const base_ = textoDeYaml(base, 'git.base');
-  const cmd = textoDeYaml(ligado ? comando : COMANDO_DA_CI_DESLIGADA, 'ci.comandoDeTeste');
-  return modelo
-    .replaceAll('{{BASE}}', () => base_)
-    .replaceAll('{{DESLIGADO}}', () => (ligado ? '' : '    if: false\n'))
-    .replaceAll('{{COMANDO}}', () => cmd);
+function textoDaCi(modelo, base, ci) {
+  const desligado = chave => (temComando(ci[chave]) ? '' : '    if: false\n');
+  const comando = chave => textoDeYaml(temComando(ci[chave]) ? ci[chave] : `echo "defina ci.${chave} em .harness/config.json"`, `ci.${chave}`);
+  const valores = {
+    BASE: textoDeYaml(base, 'git.base'),
+    DESLIGADO: desligado('comandoDeTeste'), COMANDO: comando('comandoDeTeste'),
+    SEGURANCA_DESLIGADA: desligado('comandoDeSeguranca'), COMANDO_DE_SEGURANCA: comando('comandoDeSeguranca'),
+  };
+  // Numa passada só: um comando que tenha o texto de outra marca não é trocado.
+  return modelo.replace(/\{\{([A-Z_]+)\}\}/g, (_, marca) => valores[marca]);
 }
 
 function resolverSigla(o, amb, arquivoMaquina) {
@@ -229,7 +230,7 @@ export async function executar(args, amb) {
   const configFinal = configExiste
     ? { git: { ...PADROES.git, ...(configLida?.git ?? {}) }, github: { ...PADROES.github, ...(configLida?.github ?? {}) }, ci: { ...PADROES.ci, ...(configLida?.ci ?? {}) } }
     : cfg;
-  const textoCi = textoDaCi(fs.readFileSync(path.join(dirModelos, 'ci', 'ah-ci.yml'), 'utf8'), configFinal.git.base, configFinal.ci.comandoDeTeste);
+  const textoCi = textoDaCi(fs.readFileSync(path.join(dirModelos, 'ci', 'ah-ci.yml'), 'utf8'), configFinal.git.base, configFinal.ci);
 
   let agentesFinais = cfg.agentes;
   try {

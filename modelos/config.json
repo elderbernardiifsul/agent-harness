@@ -5,7 +5,7 @@
   "git": { "base": "develop", "prefixo": "feature/", "protegidos": ["stage", "main"], "remoto": "origin" },
   "github": { "repo": null, "rotuloDeReserva": "em-andamento" },
   "worktrees": { "dir": null },
-  "ci": { "comandoDeTeste": null },
+  "ci": { "comandoDeTeste": null, "comandoDeSeguranca": null },
   "agentes": ["claude-code"],
   "extensoes": {},
   "fuso": "America/Sao_Paulo",

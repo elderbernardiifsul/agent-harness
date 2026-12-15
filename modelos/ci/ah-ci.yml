@@ -15,3 +15,10 @@ jobs:
 {{DESLIGADO}}    steps:
       - uses: actions/checkout@v4
       - run: {{COMANDO}}
+  seguranca:
+    runs-on: ubuntu-latest
+{{SEGURANCA_DESLIGADA}}    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: {{COMANDO_DE_SEGURANCA}}

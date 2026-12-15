@@ -14,7 +14,7 @@ import { consertoDaLinhaDePendentes, worktreeSumiu } from '../lib/varredura.mjs'
 import { idCurto, lerSessao } from '../lib/sessao.mjs';
 import { aberturaParada, frenteOrfa, inicioDoProcesso, vidaDaDona } from '../lib/vida.mjs';
 import { existeRamo, git } from '../lib/git.mjs';
-import { verificacoesExigiveis } from '../lib/ci.mjs';
+import { temComando, verificacoesExigiveis } from '../lib/ci.mjs';
 import { consultarProtecao, gh, repoAtual } from '../lib/github.mjs';
 import { LINHA_DO_CLAUDE, claudeEhLinkParaAgents } from './init.mjs';
 import { INSTALACAO, mesclarGanchos } from '../lib/ganchos.mjs';
@@ -512,6 +512,12 @@ export const VERIFICACOES = [
     const c = amb.config.ci.comandoDeTeste;
     return typeof c === 'string' && c ? ok('CI com comando de teste')
       : aviso('CI com comando de teste', 'defina ci.comandoDeTeste em .harness/config.json e rode ah init');
+  }),
+
+  verificacao('CI com comando de segurança', amb => {
+    if (!amb.config) return null;
+    return temComando(amb.config.ci.comandoDeSeguranca) ? ok('CI com comando de segurança')
+      : aviso('CI com comando de segurança', 'a CI não procura segredo nem dependência vulnerável; prepare o comando com a skill seguranca, defina ci.comandoDeSeguranca em .harness/config.json e rode ah init');
   }),
 
   verificacao('Frentes com worktree', amb => {
