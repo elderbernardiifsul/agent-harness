@@ -4,7 +4,7 @@ import { ErroDeUso } from '../lib/caminhos.mjs';
 import { comTrava, registrarEvento } from '../lib/estado.mjs';
 import { expandirPastasMaes, ignoradosDasExtensoes, reagir, recusaAntesDeFechar, separarIgnorados } from '../lib/extensoes.mjs';
 import { frentesDa, gravarFrente, lerFrente, linhaDoHistorico, listarFrentesTolerante, nomeValido, removerFrente } from '../lib/frente.mjs';
-import { SAIDA_DA_OPERACAO, existeRamo, git, operacaoEmAndamento, ramoAtual } from '../lib/git.mjs';
+import { SAIDA_DA_OPERACAO, existeRamo, git, operacaoEmAndamento, ramoAtual, ramoNoServidor } from '../lib/git.mjs';
 import { loginAtual, prsIntegrados } from '../lib/github.mjs';
 import { reenviarComAviso, temDoTicket } from '../lib/pendentes.mjs';
 import { apagarFechamento, fechamentoDa, gravarFechamento } from '../lib/fechamento.mjs';
@@ -18,7 +18,7 @@ export const requisitos = { config: true, sessao: true, repositorio: true };
 
 const ARQUIVO_DO_HISTORICO = 'docs/agents/historico-das-frentes.md';
 const MAX_LISTA = 20;
-// Prazo do push que apaga o ramo remoto da frente: rede travada não segura o close.
+// Prazo do push que apaga o ramo remoto da frente e da consulta ao servidor: rede travada não segura o close.
 const PRAZO_DO_PUSH_MS = 20000;
 // Espera pela trava `frentes` depois do comentário de fechamento (fase 3 e retirada da marca), como a do atualizar:
 // o close que já comentou não deve cair por um comando curto de outra sessão. AH_CLOSE_ESPERA_DA_TRAVA_MS troca o
@@ -116,6 +116,20 @@ export async function executar(args, amb) {
     declarados = r.declarados;
   };
   const topoDe = ref => g(['rev-parse', '--verify', '-q', ref]).saida.trim();
+  // Tira a referência local de um ramo que o servidor não tem mais (o que o git fetch --prune faria), só se ela
+  // ainda aponta para `topo`. Quem chama já provou que os commits dela foram integrados.
+  const apagarRefAntiga = (frente, refRemoto, topo) => {
+    const r = g(['update-ref', '-d', refRemoto, topo]);
+    if (r.codigo === 0) return;
+    amb.avisar(`Aviso: o ramo ${frente.ramo} foi apagado no servidor, e não consegui tirar a referência ${remoto}/${frente.ramo} desta máquina (${(r.erro || `código ${r.codigo}`).trim().split('\n')[0].slice(0, 200)}); enquanto ela existir, o nome ${frente.nome} não abre de novo.\n`
+      + `Faça: git fetch --prune ${remoto}\n`);
+  };
+  // Os commits do ramo da frente que nenhuma das referências de `excluir` contém, um por linha.
+  const commitsFora = (frente, refRamo, excluir) => {
+    const r = g(['log', '--format=%h %s', refRamo, '--not', ...excluir]);
+    if (r.codigo !== 0) throw falhou(`os commits do ramo ${frente.ramo}`, r);
+    return r.saida.split('\n').filter(Boolean);
+  };
   // A linha dos commits do ramo fora da base e do remoto. Com remoto, a frente pode ter entrado por um PR integrado
   // por squash: o commit novo do squash não contém os do ramo, e só o GitHub sabe que o PR os levou.
   const semIntegrar = ramo => `git merge --no-ff ${ramo} na ${base}, ou git push -u ${remoto} ${ramo}`;
@@ -149,10 +163,7 @@ export async function executar(args, amb) {
       }
     }
     if (temRamo && !peloPr) {
-      const excluir = [`refs/heads/${base}`, ...(temRamoRemoto ? [refRemoto] : [])];
-      const r = g(['log', '--format=%h %s', refRamo, '--not', ...excluir]);
-      if (r.codigo !== 0) throw falhou(`os commits do ramo ${frente.ramo}`, r);
-      const perdidos = r.saida.split('\n').filter(Boolean);
+      const perdidos = commitsFora(frente, refRamo, [`refs/heads/${base}`, ...(temRamoRemoto ? [refRemoto] : [])]);
       if (perdidos.length) {
         const saida = temRemoto
           ? `se a frente entrou na ${base} por um PR, o ah close o confere no GitHub quando só restar este item; se não foi integrada, ${semIntegrar(frente.ramo)}`
@@ -187,7 +198,8 @@ export async function executar(args, amb) {
     throw new ErroDeUso(`Fechar a frente ${frente.id} ${frente.nome} perderia trabalho.\nPróximo passo: ${corpo}${depois}`);
   };
   // Recusa da fase 2 quando nenhum PR integrado termina no topo do ramo; `r` é a resposta de prsIntegrados.
-  const recusarSemPr = (frente, { topo, problema, temWt, temRamoRemoto, refRemoto }, r, depois) => {
+  // `nota` diz por que o ramo remoto não conta (apagado no servidor).
+  const recusarSemPr = (frente, { topo, problema, temWt, temRamoRemoto, refRemoto, nota = '' }, r, depois) => {
     const wt = frente.worktree;
     const naoFoi = `se a frente não foi integrada, ${semIntegrar(frente.ramo)}`;
     const soltosDesde = oid => g(['log', '--format=%h %s', `${oid}..${topo}`]).saida.split('\n').filter(Boolean);
@@ -198,7 +210,7 @@ export async function executar(args, amb) {
     let texto;
     let itens = problema.itens;
     if (r.falha) {
-      texto = linhaDosCommits(frente, problema.commits, `, e não consegui conferir no GitHub se um PR integrado os levou (${r.falha})`,
+      texto = linhaDosCommits(frente, problema.commits, `${nota}, e não consegui conferir no GitHub se um PR integrado os levou (${r.falha})`,
         `resolva o que o gh descreve (rede, gh auth login) e repita ah close; ${naoFoi}`);
     } else if (anteriores.length) {
       const { pr, soltos } = anteriores[0];
@@ -216,10 +228,10 @@ export async function executar(args, amb) {
     } else if (r.prs.length) {
       // O PR recebeu commits no GitHub antes de ser integrado: o topo dele não está no ramo local.
       const pr = r.prs[0];
-      texto = linhaDosCommits(frente, problema.commits, `, e o PR #${pr.number}, integrado na ${base}, termina em ${pr.headRefOid.slice(0, 7)}, que não está no ramo`,
+      texto = linhaDosCommits(frente, problema.commits, `${nota}, e o PR #${pr.number}, integrado na ${base}, termina em ${pr.headRefOid.slice(0, 7)}, que não está no ramo`,
         `traga o topo do PR para o ramo (git -C ${wt} fetch ${remoto} pull/${pr.number}/head e git -C ${wt} merge --ff-only FETCH_HEAD) e repita ah close`);
     } else {
-      texto = linhaDosCommits(frente, problema.commits, `, e o GitHub não tem PR do ramo integrado na ${base}`, naoFoi);
+      texto = linhaDosCommits(frente, problema.commits, `${nota}, e o GitHub não tem PR do ramo integrado na ${base}`, naoFoi);
     }
     recusarProblemas(frente, [{ ...problema, texto, itens }], depois);
   };
@@ -425,7 +437,11 @@ export async function executar(args, amb) {
     gravarFrente(dirEstado, frente);
     nomeDaMarca = frente.nome;
     const squash = soCommits ? { topo: topoDe(refs.refRamo), problema: primeiros[0], temWt: refs.temWt, temRamoRemoto: refs.temRamoRemoto, refRemoto: refs.refRemoto } : null;
-    return { frente, daEncerrada, vidaDaDona, refs, squash };
+    // Commits do ramo fora da base, quando a conferência acima contou com a referência local do ramo remoto. Ela pode
+    // ser antiga (ramo apagado no servidor, sem fetch --prune): a fase 2 pergunta ao servidor antes de contar com ela.
+    const foraDaBaseLocal = refs.temRamo && refs.temRamoRemoto ? commitsFora(frente, refs.refRamo, [`refs/heads/${base}`]) : [];
+    const noRemoto = foraDaBaseLocal.length ? { commits: foraDaBaseLocal, topo: topoDe(refs.refRamo), topoDaRef: topoDe(refs.refRemoto) } : null;
+    return { frente, daEncerrada, vidaDaDona, refs, squash, noRemoto };
   }, { venceMs: 120000 });
   if (fase1.fim !== undefined) return fase1.fim;
   if (fase1.abrindo) return desfazerAbrindo(fase1.abrindo);
@@ -433,7 +449,8 @@ export async function executar(args, amb) {
   const { daEncerrada, vidaDaDona } = fase1;
   const temTickets = (frente.tickets ?? []).length > 0;
 
-  // Fase 2, fora da trava (rede): quem tem a frente passada, e o comentário de fechamento nos tickets.
+  // Fase 2, fora da trava (rede): o ramo remoto no servidor, o PR integrado, quem tem a frente passada, e o
+  // comentário de fechamento nos tickets.
   // Frente passada com tickets: outra máquina pode tê-la retomado, ou retomá-la enquanto este close comenta.
   // Então este close primeiro toma a frente pela mesma corrida da retomada (marcador `retomada` desta sessão) e
   // só então a fecha como própria; se outra a tem (ou ganha a corrida), tira só o registro e o worktree daqui.
@@ -458,14 +475,40 @@ export async function executar(args, amb) {
   };
   // O PR integrado na base que termina no topo do ramo (conferido no GitHub), ou null.
   let prDoRamo = null;
+  // O que o servidor respondeu sobre o ramo remoto, quando a conferência dos commits contou com ele: `{ oid }`, o
+  // topo confirmado (o mesmo da referência local), ou `{ apagado: true }`. Sem consulta, null.
+  let servidor = null;
   try {
+    let { squash } = fase1;
+    if (fase1.noRemoto) {
+      const { commits, topo, topoDaRef } = fase1.noRemoto;
+      const s = ramoNoServidor(remoto, frente.ramo, { cwd: raiz, env, timeoutMs: PRAZO_DO_PUSH_MS });
+      const jaComentou = !marca ? '' : `\n(${marca.situacao === 'comentado' ? JA_COMENTADO : COMENTARIO_COMECADO})`;
+      if (s.falha) {
+        throw recusa(`Não fechei ${frente.nome}: há commits do ramo ${frente.ramo} que não estão na ${base}, e não consegui conferir no servidor se o ramo remoto, que os guardaria, ainda existe (${s.falha}).`,
+          `resolva o que o git descreve (rede, acesso ao remoto ${remoto}) e repita ah close ${frente.nome}; nada foi apagado${jaComentou}`);
+      }
+      if (s.oid !== null && s.oid !== topoDaRef) {
+        throw recusa(`Não fechei ${frente.nome}: o ramo ${frente.ramo} mudou no servidor (topo ${s.oid.slice(0, 7)}), e a referência ${remoto}/${frente.ramo} desta máquina ficou em ${topoDaRef.slice(0, 7)}.`,
+          `traga o ramo do servidor (git fetch ${remoto}) e repita ah close ${frente.nome}; nada foi apagado${jaComentou}`);
+      }
+      servidor = s.oid === null ? { apagado: true } : { oid: s.oid };
+      // Apagado no servidor: a referência local não conta, e os commits passam pela conferência do PR integrado.
+      if (servidor.apagado) {
+        squash = {
+          topo, temWt: fase1.refs.temWt, temRamoRemoto: false, refRemoto: fase1.refs.refRemoto,
+          problema: { itens: listaCortada(commits, 'commits'), commits: commits.length },
+          nota: `, porque o ramo foi apagado no servidor (a referência ${remoto}/${frente.ramo} desta máquina é antiga)`,
+        };
+      }
+    }
     // Um PR integrado na base cujo topo é o topo do ramo local prova que todo commit do ramo estava nele (o squash
     // cria um commit novo, que não os contém). Antes de qualquer comentário; a fase 3 reconfere o topo do ramo.
-    if (fase1.squash) {
+    if (squash) {
       const r = prsIntegrados(frente.ramo, base, oGh);
-      prDoRamo = r.prs?.find(p => p.headRefOid === fase1.squash.topo) ?? null;
+      prDoRamo = r.prs?.find(p => p.headRefOid === squash.topo) ?? null;
       const comentario = marca?.situacao === 'comentado' ? JA_COMENTADO : COMENTARIO_COMECADO;
-      if (!prDoRamo) recusarSemPr(frente, fase1.squash, r.prs ? { prs: depoisDaAbertura(r.prs) } : r, marca ? `\n(${comentario})` : '');
+      if (!prDoRamo) recusarSemPr(frente, squash, r.prs ? { prs: depoisDaAbertura(r.prs) } : r, marca ? `\n(${comentario})` : '');
     }
     if (marca?.situacao === 'comentando') {
       const r = ticketsJaFechados({ frente, dirEstado }, oGh);
@@ -625,7 +668,9 @@ export async function executar(args, amb) {
     const depois = depoisDoComentario;
     if (ramoAtual(raiz, env) !== base) throw foraDaBase(depois);
     // 4. Reconfere (os comentários demoram) e remove o worktree: depois daqui o que falhar vira aviso.
-    const refs = lerRefs(frente);
+    const lidas = lerRefs(frente);
+    // A referência do ramo remoto só conta se ainda aponta para o topo que o servidor confirmou na fase 2.
+    const refs = { ...lidas, temRamoRemoto: lidas.temRamoRemoto && Boolean(servidor?.oid) && topoDe(lidas.refRemoto) === servidor.oid };
     const { wt, temWt, refRamo, refRemoto, temRamo, temRamoRemoto } = refs;
     // O PR só vale se o topo do ramo ainda é o dele, conferido na fase 2.
     const peloPr = Boolean(prDoRamo) && temRamo && topoDe(refRamo) === prDoRamo.headRefOid;
@@ -642,7 +687,8 @@ export async function executar(args, amb) {
     } else {
       g(['worktree', 'prune']);
     }
-    // O -D só vale se o topo do ramo, lido depois da remoção do worktree, ainda está na base ou no ref remoto. Com o
+    // O -D só vale se o topo do ramo, lido depois da remoção do worktree, ainda está na base ou no ref remoto que o
+    // servidor confirmou. Com o
     // PR, só se o topo ainda é o dele (apagarRamoDoPr). O -d não serve: com upstream (o push -u do handoff), o git
     // compara o ramo com ele, e não com a base, e recusa o ramo integrado cujo upstream ficou atrás.
     const ancestral = ref => g(['merge-base', '--is-ancestor', refRamo, ref]).codigo === 0;
@@ -691,8 +737,21 @@ export async function executar(args, amb) {
     registrarEvento(dirEstado, { tipo: soLocal ? 'fechamento-local' : 'fechamento', sessao: amb.sessaoId, id: frente.id, nome: frente.nome, frente: frente.nome, aberta: frente.abertaEm, fechada: new Date().toISOString() });
     await reagir('depoisDeFechar', amb, { frente, dentroDaTrava: true, soLocal: Boolean(soLocal) });
 
+    // Ramo apagado no servidor: não há o que apagar lá. A referência local antiga sai se o PR levou tudo o que
+    // ela tem (o topo dela é o do PR); senão fica, com aviso, porque só ela guarda os commits a mais.
+    if (servidor?.apagado) {
+      if (lidas.temRamoRemoto && prDoRamo) {
+        const daRef = topoDe(refRemoto);
+        if (daRef === prDoRamo.headRefOid) apagarRefAntiga(frente, refRemoto, daRef);
+        else {
+          amb.avisar(`Aviso: a referência ${remoto}/${frente.ramo} desta máquina ficou: o ramo foi apagado no servidor, e ela tem commits que o PR #${prDoRamo.number} não levou; enquanto ela existir, o nome ${frente.nome} não abre de novo.\n`
+            + `Faça: confira esses commits (git log ${prDoRamo.headRefOid.slice(0, 7)}..${remoto}/${frente.ramo}), guarde o que importa (git branch <nome-novo> ${remoto}/${frente.ramo}) e rode git fetch --prune ${remoto}\n`);
+        }
+      }
+      return { remota: null, ramoDoPr };
+    }
     // O ramo remoto sai depois da trava (rede); aqui só se decide, com as referências locais.
-    if (!temRamoRemoto || soLocal) return { remota: null, ramoDoPr };
+    if (!lidas.temRamoRemoto || soLocal) return { remota: null, ramoDoPr };
     const naBaseRemota = g(['merge-base', '--is-ancestor', refRemoto, `refs/remotes/${remoto}/${base}`]).codigo === 0;
     const naBaseLocal = !naBaseRemota && g(['merge-base', '--is-ancestor', refRemoto, `refs/heads/${base}`]).codigo === 0;
     const topo = topoDe(refRemoto);
@@ -717,7 +776,11 @@ export async function executar(args, amb) {
   }
   if (remota?.naBaseRemota || prDoRemoto) {
     const r = git(['push', `--force-with-lease=refs/heads/${frente.ramo}:${remota.topo}`, remoto, '--delete', frente.ramo], { cwd: raiz, env, timeoutMs: PRAZO_DO_PUSH_MS });
-    if (r.codigo !== 0) {
+    // O push falha também quando o ramo já não existe no servidor (o GitHub o apaga depois do merge do PR) e só a
+    // referência desta máquina ficou. O trabalho dela está integrado (por isso o push): ela sai, sem aviso.
+    const jaApagado = r.codigo !== 0 && ramoNoServidor(remoto, frente.ramo, { cwd: raiz, env, timeoutMs: PRAZO_DO_PUSH_MS }).oid === null;
+    if (jaApagado) apagarRefAntiga(frente, `refs/remotes/${remoto}/${frente.ramo}`, remota.topo);
+    else if (r.codigo !== 0) {
       const porque = (r.erro || r.saida || `código ${r.codigo}`).trim().split('\n')[0].slice(0, 200);
       amb.avisar(`Aviso: não apaguei o ramo remoto ${frente.ramo} (${porque}); enquanto ele existir, o nome ${frente.nome} não abre de novo.\n`
         + `Faça: git fetch ${remoto}, confira que git log ${remoto}/${base}..${remoto}/${frente.ramo} vem vazio (nada fora da ${base}) e apague: git push ${remoto} --delete ${frente.ramo}\n`);
