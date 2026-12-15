@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { criarProjeto, outraMaquina } from './apoio/repo.mjs';
+import { GIT_REAL, criarProjeto, outraMaquina } from './apoio/repo.mjs';
 
 const RAMO = 'feature/carrinho';
 const REF_LOCAL = `refs/remotes/origin/${RAMO}`;
@@ -109,7 +109,7 @@ test('referência antiga com commit que o PR não levou: o close fecha pelo PR, 
   assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\./);
   assert.equal(temRamo(p), false);
   assert.equal(topoDe(p, REF_LOCAL), aMais);
-  assert.match(r.erro, new RegExp(`Aviso: a referência origin/feature/carrinho desta máquina ficou: o ramo foi apagado no servidor, e ela tem commits que o PR #12 não levou; enquanto ela existir, o nome carrinho não abre de novo\\.\\nFaça: confira esses commits \\(git log ${doPr.slice(0, 7)}\\.\\.origin/feature/carrinho\\), guarde o que importa \\(git branch <nome-novo> origin/feature/carrinho\\) e rode git fetch --prune origin`));
+  assert.match(r.erro, new RegExp(`Aviso: a referência origin/feature/carrinho desta máquina ficou: o ramo foi apagado no servidor, e ela tem commits que o PR #12 não levou; enquanto ela existir, o nome carrinho não abre de novo\\.\\nFaça: confira esses commits \\(git log ${doPr.slice(0, 7)}\\.\\.origin/feature/carrinho\\), guarde o que importa \\(git branch <nome-novo> origin/feature/carrinho\\) e rode git branch -dr origin/feature/carrinho`));
 });
 
 test('servidor fora do alcance com os commits só no ramo remoto: recusa, e com o servidor de volta o close passa', t => {
@@ -118,7 +118,7 @@ test('servidor fora do alcance com os commits só no ramo remoto: recusa, e com 
   assert.equal(p.git(['remote', 'set-url', 'origin', path.join(path.dirname(p.raiz), 'nao-existe.git')]).codigo, 0);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 1, r.saida);
-  assert.match(r.erro, /^Recusado: Não fechei carrinho: há commits do ramo feature\/carrinho que não estão na develop, e não consegui conferir no servidor se o ramo remoto, que os guardaria, ainda existe \(.+\)\.\nFaça: resolva o que o git descreve \(rede, acesso ao remoto origin; o ah close não pede senha no terminal, e a credencial do git precisa estar guardada: gh auth setup-git\) e repita ah close carrinho; nada foi apagado/m);
+  assert.match(r.erro, /^Recusado: Não fechei carrinho: há commits do ramo feature\/carrinho que não estão na develop, e não consegui conferir no servidor se o ramo remoto, que os guardaria, ainda existe \(.+\)\.\nFaça: resolva o que o git descreve \(rede, acesso ao remoto origin; o ah roda o git sem pedir senha no terminal, e a credencial precisa estar guardada: gh auth setup-git no https, ssh-add no ssh\) e repita ah close carrinho; nada foi apagado/m);
   nadaMudou(p, wt);
   assert.equal(p.git(['remote', 'set-url', 'origin', p.remoto]).codigo, 0);
   const s = p.ah(['close']);
@@ -163,13 +163,11 @@ test('frente integrada na base local fecha sem consultar o servidor', t => {
 test('a consulta ao servidor roda fora da trava do estado', { skip: process.platform === 'win32' ? 'git de ensaio em sh' : false }, t => {
   const { p } = comFrente();
   t.after(() => p.limpar());
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
-  assert.ok(gitReal);
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'git-espia-'));
   const trava = path.join(dirDe(p), 'travas', 'frentes', 'dono.json');
   const espia = path.join(dir, 'consultas');
   fs.writeFileSync(path.join(dir, 'git'),
-    `#!/bin/sh\nif [ "$1" = ls-remote ]; then if [ -e "${trava}" ]; then echo presa >> "${espia}"; else echo livre >> "${espia}"; fi; fi\nexec ${gitReal} "$@"\n`, { mode: 0o755 });
+    `#!/bin/sh\nif [ "$1" = ls-remote ]; then if [ -e "${trava}" ]; then echo presa >> "${espia}"; else echo livre >> "${espia}"; fi; fi\nexec ${GIT_REAL} "$@"\n`, { mode: 0o755 });
   const r = p.ah(['close'], { env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` } });
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(fs.readFileSync(espia, 'utf8'), 'livre\n');
@@ -228,11 +226,9 @@ test('o ramo avança para a referência antiga entre a consulta e a última fase
   pr(p, doPr, squash(p));
   apagarNoServidor(p);
   // Logo depois da consulta ao servidor, o ramo local avança para o commit que só a referência antiga guarda.
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
-  assert.ok(gitReal);
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'git-espia-'));
   fs.writeFileSync(path.join(dir, 'git'),
-    `#!/bin/sh\nif [ "$1" = ls-remote ]; then ${gitReal} "$@"; c=$?; ${gitReal} -C "${wt}" merge -q --ff-only origin/${RAMO} >/dev/null 2>&1; exit $c; fi\nexec ${gitReal} "$@"\n`, { mode: 0o755 });
+    `#!/bin/sh\nif [ "$1" = ls-remote ]; then ${GIT_REAL} "$@"; c=$?; ${GIT_REAL} -C "${wt}" merge -q --ff-only origin/${RAMO} >/dev/null 2>&1; exit $c; fi\nexec ${GIT_REAL} "$@"\n`, { mode: 0o755 });
   const r = p.ah(['close'], { env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` } });
   assert.equal(r.codigo, 1, r.saida);
   assert.match(r.erro, /commits do ramo feature\/carrinho que não estão na develop nem no remoto \(2\)/);
@@ -244,12 +240,10 @@ test('a consulta ao servidor e o push que apaga o ramo remoto rodam sem pedido d
   const { p } = comFrente();
   t.after(() => p.limpar());
   pr(p, topoDe(p, RAMO), squash(p));
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
-  assert.ok(gitReal);
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'git-espia-'));
   const espia = path.join(dir, 'rede');
   fs.writeFileSync(path.join(dir, 'git'),
-    `#!/bin/sh\nif [ "$1" = ls-remote ] || [ "$1" = push ]; then echo "$1 \${GIT_TERMINAL_PROMPT:-ligado}" >> "${espia}"; fi\nexec ${gitReal} "$@"\n`, { mode: 0o755 });
+    `#!/bin/sh\nif [ "$1" = ls-remote ] || [ "$1" = push ]; then echo "$1 \${GIT_TERMINAL_PROMPT:-ligado}" >> "${espia}"; fi\nexec ${GIT_REAL} "$@"\n`, { mode: 0o755 });
   const env = { PATH: `${dir}${path.delimiter}${process.env.PATH}`, GIT_TERMINAL_PROMPT: undefined };
   const r = p.ah(['close'], { env });
   assert.equal(r.codigo, 0, r.erro);
@@ -264,12 +258,12 @@ test('develop ainda não enviada e ramo já apagado no servidor: o aviso diz o q
   apagarNoServidor(p);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada \(o trabalho dele está só na develop local\); enquanto ele existir, o nome carrinho não abre de novo\.\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git fetch --prune origin\)\n/);
-  // O que o aviso manda, na ordem: o push --delete falha, e o fetch --prune tira a referência antiga.
+  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada \(o trabalho dele está só na develop local\); enquanto ele existir, o nome carrinho não abre de novo\.\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git branch -dr origin\/feature\/carrinho\)\n/);
+  // O que o aviso manda, na ordem: o push --delete falha, e o branch -dr tira só a referência antiga da frente.
   assert.equal(p.git(['push', 'origin', 'develop']).codigo, 0);
   const d = p.git(['push', 'origin', '--delete', RAMO]);
   assert.notEqual(d.codigo, 0);
-  assert.equal(p.git(['fetch', '--prune', 'origin']).codigo, 0);
+  assert.equal(p.git(['branch', '-dr', `origin/${RAMO}`]).codigo, 0);
   assert.equal(temRefLocal(p), false);
   const o = p.ah(['open', 'carrinho']);
   assert.equal(o.codigo, 0, o.erro);
@@ -370,12 +364,10 @@ test('frente integrada na base local, com a develop ainda não enviada: o close 
   const { p } = comFrente();
   t.after(() => p.limpar());
   assert.equal(p.git(['merge', '--no-ff', RAMO, '-m', 'merge']).codigo, 0);
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
-  assert.ok(gitReal);
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'git-espia-'));
   const espia = path.join(dir, 'rede');
   fs.writeFileSync(path.join(dir, 'git'),
-    `#!/bin/sh\ncase "$1" in ls-remote|push|fetch|pull) echo "$1" >> "${espia}";; esac\nexec ${gitReal} "$@"\n`, { mode: 0o755 });
+    `#!/bin/sh\ncase "$1" in ls-remote|push|fetch|pull) echo "$1" >> "${espia}";; esac\nexec ${GIT_REAL} "$@"\n`, { mode: 0o755 });
   const r = p.ah(['close'], { env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` } });
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(fs.existsSync(espia), false);

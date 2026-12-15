@@ -1,13 +1,22 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sinalNoGrupo } from './arvore.mjs';
 import { ErroDeUso } from './caminhos.mjs';
 
 // Executa o git com lista de argumentos (sem shell). Nunca lança. Processo que não rodou
 // ou que morreu por sinal (status nulo, inclusive pelo `timeoutMs`) sai com código 127. `entrada` vai no stdin.
+// Com prazo, o git nasce em grupo de processos próprio (POSIX), e o prazo encerra o grupo: o ssh e o auxiliar de
+// https que ele chama continuariam vivos depois dele. Fora do grupo do terminal, o ssh também não pede frase-senha.
+// Limite: o Ctrl+C no terminal encerra o ah, e não esse grupo, que fica sem prazo.
 export function git(args, { cwd, env, timeoutMs, entrada } = {}) {
-  const r = spawnSync('git', args, { cwd, env: env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(timeoutMs ? { timeout: timeoutMs } : {}), ...(entrada !== undefined ? { input: entrada } : {}) });
-  if (r.error) return { codigo: 127, saida: '', erro: String(r.error.message ?? r.error) };
+  const r = spawnSync('git', args, {
+    cwd, env: env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    ...(timeoutMs ? { timeout: Math.ceil(timeoutMs), detached: process.platform !== 'win32' } : {}),
+    ...(entrada !== undefined ? { input: entrada } : {}),
+  });
+  if (timeoutMs && (r.error || r.status == null)) sinalNoGrupo(r.pid, 'SIGKILL');
+  if (r.error) return { codigo: 127, saida: '', erro: String(r.error.message ?? r.error), ...(r.error.code === 'ETIMEDOUT' ? { semResposta: true } : {}) };
   if (r.status == null) return { codigo: 127, saida: r.stdout ?? '', erro: r.stderr || `o git morreu (${r.signal ?? 'sem código'})` };
   return { codigo: r.status, saida: r.stdout ?? '', erro: r.stderr ?? '' };
 }
@@ -32,24 +41,52 @@ export function existeRamo(cwd, ramo, { remoto = false, env } = {}) {
   return git(['show-ref', '--verify', '--quiet', ref], { cwd, env }).codigo === 0;
 }
 
-// O ambiente das chamadas de rede que o harness faz sozinho: sem credencial guardada, o git falha na hora, em vez
-// de esperar no terminal um nome de usuário ou uma senha que o agente não digita.
-export const semPedidoDeSenha = env => ({ ...(env ?? process.env), GIT_TERMINAL_PROMPT: '0' });
+// Prazo das consultas ao servidor e do push que apaga um ramo lá: rede travada não segura o comando.
+// Fixo, sem troca por variável de ambiente (decisão do autor em 15/12/2026).
+export const PRAZO_DA_CONSULTA_MS = 20000;
+// O que falta quando o git falha por credencial; entra no `Faça:` das chamadas de rede.
+export const CREDENCIAL_GUARDADA = 'o ah roda o git sem pedir senha no terminal, e a credencial precisa estar guardada: gh auth setup-git no https, ssh-add no ssh';
 
-// O topo do ramo no servidor do remoto, perguntado agora (`git ls-remote`), e não lido da referência local, que
-// pode ser antiga. Devolve `{ oid }` (null se o ramo não existe lá) ou `{ falha }` se a consulta não rodou.
-export function ramoNoServidor(remoto, ramo, { cwd, env, timeoutMs } = {}) {
-  const ref = `refs/heads/${ramo}`;
-  const r = git(['ls-remote', '--', remoto, ref], { cwd, env: semPedidoDeSenha(env), timeoutMs });
-  if (r.codigo !== 0) {
-    if (timeoutMs && /ETIMEDOUT/.test(r.erro)) return { falha: `o servidor não respondeu em ${String(timeoutMs / 1000).replace('.', ',')} s` };
-    // A linha do erro do git; antes dela pode vir aviso de outro programa (o do ssh, por exemplo).
-    const linhas = (r.erro || `código ${r.codigo}`).trim().split('\n');
-    return { falha: (linhas.find(l => /^(fatal|error):/.test(l)) ?? linhas[0]).slice(0, 200) };
-  }
-  // O padrão do ls-remote casa pelo fim do nome: vale só a linha do nome exato.
-  const linha = r.saida.split('\n').map(l => l.split('\t')).find(([, nome]) => nome === ref);
-  return { oid: linha ? linha[0] : null };
+// As chamadas de rede que o harness faz sozinho: sem credencial guardada, o git falha na hora, em vez de esperar no
+// terminal um nome de usuário ou uma senha que o agente não digita. O prazo conta a chamada inteira, e não o silêncio:
+// `semResposta` pode ser um servidor mudo ou só lento.
+export function gitDeRede(args, { cwd, env, timeoutMs } = {}) {
+  const r = git(args, { cwd, env: { ...(env ?? process.env), GIT_TERMINAL_PROMPT: '0' }, timeoutMs });
+  return r.semResposta ? { ...r, erro: `o git não terminou em ${String(timeoutMs / 1000).replace('.', ',')} s (servidor lento ou sem resposta)` } : r;
+}
+
+// A linha que diz a causa do erro do git: a da referência recusada no push, ou a primeira que não é aviso nem endereço
+// do push. A causa do ssh e a do pre-push vêm antes da frase genérica do git (`fatal: Could not read from remote…`).
+export function linhaDoErro(r) {
+  const linhas = (r.erro || r.saida || `código ${r.codigo}`).split('\n').filter(l => l.trim() !== '');
+  const linha = linhas.find(l => l.startsWith(' ! [')) ?? linhas.find(l => !/^(warning:|to |para |@@@)/i.test(l)) ?? linhas[0];
+  return (linha ?? `código ${r.codigo}`).trim().slice(0, 200);
+}
+
+// Os ramos do servidor do remoto, perguntados agora (`git ls-remote`), e não lidos das referências locais, que podem
+// ser antigas. Devolve `{ ramos }` (Map do nome para o topo) ou `{ falha }` se a consulta não rodou. `ramo`: só ele.
+export function ramosNoServidor(remoto, { cwd, env, timeoutMs, ramo = '*' } = {}) {
+  // LC_ALL=C: as mensagens do git saem em inglês, como nas extensões, e não mudam com a máquina.
+  const r = gitDeRede(['ls-remote', '--', remoto, `refs/heads/${ramo}`], { cwd, env: { ...(env ?? process.env), LC_ALL: 'C' }, timeoutMs });
+  if (r.codigo !== 0) return { falha: linhaDoErro(r) };
+  // O padrão do ls-remote casa pelo fim do nome: só contam as linhas que começam por refs/heads/.
+  const linhas = r.saida.split('\n').map(l => l.split('\t')).filter(([, nome]) => nome?.startsWith('refs/heads/'));
+  return { ramos: new Map(linhas.map(([oid, nome]) => [nome.slice('refs/heads/'.length), oid])) };
+}
+
+// O topo de um ramo no servidor: `{ oid }` (null se o ramo não existe lá) ou `{ falha }`.
+export function ramoNoServidor(remoto, ramo, opcoes = {}) {
+  const { ramos, falha } = ramosNoServidor(remoto, { ...opcoes, ramo });
+  return falha ? { falha } : { oid: ramos.get(ramo) ?? null };
+}
+
+// Apaga o ramo no servidor, só se ele ainda está em `topo`. Devolve `{}`, `{ jaApagado: true }` (o ramo já não
+// existia lá) ou `{ falha }`. Sem resposta no prazo, não pergunta de novo: a espera dobraria.
+export function apagarRamoNoServidor(remoto, ramo, topo, opcoes = {}) {
+  const r = gitDeRede(['push', `--force-with-lease=refs/heads/${ramo}:${topo}`, remoto, '--delete', ramo], opcoes);
+  if (r.codigo === 0) return {};
+  if (!r.semResposta && ramoNoServidor(remoto, ramo, opcoes).oid === null) return { jaApagado: true };
+  return { falha: linhaDoErro(r) };
 }
 
 const OPERACOES = [['rebase-merge', 'rebase'], ['rebase-apply', 'rebase'], ['MERGE_HEAD', 'merge'], ['CHERRY_PICK_HEAD', 'cherry-pick'], ['BISECT_LOG', 'bisect']];

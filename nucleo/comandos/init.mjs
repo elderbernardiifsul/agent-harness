@@ -6,7 +6,7 @@ import { ErroDeUso, arquivoDaMaquina, dirEstado as caminhoDoEstado } from '../li
 import { PADROES, carregarConfig, validarConfig } from '../lib/config.mjs';
 import { gravarJson, lerJson } from '../lib/estado.mjs';
 import { siglaValida, siglaDeLogin } from '../lib/frente.mjs';
-import { git, existeRamo, ramoAtual } from '../lib/git.mjs';
+import { PRAZO_DA_CONSULTA_MS, existeRamo, git, gitDeRede, linhaDoErro, ramoAtual } from '../lib/git.mjs';
 import { consultarProtecao, loginAtual, protegerRamo, repoAtual } from '../lib/github.mjs';
 import { INSTALACAO, ganchosMesclados } from '../lib/ganchos.mjs';
 import { VERSAO } from '../versao.mjs';
@@ -362,13 +362,12 @@ export async function executar(args, amb) {
       amb.avisar(`Sem o remoto ${remoto.slice(0, 40)}: não protegi os ramos no servidor. Só a trava local protege.\nFaça: adicione o remoto, dê o primeiro push e rode ah init de novo\n`);
     } else {
       const repo = configFinal.github?.repo ?? repoAtual(opcoes);
-      const envGit = { ...amb.env, GIT_TERMINAL_PROMPT: '0' };
       for (const ramo of configFinal.git.protegidos) {
         const nome = ramo.slice(0, 60);
-        const ls = git(['ls-remote', '--exit-code', '--heads', remoto, `refs/heads/${ramo}`], { cwd: raiz, env: envGit });
+        const ls = gitDeRede(['ls-remote', '--exit-code', '--heads', remoto, `refs/heads/${ramo}`], { ...opcoes, timeoutMs: PRAZO_DA_CONSULTA_MS });
         if (ls.codigo === 2) { amb.avisar(`${nome} ainda não está no remoto; rode ah init de novo depois do primeiro push\n`); continue; }
         if (ls.codigo !== 0) {
-          amb.avisar(`Não consegui consultar o remoto (${(ls.erro.trim().split('\n')[0] || `código ${ls.codigo}`).slice(0, 200)}); proteção não conferida. Rode ah init de novo quando o remoto responder.\n`);
+          amb.avisar(`Não consegui consultar o remoto (${linhaDoErro(ls)}); proteção não conferida. Rode ah init de novo quando o remoto responder.\n`);
           break;
         }
         // O PUT substitui as regras existentes: só se chama quando o ramo está sem proteção.

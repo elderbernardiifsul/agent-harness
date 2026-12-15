@@ -71,3 +71,12 @@ Feito depois das decisões, com registro em [`2026-12-15-close-pendencias.md`](.
 
 - A consulta (`git ls-remote`) e o push que apaga o ramo remoto rodam com `GIT_TERMINAL_PROMPT=0`. Sem credencial guardada, o git falha na hora, e o `close` recusa (consulta) ou avisa (push), em vez de esperar 20 s por uma senha que o agente não digita. O `init` e as extensões `metodo` e `identidade` já faziam o mesmo nas chamadas de rede deles. O valor é forçado, como lá: quem digita a senha no terminal a cada chamada precisa de um ajudante de credencial do git.
 - Com a base ainda não enviada, o `close` continua sem consultar o servidor, para fechar sem rede no caminho comum. O aviso desse caminho passou a dizer o que fazer quando o `git push --delete` responde que o ramo não existe mais no servidor.
+
+## Segundo complemento de 15/12/2026
+
+Feito a pedido do autor ("procure corrigir o que foi encontrado"), com registro em [`2026-12-15-rede-do-git.md`](../plans/2026-12-15-rede-do-git.md).
+
+- O HEAD solto do worktree deixou de contar com a referência local do remoto. Quando só ela guarda commits do HEAD, a fase 2 pergunta ao servidor os topos dos ramos, e só conta a referência confirmada com o mesmo topo. Na fase 3 valem os topos confirmados. A referência da base do remoto conta sem consulta, como na decisão de apagar o ramo remoto.
+- O prazo encerra o grupo de processos do git, e não só o git. Vale para toda chamada com prazo.
+- Depois do push que estoura o prazo, o `close` não consulta o servidor de novo.
+- Os avisos mandam tirar a referência antiga com `git branch -dr <remoto>/<ramo>`, que não toca nas outras referências.

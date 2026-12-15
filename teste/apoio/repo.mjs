@@ -1,12 +1,15 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync, realpathSync, readFileSync, mkdirSync, existsSync, utimesSync, chmodSync, readdirSync, lstatSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { delimiter, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { carregarConfig } from '../../nucleo/lib/config.mjs';
 import { inicioDoProcesso } from '../../nucleo/lib/vida.mjs';
 
 const RAIZ_HARNESS = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+// O git desta máquina, para os testes que põem outro `git` na frente no PATH e o chamam de dentro dele.
+export const GIT_REAL = (process.env.PATH ?? '').split(delimiter).map(d => join(d, 'git')).find(c => existsSync(c));
 
 function executar(args, { cwd, env }) {
   try {
