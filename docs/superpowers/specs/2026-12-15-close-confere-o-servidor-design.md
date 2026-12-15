@@ -55,10 +55,19 @@ Com o ramo todo na base local não há consulta antes do fechamento. Nesse camin
 - `teste/close-servidor.test.mjs`: os casos da tabela, o fechamento sem rede da frente integrada na base e a referência antiga com commits a mais.
 - `docs/referencia/comandos.md`, seção do `close`: a consulta, as duas recusas novas e o aviso novo.
 
-## Decisões minhas, para o autor corrigir
+## Decisões confirmadas pelo autor
 
-- Consulta que não roda é recusa (e não "fecha e mantém o ramo local").
-- Topo diferente no servidor é recusa com `git fetch`, sem tentar decidir pela ancestralidade do commit do servidor.
-- A referência local antiga é apagada pelo `close` quando o topo dela é o do PR.
-- O prazo da consulta é o mesmo do push que apaga o ramo remoto (20 s).
-- A prova pelo PR continua a ser a igualdade de topo. Com o PR terminando à frente do ramo local, num commit que só a referência antiga guarda, o `close` recusa e manda trazer o topo do PR, embora nada se perdesse. Antes da mudança esse caso fechava, por contar com a referência antiga.
+As cinco decisões abaixo foram tomadas sem consulta, em modo autônomo. O autor leu uma de cada vez em 15/12/2026 e manteve todas.
+
+1. Consulta que não roda é recusa (e não "fecha e mantém o ramo local").
+2. Topo diferente no servidor é recusa com `git fetch`, sem decidir pela ancestralidade do commit do servidor. O `close` também não roda o `fetch` sozinho.
+3. A referência local antiga é apagada pelo `close` quando o topo dela é o do PR.
+4. O prazo da consulta é o mesmo do push que apaga o ramo remoto (20 s), fixo, sem troca por variável de ambiente.
+5. A prova pelo PR continua a ser a igualdade de topo. Com o PR terminando à frente do ramo local, num commit que só a referência antiga guarda, o `close` recusa e manda trazer o topo do PR, embora nada se perdesse. Antes da mudança esse caso fechava, por contar com a referência antiga.
+
+## Complemento de 15/12/2026
+
+Feito depois das decisões, com registro em [`2026-12-15-close-pendencias.md`](../plans/2026-12-15-close-pendencias.md). As duas escolhas são do agente, para o autor corrigir.
+
+- A consulta (`git ls-remote`) e o push que apaga o ramo remoto rodam com `GIT_TERMINAL_PROMPT=0`. Sem credencial guardada, o git falha na hora, e o `close` recusa (consulta) ou avisa (push), em vez de esperar 20 s por uma senha que o agente não digita. O `init` e as extensões `metodo` e `identidade` já faziam o mesmo nas chamadas de rede deles. O valor é forçado, como lá: quem digita a senha no terminal a cada chamada precisa de um ajudante de credencial do git.
+- Com a base ainda não enviada, o `close` continua sem consultar o servidor, para fechar sem rede no caminho comum. O aviso desse caminho passou a dizer o que fazer quando o `git push --delete` responde que o ramo não existe mais no servidor.
