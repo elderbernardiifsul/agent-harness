@@ -68,7 +68,7 @@ Toda função da extensão recebe o mesmo formato de contexto:
 | `sessaoId` | Id da sessão que chamou (ou `null`) |
 | `escrever(texto)`, `avisar(texto)` | Saída padrão e saída de erro do comando. Nas travas e no resumo, não mostram nada |
 | `frente` | A frente da chamada, cópia só de leitura (ver cada ponto de chamada), ou `null` |
-| `frentes()` | Todas as frentes do estado, cópias só de leitura |
+| `frentes()` | Todas as frentes do estado, cópias só de leitura. O arquivo de frente ilegível fica de fora, sem aviso: a extensão que precisa saber se a lista está completa (a `registros`, para não dar como órfã a cópia de uma frente aberta) usa `listarFrentesTolerante` de `nucleo/lib/frente.mjs`, que devolve também os `ilegiveis` |
 | `gravarCampos(nome, campos)` | Grava em `frente.extensoes[<extensão>]` da frente `nome` (ver abaixo) |
 | `git(args, opcoes)`, `gh(args, opcoes)` | Os auxiliares do núcleo, na raiz do projeto. Devolvem `{codigo, saida, erro}` e não lançam |
 | `ErroDeUso` | Classe para recusar dentro de um comando |
