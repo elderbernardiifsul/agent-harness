@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ErroDeUso, arquivoDaMaquina, dirEstado as caminhoDoEstado } from '../lib/caminhos.mjs';
-import { PADROES, validarConfig } from '../lib/config.mjs';
+import { PADROES, carregarConfig, validarConfig } from '../lib/config.mjs';
 import { gravarJson, lerJson } from '../lib/estado.mjs';
 import { siglaValida, siglaDeLogin } from '../lib/frente.mjs';
 import { git, existeRamo, ramoAtual } from '../lib/git.mjs';
@@ -13,7 +13,7 @@ import { VERSAO } from '../versao.mjs';
 import { baiaCalada, textoDaAbertura } from '../marca/baia.mjs';
 import { arquivosDaCopia, commitDoClone, listarArquivosDoNucleo, listaDoManifesto, montarManifesto } from '../lib/copia.mjs';
 
-export const descricao = 'instala o harness neste projeto, a partir do clone do agent-harness';
+export const descricao = 'instala o harness neste projeto, a partir do clone do agent-harness; pela cópia instalada, prepara só esta máquina';
 export const uso = 'ah init [--projeto <nome>] [--sigla <sigla>] [--agentes claude-code,antigravity] [--teste "<comando>"] [--sem-protecao] [--sobrescrever]';
 export const requisitos = { config: false, sessao: false };
 
@@ -187,6 +187,8 @@ export async function executar(args, amb) {
   const dirNucleo = path.join(RAIZ_DO_HARNESS, 'nucleo');
   const dirModelos = path.join(RAIZ_DO_HARNESS, 'modelos');
   if (!fs.existsSync(path.join(dirModelos, 'ah'))) {
+    // Cópia instalada num projeto que já tem o harness: só a máquina (segunda máquina, clone novo).
+    if (fs.existsSync(path.join(raiz, '.harness', 'config.json'))) return prepararMaquina(o, amb);
     throw new ErroDeUso('Este núcleo é a cópia instalada no projeto, não o clone do agent-harness.\nPróximo passo: rode o init a partir do clone do agent-harness (node <clone>/nucleo/bin/ah.mjs init)');
   }
   if (fs.realpathSync(raiz) === fs.realpathSync(RAIZ_DO_HARNESS)) {
@@ -338,38 +340,15 @@ export async function executar(args, amb) {
   colocar(ARQUIVO_CI, Buffer.from(textoCi), { atualizaSe: atual => atual.includes(MARCA_DA_CI) });
 
   // 4. Sigla na máquina.
-  const novo = { ...(sigla.gravado ?? {}), sigla: sigla.sigla, login: sigla.login };
-  gravarJson(arquivoMaquina, novo);
+  gravarSigla(arquivoMaquina, sigla);
   // O clone de origem fica no estado do projeto, que é da máquina: o doctor compara o núcleo com ele.
   const projeto = typeof configLida?.projeto === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(configLida.projeto) ? configLida.projeto : cfg.projeto;
   try {
     gravarJson(path.join(caminhoDoEstado(projeto, amb.env, process.platform, os.homedir()), 'origem.json'), { clone: fs.realpathSync(RAIZ_DO_HARNESS) });
   } catch { /* sem como registrar: o doctor só não confere a origem */ }
 
-  // 5. Ramos locais que faltam (sem trocar de ramo e sem empurrar). Numa segunda máquina, o clone novo só tem o
-  // ramo de integração, às vezes com trabalho ainda não publicado. A origem do ramo que falta é, nesta ordem:
-  // o mesmo ramo no remoto (origin/stage); o primeiro protegido local; o primeiro protegido do remoto (origin/main);
-  // o ramo atual.
-  const nomesRamos = [configFinal.git.base, ...configFinal.git.protegidos];
-  const remotoDosRamos = configFinal.git.remoto;
-  const noRemoto = r => existeRamo(raiz, r, { remoto: remotoDosRamos, env: amb.env });
-  const doRemoto = r => `refs/remotes/${remotoDosRamos}/${r}`;
-  const origemDe = ramo => {
-    if (noRemoto(ramo)) return doRemoto(ramo);
-    const local = configFinal.git.protegidos.find(r => existeRamo(raiz, r, { env: amb.env }));
-    if (local) return local;
-    const remoto = configFinal.git.protegidos.find(noRemoto);
-    if (remoto) return doRemoto(remoto);
-    return ramoAtual(raiz, amb.env) ?? 'HEAD';
-  };
-  const ramosCriados = [];
-  for (const ramo of nomesRamos) {
-    if (existeRamo(raiz, ramo, { env: amb.env })) continue;
-    const origem = origemDe(ramo);
-    const r = !ramo.startsWith('-') && git(['branch', ramo, origem], { cwd: raiz, env: amb.env });
-    if (r && r.codigo === 0) ramosCriados.push(ramo);
-    else amb.avisar(`Não criei o ramo ${ramo.slice(0, 60)}: ${(r ? r.erro.trim() : 'nome inválido') || 'o git recusou'}\n`);
-  }
+  // 5. Ramos locais que faltam.
+  const ramosCriados = criarRamosQueFaltam(raiz, configFinal.git, amb);
 
   // 6. Proteção dos ramos no servidor: falha nunca derruba o init.
   const protegidos = [];
@@ -412,7 +391,7 @@ export async function executar(args, amb) {
   const doNucleo = criados.filter(r => r.startsWith(PREFIXO_NUCLEO)).length;
   const linhas = [];
   if (doNucleo) linhas.push(`  ${PREFIXO_NUCLEO} (${doNucleo} arquivos)`);
-  linhas.push(...dosArquivos.map(r => `  ${r}`), ...ramosCriados.map(r => `  ramo ${r} (local)`));
+  linhas.push(...dosArquivos.map(r => `  ${r}`), ...ramosCriados.map(linhaDoRamo));
   if (linhas.length) amb.escrever(`Criei:\n${linhas.join('\n')}\n`);
   if (sobrescritos.length) amb.escrever(`Sobrescrevi:\n${sobrescritos.map(r => `  ${r}`).join('\n')}\n`);
   if (atualizados.length) amb.escrever(`Atualizei:\n${atualizados.map(r => `  ${r}`).join('\n')}\n`);
@@ -427,6 +406,63 @@ export async function executar(args, amb) {
     return 1;
   }
   amb.escrever(passosDoCommit(raiz, configFinal.git.base, amb.env, { caminhos: [...CAMINHOS_DO_COMMIT, ...ganchos.map(g => g.arquivo)] }));
+  return 0;
+}
+
+function gravarSigla(arquivoMaquina, s) {
+  gravarJson(arquivoMaquina, { ...(s.gravado ?? {}), sigla: s.sigla, login: s.login });
+}
+
+// Cria os ramos locais que faltam (a base e os protegidos), sem trocar de ramo e sem empurrar; devolve os criados.
+// Numa segunda máquina, o clone novo só tem o ramo de integração, às vezes com trabalho ainda não publicado. A
+// origem do ramo que falta é, nesta ordem: o mesmo ramo no remoto (origin/stage); o primeiro protegido local; o
+// primeiro protegido do remoto (origin/main); o ramo atual.
+function criarRamosQueFaltam(raiz, cfgGit, amb) {
+  const noRemoto = r => existeRamo(raiz, r, { remoto: cfgGit.remoto, env: amb.env });
+  const doRemoto = r => `refs/remotes/${cfgGit.remoto}/${r}`;
+  const origemDe = ramo => {
+    if (noRemoto(ramo)) return doRemoto(ramo);
+    const local = cfgGit.protegidos.find(r => existeRamo(raiz, r, { env: amb.env }));
+    if (local) return local;
+    const remoto = cfgGit.protegidos.find(noRemoto);
+    if (remoto) return doRemoto(remoto);
+    return ramoAtual(raiz, amb.env) ?? 'HEAD';
+  };
+  const criados = [];
+  for (const ramo of [cfgGit.base, ...cfgGit.protegidos]) {
+    if (existeRamo(raiz, ramo, { env: amb.env })) continue;
+    const r = !ramo.startsWith('-') && git(['branch', ramo, origemDe(ramo)], { cwd: raiz, env: amb.env });
+    if (r && r.codigo === 0) criados.push(ramo);
+    else amb.avisar(`Não criei o ramo ${ramo.slice(0, 60)}: ${(r ? r.erro.trim() : 'nome inválido') || 'o git recusou'}\n`);
+  }
+  return criados;
+}
+
+const linhaDoRamo = ramo => `  ramo ${ramo} (local)`;
+const emLista = nomes => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]);
+const OPCOES_DA_INSTALACAO = ['sobrescrever', 'projeto', 'agentes', 'teste'];
+
+// Modo restrito: o init da cópia instalada (.harness/nucleo/), num projeto que já tem .harness/config.json. Faz só o
+// que é desta máquina e não depende do clone: grava a sigla e cria os ramos locais que faltam. Não grava nenhum
+// arquivo do repositório, não faz commit, não mexe na proteção do servidor nem no origem.json do estado.
+function prepararMaquina(o, amb) {
+  const usada = OPCOES_DA_INSTALACAO.find(n => (n === 'sobrescrever' ? o.sobrescrever : o[n] !== undefined));
+  if (usada) {
+    throw new ErroDeUso(`--${usada} é da instalação, e este init roda na cópia instalada, que só prepara a máquina.\nPróximo passo: para instalar o que falta do harness, rode node <clone>/nucleo/bin/ah.mjs init na pasta do projeto. Para trocar o núcleo pelo de um clone mais novo, rode tools/ah atualizar --de <clone>`);
+  }
+  const cfg = carregarConfig(amb.raiz);
+  const arquivoMaquina = arquivoDaMaquina(amb.env, process.platform, os.homedir());
+  const sigla = resolverSigla(o, amb, arquivoMaquina);
+  gravarSigla(arquivoMaquina, sigla);
+  const criados = criarRamosQueFaltam(amb.raiz, cfg.git, amb);
+
+  const linhas = ['Preparei só esta máquina: o harness já está instalado no projeto.'];
+  linhas.push(sigla.proposta ? `Sigla proposta: ${sigla.sigla}. Para trocar: tools/ah init --sigla <outra>` : `Sigla desta máquina: ${sigla.sigla}`);
+  if (criados.length) linhas.push('Criei:', ...criados.map(linhaDoRamo));
+  else linhas.push(`Os ramos ${emLista([cfg.git.base, ...cfg.git.protegidos])} já existiam.`);
+  linhas.push('Não mexi nos arquivos do harness no projeto. Para instalar o que falta (ganchos, CI, tools/ah), rode node <clone>/nucleo/bin/ah.mjs init. Para trocar o núcleo, rode tools/ah atualizar --de <clone>.');
+  linhas.push('Agora rode: tools/ah doctor');
+  amb.escrever(`${linhas.join('\n')}\n`);
   return 0;
 }
 

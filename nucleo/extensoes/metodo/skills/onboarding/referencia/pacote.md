@@ -51,7 +51,7 @@ Na seção "O que este pacote não é", ficam os ponteiros para o que está em o
 A seção "Manutenção" tem quatro partes:
 
 1. o responsável pela manutenção do pacote, com o nome da pessoa (pergunta 12 de `referencia/pesquisa.md`);
-2. os gatilhos de atualização: o PR que muda algo citado no pacote, o primeiro PR de cada pessoa nova, o aviso do `tools/ah doctor` e a atualização do harness no projeto, que muda o commit do item "Harness nesta máquina";
+2. os gatilhos de atualização: o PR que muda algo citado no pacote, o primeiro PR de cada pessoa nova, o aviso do `tools/ah doctor` e a atualização do harness no projeto;
 3. a caixa do modelo de PR;
 4. os tickets das frentes que geraram ou atualizaram o pacote, onde estão as respostas do dono do projeto.
 
@@ -63,7 +63,7 @@ Caixa do modelo de PR, com o texto pronto:
 
 ## Preparo da máquina
 
-Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da máquina nova. Toda ferramenta que a máquina precisa ter (git, Node e gh) é item da página, com a instalação, a entrada na conta quando houver (`gh auth login`) e a conferência. O clone do repositório também é item da página, feito no ramo de integração: `git clone --branch <ramo de integração> <endereço>`. Sem o ramo, o clone fica no ramo padrão do remoto, que pode não ter o que está só no ramo de integração. Na página, troque os marcadores pelos nomes do projeto. Nos dois endereços da página, o do repositório do projeto e o do agent-harness, escreva o endereço sem usuário, senha ou token. Com credencial no endereço, escreva só o endereço limpo. Cada item tem três partes:
+Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da máquina nova. Toda ferramenta que a máquina precisa ter (git, Node e gh) é item da página, com a instalação, a entrada na conta quando houver (`gh auth login`) e a conferência. O clone do repositório também é item da página, feito no ramo de integração: `git clone --branch <ramo de integração> <endereço>`. Sem o ramo, o clone fica no ramo padrão do remoto, que pode não ter o que está só no ramo de integração. Na página, troque os marcadores pelos nomes do projeto. Escreva o endereço do repositório sem usuário, senha ou token. Com credencial no endereço, escreva só o endereço limpo. Cada item tem três partes:
 
 1. o que já vem no clone;
 2. o que instalar ou pedir, com o comando;
@@ -75,22 +75,14 @@ Na conferência de segredo, a saída do comando tem só o nome ou a presença, n
 
 ### Harness nesta máquina
 
-O item fixo "Harness nesta máquina" vem logo depois do clone do repositório. Num clone novo, o `tools/ah doctor` falha até esse item: faltam a sigla da máquina e os ramos locais. O `tools/ah init` recusa na cópia instalada, porque o `ah init` roda a partir de um clone do agent-harness no commit do projeto.
+O item fixo "Harness nesta máquina" vem logo depois do clone do repositório. Num clone novo, o `tools/ah doctor` falha até esse item: faltam a sigla da máquina e os ramos locais. Na cópia instalada no projeto, o `tools/ah init` prepara só a máquina, sem mudar arquivo do projeto: grava a sigla e cria os ramos locais que faltam. O desenvolvedor novo não precisa de um clone do agent-harness.
 
-Escreva o item com o endereço e o commit por extenso. Na página, troque `<endereço>` e `<commit>` dos passos abaixo pelos valores. Onde achar os dois:
-
-- o commit está no campo commit de `.harness/nucleo/MANIFEST.json`;
-- o endereço não fica registrado no projeto. Escreva o endereço de onde a máquina de quem gera o pacote trouxe o harness. Ele sai de `git -C <origem> remote get-url origin`. A `<origem>` é o campo clone de `<estado>/<projeto>/origem.json`. O `<estado>` é a pasta de `AH_ESTADO` ou, sem ela, a pasta de estado padrão da máquina, descrita na skill `preparar-projeto`. Sem esse registro, use o endereço que está na mesma skill;
-- quando o endereço só vale na máquina de quem gera o pacote, como um caminho local, pergunte ao dono do projeto. Pergunte também quando o endereço não é o que a equipe usa. Registre a resposta no ticket.
-
-A sigla é da máquina, e não do projeto: a máquina que já usa o harness em outro projeto já tem sigla. Escreva no item que a falta da sigla aparece como falha no `tools/ah doctor`. Sem essa falha, o desenvolvedor novo roda o `ah init` sem `--sigla`, e o `ah init` mantém a sigla gravada na máquina. Não fixe a sigla na página. Escreva no item que o desenvolvedor novo escolhe a sigla: de 2 a 4 letras minúsculas, ainda não usadas em `docs/agents/historico-das-frentes.md`. O histórico só tem a sigla de quem já fechou frente. Por isso, escreva também que o desenvolvedor novo confere a sigla com o dono do projeto quando há outra pessoa nova sem frente fechada. O `tools/ah doctor` acusa o choque de sigla pelo histórico. Exemplo, só neste texto: Ana Souza, a desenvolvedora nova, usaria `--sigla as`.
+A sigla é da máquina, e não do projeto: a máquina que já usa o harness em outro projeto já tem sigla. Escreva no item que a falta da sigla aparece como falha no `tools/ah doctor`. Sem essa falha, o desenvolvedor novo roda o `tools/ah init` sem `--sigla`, e a sigla gravada na máquina é mantida. Não fixe a sigla na página. Escreva no item que o desenvolvedor novo escolhe a sigla: de 2 a 4 letras minúsculas, ainda não usadas em `docs/agents/historico-das-frentes.md`. O histórico só tem a sigla de quem já fechou frente. Por isso, escreva também que o desenvolvedor novo confere a sigla com o dono do projeto quando há outra pessoa nova sem frente fechada. O `tools/ah doctor` acusa o choque de sigla pelo histórico. Exemplo, só neste texto: Ana Souza, a desenvolvedora nova, usaria `--sigla as`.
 
 Passos do item, para o desenvolvedor novo:
 
-1. Baixe o agent-harness fora do projeto: `git clone <endereço> <cache>`, com a `<cache>` em `${XDG_CACHE_HOME:-$HOME/.cache}/agent-harness/<12 primeiros caracteres do commit>`. Com a `<cache>` já presente, pule o clone.
-2. Ponha o clone no commit do projeto: `git -C <cache> checkout --detach <commit>`. Com outro commit, o `ah init` muda arquivos do projeto. Se o commit não existe nesse endereço, pare e fale com o dono do projeto.
-3. Na pasta do projeto, rode `node <cache>/nucleo/bin/ah.mjs init --sigla <sigla> --sem-protecao`. Sem a falha da sigla no `tools/ah doctor`, rode o mesmo comando sem `--sigla <sigla>`. Use `--sem-protecao`: a proteção dos ramos no servidor é do dono do projeto, e não da conta de quem chega. Resultado esperado: código 0, sem "Não sobrescrevi" na saída. Os ramos locais em "Criei" dependem do que o clone já tem, e pode faltar só um. A saída pode ter outras linhas, como a da CI. Com "Não sobrescrevi" na saída, ou com outro código, não rode `ah init --sobrescrever`: pare e fale com o dono do projeto.
-4. Confira: `git status --short` sai vazio, e o `tools/ah doctor` termina sem falha.
+1. Na pasta do projeto, rode `tools/ah init --sigla <sigla>`. Sem a falha da sigla no `tools/ah doctor`, rode o mesmo comando sem `--sigla <sigla>`. Resultado esperado: código 0. Os ramos locais criados dependem do que o clone já tem, e pode faltar só um. Com outro código, pare e fale com o dono do projeto.
+2. Confira: `git status --short` sai vazio, e o `tools/ah doctor` termina sem falha.
 
 O item do `tools/ah doctor` exige zero falha. Aviso que depende de decisão do dono do projeto vai para "Conhecido e ainda não resolvido", com o ticket. Ali fica a nota de que o desenvolvedor novo não segue o "Faça" desse aviso.
 
@@ -100,7 +92,7 @@ A explicação do que é do harness entra sem pesquisa, como ponteiro, sem repet
 
 | Item | Ponteiro |
 |---|---|
-| Ganchos | `tools/ah doctor`, que confere os ganchos; a instalação na máquina fica no item "Harness nesta máquina" |
+| Ganchos | `tools/ah doctor`, que confere os ganchos; eles vêm no clone do repositório |
 | Skills e coleções | `tools/ah metodo instalar` |
 | Regras de frentes e sessões | `docs/agents/sessoes-paralelas.md` |
 | Método de trabalho | `docs/agents/metodo.md` |
@@ -117,10 +109,12 @@ O que vem do relatório do método entra em `04-metodologia.md` com a data do re
 
 Em `06-primeiro-pr.md`, na seção "Achados do pacote", consta que os achados vão num comentário do ticket e, depois, na correção da página no primeiro PR. Sem achado, a nota de que o pacote foi seguido sem correção vai no primeiro PR. O que o desenvolvedor novo nunca faz vem da resposta do dono do projeto (merge, push e publicação, por exemplo).
 
-A trilha é escolhida pelo agente e dita ao desenvolvedor, como em `docs/agents/metodo.md`: a página aponta para o método, sem outra descrição da escolha. O formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto, e nunca inventado. Pela resposta 6 do dono do projeto, ficam na página quem faz o merge e quem fecha a frente e o ticket depois do merge. O `tools/ah close` não fecha o ticket: fica na página também quem o fecha à parte. O trabalho do desenvolvedor novo vai até o PR aberto. Fica na página qual dos dois fins de ciclo vale, com os comandos:
+A trilha é escolhida pelo agente e dita ao desenvolvedor, como em `docs/agents/metodo.md`: a página aponta para o método, sem outra descrição da escolha. O formato de commit e de nome de ramo é copiado do `git log` e da configuração do projeto, e nunca inventado. Pela resposta 6 do dono do projeto, ficam na página quem faz o merge e quem fecha a frente e o ticket depois do merge. O `tools/ah close` não fecha o ticket: fica na página também quem o fecha à parte. O trabalho do desenvolvedor novo vai até o PR aberto. Fica na página qual dos dois fins de ciclo vale, com os comandos. A escolha sai de um fato do projeto, na resposta 6: o ramo de integração aceita push direto do desenvolvedor novo?
 
-- padrão: depois do merge feito por quem decide, o desenvolvedor novo atualiza o ramo de integração e roda `tools/ah close <nome> --resumo "<o que o ticket entregou>"` na frente dele. Sem `--resumo`, a linha do histórico leva o título do último commit do ramo, que pode ser o das correções do pacote. O `tools/ah close` grava a linha do histórico num commit no ramo de integração, e fica na página quem envia esse commit ao remoto;
-- outra pessoa fecha a frente: o desenvolvedor novo roda `tools/ah handoff <nome>` depois de abrir o PR. Essa pessoa retoma a frente com `tools/ah open <nome>` antes do merge e a fecha com `tools/ah close <nome>`.
+- aceita: depois do merge feito por quem decide, o desenvolvedor novo atualiza o ramo de integração e roda `tools/ah close <nome> --resumo "<o que o ticket entregou>"` na frente dele. Sem `--resumo`, a linha do histórico leva o título do último commit do ramo, que pode ser o das correções do pacote. O `tools/ah close` grava a linha do histórico num commit no ramo de integração e avisa do envio que falta. Em seguida, o desenvolvedor novo envia o ramo de integração com `git push <remoto> <ramo de integração>`;
+- não aceita: o desenvolvedor novo roda `tools/ah handoff <nome>` depois de abrir o PR. Quem fecha a frente a retoma com `tools/ah open <nome>` antes do merge, fecha com `tools/ah close <nome>` e envia o ramo de integração.
+
+Sem a resposta, vale o segundo fim, e a lacuna fica marcada na página.
 
 ## Acessos
 

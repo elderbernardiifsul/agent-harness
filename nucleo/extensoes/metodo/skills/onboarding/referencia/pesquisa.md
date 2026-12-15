@@ -13,7 +13,7 @@ Faça as doze perguntas antes dos relatórios. Registre num comentário do ticke
 | 3 | O que fica só com quem decide | O que o desenvolvedor novo faz sozinho, e o que fica só com quem decide (merge, push, publicação)? | `00-boas-vindas.md`, `06-primeiro-pr.md` |
 | 4 | Acessos | Que acessos o desenvolvedor novo recebe, de quem, por onde cada um chega e por onde ele pede cada um? | `acessos.md` |
 | 5 | Cofre | O projeto usa um cofre de segredos? Qual, quem dá o acesso, como listar os nomes dos itens sem mostrar valor e quem cadastra variável nova? | `acessos.md`, `cofre.md` |
-| 6 | Revisão e merge | No fluxo do PR, quem revisa, quem faz o merge e quem fecha a frente e o ticket depois do merge? Quem envia ao remoto o commit do histórico das frentes que o `tools/ah close` grava? | `06-primeiro-pr.md` |
+| 6 | Revisão e merge | No fluxo do PR, quem revisa, quem faz o merge e quem fecha a frente e o ticket depois do merge? O ramo de integração aceita push direto do desenvolvedor novo? | `06-primeiro-pr.md` |
 | 7 | Primeiro ticket | Qual é o primeiro ticket do desenvolvedor novo? | `06-primeiro-pr.md` |
 | 8 | Trilha de leitura | Que documentos do domínio o desenvolvedor novo lê, e em que ordem? | `05-trilha-de-leitura.md` |
 | 9 | Modelo de PR | A caixa do onboarding entra no modelo de PR que existe, ou o modelo é criado? | modelo de PR |
@@ -25,6 +25,8 @@ O primeiro ticket é escolhido de antemão, com três critérios: pequeno, com t
 
 Na resposta 5, nenhum valor de segredo entra: só o nome do cofre, a via de acesso, o comando que lista os nomes e quem cadastra variável nova. O harness não escolhe nem instala cofre.
 
+Da resposta 6 sai o fim do ciclo do desenvolvedor novo (`referencia/pacote.md`, seção "Primeiro PR"). Com push direto aceito, ele fecha a própria frente e envia o ramo de integração. Sem push direto, ele passa a frente a quem a fecha. Quando a resposta 3 reserva a quem decide todo push no ramo de integração, a resposta 6 é "não aceita".
+
 A resposta 11 é a base da proposta da seção "Princípios", feita depois do relatório do método (passo 3 do `SKILL.md`).
 
 ## Relatório da máquina nova
@@ -33,7 +35,7 @@ Arquivo: `docs/research/onboarding/<data>-maquina-nova.md`, com a data no format
 
 Fontes: os manifestos de dependências, os arquivos de versão de ferramenta, o README, a configuração da CI, os scripts do projeto, o exemplo de variáveis de ambiente e o histórico do git. Em cada linha da tabela, fica a fonte em que o item foi visto.
 
-Confira o relatório num clone novo do repositório, numa pasta temporária, com `AH_ESTADO` apontada para uma pasta vazia. Aponte também `XDG_CACHE_HOME` para outra pasta vazia. No `ah init` do item "Harness nesta máquina", exporte as duas no mesmo comando. Faça o clone no ramo de integração: `git clone --branch <ramo de integração> <endereço> <pasta temporária>`. Em `AH_ESTADO` fica o estado local do harness, com a sigla da máquina e as frentes. Em `XDG_CACHE_HOME` fica a cópia do agent-harness baixada pela máquina. Ali, o `tools/ah doctor` mostra o que falta numa máquina nova, como a sigla e os ramos locais. No item "Harness nesta máquina", o agent-harness é baixado como numa máquina nova. Na máquina de quem gera o pacote, esses itens já existem, e a falta não aparece.
+Confira o relatório num clone novo do repositório, numa pasta temporária, com `AH_ESTADO` apontada para uma pasta vazia. No `tools/ah init` do item "Harness nesta máquina", exporte `AH_ESTADO` no mesmo comando. Faça o clone no ramo de integração: `git clone --branch <ramo de integração> <endereço> <pasta temporária>`. Em `AH_ESTADO` fica o estado local do harness, com a sigla da máquina e as frentes. Ali, o `tools/ah doctor` mostra o que falta numa máquina nova, como a sigla e os ramos locais. Na máquina de quem gera o pacote, esses itens já existem, e a falta não aparece.
 
 Seções, nesta ordem:
 
