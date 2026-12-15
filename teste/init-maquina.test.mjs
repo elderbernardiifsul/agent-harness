@@ -49,7 +49,7 @@ test('cópia instalada num clone novo: grava a sigla, cria stage e main do remot
     'Criei:',
     '  ramo stage (local)',
     '  ramo main (local)',
-    'Não mexi nos arquivos do harness no projeto. Para instalá-los ou atualizá-los, use o clone do agent-harness: tools/ah atualizar --de <clone>',
+    'Não mexi nos arquivos do harness no projeto. Para instalar o que falta (ganchos, CI, tools/ah), rode node <clone>/nucleo/bin/ah.mjs init. Para trocar o núcleo, rode tools/ah atualizar --de <clone>.',
     'Agora rode: tools/ah doctor',
     '',
   ].join('\n'));
@@ -90,11 +90,36 @@ test('cópia instalada: sigla inválida recusa como no init completo, sem gravar
   assert.deepEqual(ramosLocais(q), ['develop']);
 });
 
+// O que a execução deixa: saída, sigla, ramos locais e as chamadas novas ao gh, sem o login (sempre consultado).
+function rodada(q, args) {
+  const antes = q.ghChamadas().length;
+  const r = initDaCopia(q, args);
+  const gh = q.ghChamadas().slice(antes).map(c => c.argv.join(' ')).filter(c => c !== 'api user');
+  const ramos = ramosLocais(q).map(n => `${n} ${q.git(['rev-parse', n]).saida === q.git(['rev-parse', `origin/${n}`]).saida ? 'igual' : 'diferente'} ao remoto`);
+  return { codigo: r.codigo, saida: r.saida, maquina: maquina(q), ramos, gh };
+}
+
 test('cópia instalada: --sem-protecao é aceita sem efeito', t => {
+  const com = rodada(cloneNovo(t), ['--sigla', 'bt', '--sem-protecao']);
+  const sem = rodada(cloneNovo(t), ['--sigla', 'bt']);
+  assert.equal(com.codigo, 0);
+  assert.deepEqual(com.gh, []);
+  assert.deepEqual(sem.gh, []);
+  assert.equal(com.saida, sem.saida);
+  assert.deepEqual(com.maquina, sem.maquina);
+  // Projetos diferentes, commits diferentes: compara os ramos criados e se cada um está no commit do remoto.
+  assert.deepEqual(com.ramos, sem.ramos);
+  assert.deepEqual(com.ramos, ['develop igual ao remoto', 'main igual ao remoto', 'stage igual ao remoto']);
+});
+
+test('cópia instalada com .harness/config.json ilegível: recusa sem gravar nada', t => {
   const q = cloneNovo(t);
-  const r = initDaCopia(q, ['--sigla', 'bt', '--sem-protecao']);
-  assert.equal(r.codigo, 0, r.erro);
-  assert.equal(maquina(q).sigla, 'bt');
+  fs.writeFileSync(path.join(q.raiz, '.harness/config.json'), '{ quebrado');
+  const r = initDaCopia(q, ['--sigla', 'bt']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /^Recusado: .*config\.json.*\nFaça: /s);
+  assert.equal(fs.existsSync(path.join(q.estado, 'maquina.json')), false);
+  assert.deepEqual(ramosLocais(q), ['develop']);
 });
 
 test('cópia instalada: as opções da instalação recusam com o motivo e o próximo passo, sem gravar nada', t => {

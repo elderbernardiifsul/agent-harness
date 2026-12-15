@@ -69,7 +69,7 @@ A saída do `init` começa com a abertura do Baia Harness, seguida de uma linha 
 - grava a sigla em `maquina.json` como o `init` completo: mesma validação, mesma proposta pelo login do `gh`, mesmas recusas. Sem `--sigla`, mantém a sigla já gravada;
 - cria os ramos locais que faltam, com a mesma origem do `init` completo (o ramo que o remoto tem nasce do commit de lá).
 
-O modo restrito não grava, não cria nem altera nenhum arquivo do repositório. Ficam como estão o núcleo, o `MANIFEST.json`, o `.harness/config.json`, o `tools/ah`, os ganchos, o `AGENTS.md`, o `CLAUDE.md`, a CI e `docs/agents/`. Também não faz commit, não consulta nem altera a proteção dos ramos no servidor e não regrava o `origem.json` do estado, porque o clone de origem não é conhecido ali. Depois dele, `git status --short` sai vazio. A abertura do Baia Harness não sai.
+O modo restrito não grava, não cria nem altera nenhum arquivo do repositório. Ficam como estão o núcleo, o `MANIFEST.json`, o `.harness/config.json`, o `tools/ah`, os ganchos, o `AGENTS.md`, o `CLAUDE.md`, a CI e `docs/agents/`. Também não faz commit e não consulta nem altera a proteção dos ramos no servidor. Não regrava o `origem.json` do estado, porque o clone de origem não é conhecido ali. Depois dele, `git status --short` sai vazio. A abertura do Baia Harness não sai.
 
 `--sigla` vale, e `--sem-protecao` é aceita sem efeito. `--projeto`, `--agentes`, `--teste` e `--sobrescrever` são recusadas, porque pertencem à instalação. Sem `.harness/config.json`, a cópia instalada continua recusando o `init`. Exemplo num clone novo da loja, com `develop`, `stage` e `main` no remoto:
 
@@ -80,7 +80,7 @@ Sigla desta máquina: cd
 Criei:
   ramo stage (local)
   ramo main (local)
-Não mexi nos arquivos do harness no projeto. Para instalá-los ou atualizá-los, use o clone do agent-harness: tools/ah atualizar --de <clone>
+Não mexi nos arquivos do harness no projeto. Para instalar o que falta (ganchos, CI, tools/ah), rode node <clone>/nucleo/bin/ah.mjs init. Para trocar o núcleo, rode tools/ah atualizar --de <clone>.
 Agora rode: tools/ah doctor
 ```
 
@@ -97,7 +97,7 @@ Recusas e ações correspondentes:
 | `Agente não suportado: <nome>` | use `--agentes claude-code,antigravity` |
 | `Este é o próprio clone do agent-harness, não um projeto de destino.` | execute o `init` a partir da pasta do projeto |
 | `Este núcleo é a cópia instalada no projeto, não o clone do agent-harness.` (cópia instalada, projeto sem `.harness/config.json`) | rode `node <clone>/nucleo/bin/ah.mjs init` |
-| `--<opção> é da instalação, e este init roda na cópia instalada, que só prepara a máquina.` (`--projeto`, `--agentes`, `--teste` ou `--sobrescrever` pela cópia instalada) | para instalar ou trocar os arquivos do harness, rode `node <clone>/nucleo/bin/ah.mjs init` na pasta do projeto ou `tools/ah atualizar --de <clone>` |
+| `--<opção> é da instalação, e este init roda na cópia instalada, que só prepara a máquina.` (`--projeto`, `--agentes`, `--teste` ou `--sobrescrever` pela cópia instalada) | para instalar o que falta do harness, rode `node <clone>/nucleo/bin/ah.mjs init` na pasta do projeto; para trocar o núcleo, `tools/ah atualizar --de <clone>` |
 | `.claude/settings.json … não mexi nele` ou `.agents/hooks.json … não mexi nele` | conserte (ou apague) o arquivo e rode o `init` de novo |
 | `Valor inválido para ci.comandoDeTeste` | escreva o comando numa linha só, sem `${{ }}` |
 | `a configuração já existe e o init não a reescreve: --teste … não seria aplicado` | ponha o comando em `ci.comandoDeTeste` no `.harness/config.json` e rode `ah init` de novo |

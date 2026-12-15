@@ -448,7 +448,7 @@ const OPCOES_DA_INSTALACAO = ['sobrescrever', 'projeto', 'agentes', 'teste'];
 function prepararMaquina(o, amb) {
   const usada = OPCOES_DA_INSTALACAO.find(n => (n === 'sobrescrever' ? o.sobrescrever : o[n] !== undefined));
   if (usada) {
-    throw new ErroDeUso(`--${usada} é da instalação, e este init roda na cópia instalada, que só prepara a máquina.\nPróximo passo: para instalar ou trocar os arquivos do harness, rode o init a partir do clone do agent-harness (node <clone>/nucleo/bin/ah.mjs init, na pasta do projeto) ou tools/ah atualizar --de <clone>`);
+    throw new ErroDeUso(`--${usada} é da instalação, e este init roda na cópia instalada, que só prepara a máquina.\nPróximo passo: para instalar o que falta do harness, rode node <clone>/nucleo/bin/ah.mjs init na pasta do projeto. Para trocar o núcleo pelo de um clone mais novo, rode tools/ah atualizar --de <clone>`);
   }
   const cfg = carregarConfig(amb.raiz);
   const arquivoMaquina = arquivoDaMaquina(amb.env, process.platform, os.homedir());
@@ -460,7 +460,7 @@ function prepararMaquina(o, amb) {
   linhas.push(sigla.proposta ? `Sigla proposta: ${sigla.sigla}. Para trocar: tools/ah init --sigla <outra>` : `Sigla desta máquina: ${sigla.sigla}`);
   if (criados.length) linhas.push('Criei:', ...criados.map(linhaDoRamo));
   else linhas.push(`Os ramos ${emLista([cfg.git.base, ...cfg.git.protegidos])} já existiam.`);
-  linhas.push('Não mexi nos arquivos do harness no projeto. Para instalá-los ou atualizá-los, use o clone do agent-harness: tools/ah atualizar --de <clone>');
+  linhas.push('Não mexi nos arquivos do harness no projeto. Para instalar o que falta (ganchos, CI, tools/ah), rode node <clone>/nucleo/bin/ah.mjs init. Para trocar o núcleo, rode tools/ah atualizar --de <clone>.');
   linhas.push('Agora rode: tools/ah doctor');
   amb.escrever(`${linhas.join('\n')}\n`);
   return 0;
