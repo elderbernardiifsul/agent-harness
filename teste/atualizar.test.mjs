@@ -445,3 +445,22 @@ test('gancho do Antigravity alterado à mão: o atualizar acusa .agents/hooks.js
   assert.match(r.saida, /Fora do núcleo, diferentes do que o init deste clone grava \(não mexi\):\n {2}\.agents\/hooks\.json \(ganchos\)\n/);
   assert.doesNotMatch(r.saida, /settings\.json/);
 });
+
+test('atualizar com agentes [] troca o núcleo sem criar .claude/ nem CLAUDE.md', t => {
+  const p = criarRepo();
+  const clone = copiarHarness();
+  t.after(() => { p.limpar(); clone.limpar(); });
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao', '--agentes', 'nenhum']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(p.git(['add', '--', '.harness', 'tools', 'docs/agents', '.github', 'AGENTS.md']).codigo, 0);
+  assert.equal(p.git(['commit', '-m', 'chore: instala o harness']).codigo, 0);
+  clone.gravar('nucleo/lib/novidade.mjs', 'export const nova = 1;\n');
+  // Um CLAUDE.md do projeto, fora do git: não é do harness e não entra no commit indicado.
+  fs.writeFileSync(path.join(p.raiz, 'CLAUDE.md'), 'notas da Carla Dias\n');
+  const a = instalado(p, ['atualizar', '--de', clone.raiz]);
+  assert.equal(a.codigo, 0, a.erro);
+  assert.ok(existe(p, '.harness/nucleo/lib/novidade.mjs'));
+  for (const f of ['.claude', '.agents']) assert.equal(existe(p, f), false, f);
+  assert.equal(ler(p, 'CLAUDE.md'), 'notas da Carla Dias\n');
+  assert.doesNotMatch(a.saida, /CLAUDE\.md|\.claude/);
+});

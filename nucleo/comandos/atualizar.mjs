@@ -320,7 +320,7 @@ function atualizarNoProjeto(o, amb, { aqui, raiz, dirHarness, dirNucleo }) {
   else if (conferencia.semProva) amb.escrever('Sem como conferir o núcleo antigo (--forcar): o que houvesse de mudança à mão foi descartado.\n');
   if (fora.length) amb.escrever(foraTexto(fora));
   amb.escrever(passosDoCommit(raiz, amb.config.git.base, amb.env, {
-    caminhos: ['.harness/nucleo', ARQUIVO_AGENTS, ARQUIVO_CLAUDE_MD], mensagem: MENSAGEM_DO_COMMIT,
+    caminhos: ['.harness/nucleo', ARQUIVO_AGENTS, ...(amb.config.agentes?.includes?.('claude-code') ? [ARQUIVO_CLAUDE_MD] : [])], mensagem: MENSAGEM_DO_COMMIT,
     falta: `Falta levar a atualização para o ramo de integração ${amb.config.git.base} (as frentes partem dele)`,
   }));
   // As skills do harness no projeto são cópias da pasta skills/ da extensão metodo: a cópia nova do núcleo não as troca.

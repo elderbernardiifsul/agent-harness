@@ -795,3 +795,150 @@ test('segunda máquina: ramo protegido ausente no remoto nasce do primeiro prote
   assert.equal(noClone(['rev-parse', 'stage']).saida, noClone(['rev-parse', 'origin/main']).saida);
   assert.equal(noClone(['rev-parse', 'main']).saida, noClone(['rev-parse', 'origin/main']).saida);
 });
+
+// ---- Beta, seção 5: init em repositório que já tem dev
+const ramosLocais = p => p.git(['branch', '--format=%(refname:short)']).saida.trim().split('\n').sort();
+const ADOTOU = /Adotei o ramo dev como ramo de integração[\s\S]*git\.base[\s\S]*\.harness\/config\.json/;
+
+for (const remoto of [true, false]) {
+  test(`init adota a dev local quando não há develop (${remoto ? 'com remoto vazio' : 'sem remoto'}): configuração, CI e commit com dev`, t => {
+    const p = criarRepo({ ramos: ['main', 'dev'], remoto });
+    t.after(() => p.limpar());
+    const r = initLoja(p);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.equal(JSON.parse(ler(p, '.harness/config.json')).git.base, 'dev');
+    assert.match(ler(p, '.github/workflows/ah-ci.yml'), /branches: \[ 'dev' \]/);
+    assert.deepEqual(ramosLocais(p), ['dev', 'main', 'stage']);
+    assert.match(r.saida, ADOTOU);
+    assert.deepEqual(passosImpressos(r.saida)[0], ['switch', 'dev']);
+    for (const args of passosImpressos(r.saida)) exigirGit(p, args);
+    assert.equal(p.git(['cat-file', '-e', 'dev:tools/ah']).codigo, 0);
+    // Repetido, nada muda: a configuração com dev não sai como "mantida" e não há nova adoção.
+    const s = initLoja(p);
+    assert.equal(s.codigo, 0, s.erro);
+    assert.doesNotMatch(s.saida, /Mantive|Adotei|Criei/, s.saida);
+    assert.equal(p.git(['status', '--porcelain']).saida, '');
+  });
+}
+
+test('init num clone novo que só tem origin/dev: adota a dev e cria a local a partir do remoto', t => {
+  const p = criarRepo({ ramos: ['main', 'dev'] });
+  t.after(() => p.limpar());
+  exigirGit(p, ['switch', 'dev']);
+  fs.writeFileSync(path.join(p.raiz, 'dev.txt'), 'dev\n');
+  exigirGit(p, ['add', 'dev.txt']);
+  exigirGit(p, ['commit', '-m', 'trabalho na dev']);
+  exigirGit(p, ['push', 'origin', 'main', 'dev']);
+  const clone = path.join(path.dirname(p.raiz), 'clone');
+  exigirGit(p, ['clone', '-b', 'main', '--', p.remoto, clone], { cwd: path.dirname(p.raiz) });
+  const noClone = args => exigirGit(p, args, { cwd: clone });
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao'], { cwd: clone });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, ADOTOU);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(clone, '.harness/config.json'), 'utf8')).git.base, 'dev');
+  assert.deepEqual(noClone(['branch', '--format=%(refname:short)']).saida.trim().split('\n').sort(), ['dev', 'main', 'stage']);
+  assert.equal(noClone(['rev-parse', 'dev']).saida, noClone(['rev-parse', 'origin/dev']).saida);
+});
+
+test('init com develop só no remoto e dev local: fica a develop, criada do remoto, sem adotar a dev', t => {
+  const p = criarRepo({ ramos: ['main', 'develop', 'dev'] });
+  t.after(() => p.limpar());
+  exigirGit(p, ['push', 'origin', 'develop']);
+  exigirGit(p, ['switch', 'main']);
+  exigirGit(p, ['branch', '-D', 'develop']);
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /Adotei/);
+  assert.equal(JSON.parse(ler(p, '.harness/config.json')).git.base, 'develop');
+  assert.equal(p.git(['rev-parse', 'develop']).saida, p.git(['rev-parse', 'origin/develop']).saida);
+});
+
+test('init com develop e dev locais fica com a develop e não fala em adoção', t => {
+  const p = criarRepo({ ramos: ['main', 'develop', 'dev'] });
+  t.after(() => p.limpar());
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /Adotei/);
+  assert.equal(JSON.parse(ler(p, '.harness/config.json')).git.base, 'develop');
+});
+
+test('init de novo com dev criada depois: a configuração existente não muda e não há adoção', t => {
+  const p = criarProjeto();
+  t.after(() => p.limpar());
+  exigirGit(p, ['branch', 'dev']);
+  exigirGit(p, ['branch', '-D', 'stage']);
+  const antes = ler(p, '.harness/config.json');
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /Adotei/);
+  assert.equal(ler(p, '.harness/config.json'), antes);
+});
+
+// ---- Beta, seção 6: projeto só de Codex ou OpenCode (--agentes nenhum)
+test('init --agentes nenhum grava agentes [] sem .claude/, CLAUDE.md nem ganchos, e o commit impresso não os leva', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  const r = initLoja(p, '--agentes', 'nenhum');
+  assert.equal(r.codigo, 0, r.erro);
+  assert.deepEqual(JSON.parse(ler(p, '.harness/config.json')).agentes, []);
+  for (const f of ['.claude', 'CLAUDE.md', '.agents']) assert.equal(fs.existsSync(path.join(p.raiz, f)), false, f);
+  const add = passosImpressos(r.saida).find(a => a[0] === 'add');
+  assert.ok(add && !add.includes('CLAUDE.md') && !add.some(a => a.startsWith('.claude')), r.saida);
+  for (const args of passosImpressos(r.saida)) exigirGit(p, args);
+  // Repetido, com ou sem a opção, nada muda.
+  for (const extra of [[], ['--agentes', 'nenhum']]) {
+    const s = initLoja(p, ...extra);
+    assert.equal(s.codigo, 0, s.erro);
+    assert.doesNotMatch(s.saida, /Mantive|Criei/, extra.join(' '));
+    assert.equal(p.git(['status', '--porcelain']).saida, '', extra.join(' '));
+  }
+});
+
+test('init --agentes nenhum não leva ao commit o CLAUDE.md que o projeto já tinha fora do git', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  gravar(p, 'CLAUDE.md', 'notas da Carla Dias\n');
+  const r = initLoja(p, '--agentes', 'nenhum');
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(ler(p, 'CLAUDE.md'), 'notas da Carla Dias\n');
+  assert.ok(!passosImpressos(r.saida).find(a => a[0] === 'add').includes('CLAUDE.md'), r.saida);
+});
+
+test('--agentes: nenhum não se mistura com outros, e codex ou opencode são recusados com a indicação de nenhum', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  for (const lista of ['nenhum,claude-code', 'antigravity,nenhum']) {
+    const r = initLoja(p, '--agentes', lista);
+    assert.equal(r.codigo, 1, lista);
+    assert.match(r.erro, /^Recusado: .*nenhum.*não se mistura/m, lista);
+    assert.match(r.erro, /Faça: use --agentes nenhum sozinho/, lista);
+  }
+  for (const agente of ['codex', 'opencode', 'claude-code,codex']) {
+    const r = initLoja(p, '--agentes', agente);
+    assert.equal(r.codigo, 1, agente);
+    assert.match(r.erro, /^Recusado: .*(codex|opencode).*não tem adaptador de ganchos/m, agente);
+    assert.match(r.erro, /Faça: .*--agentes nenhum/, agente);
+  }
+  assert.equal(fs.existsSync(path.join(p.raiz, '.harness')), false);
+});
+
+test('--agentes nenhum com a configuração já existente e outros agentes: recusa e nomeia a lista pedida', t => {
+  const p = criarProjeto();
+  t.after(() => p.limpar());
+  const antes = ler(p, '.harness/config.json');
+  const r = initLoja(p, '--agentes', 'nenhum');
+  assert.equal(r.codigo, 1, r.saida);
+  assert.match(r.erro, /--agentes nenhum não seria aplicado \(agentes atuais: claude-code\)/);
+  assert.equal(ler(p, '.harness/config.json'), antes);
+});
+
+test('doctor com agentes [] no Codex: sem falha, e o único aviso do agente é a falta de adaptador', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  const r = initLoja(p, '--agentes', 'nenhum', '--teste', 'npm test');
+  for (const args of passosImpressos(r.saida)) exigirGit(p, args);
+  const d = p.ah(['doctor', '--json'], { env: { AH_AGENTE: 'codex', CLAUDECODE: '' } });
+  const avisos = JSON.parse(d.saida).itens.filter(i => i.estado !== 'ok');
+  assert.deepEqual(avisos.map(i => i.item), ['Adaptador do agente em uso'], d.saida);
+  assert.match(avisos[0].fazer, /o agente em uso \(codex\) não tem adaptador/);
+});
