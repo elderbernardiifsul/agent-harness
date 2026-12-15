@@ -2,7 +2,7 @@
 // Com GH_FALSO_TICKETS, guarda os tickets nesse arquivo ({"<n>": {state, assignees, labels, comments, apagado?}})
 // e responde a issue view/comment/edit/list e label list/create como o gh faria. Responde também à API REST de issues
 // e de dependências (`gh api repos/<dono>/<repo>/issues[/<n>[/dependencies/blocked_by|blocking]]`).
-// Com GH_FALSO_PRS, responde a `pr list --head <ramo> --state <estado> --json <campos>` com os PRs desse arquivo
+// Com GH_FALSO_PRS, responde a `pr list --head <ramo> --base <base> --state <estado> --limit <n> --json <campos>` com os PRs desse arquivo
 // ([{number, headRefName, headRefOid, baseRefName, state, mergeCommit}]); sem ele, a lista vem vazia.
 import { appendFileSync, existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 
@@ -51,7 +51,9 @@ if (argv[0] === 'pr' && argv[1] === 'list') {
   const campos = (valor('--json') ?? 'number').split(',');
   const achados = prs
     .filter(p => valor('--head') === undefined || p.headRefName === valor('--head'))
+    .filter(p => valor('--base') === undefined || p.baseRefName === valor('--base'))
     .filter(p => estado === 'ALL' || p.state === estado)
+    .slice(0, Number(valor('--limit') ?? 30))
     .map(p => Object.fromEntries(campos.map(c => [c, p[c] ?? null])));
   responder(0, `${JSON.stringify(achados)}\n`);
 }

@@ -1,36 +1,43 @@
-// O close de uma frente integrada por squash num PR do GitHub: os commits do ramo não estão na base (o squash criou
-// um commit novo) nem no remoto (o ramo remoto pode ter sido apagado). O close confere o PR integrado no GitHub, fora
-// da trava do estado, e só fecha se o topo do ramo local é o topo do PR.
+// O close de uma frente integrada por um PR do GitHub (squash, em geral): os commits do ramo não estão na base (o
+// squash criou um commit novo) nem no remoto (o ramo remoto pode ter sido apagado). O close confere o PR integrado no
+// GitHub, fora da trava do estado, e só fecha se o topo do ramo local é o topo do PR.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { criarProjeto } from './apoio/repo.mjs';
+import { gravarFechamento } from '../nucleo/lib/fechamento.mjs';
 
 const HISTORICO = 'docs/agents/historico-das-frentes.md';
-const arquivoDaFrente = (p, nome = 'carrinho') => path.join(p.estado, 'loja', 'frentes', `${nome}.json`);
+const dirDe = p => path.join(p.estado, 'loja');
+const arquivoDaFrente = (p, nome = 'carrinho') => path.join(dirDe(p), 'frentes', `${nome}.json`);
 const lerF = (p, nome = 'carrinho') => JSON.parse(fs.readFileSync(arquivoDaFrente(p, nome), 'utf8'));
 const comentarios = p => p.ghChamadas().filter(c => c.argv[0] === 'issue' && c.argv[1] === 'comment');
 const consultasDePr = p => p.ghChamadas().filter(c => c.argv[0] === 'pr' && c.argv[1] === 'list');
 const temRamoNoRemoto = (p, ramo) => p.git(['--git-dir', p.remoto, 'show-ref', '--verify', '--quiet', `refs/heads/${ramo}`]).codigo === 0;
 const topoDe = (p, ref) => p.git(['rev-parse', ref]).saida.trim();
+const temRamo = p => /feature\/carrinho/.test(p.git(['branch', '--list']).saida);
+const commitar = (p, wt, arquivo, msg) => {
+  fs.writeFileSync(path.join(wt, arquivo), arquivo);
+  p.git(['add', arquivo], { cwd: wt });
+  assert.equal(p.git(['commit', '-m', msg], { cwd: wt }).codigo, 0);
+  return topoDe(p, 'feature/carrinho');
+};
 
 // Frente carrinho (ticket #1) com um commit, empurrada para o remoto.
 function comFrente() {
   const p = criarProjeto();
   assert.equal(p.ah(['open', 'carrinho', '--tickets', '1']).codigo, 0);
   const wt = lerF(p).worktree;
-  fs.writeFileSync(path.join(wt, 'a.txt'), 'a');
-  p.git(['add', 'a.txt'], { cwd: wt });
-  p.git(['commit', '-m', 'feat: a'], { cwd: wt });
+  commitar(p, wt, 'a.txt', 'feat: a');
   assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
   return { p, wt };
 }
 
-// O squash do GitHub: um commit novo na develop com o conteúdo do ramo, enviado ao remoto. Com `local: false`, a
+// O squash do GitHub: um commit novo na develop com o conteúdo de `ref`, enviado ao remoto. Com `local: false`, a
 // develop local volta para antes dele (o desenvolvedor ainda não trouxe o squash).
-function squash(p, { local = true } = {}) {
-  assert.equal(p.git(['merge', '--squash', 'feature/carrinho']).codigo, 0);
+function squash(p, { local = true, ref = 'feature/carrinho' } = {}) {
+  assert.equal(p.git(['merge', '--squash', ref]).codigo, 0);
   assert.equal(p.git(['commit', '-m', 'feat: a (#12)']).codigo, 0);
   const commit = topoDe(p, 'HEAD');
   assert.equal(p.git(['push', 'origin', 'develop']).codigo, 0);
@@ -49,7 +56,7 @@ const apagarRamoRemoto = p => {
   assert.equal(p.git(['fetch', '--prune', 'origin']).codigo, 0);
 };
 
-test('squash com o ramo remoto apagado e PR integrado de mesmo topo: o close fecha e cita o PR', t => {
+test('PR integrado com o ramo remoto apagado e de mesmo topo: o close fecha e cita o PR', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
   const commit = squash(p, { local: false });
@@ -58,17 +65,32 @@ test('squash com o ramo remoto apagado e PR integrado de mesmo topo: o close fec
   const r = p.ah(['close', '--resumo', 'soma do carrinho']);
   assert.equal(r.codigo, 0, r.erro);
   assert.ok(!fs.existsSync(wt));
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
+  assert.equal(temRamo(p), false);
+  assert.equal(p.git(['config', '--get-regexp', '^branch\\.feature/carrinho\\.']).saida, '');
   assert.ok(!fs.existsSync(arquivoDaFrente(p)));
   assert.match(fs.readFileSync(path.join(p.raiz, HISTORICO), 'utf8'), /· as-1 · carrinho · .* · soma do carrinho$/m);
-  assert.match(r.saida, /Frente as-1 carrinho fechada\.\nO PR #12 levou o ramo feature\/carrinho para a develop por squash\.\n/);
-  assert.match(r.saida, /A develop local ainda não tem o commit do squash; antes do push, traga-o: git pull origin develop\n/);
+  assert.match(r.saida, /Frente as-1 carrinho fechada\.\nO PR #12 integrou o ramo feature\/carrinho na develop\.\n/);
+  assert.match(r.saida, /A develop local ainda não tem o commit do PR; antes do push, traga-o: git pull origin develop\n/);
   assert.equal(comentarios(p).length, 2);
   const [consulta] = consultasDePr(p);
-  assert.deepEqual(consulta.argv.slice(0, 6), ['pr', 'list', '--head', 'feature/carrinho', '--state', 'merged']);
+  assert.deepEqual(consulta.argv, ['pr', 'list', '--repo', 'exemplo/loja', '--head', 'feature/carrinho', '--base', 'develop', '--state', 'merged',
+    '--limit', '200', '--json', 'number,headRefOid,baseRefName,mergeCommit']);
 });
 
-test('squash já trazido para a develop local: a saída não pede o pull', t => {
+test('a consulta do PR roda fora da trava do estado', t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  pr(p, { topo: topoDe(p, 'feature/carrinho') });
+  apagarRamoRemoto(p);
+  const trava = path.join(dirDe(p), 'travas', 'frentes', 'dono.json');
+  const r = p.ah(['close'], { env: { GH_FALSO_ESPIA: trava } });
+  assert.equal(r.codigo, 0, r.erro);
+  const [consulta] = consultasDePr(p);
+  assert.equal(consulta.espia, null);
+});
+
+test('PR já trazido para a develop local: a saída não pede o pull', t => {
   const { p } = comFrente();
   t.after(() => p.limpar());
   const commit = squash(p);
@@ -76,33 +98,62 @@ test('squash já trazido para a develop local: a saída não pede o pull', t => 
   apagarRamoRemoto(p);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.saida, /O PR #12 levou o ramo feature\/carrinho para a develop por squash\./);
+  assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\./);
   assert.doesNotMatch(r.saida, /git pull/);
 });
 
-test('squash com um commit local que o PR não levou: recusa e aponta o cherry-pick, sem mandar o merge como única saída', t => {
+test('commit local que o PR não levou: recusa, lista só ele e manda reaplicá-lo; depois disso o close passa', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
   const doPr = topoDe(p, 'feature/carrinho');
   squash(p);
   pr(p, { topo: doPr });
   apagarRamoRemoto(p);
-  fs.writeFileSync(path.join(wt, 'b.txt'), 'b');
-  p.git(['add', 'b.txt'], { cwd: wt });
-  p.git(['commit', '-m', 'feat: b'], { cwd: wt });
+  commitar(p, wt, 'b.txt', 'feat: b');
   const r = p.ah(['close']);
   assert.equal(r.codigo, 1, r.saida);
-  assert.match(r.erro, new RegExp(`o PR #12, integrado na develop, não levou os commits depois de ${doPr.slice(0, 7)}`));
-  assert.match(r.erro, new RegExp(`aplique-os na develop \\(git cherry-pick ${doPr}\\.\\.feature/carrinho\\) ou envie-os num PR novo`));
-  assert.doesNotMatch(r.erro, /git merge --no-ff/);
-  assert.doesNotMatch(r.erro, /saída: git merge --no-ff/);
+  assert.match(r.erro, /commits do ramo feature\/carrinho que o PR #12, integrado na develop, não levou \(1\)/);
+  assert.match(r.erro, new RegExp(`git pull origin develop\\) e reaplique no ramo só esses commits \\(git -C ${wt} rebase --onto develop ${doPr}\\)`));
   assert.match(r.erro, /feat: b/);
+  assert.doesNotMatch(r.erro, /feat: a/);
+  assert.doesNotMatch(r.erro, /git merge --no-ff|git push -u|cherry-pick/);
   assert.ok(fs.existsSync(wt));
   assert.equal(lerF(p).fechando, undefined);
   assert.equal(comentarios(p).length, 1);
+
+  // Os passos da recusa, e a integração do trabalho novo.
+  assert.equal(p.git(['pull', 'origin', 'develop']).codigo, 0);
+  assert.equal(p.git(['rebase', '--onto', 'develop', doPr], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['merge', '--no-ff', 'feature/carrinho', '-m', 'merge']).codigo, 0);
+  const s = p.ah(['close']);
+  assert.equal(s.codigo, 0, s.erro);
+  assert.ok(fs.existsSync(path.join(p.raiz, 'b.txt')));
 });
 
-test('PR integrado em outro ramo de base: recusa', t => {
+test('PR que recebeu commit no GitHub antes do squash: recusa e manda trazer o topo dele; depois disso o close passa', t => {
+  const { p, wt } = comFrente();
+  t.after(() => p.limpar());
+  const local = topoDe(p, 'feature/carrinho');
+  const doPr = commitar(p, wt, 'c.txt', 'feat: c pelo GitHub');
+  assert.equal(p.git(['push', 'origin', `${doPr}:refs/pull/12/head`]).codigo, 0);
+  assert.equal(p.git(['reset', '--hard', local], { cwd: wt }).codigo, 0);
+  squash(p, { ref: doPr });
+  pr(p, { topo: doPr });
+  apagarRamoRemoto(p);
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 1, r.saida);
+  assert.match(r.erro, new RegExp(`o PR #12, integrado na develop, termina em ${doPr.slice(0, 7)}, que não está no ramo`));
+  assert.match(r.erro, new RegExp(`git -C ${wt} fetch origin pull/12/head e git -C ${wt} merge --ff-only FETCH_HEAD`));
+  assert.doesNotMatch(r.erro, /git merge --no-ff|git push -u/);
+
+  assert.equal(p.git(['fetch', 'origin', 'pull/12/head'], { cwd: wt }).codigo, 0);
+  assert.equal(p.git(['merge', '--ff-only', 'FETCH_HEAD'], { cwd: wt }).codigo, 0);
+  const s = p.ah(['close']);
+  assert.equal(s.codigo, 0, s.erro);
+  assert.match(s.saida, /O PR #12 integrou/);
+});
+
+test('PR integrado em outro ramo de base: recusa, e só então sugere o merge ou o push', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
   squash(p);
@@ -110,12 +161,12 @@ test('PR integrado em outro ramo de base: recusa', t => {
   apagarRamoRemoto(p);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 1, r.saida);
-  assert.match(r.erro, /nenhum PR integrado na develop termina no topo do ramo/);
+  assert.match(r.erro, /e o GitHub não tem PR do ramo integrado na develop; saída: se a frente não foi integrada, git merge --no-ff feature\/carrinho na develop, ou git push -u origin feature\/carrinho/);
   assert.ok(fs.existsSync(wt));
   assert.equal(comentarios(p).length, 1);
 });
 
-test('gh sem rede na conferência do squash: recusa com o que fazer, e nada muda no estado', t => {
+test('gh falhando na conferência do PR: recusa com o que fazer, e nada muda no estado', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
   squash(p);
@@ -125,12 +176,37 @@ test('gh sem rede na conferência do squash: recusa com o que fazer, e nada muda
   const antes = fs.readFileSync(arquivoDaFrente(p), 'utf8');
   const r = p.ah(['close']);
   assert.equal(r.codigo, 1, r.saida);
-  assert.match(r.erro, /não consegui conferir no GitHub se um PR integrado por squash os levou \(error connecting to api\.github\.com\)/);
-  assert.match(r.erro, /com rede, repita ah close/);
+  assert.match(r.erro, /não consegui conferir no GitHub se um PR integrado os levou \(error connecting to api\.github\.com\); saída: resolva o que o gh descreve \(rede, gh auth login\) e repita ah close/);
   assert.equal(fs.readFileSync(arquivoDaFrente(p), 'utf8'), antes);
   assert.ok(fs.existsSync(wt));
-  assert.match(p.git(['branch', '--list']).saida, /feature\/carrinho/);
+  assert.equal(temRamo(p), true);
   assert.equal(comentarios(p).length, 1);
+});
+
+test('resposta inesperada do gh conta como falha da conferência', t => {
+  for (const saida of ['{"ok":true}\n', '[{"number":12,"headRefOid":"abc","baseRefName":"develop"}]\n', 'não é json\n']) {
+    const { p, wt } = comFrente();
+    t.after(() => p.limpar());
+    squash(p);
+    apagarRamoRemoto(p);
+    p.ghResponder([{ prefixo: ['pr', 'list'], saida }]);
+    const r = p.ah(['close']);
+    assert.equal(r.codigo, 1, r.saida);
+    assert.match(r.erro, /não consegui conferir no GitHub se um PR integrado os levou \(o gh pr list devolveu uma resposta inesperada\)/);
+    assert.ok(fs.existsSync(wt));
+  }
+});
+
+test('recusa na conferência do PR depois de um close que já comentou: diz que os tickets já têm o comentário', t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  apagarRamoRemoto(p);
+  gravarFechamento(dirDe(p), lerF(p), 'comentado');
+  p.ghResponder([{ prefixo: ['pr', 'list'], codigo: 1, erro: 'sem rede\n' }]);
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 1, r.saida);
+  assert.match(r.erro, /os tickets já receberam o comentário de fechamento, e o próximo ah close não comenta de novo/);
 });
 
 test('outro problema além dos commits: recusa antes, sem consultar o GitHub', t => {
@@ -143,11 +219,24 @@ test('outro problema além dos commits: recusa antes, sem consultar o GitHub', t
   const r = p.ah(['close']);
   assert.equal(r.codigo, 1, r.saida);
   assert.match(r.erro, /solto\.txt/);
-  assert.match(r.erro, /se a frente entrou por squash num PR, o ah close o confere no GitHub quando só restar este item/);
+  assert.match(r.erro, /se a frente entrou na develop por um PR, o ah close o confere no GitHub quando só restar este item/);
   assert.equal(consultasDePr(p).length, 0);
 });
 
-test('squash com o ramo remoto presente e de mesmo topo: o close fecha e apaga o ramo remoto', t => {
+test('frente passada com tickets no caminho do PR: fecha depois de tomar a frente nos tickets', t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  assert.equal(p.ah(['handoff']).codigo, 0);
+  squash(p);
+  pr(p, { topo: topoDe(p, 'feature/carrinho') });
+  apagarRamoRemoto(p);
+  const r = p.ah(['close', 'carrinho'], { env: { AH_SESSAO: 'sessao-teste-0002' } });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /Frente as-1 carrinho fechada\.\nO PR #12 integrou/);
+  assert.equal(temRamo(p), false);
+});
+
+test('ramo remoto presente e de mesmo topo do PR: o close fecha e apaga o ramo remoto', t => {
   const { p } = comFrente();
   t.after(() => p.limpar());
   const commit = squash(p);
@@ -156,8 +245,32 @@ test('squash com o ramo remoto presente e de mesmo topo: o close fecha e apaga o
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), false);
   assert.doesNotMatch(r.erro, /ramo remoto/);
-  assert.match(r.saida, /O PR #12 levou o ramo feature\/carrinho para a develop por squash\./);
-  assert.doesNotMatch(p.git(['branch', '--list']).saida, /feature\/carrinho/);
+  assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\./);
+  assert.equal(temRamo(p), false);
+});
+
+test('ramo remoto que avançou depois do PR: fica, com aviso do porquê', t => {
+  const { p, wt } = comFrente();
+  t.after(() => p.limpar());
+  const doPr = topoDe(p, 'feature/carrinho');
+  squash(p);
+  pr(p, { topo: doPr });
+  commitar(p, wt, 'd.txt', 'feat: d depois do PR');
+  assert.equal(p.git(['push', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
+  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou: o topo dele não está na develop, e nenhum PR integrado na develop termina nele; enquanto ele existir, o nome carrinho não abre de novo\.\nFaça: se o trabalho dele já foi integrado, apague: git push origin --delete feature\/carrinho/);
+  assert.doesNotMatch(r.saida, /O PR #12/);
+});
+
+test('ramo remoto presente sem PR integrado: fica, com aviso do porquê', t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
+  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou: o topo dele não está na develop, e nenhum PR integrado na develop termina nele/);
 });
 
 test('ramo remoto presente sem como conferir o PR: fica, com aviso que não fala de base não enviada', t => {
@@ -168,8 +281,8 @@ test('ramo remoto presente sem como conferir o PR: fica, com aviso que não fala
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
-  assert.match(r.erro, /Aviso: não apaguei o ramo remoto feature\/carrinho: o topo dele não está na develop, e não consegui conferir no GitHub se um PR o integrou por squash \(sem rede\)/);
-  assert.match(r.erro, /Faça: se o PR dele foi integrado, apague: git push origin --delete feature\/carrinho/);
+  assert.match(r.erro, /Aviso: não apaguei o ramo remoto feature\/carrinho: o topo dele não está na develop, e não consegui conferir no GitHub se um PR integrado termina nele \(sem rede\)/);
+  assert.match(r.erro, /Faça: resolva o que o gh descreve; se o trabalho dele já foi integrado, apague: git push origin --delete feature\/carrinho/);
   assert.doesNotMatch(r.erro, /ainda não foi enviada/);
 });
 
@@ -186,15 +299,45 @@ test('o topo do ramo muda entre a conferência do PR e a última fase: recusa', 
     if (Date.now() > ate) throw new Error('o close não chegou ao comentário');
     await new Promise(r => setTimeout(r, 25));
   }
-  fs.writeFileSync(path.join(wt, 'b.txt'), 'b');
-  p.git(['add', 'b.txt'], { cwd: wt });
-  p.git(['commit', '-m', 'feat: b'], { cwd: wt });
+  commitar(p, wt, 'b.txt', 'feat: b');
   fs.writeFileSync(`${pausa}.solta`, '');
   const r = await c.fim;
   assert.equal(r.codigo, 1, r.saida);
   assert.match(r.erro, /perderia trabalho/);
   assert.match(r.erro, /feat: b/);
   assert.ok(fs.existsSync(wt));
+});
+
+// Um git de ensaio que, logo depois do `git worktree remove`, põe um commit novo no ramo (como um commit feito no
+// worktree entre a reconferência e a remoção, que não deixa o worktree sujo).
+function gitQueCommitaNaRemocao(p) {
+  const pasta = path.join(path.dirname(p.raiz), 'bin-ensaio');
+  fs.mkdirSync(pasta, { recursive: true });
+  const real = p.git(['--exec-path']).saida.trim();
+  fs.writeFileSync(path.join(pasta, 'git'), `#!/bin/sh
+"${real}/git" "$@"
+c=$?
+if [ $c -eq 0 ] && [ "$1" = worktree ] && [ "$2" = remove ]; then
+  t=$("${real}/git" rev-parse "feature/carrinho^{tree}")
+  n=$("${real}/git" commit-tree "$t" -p feature/carrinho -m "feat: depois da conferência")
+  "${real}/git" update-ref refs/heads/feature/carrinho "$n"
+fi
+exit $c
+`, { mode: 0o755 });
+  return { PATH: `${pasta}${path.delimiter}${process.env.PATH}` };
+}
+
+test('commit no ramo entre a reconferência e a remoção do worktree: o ramo fica, com aviso', { skip: process.platform === 'win32' ? 'git de ensaio em sh' : false }, t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  pr(p, { topo: topoDe(p, 'feature/carrinho') });
+  apagarRamoRemoto(p);
+  const r = p.ah(['close'], { env: gitQueCommitaNaRemocao(p) });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(temRamo(p), true);
+  assert.equal(p.git(['log', '-1', '--format=%s', 'feature/carrinho']).saida.trim(), 'feat: depois da conferência');
+  assert.match(r.erro, /Aviso: não apaguei o ramo feature\/carrinho: o topo dele mudou depois da conferência do PR #12\. Confira e apague à mão se quiser: git branch -D feature\/carrinho/);
 });
 
 test('o merge com commit de merge não consulta PR no GitHub', t => {
@@ -205,5 +348,5 @@ test('o merge com commit de merge não consulta PR no GitHub', t => {
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(consultasDePr(p).length, 0);
-  assert.doesNotMatch(r.saida, /squash/);
+  assert.doesNotMatch(r.saida, /O PR/);
 });
