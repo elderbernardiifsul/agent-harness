@@ -472,18 +472,47 @@ test('devolver diz por que não devolveu', t => {
   assert.match(ok(p.ah(['registros', 'devolver'])).saida, /^A frente as-1 carrinho não tem worktree nesta máquina; nada a devolver\.$/m);
 });
 
-test('.gitignore do sdd-workspace que sobrou sozinho: o close aponta o guardar, e o guardar o tira', t => {
+test('.gitignore do sdd-workspace que sobrou sozinho (com pasta vazia): o close passa sem outro guardar', t => {
+  // Ensaio da #2: o desenvolvedor apagou o que o guardar deixou, e o close ainda recusava pelo .gitignore e pela pasta
+  // vazia. Sem arquivo nenhum além do .gitignore do sdd-workspace, nada se perde: o close o leva com o worktree.
   const p = projeto(t);
   const wt = frenteComDiario(p);
-  fs.writeFileSync(path.join(wt, '.superpowers', 'sdd', 'notas.txt'), 'n');
+  const sdd = path.join(wt, '.superpowers', 'sdd');
+  fs.writeFileSync(path.join(sdd, 'notas.txt'), 'n');
+  fs.writeFileSync(path.join(sdd, 'carrinho', 'log.txt'), 'log');
   ok(p.ah(['registros', 'guardar']));
-  fs.rmSync(path.join(wt, '.superpowers', 'sdd', 'notas.txt'));
-  const r = p.ah(['close']);
-  assert.equal(r.codigo, 1);
-  assert.match(r.erro, /extensão registros guarda/);
-  ok(p.ah(['registros', 'guardar']));
+  fs.rmSync(path.join(sdd, 'notas.txt'));
+  fs.rmSync(path.join(sdd, 'carrinho', 'log.txt'));
+  assert.deepEqual(fs.readdirSync(path.join(sdd, 'carrinho')), [], 'sobra a pasta vazia');
+  ok(p.ah(['close']));
+});
+
+// Ensaio da #2: o task-done do executing-plans grava task-<N>-tests.log na pasta do plano. O guardar o leva com o
+// resto, e o close passa numa chamada só.
+test('guardar leva o task-<N>-tests.log do executing-plans, e o close passa sem outro guardar', t => {
+  const p = projeto(t);
+  const wt = frenteComDiario(p);
+  const plano = path.join(wt, '.superpowers', 'sdd', 'carrinho');
+  fs.writeFileSync(path.join(plano, 'task-1-tests.log'), 'ℹ pass 7\n');
+  fs.writeFileSync(path.join(plano, 'task-12-tests.log'), 'ℹ pass 8\n');
+  const r = ok(p.ah(['registros', 'guardar']));
+  assert.doesNotMatch(r.erro, /deixei no worktree/);
+  for (const nome of ['task-1-tests.log', 'task-12-tests.log']) assert.ok(fs.existsSync(path.join(copia(p, 'as-1', 'carrinho'), 'arquivos', nome)), nome);
   assert.ok(!fs.existsSync(path.join(wt, '.superpowers')));
   ok(p.ah(['close']));
+});
+
+// Ensaio da #2: a linha complete escrita à mão, fora do formato, só aparecia no guardar, como "tarefa parada". O
+// doctor, que se roda antes do guardar, já a aponta.
+test('doctor aponta a linha complete fora do formato no diário do worktree', t => {
+  const p = projeto(t);
+  const item = () => JSON.parse(p.ah(['doctor', '--json']).saida).itens.find(i => i.item.startsWith('Diário no formato'));
+  assert.equal(item().estado, 'ok');
+  frenteComDiario(p, { planos: { carrinho: `# SDD ledger — plan: ${PLANO}\nTask 1: complete (commit 33da453; testes verdes)\n` } });
+  const i = item();
+  assert.equal(i.estado, 'aviso');
+  assert.match(i.fazer, /carrinho.*Task 1: complete \(commit 33da453; testes verdes\)/);
+  assert.match(i.fazer, /Task <N>: complete \(commits <a>\.\.<b>, /);
 });
 
 test('guardar não apaga o que o git versiona em .superpowers/sdd/', t => {

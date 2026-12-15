@@ -28,9 +28,10 @@ const planoValido = plano => typeof plano === 'string' && plano !== '' && !path.
 const sdd = worktree => path.join(worktree, '.superpowers', 'sdd');
 
 // Os arquivos que o subagent-driven-development 7.0.2 grava na pasta de um plano (SKILL.md e scripts/ da skill): o
-// diário, o marcador do plano, as instruções e os relatórios de cada tarefa e os pacotes de revisão. Só eles são
+// diário, o marcador do plano, as instruções e os relatórios de cada tarefa e os pacotes de revisão. Também a saída
+// dos testes de cada tarefa, que o scripts/task-done do executing-plans grava na mesma pasta (task-<N>-tests.log). Só eles são
 // guardados e tirados do worktree; o resto da pasta (um arquivo do desenvolvedor) fica, e o close recusa por ele.
-const ARQUIVO_DO_SDD = /^(?:progress\.md|plan-path|task-\d+-(?:brief|report)\.md|review-[0-9a-f]+\.\.[0-9a-f]+\.diff)$/;
+const ARQUIVO_DO_SDD = /^(?:progress\.md|plan-path|task-\d+-(?:brief|report)\.md|task-\d+-tests\.log|review-[0-9a-f]+\.\.[0-9a-f]+\.diff)$/;
 // Acima disto, o arquivo não é copiado (fica no worktree, com aviso).
 export const LIMITE_DO_ARQUIVO = 5 * 1024 * 1024;
 
@@ -102,6 +103,12 @@ export function lerDiario(texto) {
   const paradas = [...ultimas].filter(([n]) => !feitas.has(n)).map(([tarefa, ultima]) => ({ tarefa, ultima }));
   return { reconhecido: Boolean(cabeca), plano: cabeca?.[1] ?? null, concluidas, paradas, decisoes };
 }
+
+// As linhas `Task <N>: complete …` fora do formato da skill (escritas à mão): o leitor não as reconhece e conta a
+// tarefa como parada. O doctor as aponta antes do guardar.
+export const FORMATO_DA_CONCLUIDA = 'Task <N>: complete (commits <a>..<b>, <revisão ou testes>)';
+export const linhasForaDoFormato = texto => String(texto).split('\n')
+  .filter(l => /^Task \d+: complete\b/.test(l) && !CONCLUIDA.test(l)).map(l => l.trim());
 
 // A cerca do bloco de código tem uma crase a mais que a maior sequência de crases do diário (no mínimo quatro),
 // para o texto nunca fechar o bloco antes da hora.
