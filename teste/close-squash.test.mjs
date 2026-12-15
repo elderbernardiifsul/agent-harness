@@ -153,6 +153,23 @@ test('commit que o PR não levou, com o ramo remoto ainda no topo do PR: o PR no
   assert.equal(s.codigo, 0, s.erro);
 });
 
+test('commit que o PR não levou, com o ramo remoto à frente do local: manda trazer os commits dele, sem --force', t => {
+  const { p, wt } = comFrente();
+  t.after(() => p.limpar());
+  const doPr = topoDe(p, 'feature/carrinho');
+  squash(p);
+  pr(p, { topo: doPr });
+  const t2 = p.git(['rev-parse', `${doPr}^{tree}`]).saida.trim();
+  const remotoNovo = p.git(['commit-tree', t2, '-p', doPr, '-m', 'feat: só no remoto']).saida.trim();
+  assert.equal(p.git(['push', 'origin', `${remotoNovo}:refs/heads/feature/carrinho`]).codigo, 0);
+  assert.equal(p.git(['fetch', 'origin']).codigo, 0);
+  commitar(p, wt, 'b.txt', 'feat: b');
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 1, r.saida);
+  assert.match(r.erro, /o ramo remoto feature\/carrinho tem commits que o local não tem \(git log feature\/carrinho\.\.origin\/feature\/carrinho\); traga-os antes de enviar, sem --force/);
+  assert.doesNotMatch(r.erro, /--force-with-lease/);
+});
+
 test('commit que o PR não levou, sem o worktree da frente: o rebase vai num worktree recriado', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
@@ -298,16 +315,29 @@ test('PR antigo do mesmo ramo, integrado por squash antes da abertura: a frente 
   assert.doesNotMatch(r.erro, /merge --ff-only|PR #12/);
 });
 
-test('PR de mesmo topo integrado antes da abertura da frente não serve de prova', t => {
+test('PR de mesmo topo integrado antes da abertura da frente serve de prova: a data não conta para fechar', t => {
   const { p, wt } = comFrente();
   t.after(() => p.limpar());
   squash(p);
   pr(p, { topo: topoDe(p, 'feature/carrinho'), em: '2020-01-01T00:00:00Z' });
   apagarRamoRemoto(p);
   const r = p.ah(['close']);
-  assert.equal(r.codigo, 1, r.saida);
-  assert.match(r.erro, /e o GitHub não tem PR do ramo integrado na develop/);
-  assert.ok(fs.existsSync(wt));
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, /O PR #12 integrou/);
+  assert.ok(!fs.existsSync(wt));
+});
+
+test('abertura registrada depois do merge (frente reconstruída, relógio adiantado), com topo igual: fecha, e o ramo remoto sai', t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  pr(p, { topo: topoDe(p, 'feature/carrinho') });
+  const f = lerF(p);
+  fs.writeFileSync(arquivoDaFrente(p), JSON.stringify({ ...f, abertaEm: '2030-01-01T00:00:00-03:00' }, null, 2));
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), false);
+  assert.equal(temRamo(p), false);
 });
 
 test('outro problema além dos commits: recusa antes, sem consultar o GitHub', t => {
@@ -410,18 +440,21 @@ test('o topo do ramo muda entre a conferência do PR e a última fase: recusa', 
 });
 
 // Um git de ensaio que, logo depois do `git worktree remove`, põe um commit novo no ramo (como um commit feito no
-// worktree entre a reconferência e a remoção, que não deixa o worktree sujo).
-function gitQueCommitaNaRemocao(p) {
+// worktree entre a reconferência e a remoção, que não deixa o worktree sujo). Com `recua`, volta o ramo um commit.
+const COMMITA = `t=$("$G" rev-parse "feature/carrinho^{tree}")
+  n=$("$G" commit-tree "$t" -p feature/carrinho -m "feat: depois da conferência")`;
+const RECUA = 'n=$("$G" rev-parse "feature/carrinho~1")';
+function gitQueCommitaNaRemocao(p, acao = COMMITA) {
   const pasta = path.join(path.dirname(p.raiz), 'bin-ensaio');
   fs.mkdirSync(pasta, { recursive: true });
   const real = p.git(['--exec-path']).saida.trim();
   fs.writeFileSync(path.join(pasta, 'git'), `#!/bin/sh
-"${real}/git" "$@"
+G="${real}/git"
+"$G" "$@"
 c=$?
 if [ $c -eq 0 ] && [ "$1" = worktree ] && [ "$2" = remove ]; then
-  t=$("${real}/git" rev-parse "feature/carrinho^{tree}")
-  n=$("${real}/git" commit-tree "$t" -p feature/carrinho -m "feat: depois da conferência")
-  "${real}/git" update-ref refs/heads/feature/carrinho "$n"
+  ${acao}
+  "$G" update-ref refs/heads/feature/carrinho "$n"
 fi
 exit $c
 `, { mode: 0o755 });
@@ -438,12 +471,28 @@ test('commit no ramo entre a reconferência e a remoção do worktree: o ramo fi
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(temRamo(p), true);
   assert.equal(p.git(['log', '-1', '--format=%s', 'feature/carrinho']).saida.trim(), 'feat: depois da conferência');
-  assert.match(r.erro, /Aviso: não apaguei o ramo feature\/carrinho: ele ganhou commits depois da conferência do PR #12, e eles só existem no ramo local:\n    [0-9a-f]+ feat: depois da conferência\nFaça: integre esses commits \(PR novo ou merge\) antes de apagar o ramo\./);
+  assert.match(r.erro, /Aviso: não apaguei o ramo feature\/carrinho: ele ganhou commits depois da conferência do PR #12, e o PR não os levou:\n    [0-9a-f]+ feat: depois da conferência\nFaça: integre esses commits \(PR novo ou merge\) antes de apagar o ramo\./);
   assert.doesNotMatch(r.erro, /git branch -D/);
   assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop até [0-9a-f]{7}; os commits depois dele ficaram no ramo\./);
 });
 
-test('update-ref que falha com o topo igual ao do PR: aviso com o erro do git e o comando para apagar', t => {
+test('ramo recuado entre a reconferência e a remoção do worktree: fica, com aviso do topo novo', { skip: process.platform === 'win32' ? 'git de ensaio em sh' : false }, t => {
+  const { p, wt } = comFrente();
+  t.after(() => p.limpar());
+  commitar(p, wt, 'b.txt', 'feat: b');
+  squash(p);
+  pr(p, { topo: topoDe(p, 'feature/carrinho') });
+  apagarRamoRemoto(p);
+  const anterior = topoDe(p, 'feature/carrinho~1');
+  const r = p.ah(['close'], { env: gitQueCommitaNaRemocao(p, RECUA) });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(topoDe(p, 'feature/carrinho'), anterior);
+  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho: o topo dele mudou para ${anterior.slice(0, 7)} depois da conferência do PR #12, e o ramo ficou\\.\nFaça: confira o ramo \\(git log feature/carrinho\\) antes de apagá-lo\\.`));
+  assert.doesNotMatch(r.erro, /ganhou commits/);
+  assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\.\n/);
+});
+
+test('git que recusa apagar o ramo (.lock) com o topo igual ao do PR: aviso com o erro do git e o comando para apagar', t => {
   const { p } = comFrente();
   t.after(() => p.limpar());
   squash(p);
@@ -453,7 +502,8 @@ test('update-ref que falha com o topo igual ao do PR: aviso com o erro do git e 
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(temRamo(p), true);
-  assert.match(r.erro, /Aviso: não apaguei o ramo feature\/carrinho \(.*lock.*\)\. Apague à mão: git branch -D feature\/carrinho/);
+  const topo = topoDe(p, 'feature/carrinho').slice(0, 7);
+  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho \\(.*lock.*\\)\\.\nFaça: resolva o que o git descreve, confira que o topo ainda é ${topo} \\(git rev-parse feature/carrinho\\) e apague: git branch -D feature/carrinho`));
   assert.doesNotMatch(r.erro, /ganhou commits/);
   assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\.\n/);
 });
@@ -469,7 +519,26 @@ test('ramo em uso em outro worktree: não é apagado, com aviso', t => {
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(temRamo(p), true);
-  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho: ele está em uso no worktree ${outro}\\. Apague à mão depois de liberar esse worktree: git branch -D feature/carrinho`));
+  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho \\(.*${outro}.*\\)\\.\nFaça: resolva o que o git descreve, confira que o topo ainda é`));
+});
+
+test('ramo em rebase em outro worktree: fica intacto, com aviso do git, e o rebase continua depois', t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  const topo = topoDe(p, 'feature/carrinho');
+  pr(p, { topo });
+  apagarRamoRemoto(p);
+  const outro = path.join(path.dirname(p.raiz), 'outro-wt');
+  assert.equal(p.git(['worktree', 'add', '--force', outro, 'feature/carrinho']).codigo, 0);
+  assert.notEqual(p.git(['rebase', '--exec', 'false', 'HEAD~1'], { cwd: outro }).codigo, 0);
+  assert.match(p.git(['worktree', 'list', '--porcelain']).saida, /detached/);
+  const r = p.ah(['close']);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(topoDe(p, 'feature/carrinho'), topo);
+  assert.match(r.erro, /Aviso: não apaguei o ramo feature\/carrinho \(.+\)\.\nFaça: resolva o que o git descreve/);
+  const c = p.git(['rebase', '--continue'], { cwd: outro });
+  assert.equal(c.codigo, 0, c.erro);
 });
 
 test('o merge com commit de merge não consulta PR no GitHub', t => {
