@@ -4,9 +4,9 @@ import path from 'node:path';
 import { ErroDeUso } from './caminhos.mjs';
 
 // Executa o git com lista de argumentos (sem shell). Nunca lança. Processo que não rodou
-// ou que morreu por sinal (status nulo, inclusive pelo `timeoutMs`) sai com código 127.
-export function git(args, { cwd, env, timeoutMs } = {}) {
-  const r = spawnSync('git', args, { cwd, env: env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(timeoutMs ? { timeout: timeoutMs } : {}) });
+// ou que morreu por sinal (status nulo, inclusive pelo `timeoutMs`) sai com código 127. `entrada` vai no stdin.
+export function git(args, { cwd, env, timeoutMs, entrada } = {}) {
+  const r = spawnSync('git', args, { cwd, env: env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(timeoutMs ? { timeout: timeoutMs } : {}), ...(entrada !== undefined ? { input: entrada } : {}) });
   if (r.error) return { codigo: 127, saida: '', erro: String(r.error.message ?? r.error) };
   if (r.status == null) return { codigo: 127, saida: r.stdout ?? '', erro: r.stderr || `o git morreu (${r.signal ?? 'sem código'})` };
   return { codigo: r.status, saida: r.stdout ?? '', erro: r.stderr ?? '' };
@@ -32,15 +32,16 @@ export function existeRamo(cwd, ramo, { remoto = false, env } = {}) {
   return git(['show-ref', '--verify', '--quiet', ref], { cwd, env }).codigo === 0;
 }
 
-const OPERACOES = [['rebase-merge', 'rebase'], ['rebase-apply', 'rebase'], ['MERGE_HEAD', 'merge'], ['CHERRY_PICK_HEAD', 'cherry-pick']];
+const OPERACOES = [['rebase-merge', 'rebase'], ['rebase-apply', 'rebase'], ['MERGE_HEAD', 'merge'], ['CHERRY_PICK_HEAD', 'cherry-pick'], ['BISECT_LOG', 'bisect']];
 // Como terminar ou abortar cada operação.
 export const SAIDA_DA_OPERACAO = {
   rebase: 'git rebase --continue (ou git rebase --abort)',
   merge: 'git commit para terminar o merge (ou git merge --abort)',
   'cherry-pick': 'git cherry-pick --continue (ou git cherry-pick --abort)',
+  bisect: 'git bisect reset',
 };
 
-// Operação do git em andamento no worktree (`rebase`, `merge`, `cherry-pick`) ou null; o caminho de cada
+// Operação do git em andamento no worktree (`rebase`, `merge`, `cherry-pick`, `bisect`) ou null; o caminho de cada
 // marca vem de `git rev-parse --git-path`, resolvido no próprio worktree.
 export function operacaoEmAndamento(wt, env) {
   for (const [arquivo, nome] of OPERACOES) {
