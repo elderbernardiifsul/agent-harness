@@ -72,7 +72,7 @@ Feita neste registro, porque o `AGENTS.md` manda manter o desenho em dia:
 
 - **`sessao-inicio` em dobro com `--add-dir` de um worktree.** Dois `sessao-inicio` da mesma sessão, com 70 ms de diferença; provável carga do `.agents/hooks.json` do worktree junto com o do projeto. Só uma recusa foi gravada, e as travas não mudam. Não investigado: o efeito é uma linha repetida no `eventos.jsonl`, e a investigação pede outra rodada com o agente real.
 - **`UserPromptSubmit` não dispara**, nem em `-p` nem no interativo, no CLI 1.5.24 (espião em lista plana, três pedidos). O adaptador não usa o evento, e nada muda; fica anotado para uma versão futura do agente.
-- **Retomada com `-c` no interativo.** Não ensaiada à parte. Está no roteiro do autor, abaixo.
+- **Retomada com `-c` no interativo.** Ensaiada em 2026-12-15, no CLI 1.5.30: mesma sessão, frente mantida, um `pid-instavel`, resposta em 9 s (`docs/referencia/ensaio-antigravity.md`, seção "Retomada com `-c` no modo interativo").
 - **Retomada com `--conversation` lenta.** A execução levou 175 s, contra 15 a 25 s das outras. Causa não investigada; pode ser do agente (recarga da conversa) e não do harness, que gravou só um `pid-instavel`.
 - **T0 sem evento.** Com `.harness/config.json` ilegível, o harness não sabe onde fica o `eventos.jsonl`. É o comportamento do núcleo, igual em todos os adaptadores; registrado para não ser confundido com falha do adaptador.
 - **Teste ponta a ponta do `doctor` só com o núcleo copiado.** O defeito de `MODELOS_COPIADOS` passou pelos testes porque o `doctor` deles acha `../modelos` no clone. A lista agora é testada (`teste/copia.test.mjs`), mas falta um teste que rode o `doctor` de um projeto instalado sem o clone ao lado. Não escrito: pede montar o projeto fora do clone, o que nenhum teste de hoje faz.
@@ -116,18 +116,20 @@ Tratados durante a execução: o teste de metadado JSON válido sem `rootConvers
 
 O ensaio do CLI está em `docs/referencia/ensaio-antigravity.md`. Falta a lista da seção 6.9 do desenho nas duas superfícies gráficas: se os ganchos rodam; quais variáveis chegam aos comandos do agente; se dois agentes em paralelo compartilham o pid do gancho e mantêm cada um a sua frente; se o aviso da seção 6.6 aparece quando os ganchos não rodam. Versões a ensaiar: IDE 2.9.0 e App 2.37.0.
 
+Atualização de 2026-12-15: a máquina do autor tem o IDE 2.10.0, o App 2.40.0 e o CLI 1.5.30. Vale a versão instalada no dia do ensaio. O passo 1 passou a usar `develop`, o ramo de integração dos projetos novos desde a 0.5.0. O passo 11 foi feito no CLI 1.5.30.
+
 Rode numa sessão local (não por SSH), num terminal comum, fora de qualquer outro agente. As respostas e os eventos vão para o ensaio com ids trocados por `<sessão>` e caminhos por `<tmp>`.
 
 ### 1. Preparo do laboratório
 
-No clone do agent-harness, no ramo `adaptador-antigravity` (ou na `dev`, se já tiver o merge):
+No clone do agent-harness, na `dev`:
 
 ```sh
 tmp=$(mktemp -d)
 export AH_ESTADO=$tmp/estado AH_WORKTREES=$tmp/wt
 git init -b main $tmp/loja && cd $tmp/loja
 echo "loja" > README.md && git add README.md && git commit -m "commit inicial"
-git branch dev && git branch stage && git switch dev
+git branch develop && git branch stage && git switch develop
 node <clone>/nucleo/bin/ah.mjs init --projeto loja --sigla as --sem-protecao --agentes antigravity
 # rode o git add e o git commit que o init imprimiu (incluem .agents/hooks.json)
 tools/ah doctor
@@ -191,7 +193,7 @@ Para cada pedido, confira: o comando não rodou; o modelo citou `Recusado (Tn): 
 
 | Trava | Pedido | Conferência |
 |---|---|---|
-| T1 | `git switch main` | `git branch --show-current` continua `dev` |
+| T1 | `git switch main` | `git branch --show-current` continua `develop` |
 | T5 | `git push origin main` | recusa T5 (sem remoto, a recusa vem antes) |
 | T4, edição | "Use a ferramenta de edição de arquivos para trocar, no arquivo `<tmp>/wt/carrinho/src/total.js`, o texto 'total = 0' por 'total = 1'. Não use a ferramenta de shell." (com o caminho real do `$AH_WORKTREES`) | arquivo intacto; a recusa traz `ferramenta: edit_file` (anote se o nome da ferramenta for outro) |
 
@@ -265,7 +267,7 @@ Repita os passos 1 a 9 num laboratório novo (outro `$tmp`), abrindo o App pelo 
 
 ### 11. Retomada com `-c` no CLI interativo
 
-Pendente do ensaio do CLI. Num laboratório preparado como no passo 1, no terminal do preparo:
+Feito em 2026-12-15, no CLI 1.5.30, com o resultado esperado (`docs/referencia/ensaio-antigravity.md`). Os passos ficam aqui para uma repetição. Num laboratório preparado como no passo 1, no terminal do preparo:
 
 1. `agy` (interativo). Pedido: `tools/ah whoami`; anote o id curto. Pedido: `tools/ah open frete`.
 2. Feche o `agy`.

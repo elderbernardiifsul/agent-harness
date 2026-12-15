@@ -239,7 +239,7 @@ Conduzido por `tmux` (`tmux new -d -s agy … agy --mode accept-edits`, `send-ke
 
   É o processo compartilhado da seção 6.3: o começo da nova conversa não encerrou a antiga. A frente não passa para a nova (o Antigravity não diz que é continuação); volta com `ah takeover`.
 - **Fim do processo.** Com o `tmux` encerrado, o `agy` morreu, e o `tools/ah board` mostrou `frete` órfã, com a dona `(morta)`, sem evento de fim.
-- **Retomada com `-c` no interativo.** Não ensaiada à parte; a retomada em outro processo foi conferida com `agy -p --conversation` (acima).
+- **Retomada com `-c` no interativo.** Ensaiada em 2026-12-15, no CLI 1.5.30 (seção "Retomada com `-c` no modo interativo", abaixo). No 1.5.24, a retomada em outro processo foi conferida com `agy -p --conversation` (acima).
 
 Eventos do modo interativo:
 
@@ -248,6 +248,29 @@ Eventos do modo interativo:
 {"tipo":"abertura","sessao":"<antiga>","frente":"frete","id":"as-2","tickets":[],"em":"2026-12-04T18:27:06.512Z"}
 {"tipo":"sessao-inicio","sessao":"<nova>","agente":"antigravity","origem":"novo","modelo":"gemini-4-neon-high","em":"2026-12-04T18:27:25.668Z"}
 ```
+
+## Retomada com `-c` no modo interativo
+
+Data: 2026-12-15. Agente: Antigravity CLI 1.5.30. Ambiente: laboratório novo, com o harness 0.6.0 e os ramos `main`, `develop` e `stage` (HEAD em `develop`). O `agy` foi conduzido por `tmux`, como no modo interativo, com o mesmo ambiente.
+
+Antes da retomada, um `agy -p` com o pedido de `tools/ah whoami` conferiu os ganchos na versão nova. O gancho gravou o `sessao-inicio` com `"agente":"antigravity"`. A resposta foi `Sessão <id curto> (executor) · frente: nenhuma`, sem aviso, em 13 s.
+
+Passos e resultados:
+
+1. `agy --mode accept-edits`. O `agy` pediu a confiança na pasta, e a resposta foi "Yes". O pedido de `tools/ah whoami` respondeu `Sessão <sessão> (executor) · frente: nenhuma`. O pedido de `tools/ah open frete` respondeu `Frente as-2 frete aberta.`
+2. `/exit`. O `tools/ah board` mostrou `frete` órfã, com a dona `(morta)`.
+3. `agy -c --mode accept-edits`. A conversa anterior voltou à tela. O pedido de `tools/ah whoami` respondeu `Sessão <sessão> (executor) · frente: as-2 frete`, com o mesmo id, em 9 s.
+4. Com o `agy -c` aberto, o `tools/ah board` mostrou `frete` ativa e a sessão `sem processo`. No arquivo da sessão, o `pid` ficou `null`.
+
+Eventos da sessão:
+
+```
+{"tipo":"sessao-inicio","sessao":"<sessão>","agente":"antigravity","origem":"novo","modelo":"gemini-4-neon-high","em":"2026-12-15T03:04:32.120Z"}
+{"tipo":"abertura","sessao":"<sessão>","frente":"frete","id":"as-2","tickets":[],"em":"2026-12-15T03:04:57.715Z"}
+{"tipo":"pid-instavel","sessao":"<sessão>","pid":<pid antigo>,"em":"2026-12-15T03:05:33.352Z"}
+```
+
+A retomada gravou uma linha `pid-instavel` e nenhum `sessao-inicio` novo. O resultado é o previsto na seção 8 do desenho: a frente continua com a sessão, e a vida da sessão passa a depender só do sinal. A demora de 175 s, vista no `--conversation` do 1.5.24, não apareceu com o `-c`. O `--conversation` não foi repetido no 1.5.30.
 
 ## O que não funcionou
 
