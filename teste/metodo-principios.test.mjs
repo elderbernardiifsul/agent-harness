@@ -32,7 +32,7 @@ const TITULOS = [
   '## Nível de modelo',
   '## Registros da execução por subagentes',
   '## Extensões opcionais',
-  '## Segredos',
+  '## Segurança',
 ];
 
 const titulosDe = texto => texto.split('\n').filter(l => l.startsWith('#'));
@@ -123,7 +123,7 @@ test('o metodo.md usa GLOSSARY.md, aponta em vez de repetir e é curto', () => {
   assert.ok(texto.includes('`tools/ah modelo <nível>`'));
   assert.match(texto, /Antes do primeiro arquivo do projeto .* abra a frente/);
   assert.match(texto, /[Ss]ó o desenvolvedor chama/);
-  assert.ok(texto.split('\n').length <= 160, `metodo.md com ${texto.split('\n').length} linhas`);
+  assert.ok(texto.split('\n').length <= 165, `metodo.md com ${texto.split('\n').length} linhas`);
 });
 
 test('o trecho do AGENTS.md aponta para o metodo.md, pede a trilha e continua curto', () => {

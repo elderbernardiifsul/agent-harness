@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { criarRepo, escreverConfig } from './apoio/repo.mjs';
-import { protegerRamo, protecaoDoRamo } from '../nucleo/lib/github.mjs';
+import { consultarProtecao, protegerRamo } from '../nucleo/lib/github.mjs';
 
 const ler = (p, rel) => fs.readFileSync(path.join(p.raiz, rel), 'utf8');
 const existe = (p, rel) => fs.existsSync(path.join(p.raiz, rel));
@@ -104,7 +104,7 @@ test('CI com comando de teste', () => {
   assert.equal(r.codigo, 0, r.erro);
   const y = ler(p, ARQ);
   assert.match(y, /run: 'npm test'/);
-  assert.doesNotMatch(y, /if: false/);
+  assert.doesNotMatch(y.split('  seguranca:')[0], /if: false/);
   assert.match(y, /branches: \[ ?'develop' ?\]/);
   assert.match(y, /pull_request/);
   assert.match(y, /permissions:\n  contents: read/);
@@ -129,7 +129,7 @@ test('definir o comando na configuração e rodar o init de novo liga a CI', () 
   const r = p.ah(['init', '--sigla', 'as', '--sem-protecao']);
   assert.equal(r.codigo, 0, r.erro);
   assert.match(ler(p, ARQ), /run: 'make check'/);
-  assert.doesNotMatch(ler(p, ARQ), /if: false/);
+  assert.doesNotMatch(ler(p, ARQ).split('  seguranca:')[0], /if: false/);
 });
 
 test('CI editada à mão (sem a marca do harness) não é sobrescrita sem --sobrescrever', () => {
@@ -159,7 +159,7 @@ test('o comando de teste vai ao run: exatamente como veio', () => {
     assert.equal(r.codigo, 0, r.erro);
     const y = ler(p, ARQ);
     assert.ok(y.includes(`      - run: '${cmd.replaceAll("'", "''")}'\n`), `${cmd}\n${y}`);
-    assert.equal(y.split('\n').length, 18);
+    assert.equal(y.split('\n').length, 26);
   }
 });
 
@@ -231,7 +231,7 @@ test('motivo vem da message do JSON da API', () => {
   assert.deepEqual(protegerRamo('main', o(p)), { ok: false, motivo: 'Resource not accessible' });
 });
 
-test('protegerRamo e protecaoDoRamo', () => {
+test('protegerRamo e consultarProtecao', () => {
   const p = criarRepo();
   assert.deepEqual(protegerRamo('main', o(p)), { ok: true });
   p.ghResponder([{ prefixo: ['api', '-X', 'PUT'], codigo: 1, saida: 'Upgrade to GitHub Pro\nmais' }]);
@@ -239,13 +239,13 @@ test('protegerRamo e protecaoDoRamo', () => {
   assert.equal(r.ok, false);
   assert.equal(r.motivo, 'Upgrade to GitHub Pro');
   p.ghResponder([{ prefixo: ['api', 'repos/exemplo/loja/branches/main/protection'], codigo: 0, saida: '{}' }]);
-  assert.equal(protecaoDoRamo('main', o(p)), 'protegido');
+  assert.equal(consultarProtecao('main', o(p)).estado, 'protegido');
   p.ghResponder([{ prefixo: ['api', 'repos/exemplo/loja/branches/main/protection'], codigo: 1, saida: '{"message":"Branch not protected","status":"404"}' }]);
-  assert.equal(protecaoDoRamo('main', o(p)), 'sem-protecao');
+  assert.equal(consultarProtecao('main', o(p)).estado, 'sem-protecao');
   p.ghResponder([{ prefixo: ['api', 'repos/exemplo/loja/branches/main/protection'], codigo: 1, saida: 'HTTP 403' }]);
-  assert.equal(protecaoDoRamo('main', o(p)), 'desconhecido');
+  assert.equal(consultarProtecao('main', o(p)).estado, 'desconhecido');
   p.ghResponder([]);
   p.env.GH_FALSO_FORA = '1';
-  assert.equal(protecaoDoRamo('main', o(p)), 'desconhecido');
+  assert.equal(consultarProtecao('main', o(p)).estado, 'desconhecido');
   assert.equal(protegerRamo('main', o(p)).ok, false);
 });

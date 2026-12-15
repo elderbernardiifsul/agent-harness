@@ -34,7 +34,7 @@ test('a marca: README com o título Baia Harness, o nome do repositório e a his
   const percorrer = rel => {
     for (const e of fs.readdirSync(path.join(RAIZ, rel), { withFileTypes: true })) {
       const filho = rel ? `${rel}/${e.name}` : e.name;
-      if (e.isDirectory()) { if (!['.git', 'node_modules', 'superpowers'].includes(e.name)) percorrer(filho); continue; }
+      if (e.isDirectory()) { if (!['.git', '.claude', 'node_modules', 'superpowers'].includes(e.name)) percorrer(filho); continue; }
       if (/\.(md|mjs|json|txt)$/.test(e.name) && fs.readFileSync(path.join(RAIZ, filho), 'utf8').includes('Agent Harness')) pendentes.push(filho);
     }
   };

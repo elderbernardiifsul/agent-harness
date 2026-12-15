@@ -72,7 +72,8 @@ if (process.env.GH_FALSO_RESPOSTAS) {
     lista = [];
   }
 }
-const casa = lista.find(r => r.prefixo.every((p, i) => argv[i] === p));
+// `contem` (opcional): a resposta só vale quando a entrada padrão da chamada tem esse texto.
+const casa = lista.find(r => r.prefixo.every((p, i) => argv[i] === p) && (r.contem === undefined || entrada.includes(r.contem)));
 if (casa) responder(casa.codigo ?? 0, casa.saida ?? '', casa.erro ?? '');
 
 const login = process.env.GH_FALSO_LOGIN || 'ana-souza';
