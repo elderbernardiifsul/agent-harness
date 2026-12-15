@@ -70,6 +70,25 @@ function motivoDe(r) {
   return ((r.erro || r.saida).trim().split('\n')[0] ?? '').slice(0, 200) || `o gh saiu com código ${r.codigo}`;
 }
 
+// Os PRs integrados (merged) do ramo `ramo` no ramo de base `base`: {prs: [{number, headRefOid, mergedAt,
+// mergeCommit}]} ou {falha: motivo}. Resposta fora do esperado (sem lista, número que não é inteiro, topo que não é um
+// sha, data de integração que não é ISO) é falha.
+// `o.repo` (opcional) é o dono/nome; sem ele vale o repositório atual. Só leitura; nunca lança.
+const SHA = /^[0-9a-f]{40}$/;
+const dataIso = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(d) && !Number.isNaN(Date.parse(d));
+export function prsIntegrados(ramo, base, o = {}) {
+  const repo = o.repo ?? repoAtual(o);
+  if (!repo) return { falha: 'não consegui descobrir o repositório do GitHub' };
+  const r = gh(['pr', 'list', '--repo', repo, '--head', ramo, '--base', base, '--state', 'merged', '--limit', '200',
+    '--json', 'number,headRefOid,baseRefName,mergedAt,mergeCommit'], o);
+  if (r.codigo !== 0) return { falha: motivoDe(r) };
+  let lista;
+  try { lista = JSON.parse(r.saida); } catch { lista = null; }
+  const valido = p => Number.isInteger(p?.number) && SHA.test(p.headRefOid ?? '') && dataIso(p.mergedAt);
+  if (!Array.isArray(lista) || !lista.every(valido)) return { falha: 'o gh pr list devolveu uma resposta inesperada' };
+  return { prs: lista.filter(p => p.baseRefName === base) };
+}
+
 // Protege o ramo no servidor: PR obrigatório (sem exigir aprovação) e valendo para administradores.
 // ATENÇÃO: o PUT substitui as regras que já existirem; quem chama consulta antes.
 // `o.repo` (opcional) é o dono/nome; sem ele vale o repositório atual. Nunca lança.

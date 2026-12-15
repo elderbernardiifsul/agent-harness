@@ -2,6 +2,8 @@
 // Com GH_FALSO_TICKETS, guarda os tickets nesse arquivo ({"<n>": {state, assignees, labels, comments, apagado?}})
 // e responde a issue view/comment/edit/list e label list/create como o gh faria. Responde também à API REST de issues
 // e de dependências (`gh api repos/<dono>/<repo>/issues[/<n>[/dependencies/blocked_by|blocking]]`).
+// Com GH_FALSO_PRS, responde a `pr list --head <ramo> --base <base> --state <estado> --limit <n> --json <campos>` com os PRs desse arquivo
+// ([{number, headRefName, headRefOid, baseRefName, state, mergeCommit}]); sem ele, a lista vem vazia.
 import { appendFileSync, existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 
 const argv = process.argv.slice(2);
@@ -40,6 +42,21 @@ if (casa) responder(casa.codigo ?? 0, casa.saida ?? '', casa.erro ?? '');
 const login = process.env.GH_FALSO_LOGIN || 'ana-souza';
 if (argv[0] === 'api' && argv[1] === 'user') responder(0, `${JSON.stringify({ login })}\n`);
 if (argv[0] === 'repo' && argv[1] === 'view') responder(0, 'exemplo/loja\n');
+
+if (argv[0] === 'pr' && argv[1] === 'list') {
+  const valor = nome => { const i = argv.indexOf(nome); return i >= 0 ? argv[i + 1] : undefined; };
+  let prs = [];
+  try { prs = process.env.GH_FALSO_PRS ? JSON.parse(readFileSync(process.env.GH_FALSO_PRS, 'utf8')) : []; } catch { prs = []; }
+  const estado = (valor('--state') ?? 'open').toUpperCase();
+  const campos = (valor('--json') ?? 'number').split(',');
+  const achados = prs
+    .filter(p => valor('--head') === undefined || p.headRefName === valor('--head'))
+    .filter(p => valor('--base') === undefined || p.baseRefName === valor('--base'))
+    .filter(p => estado === 'ALL' || p.state === estado)
+    .slice(0, Number(valor('--limit') ?? 30))
+    .map(p => Object.fromEntries(campos.map(c => [c, p[c] ?? null])));
+  responder(0, `${JSON.stringify(achados)}\n`);
+}
 
 const arqTickets = process.env.GH_FALSO_TICKETS;
 if (!arqTickets) responder(0, '');
