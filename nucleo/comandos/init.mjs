@@ -274,7 +274,9 @@ export async function executar(args, amb) {
       if (!o.sobrescrever) { conflitos.push(rel); return; }
       escrever(); sobrescritos.push(rel); return;
     }
-    if (st.isSymbolicLink() && o.sobrescrever && !nunca) { fs.unlinkSync(destino); escrever(); sobrescritos.push(rel); return; }
+    // O que nunca é trocado fica também quando é link simbólico: o link não é seguido nem apagado.
+    if (st.isSymbolicLink() && nunca) { mantidos.push(rel); return; }
+    if (st.isSymbolicLink() && o.sobrescrever) { fs.unlinkSync(destino); escrever(); sobrescritos.push(rel); return; }
     conflitos.push(rel);
   }
 

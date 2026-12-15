@@ -704,6 +704,32 @@ test('init de novo mantém o histórico das frentes, também com --sobrescrever'
   assert.equal(p.git(['status', '--porcelain']).saida, '');
 });
 
+// Ensaio da #2: um arquivo que o init nunca troca, mas que é link simbólico, não é conflito. O --sobrescrever
+// não se aplica a ele, e o link (para dentro ou para fora do projeto) fica como está, sem ser seguido.
+test('arquivo nunca sobrescrito que é link simbólico: o init o mantém, sai com 0 e não sugere --sobrescrever', { skip: process.platform === 'win32' }, t => {
+  const p = criarProjeto();
+  const fora = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-fora-'));
+  t.after(() => { p.limpar(); fs.rmSync(fora, { recursive: true, force: true }); });
+  const historico = path.join(p.raiz, 'docs/agents/historico-das-frentes.md');
+  fs.writeFileSync(path.join(fora, 'historico.md'), '# Histórico de fora\n');
+  fs.rmSync(historico);
+  fs.symlinkSync(path.join(fora, 'historico.md'), historico);
+  const config = path.join(p.raiz, '.harness/config.json');
+  fs.renameSync(config, path.join(p.raiz, '.harness/config-real.json'));
+  fs.symlinkSync('config-real.json', config);
+  for (const extra of [[], ['--sobrescrever']]) {
+    const r = p.ah(['init', '--sem-protecao', ...extra]);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.doesNotMatch(r.erro, /Não sobrescrevi|--sobrescrever/);
+    assert.match(r.saida, /Mantive como estavam:\n(?:  .*\n)*  \.harness\/config\.json\n/);
+    assert.match(r.saida, /Mantive como estavam:\n(?:  .*\n)*  docs\/agents\/historico-das-frentes\.md\n/);
+    assert.doesNotMatch(r.saida, /Sobrescrevi:/);
+    assert.ok(fs.lstatSync(historico).isSymbolicLink());
+    assert.ok(fs.lstatSync(config).isSymbolicLink());
+    assert.equal(fs.readFileSync(path.join(fora, 'historico.md'), 'utf8'), '# Histórico de fora\n');
+  }
+});
+
 // Ensaio da #2: a desenvolvedora nova clona o projeto já instalado. Só o ramo de integração existe localmente;
 // stage e main locais precisam nascer de origin/stage e origin/main, e não do ramo de integração.
 test('segunda máquina: init no clone novo grava a sigla, cria stage e main a partir do remoto e não muda arquivo rastreado', t => {
