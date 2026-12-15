@@ -138,6 +138,7 @@ export function criarRepo({ ramos = ['main', 'develop', 'stage'], remoto = true,
   delete env.GH_FALSO_PAUSA;
   delete env.GH_FALSO_PAUSA_COMENTARIO;
   delete env.GH_FALSO_PAUSA_TEXTO;
+  delete env.GH_FALSO_PRS;
   const exigir = (args, cwd) => {
     const r = executar(args, { cwd, env });
     if (r.codigo !== 0) throw new Error(`git ${args.join(' ')} falhou: ${r.erro}`);
@@ -181,6 +182,12 @@ function montarProjeto({ base, raiz, remoto, estado, env }) {
       const arq = join(base, 'gh-respostas.json');
       writeFileSync(arq, JSON.stringify(lista));
       env.GH_FALSO_RESPOSTAS = arq;
+    },
+    // PRs que o gh falso devolve no `pr list` (ver gh-falso.mjs).
+    ghPrs(lista) {
+      const arq = join(base, 'gh-prs.json');
+      writeFileSync(arq, JSON.stringify(lista));
+      env.GH_FALSO_PRS = arq;
     },
     // Ticket como o gh falso o guarda; ausente nasce aberto e vazio.
     ghTicket(n) {

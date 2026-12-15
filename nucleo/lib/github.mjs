@@ -70,6 +70,17 @@ function motivoDe(r) {
   return ((r.erro || r.saida).trim().split('\n')[0] ?? '').slice(0, 200) || `o gh saiu com código ${r.codigo}`;
 }
 
+// Os PRs integrados (merged) do ramo `ramo` no ramo de base `base`: {prs: [{number, headRefOid, mergeCommit}]} ou
+// {falha: motivo}. Só leitura; nunca lança.
+export function prsIntegrados(ramo, base, o = {}) {
+  const r = gh(['pr', 'list', '--head', ramo, '--state', 'merged', '--json', 'number,headRefOid,baseRefName,mergeCommit'], o);
+  if (r.codigo !== 0) return { falha: motivoDe(r) };
+  let lista;
+  try { lista = JSON.parse(r.saida); } catch { lista = null; }
+  if (!Array.isArray(lista)) return { falha: 'o gh pr list devolveu uma resposta que não é lista' };
+  return { prs: lista.filter(p => p?.baseRefName === base) };
+}
+
 // Protege o ramo no servidor: PR obrigatório (sem exigir aprovação) e valendo para administradores.
 // ATENÇÃO: o PUT substitui as regras que já existirem; quem chama consulta antes.
 // `o.repo` (opcional) é o dono/nome; sem ele vale o repositório atual. Nunca lança.
