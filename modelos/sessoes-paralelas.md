@@ -38,4 +38,4 @@ Nas mensagens do harness, "trava" tem mais dois sentidos. A trava do estado ou d
 
 ## Fluxo de ramos
 
-A `<base>` recebe o trabalho novo e é livre. `stage` publica no ambiente de teste. `main` é a produção. As frentes entram na `<base>` por merge local no checkout principal (passo 4 acima). Levar a `<base>` para `stage` e `stage` para `main` equivale a publicar e só ocorre com ordem de quem decide, por PR mesclado com `AH_GUARD=off gh pr merge <número>`. Com a CI ligada, o PR só é mesclado com as verificações verdes. O harness termina no merge em `main`: a implantação é do projeto.
+A `<base>` recebe o trabalho novo e é livre. `stage` publica no ambiente de teste. `main` é a produção. As frentes entram na `<base>` por merge local no checkout principal (passo 4 acima). Levar a `<base>` para `stage` e `stage` para `main` equivale a publicar e só ocorre com ordem de quem decide, por PR mesclado com `AH_GUARD=off gh pr merge <número>`. Com a CI exigida na proteção dos ramos, o PR só é mesclado com as verificações verdes. O harness termina no merge em `main`: a implantação é do projeto.

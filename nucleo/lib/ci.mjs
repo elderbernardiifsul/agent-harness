@@ -11,11 +11,30 @@ export const TRABALHOS_DA_CI = { testes: 'comandoDeTeste', seguranca: 'comandoDe
 
 export const temComando = comando => typeof comando === 'string' && comando.length > 0;
 
-// As verificações que a proteção de ramo deve exigir: as que têm comando, e só com o arquivo da CI ainda do harness.
-// No arquivo personalizado o nome dos trabalhos é do projeto: exigir um que nunca roda bloquearia todo PR.
+// O texto do ah-ci.yml do projeto, ou null quando ele não existe ou já não é o do harness (sem a marca).
+function ciDoHarness(raiz) {
+  try {
+    const texto = fs.readFileSync(path.join(raiz, ...ARQUIVO_CI.split('/')), 'utf8');
+    return texto.includes(MARCA_DA_CI) ? texto : null;
+  } catch { return null; }
+}
+
+// No arquivo do harness, o trabalho falta (modelo antigo) ou está com `if: false`? É o caso do comando posto na
+// configuração sem o init depois: a CI não roda nada, e o GitHub conta o trabalho pulado como sucesso.
+export function trabalhoDesligado(raiz, trabalho) {
+  const texto = ciDoHarness(raiz);
+  if (texto === null) return false;
+  const linhas = texto.split(/\r?\n/);
+  const inicio = linhas.indexOf(`  ${trabalho}:`);
+  if (inicio < 0) return true;
+  const resto = linhas.slice(inicio + 1);
+  const fim = resto.findIndex(l => /^ {0,2}\S/.test(l));
+  return resto.slice(0, fim < 0 ? undefined : fim).includes('    if: false');
+}
+
+// As verificações que a proteção de ramo deve exigir: as que têm comando e estão ligadas no arquivo da CI, e só com ele
+// ainda do harness. Exigir um trabalho que não existe (modelo antigo, arquivo personalizado) bloquearia todo PR.
 export function verificacoesExigiveis(raiz, ci) {
-  let texto = '';
-  try { texto = fs.readFileSync(path.join(raiz, ...ARQUIVO_CI.split('/')), 'utf8'); } catch { /* sem CI */ }
-  if (!texto.includes(MARCA_DA_CI)) return [];
-  return Object.entries(TRABALHOS_DA_CI).filter(([, chave]) => temComando(ci?.[chave])).map(([trabalho]) => trabalho);
+  if (!ciDoHarness(raiz)) return [];
+  return Object.entries(TRABALHOS_DA_CI).filter(([trabalho, chave]) => temComando(ci?.[chave]) && !trabalhoDesligado(raiz, trabalho)).map(([trabalho]) => trabalho);
 }

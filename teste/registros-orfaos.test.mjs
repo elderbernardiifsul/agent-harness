@@ -186,3 +186,41 @@ test('fechamento só local grava soLocal, e a cópia é só listada', async t =>
   assert.equal(sweep.chamadas.length, 0);
   assert.ok(fs.existsSync(path.join(dir, 'progress.md')));
 });
+
+// --- recusa do ticket não é falta de rede (revisão da beta) ---
+
+const APAGADO = { prefixo: ['issue', 'comment', '7'], codigo: 1, erro: 'GraphQL: Could not resolve to an issue or pull request with the number of 7. (repository.issue)\n' };
+
+test('um ticket que recusa o comentário não trava o outro ticket da frente nem as outras cópias', t => {
+  const p = projeto(t, [7, 8, 9]);
+  frenteComDiario(p, { tickets: '7,8' });
+  ok(p.ah(['registros', 'guardar'], SEM_REDE));
+  ok(p.ah(['close'], SEM_REDE));
+  frenteComDiario(p, { nome: 'frete', tickets: '9' });
+  ok(p.ah(['registros', 'guardar'], SEM_REDE));
+  ok(p.ah(['close'], SEM_REDE));
+
+  p.ghResponder([APAGADO]);
+  const linhas = linhasDaExtensao(ok(p.ah(['sweep', '--reparar'])).saida);
+  assert.equal(linhas.length, 2);
+  assert.match(linhas[0], /as-1 carrinho .*: o ticket #7 recusou o comentário \(GraphQL: Could not resolve.*\), e o diário continua na cópia; Faça: confira o ticket no GitHub e repita ah sweep --reparar; se ele foi apagado, guarde o progress\.md de cada plano onde for útil e apague a pasta à mão$/);
+  assert.match(linhas[1], /as-2 frete levada ao ticket \(#9\) e apagada/);
+  assert.deepEqual(fechamento(p).tickets, { 7: 'pendente', 8: 'comentado' });
+  assert.deepEqual([diarios(p, 8).length, resumos(p, 8).length, diarios(p, 9).length, resumos(p, 9).length], [1, 1, 1, 1]);
+
+  // A repetição não duplica o que já chegou.
+  ok(p.ah(['sweep', '--reparar']));
+  assert.deepEqual([diarios(p, 8).length, resumos(p, 8).length], [1, 1]);
+});
+
+test('no close, o ticket que recusa é avisado pelo nome, e a cópia fica', t => {
+  const p = projeto(t, [7, 8]);
+  frenteComDiario(p, { tickets: '7,8' });
+  ok(p.ah(['registros', 'guardar'], SEM_REDE));
+  p.ghResponder([APAGADO]);
+  const r = ok(p.ah(['close']));
+  assert.match(r.erro, /Aviso: o ticket #7 recusou o comentário \(GraphQL: Could not resolve/);
+  assert.doesNotMatch(r.erro, /sem rede/);
+  assert.deepEqual(fechamento(p).tickets, { 7: 'pendente', 8: 'comentado' });
+  assert.equal(diarios(p, 8).length, 1);
+});
