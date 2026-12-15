@@ -383,7 +383,6 @@ test('a triagem e a tabela de etapas tratam a entrada de desenvolvedor novo', ()
   const triagem = secao(texto, '## Triagem antes da trilha').split('\n').find(l => l.startsWith('- **Desenvolvedor novo no projeto:**'));
   assert.ok(triagem, 'falta o item Desenvolvedor novo no projeto na triagem');
   assert.ok(triagem.includes('`onboarding`'), triagem);
-  assert.ok(triagem, 'a triagem não cita a skill onboarding');
   assert.ok(triagem.includes('docs/onboarding/README.md'), triagem);
   assert.match(triagem, /Plano de partida/);
   const tabela = secao(texto, '## Etapas, skills e motivos');
@@ -405,8 +404,9 @@ test('a triagem e a tabela de etapas tratam a entrada de desenvolvedor novo', ()
 test('Plano de partida: títulos Task N, teste de tarefa só de texto e revisão do plano fora da sessão', () => {
   const plano = secao(ler(METODO), '### Plano de partida');
   const passo = n => plano.split('\n').find(l => l.trim().startsWith(`${n}. `));
-  assert.match(passo(2), /título de cada tarefa como `Task N: <nome em português>`/);
-  assert.match(passo(3), /[Ss]em ele na sessão, registre o plano no ticket, peça a revisão por lá e não comece a execução sem a resposta/);
+  assert.match(passo(2), /título de cada tarefa como título markdown, no formato `### Task N: <nome em português>`, o único que as skills de execução reconhecem/);
+  assert.match(passo(3), /[Ss]em ele na sessão, comente no ticket o caminho do plano commitado, peça a revisão por lá e não comece a execução sem a resposta/);
+  assert.match(passo(4), /A sessão de execução lê a resposta no ticket antes de começar/);
   assert.match(passo(5), /[Ee]m tarefa só de texto, o teste que falha é a conferência que o projeto tiver/);
   assert.match(passo(5), /`tools\/ah doctor`[^\n]*teste de texto[^\n]*verificador de links/);
   assert.match(passo(5), /[Ss]em nenhuma, registre no plano que a tarefa é só de texto, sem inventar teste/);
@@ -414,7 +414,12 @@ test('Plano de partida: títulos Task N, teste de tarefa só de texto e revisão
 
 test('o trecho do AGENTS.md leva ao dono do projeto o aviso do doctor que depende dele', () => {
   const linha = ler(TRECHO).split('\n').find(l => l.includes('**Começo da sessão.**'));
-  assert.match(linha, /[Aa]viso que depende de decisão do dono do projeto[^\n]*é levado a ele, e não seguido por conta própria/);
+  assert.match(linha, /Leve ao dono do projeto, pelo desenvolvedor, o aviso que depende da decisão dele, como proteção de ramo e CI\. Não siga o "Faça" desse aviso por conta própria\./);
+});
+
+test('o preparar-projeto também leva ao dono do projeto o aviso do doctor que depende dele', () => {
+  const linha = ler('nucleo/extensoes/metodo/skills/preparar-projeto/SKILL.md').split('\n').find(l => l.includes('Siga o "Faça" de cada item'));
+  assert.match(linha, /Leve ao dono do projeto, pelo desenvolvedor, o item que depende da decisão dele, como proteção de ramo e CI\. Não siga o "Faça" desse item por conta própria\./);
 });
 
 test('a triagem do desenvolvedor novo manda registrar a resposta no ticket', () => {

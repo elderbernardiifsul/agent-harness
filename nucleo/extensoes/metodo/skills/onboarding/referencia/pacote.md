@@ -69,7 +69,7 @@ Em `03-maquina.md`, os itens seguem a ordem de instalação do relatório da má
 2. o que instalar ou pedir, com o comando;
 3. "Confira": o comando de verificação e a saída esperada.
 
-A saída esperada de cada "Confira" é copiada da execução real do passo 6 da skill, e não escrita de memória. Quando a saída muda com a versão da ferramenta, fica na página a versão com que ela foi vista. Quando o item pode esperar um acesso, como a chave do cofre, no "Confira" fica também a saída vista durante a espera. No caso de falha, descreva a saída esperada pelo efeito (código de saída, linha ausente), e não pela mensagem copiada. A mensagem de erro muda de máquina para máquina, como a do `grep -c` sem o arquivo.
+A saída esperada de cada "Confira" é copiada da execução real do passo 6 da skill, e não escrita de memória. Quando a saída muda com a versão da ferramenta, fica na página a versão com que ela foi vista. Quando o item pode esperar um acesso, como a chave do cofre, no "Confira" fica também a saída vista durante a espera. No caso de falha, descreva a saída esperada pelo efeito (código de saída, linha ausente), e não pela mensagem copiada. A mensagem de erro muda de máquina para máquina, como a do `grep -c` num arquivo que não existe.
 
 Na conferência de segredo, a saída do comando tem só o nome ou a presença, nunca o valor. Exemplo, da loja: `grep -c '^PAGAMENTO_CHAVE=' .env` conta a linha da variável sem imprimir o valor. Todo item tem conferência. O item para o qual não há comando de verificação fica na página com a lacuna marcada. Depois dos itens, vem uma conferência final: um comando que testa o projeto inteiro, como a suíte de testes. Na seção "Conhecido e ainda não resolvido" fica cada problema sabido, com o ticket.
 

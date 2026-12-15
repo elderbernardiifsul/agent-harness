@@ -51,9 +51,9 @@ As skills de cada trilha estão na linha **Skills:** da trilha. Carregue cada sk
 - Quando: várias tarefas, sem mudança de desenho.
 - Sequência, em duas sessões:
   1. `tools/ah open <nome> --tickets <n>`.
-  2. Plano curto (`writing-plans`), com a linha `Nível: …` em cada tarefa ("Nível de modelo") e, no topo, a linha de partida: `tools/ah open <nome> --plano <arquivo do plano>` seguida de "execute o plano". Escreva o título de cada tarefa como `Task N: <nome em português>`, o único formato que as skills de execução reconhecem.
-  3. Commit do plano e `tools/ah handoff`. O commit vem antes porque o `--plano` lê o plano commitado no ramo da frente. O desenvolvedor revisa o plano antes da execução. Sem ele na sessão, registre o plano no ticket, peça a revisão por lá e não comece a execução sem a resposta.
-  4. Numa sessão nova, a linha de partida. A execução começa com o contexto limpo, e o plano precisa bastar sozinho.
+  2. Plano curto (`writing-plans`), com a linha `Nível: …` em cada tarefa ("Nível de modelo") e, no topo, a linha de partida: `tools/ah open <nome> --plano <arquivo do plano>` seguida de "execute o plano". Escreva o título de cada tarefa como título markdown, no formato `### Task N: <nome em português>`, o único que as skills de execução reconhecem.
+  3. Commit do plano e `tools/ah handoff`. O commit vem antes porque o `--plano` lê o plano commitado no ramo da frente. O desenvolvedor revisa o plano antes da execução. Sem ele na sessão, comente no ticket o caminho do plano commitado, peça a revisão por lá e não comece a execução sem a resposta.
+  4. Numa sessão nova, a linha de partida. A execução começa com o contexto limpo, e o plano precisa bastar sozinho. A sessão de execução lê a resposta no ticket antes de começar.
   5. Execução por subagentes (`subagent-driven-development`) ou na própria conversa (`executing-plans`), sempre com `test-driven-development`. Em tarefa só de texto, o teste que falha é a conferência que o projeto tiver. Exemplos: um item do `tools/ah doctor`, um teste de texto, um verificador de links. Sem nenhuma, registre no plano que a tarefa é só de texto, sem inventar teste. A skill de execução termina com a revisão final, feita com o revisor do `requesting-code-review`.
   6. No passo em que a skill apagaria a pasta do plano, `tools/ah registros guardar` ("Registros da execução por subagentes").
   7. Verificação. Depois, integre e feche como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5.
