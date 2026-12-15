@@ -86,15 +86,37 @@ Laboratório fora do repositório: a loja (dois componentes, sete testes, um seg
 
 ## Pendências
 
-Para o autor decidir:
+Decididas pelo autor em 14/12, uma a uma, depois do merge da #2 (desenho, seção 13). Trabalho no ramo `pendencias-onboarding`:
 
-- **Segunda máquina sem caminho curto.** O `tools/ah init` recusa na cópia instalada, e o desenvolvedor novo precisa de um clone do agent-harness só para gravar a sigla e criar os ramos locais. Um comando da cópia instalada que prepare só a máquina dispensaria o clone. É decisão de desenho do núcleo.
-- **O projeto não registra o endereço do agent-harness.** O manifesto tem a versão e o commit. A skill manda quem gera o pacote escrever o endereço na página, sem credencial.
-- **Commit do histórico no fim do ciclo.** O `tools/ah close` do desenvolvedor novo grava um commit no ramo de integração local. O envio ao remoto depende de ordem do dono do projeto na página do primeiro PR. Sem a ordem, o commit fica só na máquina de quem chegou.
-- **Merge por squash.** Com o ramo remoto apagado depois de um merge por squash, o `tools/ah close` do desenvolvedor novo pode recusar ("perderia trabalho"). Não foi ensaiado.
-- **Três commits `fix(init)`** (`ac080d3`, `c18da35`, `8d056ff`): entraram por causa do ensaio e da revisão final, fora do escopo estrito da issue.
-- **Conferência com código de saída para a CI** (desenho, seção 11): na origem, a conferência do pacote era um comando que falhava; aqui é aviso do `doctor`.
-- **Página `cofre.md` só em projeto com cofre**: adotado sem confirmação do autor.
+| Pendência | Decisão | Onde ficou |
+|---|---|---|
+| Segunda máquina sem caminho curto | o `tools/ah init` da cópia instalada prepara só a máquina: sigla e ramos locais | `e37d26a`, `189044d`, `e1762f0`; `teste/init-maquina.test.mjs` |
+| Endereço do agent-harness | não registrar; a skill deixa de pedir o endereço na página | `9250d68` |
+| Commit do histórico no fim do ciclo | o fim do ciclo sai de um fato do projeto: o ramo de integração aceita push direto do desenvolvedor novo? | `9250d68` (pergunta 6 da pesquisa e seção "Primeiro PR" do esqueleto) |
+| Merge por squash | o `tools/ah close` reconhece a frente integrada por um PR de mesmo topo | `8d4425d` a `0a0bef9`, merge `ad85f98`, `2613fac`; `teste/close-squash.test.mjs` |
+| Três commits `fix(init)` | mantidos | sem mudança |
+| Conferência com código de saída para a CI | continua aviso do `tools/ah doctor` | sem mudança |
+| Página `cofre.md` só em projeto com cofre | confirmada | sem mudança |
+
+As duas mudanças do núcleo foram feitas por subagentes, com teste primeiro, e revistas por revisores independentes. O `init` passou na primeira revisão, com menores. O `close` passou por três rodadas de conserto:
+
+1. A primeira revisão achou uma corrida: um commit feito no worktree durante a última fase era apagado com o ramo. Achou também três saídas de recusa que não levavam a fechar ou duplicavam trabalho.
+2. A segunda achou que o PR de uma frente anterior de mesmo nome era tomado como desta frente. Achou também um aviso que mandava apagar o commit preservado.
+3. A terceira corrigiu uma instrução errada do coordenador, que pôs o filtro por data na prova: o PR de topo igual prova em qualquer data, e a data só escolhe o texto da recusa. Trocou também a remoção condicionada do ramo por `git branch -D` depois da reconferência, porque a remoção condicionada apagava um ramo em rebase em outro worktree.
+
+A conferência final não achou caminho em que o `close` apague ramo ou worktree sem os commits estarem num PR integrado, no ramo de integração ou no remoto.
+
+Desvio: os dois worktrees isolados dos subagentes nasceram na ponta da `main`, 49 commits atrás da `dev`. Os dois trabalhos foram rebaseados sobre o ramo certo antes da revisão.
+
+Menores dessas revisões, deixados como estão:
+
+- o modo restrito do `init` não confere `harnessMinimo` nem o choque de sigla com o histórico; quem acusa os dois é o `tools/ah doctor`, rodado em seguida;
+- o `uso` do `init` lista opções que a cópia instalada recusa;
+- no `close`, a frente não integrada, em projeto com remoto, passa a consultar o GitHub antes de recusar, e a recusa de uma extensão pode sair antes;
+- no `close`, a leitura do topo e o `git branch -D` não são um passo só: uma escrita à mão no ramo nesse instante escaparia;
+- no `close`, o aviso de topo mudado fala em commits "depois" do PR mesmo quando o ramo foi reescrito, e o ramo ilegível nesse ponto fica sem aviso;
+- a recusa do ramo em rebase ou em bisect em outro worktree foi conferida no git 2.56; o harness não declara versão mínima do git;
+- anterior a estas mudanças: o worktree da frente com HEAD destacado e commits novos passa pelo `git worktree remove`, e os commits ficam soltos. Vale para todo `close`. Sugestão do revisor: comparar o HEAD do worktree com o ramo antes de remover.
 
 Achadas no ensaio, fora do escopo da #2:
 
@@ -114,8 +136,9 @@ Pontos da skill `onboarding` vistos na última repetição e deixados para uma r
 
 - na atualização, a skill não diz o que fazer quando muda a resposta citada como origem de um princípio;
 - o relatório refeito no mesmo dia não tem regra de nome (arquivo novo ou o mesmo);
-- a página não prevê que o grep da máquina muda a mensagem de erro da conferência do cofre;
-- a escolha entre as respostas 3 e 6 quando elas se cruzam (o que só o dono do projeto faz e o push do fim do ciclo) fica com quem escreve a página.
+- a página não prevê que o grep da máquina muda a mensagem de erro da conferência do cofre.
+
+O cruzamento das respostas 3 e 6 saiu desta lista: a decisão sobre o fim do ciclo o resolveu (`referencia/pesquisa.md`).
 
 Menores das revisões deixados como estão:
 
@@ -144,3 +167,16 @@ Código de saída 0. O commit deste registro muda só este arquivo; a verificaç
 Uma rodada anterior, em `454fa89`, feita com dois agentes do ensaio ocupando a máquina, teve uma falha no Node v26.13.1: o teste de tempo `cadeia de eval tem orçamento global`, de `teste/shell.test.mjs`, arquivo em que o ramo não mexe. Rodado sozinho, o teste passou três vezes em três.
 
 Conferência no laboratório, com o harness de `52eb08e` e depois com o de `454fa89`: num clone novo, com pasta pessoal, estado e cache vazios, o `tools/ah doctor` deu `2 falha(s), 1 aviso(s)`; o `init --sigla <sigla> --sem-protecao` saiu com código 0, criou `stage` e `main` nos commits do remoto e manteve o histórico das frentes; `git status --short` saiu vazio; o `tools/ah doctor` deu `0 falha(s), 1 aviso(s)`.
+
+### Depois das pendências decididas
+
+No ramo `pendencias-onboarding`, em `9250d68`, com as duas mudanças do núcleo e os textos da skill:
+
+```
+$ node ferramentas/verifica.mjs --node "$(mise where node@22)/bin/node" --node "$(command -v node)"
+ok      suíte no Node v22.23.5: 1662 testes, 1661 passaram, 0 falharam, 1 pulados
+ok      suíte no Node v26.13.1: 1662 testes, 1661 passaram, 0 falharam, 1 pulados
+ok      varredura de termos
+```
+
+Código de saída 0. São os 1625 testes de antes, 7 do `init` da cópia instalada e 30 do `close` com PR. O commit deste trecho muda só o registro e o desenho. Estas mudanças não passaram por ensaio no laboratório: a prova delas são os testes e as revisões.
