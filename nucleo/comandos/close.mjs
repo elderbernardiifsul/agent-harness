@@ -656,7 +656,7 @@ export async function executar(args, amb) {
       const r = g(['branch', '-D', '--', frente.ramo]);
       if (r.codigo !== 0) {
         amb.avisar(`Aviso: não apaguei o ramo ${frente.ramo} (${(r.erro || r.saida || `código ${r.codigo}`).trim().split('\n')[0]}).\n`
-          + `Faça: resolva o que o git descreve e apague: git branch -D ${frente.ramo}\n`);
+          + `Faça: resolva o que o git descreve, confira que git log ${base}..${frente.ramo} vem vazio e apague: git branch -D ${frente.ramo}\n`);
       }
     }
 

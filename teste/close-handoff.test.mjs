@@ -70,5 +70,5 @@ test('ramo integrado que o git não apaga (em uso noutro worktree): fica, com o 
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
   assert.equal(temRamo(p), true);
-  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho \\(.*${outro}.*\\)\\.\nFaça: resolva o que o git descreve e apague: git branch -D feature/carrinho`));
+  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho \\(.*${outro}.*\\)\\.\nFaça: resolva o que o git descreve, confira que git log develop\\.\\.feature/carrinho vem vazio e apague: git branch -D feature/carrinho`));
 });
