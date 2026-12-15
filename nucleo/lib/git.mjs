@@ -4,9 +4,9 @@ import path from 'node:path';
 import { ErroDeUso } from './caminhos.mjs';
 
 // Executa o git com lista de argumentos (sem shell). Nunca lança. Processo que não rodou
-// ou que morreu por sinal (status nulo, inclusive pelo `timeoutMs`) sai com código 127.
-export function git(args, { cwd, env, timeoutMs } = {}) {
-  const r = spawnSync('git', args, { cwd, env: env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(timeoutMs ? { timeout: timeoutMs } : {}) });
+// ou que morreu por sinal (status nulo, inclusive pelo `timeoutMs`) sai com código 127. `entrada` vai no stdin.
+export function git(args, { cwd, env, timeoutMs, entrada } = {}) {
+  const r = spawnSync('git', args, { cwd, env: env ?? process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(timeoutMs ? { timeout: timeoutMs } : {}), ...(entrada !== undefined ? { input: entrada } : {}) });
   if (r.error) return { codigo: 127, saida: '', erro: String(r.error.message ?? r.error) };
   if (r.status == null) return { codigo: 127, saida: r.stdout ?? '', erro: r.stderr || `o git morreu (${r.signal ?? 'sem código'})` };
   return { codigo: r.status, saida: r.stdout ?? '', erro: r.stderr ?? '' };
