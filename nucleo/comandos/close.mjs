@@ -4,7 +4,7 @@ import { ErroDeUso } from '../lib/caminhos.mjs';
 import { comTrava, registrarEvento } from '../lib/estado.mjs';
 import { expandirPastasMaes, ignoradosDasExtensoes, reagir, recusaAntesDeFechar, separarIgnorados } from '../lib/extensoes.mjs';
 import { frentesDa, gravarFrente, lerFrente, linhaDoHistorico, listarFrentesTolerante, nomeValido, removerFrente } from '../lib/frente.mjs';
-import { SAIDA_DA_OPERACAO, existeRamo, git, operacaoEmAndamento, ramoAtual, ramoNoServidor } from '../lib/git.mjs';
+import { SAIDA_DA_OPERACAO, existeRamo, git, operacaoEmAndamento, ramoAtual, ramoNoServidor, semPedidoDeSenha } from '../lib/git.mjs';
 import { loginAtual, prsIntegrados } from '../lib/github.mjs';
 import { reenviarComAviso, temDoTicket } from '../lib/pendentes.mjs';
 import { apagarFechamento, fechamentoDa, gravarFechamento } from '../lib/fechamento.mjs';
@@ -19,6 +19,7 @@ export const requisitos = { config: true, sessao: true, repositorio: true };
 const ARQUIVO_DO_HISTORICO = 'docs/agents/historico-das-frentes.md';
 const MAX_LISTA = 20;
 // Prazo do push que apaga o ramo remoto da frente e da consulta ao servidor: rede travada não segura o close.
+// Fixo, sem troca por variável de ambiente (decisão do autor em 15/12/2026).
 const PRAZO_DO_PUSH_MS = 20000;
 // Espera pela trava `frentes` depois do comentário de fechamento (fase 3 e retirada da marca), como a do atualizar:
 // o close que já comentou não deve cair por um comando curto de outra sessão. AH_CLOSE_ESPERA_DA_TRAVA_MS troca o
@@ -486,7 +487,7 @@ export async function executar(args, amb) {
       const jaComentou = !marca ? '' : `\n(${marca.situacao === 'comentado' ? JA_COMENTADO : COMENTARIO_COMECADO})`;
       if (s.falha) {
         throw recusa(`Não fechei ${frente.nome}: há commits do ramo ${frente.ramo} que não estão na ${base}, e não consegui conferir no servidor se o ramo remoto, que os guardaria, ainda existe (${s.falha}).`,
-          `resolva o que o git descreve (rede, acesso ao remoto ${remoto}) e repita ah close ${frente.nome}; nada foi apagado${jaComentou}`);
+          `resolva o que o git descreve (rede, acesso ao remoto ${remoto}; o ah close não pede senha no terminal, e a credencial do git precisa estar guardada: gh auth setup-git) e repita ah close ${frente.nome}; nada foi apagado${jaComentou}`);
       }
       if (s.oid !== null && s.oid !== topoDaRef) {
         throw recusa(`Não fechei ${frente.nome}: o ramo ${frente.ramo} mudou no servidor (topo ${s.oid.slice(0, 7)}), e a referência ${remoto}/${frente.ramo} desta máquina ficou em ${topoDaRef.slice(0, 7)}.`,
@@ -775,7 +776,7 @@ export async function executar(args, amb) {
     }
   }
   if (remota?.naBaseRemota || prDoRemoto) {
-    const r = git(['push', `--force-with-lease=refs/heads/${frente.ramo}:${remota.topo}`, remoto, '--delete', frente.ramo], { cwd: raiz, env, timeoutMs: PRAZO_DO_PUSH_MS });
+    const r = git(['push', `--force-with-lease=refs/heads/${frente.ramo}:${remota.topo}`, remoto, '--delete', frente.ramo], { cwd: raiz, env: semPedidoDeSenha(env), timeoutMs: PRAZO_DO_PUSH_MS });
     // O push falha também quando o ramo já não existe no servidor (o GitHub o apaga depois do merge do PR) e só a
     // referência desta máquina ficou. O trabalho dela está integrado (por isso o push): ela sai, sem aviso.
     const jaApagado = r.codigo !== 0 && ramoNoServidor(remoto, frente.ramo, { cwd: raiz, env, timeoutMs: PRAZO_DO_PUSH_MS }).oid === null;
@@ -787,7 +788,7 @@ export async function executar(args, amb) {
     }
   } else if (remota?.naBaseLocal) {
     amb.avisar(`Aviso: o ramo remoto ${frente.ramo} ficou porque a ${base} ainda não foi enviada (o trabalho dele está só na ${base} local); enquanto ele existir, o nome ${frente.nome} não abre de novo.\n`
-      + `Faça: git push ${remoto} ${base} e depois git push ${remoto} --delete ${frente.ramo}\n`);
+      + `Faça: git push ${remoto} ${base} e depois git push ${remoto} --delete ${frente.ramo} (se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git fetch --prune ${remoto})\n`);
   } else if (semConferir) {
     amb.avisar(`Aviso: não apaguei o ramo remoto ${frente.ramo}: o topo dele não está na ${base}, e não consegui conferir no GitHub se um PR integrado termina nele (${semConferir}); enquanto ele existir, o nome ${frente.nome} não abre de novo.\n`
       + `Faça: resolva o que o gh descreve; se o trabalho dele já foi integrado, apague: git push ${remoto} --delete ${frente.ramo}\n`);

@@ -40,6 +40,8 @@ test('ramoNoServidor devolve o topo do ramo que existe no servidor e null para o
   try {
     assert.deepEqual(ramoNoServidor(s.bare, 'feature/carrinho', { cwd: s.dir, env: s.env }), { oid: s.commit });
     assert.deepEqual(ramoNoServidor(s.bare, 'feature/frete', { cwd: s.dir, env: s.env }), { oid: null });
+    // Sem ambiente dado, vale o do processo.
+    assert.deepEqual(ramoNoServidor(s.bare, 'feature/carrinho', { cwd: s.dir }), { oid: s.commit });
   } finally {
     fs.rmSync(s.dir, { recursive: true, force: true });
   }
@@ -74,6 +76,20 @@ test('ramoNoServidor: servidor que não responde no prazo vira falha que diz o p
     fs.writeFileSync(path.join(dir, 'git'), '#!/bin/sh\nexec sleep 5\n', { mode: 0o755 });
     const r = ramoNoServidor('origin', 'feature/carrinho', { cwd: dir, env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}` }, timeoutMs: 300 });
     assert.deepEqual(r, { falha: 'o servidor não respondeu em 0,3 s' });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('ramoNoServidor desliga o pedido de senha do git no terminal', { skip: process.platform === 'win32' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ah-git-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'git'), '#!/bin/sh\necho "fatal: pedido de senha ${GIT_TERMINAL_PROMPT:-ligado}" >&2\nexit 128\n', { mode: 0o755 });
+    const env = { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}` };
+    delete env.GIT_TERMINAL_PROMPT;
+    assert.deepEqual(ramoNoServidor('origin', 'feature/carrinho', { cwd: dir, env }), { falha: 'fatal: pedido de senha 0' });
+    // O valor que o ambiente já traz não religa o pedido.
+    assert.deepEqual(ramoNoServidor('origin', 'feature/carrinho', { cwd: dir, env: { ...env, GIT_TERMINAL_PROMPT: '1' } }), { falha: 'fatal: pedido de senha 0' });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

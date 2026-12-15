@@ -562,7 +562,7 @@ test('frente integrada só na base local (a base não foi enviada): o ramo remot
   mescla(p);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada .*\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho/);
+  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada .*\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git fetch --prune origin\)\n/);
   assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
 });
 

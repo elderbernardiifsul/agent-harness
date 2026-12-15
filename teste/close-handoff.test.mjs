@@ -37,7 +37,7 @@ test('depois do handoff, o ramo local integrado sai mesmo com o upstream atrasad
   // O ramo remoto (no commit do plano) está só na develop local: fica, com o porquê e o que fazer.
   assert.equal(temRamoNoRemoto(p), true);
   assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada/);
-  assert.match(r.erro, /Faça: git push origin develop e depois git push origin --delete feature\/carrinho/);
+  assert.match(r.erro, /Faça: git push origin develop e depois git push origin --delete feature\/carrinho \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git fetch --prune origin\)\n/);
 });
 
 test('depois do handoff, com a develop já enviada, o close apaga o ramo local e o remoto', t => {
