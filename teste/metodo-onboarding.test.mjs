@@ -392,7 +392,7 @@ test('seção Princípios que já existe sem aprovação vai ao dono do projeto 
 test('retoque: ramo do clone antes de concluir que o pacote não existe; endereço com o ramo de integração', () => {
   const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
   assert.match(entrada, /Antes de concluir que o pacote não existe, confira o ramo do checkout/);
-  assert.match(entrada, /Sem `\.harness\/config\.json`[^.]*ramo padrão do remoto[^.]*\. Nesse caso, procure o ramo de integração com `git branch -r` e troque para ele/);
+  assert.match(entrada, /Sem `\.harness\/config\.json`[^.]*ramo padrão do remoto[^.]*\. Nesse caso, procure o ramo de integração entre os ramos de `git branch -r`/);
   assert.match(entrada, /o ramo de integração é o `git\.base` de `\.harness\/config\.json`/);
   assert.match(secao(ler(PACOTE), /^## Regras de todas as páginas/), /endereço do repositório vai sempre com o ramo de integração[^\n]*convite ao desenvolvedor novo/);
 });
@@ -419,7 +419,8 @@ test('retoque: sigla escolhida e conferida com o dono do projeto; resumo do clos
   const harness = secao(pacote, /^## Preparo da máquina/).split('### Harness nesta máquina')[1];
   assert.match(harness, /o desenvolvedor novo escolhe a sigla/);
   assert.match(harness, /histórico só tem a sigla de quem já fechou frente/);
-  assert.match(harness, /confere a sigla com o dono do projeto quando há outra pessoa nova sem frente fechada/);
+  assert.match(harness, /outra pessoa nova, ainda sem frente fechada/);
+  assert.match(harness, /Nesse caso, escreva que o desenvolvedor novo confere a sigla com o dono do projeto/);
   assert.doesNotMatch(harness, /peça de 2 a 4 letras/);
   const pr = secao(pacote, /^## Primeiro PR/);
   assert.match(pr, /O `tools\/ah close` não fecha o ticket: fica na página também quem o fecha à parte/);
@@ -432,4 +433,38 @@ test('retoque: desenho e guia em dia com a triagem e o fim do uso 2', () => {
   assert.match(desenho, /sugira a frente que gera o pacote, com o dono do projeto, na trilha Plano de partida/);
   assert.doesNotMatch(desenho, /mandava integrar e fechar, o que o desenvolvedor novo não faz/);
   assert.match(ler('docs/guia/comecar.md'), /sugerir a frente que gera o pacote de onboarding, com o dono do projeto/);
+});
+
+// ---------------------------------------------------------------- achados do ensaio (14/12)
+
+test('na trilha do pacote, o dono do projeto revisa o plano', () => {
+  const inicio = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('O trabalho é uma frente comum'));
+  assert.match(inicio, /[Qq]uem revisa o plano é o dono do projeto/);
+});
+
+test('atualização: princípio cuja origem mudou volta ao dono do projeto como proposta', () => {
+  const atualizacao = secao(ler(SKILL), /^## Gerar ou atualizar/).split('\n').find(l => l.startsWith('Na atualização'));
+  assert.match(atualizacao, /muda a resposta citada como origem de um princípio, leve o princípio ao dono do projeto como proposta/);
+  assert.match(atualizacao, /seção "Princípios" do `AGENTS\.md` só muda com a resposta dele/);
+});
+
+test('relatório refeito no mesmo dia reescreve o mesmo arquivo', () => {
+  assert.match(ler(PESQUISA), /[Aa]o refazer um relatório no mesmo dia, reescreva o mesmo arquivo, porque a versão anterior fica no histórico do git/);
+});
+
+test('no "Confira", a saída esperada de uma falha é descrita pelo efeito, e não copiada', () => {
+  const maquina = secao(ler(PACOTE), /^## Preparo da máquina/).split('### Harness nesta máquina')[0];
+  assert.match(maquina, /[Nn]o caso de falha, descreva a saída esperada pelo efeito \(código de saída, linha ausente\), e não pela mensagem copiada/);
+  assert.match(maquina, /mensagem de erro muda de máquina para máquina/);
+});
+
+test('uso 2: o ramo de integração é o ramo remoto que tem o .harness/config.json', () => {
+  const entrada = secao(ler(SKILL), /^## Acompanhar a entrada/);
+  assert.ok(entrada.includes('`git ls-tree <remoto>/<ramo> .harness/config.json`'), 'falta o comando que confere o ramo remoto');
+  assert.match(entrada, /[Cc]om mais de um ramo assim, vale o `git\.base` gravado/);
+});
+
+test('comandos.md: o comentário de abertura leva o login do gh da máquina', () => {
+  const open = ler('docs/referencia/comandos.md').split('\n## open\n')[1].split('\n## ')[0];
+  assert.match(open, /[Ll]imite conhecido: o comentário de abertura leva o login autenticado no `gh` da máquina, que pode não ser o de quem conduz a sessão/);
 });

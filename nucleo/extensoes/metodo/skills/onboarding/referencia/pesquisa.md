@@ -1,6 +1,6 @@
 # Pesquisa do pacote de onboarding
 
-A pesquisa tem duas partes: as perguntas ao dono do projeto e os dois relatórios de `docs/research/onboarding/`. As respostas e os relatórios são a fonte das páginas do pacote. Nenhum valor de segredo é lido, pedido ou anotado na pesquisa.
+A pesquisa tem duas partes: as perguntas ao dono do projeto e os dois relatórios de `docs/research/onboarding/`. As respostas e os relatórios são a fonte das páginas do pacote. Nenhum valor de segredo é lido, pedido ou anotado na pesquisa. Ao refazer um relatório no mesmo dia, reescreva o mesmo arquivo, porque a versão anterior fica no histórico do git.
 
 ## Perguntas ao dono do projeto
 
