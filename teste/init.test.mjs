@@ -795,3 +795,76 @@ test('segunda máquina: ramo protegido ausente no remoto nasce do primeiro prote
   assert.equal(noClone(['rev-parse', 'stage']).saida, noClone(['rev-parse', 'origin/main']).saida);
   assert.equal(noClone(['rev-parse', 'main']).saida, noClone(['rev-parse', 'origin/main']).saida);
 });
+
+// ---- Beta, seção 5: init em repositório que já tem dev
+const ramosLocais = p => p.git(['branch', '--format=%(refname:short)']).saida.trim().split('\n').sort();
+const ADOTOU = /Adotei o ramo dev como ramo de integração[\s\S]*git\.base[\s\S]*\.harness\/config\.json/;
+
+for (const remoto of [true, false]) {
+  test(`init adota a dev local quando não há develop (${remoto ? 'com remoto vazio' : 'sem remoto'}): configuração, CI e commit com dev`, t => {
+    const p = criarRepo({ ramos: ['main', 'dev'], remoto });
+    t.after(() => p.limpar());
+    const r = initLoja(p);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.equal(JSON.parse(ler(p, '.harness/config.json')).git.base, 'dev');
+    assert.match(ler(p, '.github/workflows/ah-ci.yml'), /branches: \[ 'dev' \]/);
+    assert.deepEqual(ramosLocais(p), ['dev', 'main', 'stage']);
+    assert.match(r.saida, ADOTOU);
+    assert.deepEqual(passosImpressos(r.saida)[0], ['switch', 'dev']);
+    for (const args of passosImpressos(r.saida)) exigirGit(p, args);
+    assert.equal(p.git(['cat-file', '-e', 'dev:tools/ah']).codigo, 0);
+  });
+}
+
+test('init num clone novo que só tem origin/dev: adota a dev e cria a local a partir do remoto', t => {
+  const p = criarRepo({ ramos: ['main', 'dev'] });
+  t.after(() => p.limpar());
+  exigirGit(p, ['switch', 'dev']);
+  fs.writeFileSync(path.join(p.raiz, 'dev.txt'), 'dev\n');
+  exigirGit(p, ['add', 'dev.txt']);
+  exigirGit(p, ['commit', '-m', 'trabalho na dev']);
+  exigirGit(p, ['push', 'origin', 'main', 'dev']);
+  const clone = path.join(path.dirname(p.raiz), 'clone');
+  exigirGit(p, ['clone', '-b', 'main', '--', p.remoto, clone], { cwd: path.dirname(p.raiz) });
+  const noClone = args => exigirGit(p, args, { cwd: clone });
+  const r = p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao'], { cwd: clone });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.saida, ADOTOU);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(clone, '.harness/config.json'), 'utf8')).git.base, 'dev');
+  assert.deepEqual(noClone(['branch', '--format=%(refname:short)']).saida.trim().split('\n').sort(), ['dev', 'main', 'stage']);
+  assert.equal(noClone(['rev-parse', 'dev']).saida, noClone(['rev-parse', 'origin/dev']).saida);
+});
+
+test('init com develop só no remoto e dev local: fica a develop, criada do remoto, sem adotar a dev', t => {
+  const p = criarRepo({ ramos: ['main', 'develop', 'dev'] });
+  t.after(() => p.limpar());
+  exigirGit(p, ['push', 'origin', 'develop']);
+  exigirGit(p, ['switch', 'main']);
+  exigirGit(p, ['branch', '-D', 'develop']);
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /Adotei/);
+  assert.equal(JSON.parse(ler(p, '.harness/config.json')).git.base, 'develop');
+  assert.equal(p.git(['rev-parse', 'develop']).saida, p.git(['rev-parse', 'origin/develop']).saida);
+});
+
+test('init com develop e dev locais fica com a develop e não fala em adoção', t => {
+  const p = criarRepo({ ramos: ['main', 'develop', 'dev'] });
+  t.after(() => p.limpar());
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /Adotei/);
+  assert.equal(JSON.parse(ler(p, '.harness/config.json')).git.base, 'develop');
+});
+
+test('init de novo com dev criada depois: a configuração existente não muda e não há adoção', t => {
+  const p = criarProjeto();
+  t.after(() => p.limpar());
+  exigirGit(p, ['branch', 'dev']);
+  exigirGit(p, ['branch', '-D', 'stage']);
+  const antes = ler(p, '.harness/config.json');
+  const r = initLoja(p);
+  assert.equal(r.codigo, 0, r.erro);
+  assert.doesNotMatch(r.saida, /Adotei/);
+  assert.equal(ler(p, '.harness/config.json'), antes);
+});

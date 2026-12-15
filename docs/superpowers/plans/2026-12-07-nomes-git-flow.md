@@ -24,6 +24,6 @@ Desenho: `docs/superpowers/specs/2026-12-07-nomes-git-flow-design.md`. Ramo: `no
 
 ## Pendências registradas
 
-- Repositório que já tem `dev` e recebe o harness pela primeira vez ganha `develop` ao lado (documentado em `comandos.md`, seção `init`). Detectar e adotar a `dev` fica para decisão do autor.
+- Repositório que já tem `dev` e recebe o harness pela primeira vez ganha `develop` ao lado (documentado em `comandos.md`, seção `init`). Detectar e adotar a `dev` fica para decisão do autor. Resolvida em 15/12/2026: na primeira instalação, sem `develop`, o `init` adota a `dev` (desenho [`2026-12-15-beta-design.md`](../specs/2026-12-15-beta-design.md), seção 5).
 - Configuração escrita à mão sem `git.base` passa a cair em `develop`. Todas as versões de `modelos/config.json` gravaram `git` por extenso, então o risco é de configuração editada à mão.
 - `docs/estudo/README.md` (passo da demonstração com `git push origin dev:main`) e as capturas de `docs/video/` continuam com `dev`: registram a demonstração gravada.

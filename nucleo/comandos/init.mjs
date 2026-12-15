@@ -204,6 +204,8 @@ export async function executar(args, amb) {
   const sigla = resolverSigla(o, amb, arquivoMaquina);
   const configExiste = fs.existsSync(path.join(raiz, '.harness', 'config.json'));
   const cfg = montarConfig(fs.readFileSync(path.join(dirModelos, 'config.json'), 'utf8'), o, raiz);
+  const adotado = configExiste ? null : ramoAdotado(raiz, cfg.git, amb.env);
+  if (adotado) cfg.git.base = adotado;
 
   const configLida = configExiste ? lerJson(path.join(raiz, '.harness', 'config.json'), {}) : null;
   // A configuração existente nunca é reescrita: um --teste diferente do que ela tem seria ignorado em silêncio
@@ -394,6 +396,7 @@ export async function executar(args, amb) {
   if (doNucleo) linhas.push(`  ${PREFIXO_NUCLEO} (${doNucleo} arquivos)`);
   linhas.push(...dosArquivos.map(r => `  ${r}`), ...ramosCriados.map(linhaDoRamo));
   if (linhas.length) amb.escrever(`Criei:\n${linhas.join('\n')}\n`);
+  if (adotado) amb.escrever(`Adotei o ramo ${adotado} como ramo de integração: o repositório já o tinha, e não há ${PADROES.git.base}. Para trocar, mude git.base no .harness/config.json e rode ah init de novo.\n`);
   if (sobrescritos.length) amb.escrever(`Sobrescrevi:\n${sobrescritos.map(r => `  ${r}`).join('\n')}\n`);
   if (atualizados.length) amb.escrever(`Atualizei:\n${atualizados.map(r => `  ${r}`).join('\n')}\n`);
   if (protegidos.length) amb.escrever(`Protegi no servidor: ${protegidos.join(', ')}\n`);
@@ -412,6 +415,14 @@ export async function executar(args, amb) {
 
 function gravarSigla(arquivoMaquina, s) {
   gravarJson(arquivoMaquina, { ...(s.gravado ?? {}), sigla: s.sigla, login: s.login });
+}
+
+// Na primeira instalação, a `dev` que o repositório já usa vira o ramo de integração quando não há o do padrão
+// (`develop`), nem local nem do remoto. Só olha as referências que o git já tem, sem rede: num clone, as do remoto
+// vêm junto. Devolve o ramo adotado ou null.
+function ramoAdotado(raiz, cfgGit, env) {
+  const existe = r => existeRamo(raiz, r, { env }) || existeRamo(raiz, r, { remoto: cfgGit.remoto, env });
+  return !existe(cfgGit.base) && existe('dev') ? 'dev' : null;
 }
 
 // Cria os ramos locais que faltam (a base e os protegidos), sem trocar de ramo e sem empurrar; devolve os criados.
