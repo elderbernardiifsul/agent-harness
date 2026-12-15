@@ -492,6 +492,55 @@ test('ramo recuado entre a reconferência e a remoção do worktree: fica, com a
   assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\.\n/);
 });
 
+// O ramo reescrito: um commit novo que não descende do topo do PR.
+const REESCREVE = `t=$("$G" rev-parse "feature/carrinho^{tree}")
+  n=$("$G" commit-tree "$t" -p feature/carrinho~1 -m "feat: reescrito")`;
+
+test('ramo reescrito entre a reconferência e a remoção do worktree: fica, com aviso de ramo reescrito', { skip: process.platform === 'win32' ? 'git de ensaio em sh' : false }, t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  const doPr = topoDe(p, 'feature/carrinho');
+  pr(p, { topo: doPr });
+  apagarRamoRemoto(p);
+  const r = p.ah(['close'], { env: gitQueCommitaNaRemocao(p, REESCREVE) });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(temRamo(p), true);
+  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho: ele foi reescrito depois da conferência do PR #12 e não contém mais o topo do PR \\(${doPr.slice(0, 7)}\\); estes commits dele não estão no PR:\n    [0-9a-f]+ feat: reescrito\nFaça: confira o ramo \\(git log feature/carrinho\\) e integre o que o PR não levou \\(PR novo ou merge\\) antes de apagá-lo\\.`));
+  assert.doesNotMatch(r.erro, /ganhou commits/);
+  assert.match(r.saida, new RegExp(`O PR #12 integrou o ramo feature/carrinho na develop até ${doPr.slice(0, 7)}; o ramo foi reescrito depois e ficou, com commits que o PR não levou\\.`));
+  assert.doesNotMatch(r.saida, /commits depois dele/);
+});
+
+test('topo do ramo ilegível depois da remoção do worktree: o ramo fica, com aviso', { skip: process.platform === 'win32' ? 'git de ensaio em sh' : false }, t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  const doPr = topoDe(p, 'feature/carrinho');
+  pr(p, { topo: doPr });
+  apagarRamoRemoto(p);
+  const QUEBRA = `printf 'lixo\\n' > "$("$G" rev-parse --absolute-git-dir)/refs/heads/feature/carrinho"
+  exit $c`;
+  const r = p.ah(['close'], { env: gitQueCommitaNaRemocao(p, QUEBRA) });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.match(r.erro, new RegExp(`Aviso: não apaguei o ramo feature/carrinho: não consegui ler o topo dele depois da conferência do PR #12 \\(.+\\)\\.\nFaça: resolva o que o git descreve \\(ou rode ah doctor\\), confira que o topo é ${doPr.slice(0, 7)} \\(git rev-parse feature/carrinho\\) e apague: git branch -D feature/carrinho`));
+  assert.match(r.saida, /O PR #12 integrou o ramo feature\/carrinho na develop\.\n/);
+});
+
+test('ramo apagado por outro entre a reconferência e o fim: o close fecha calado sobre ele', { skip: process.platform === 'win32' ? 'git de ensaio em sh' : false }, t => {
+  const { p } = comFrente();
+  t.after(() => p.limpar());
+  squash(p);
+  pr(p, { topo: topoDe(p, 'feature/carrinho') });
+  apagarRamoRemoto(p);
+  const APAGA = `"$G" update-ref -d refs/heads/feature/carrinho
+  exit $c`;
+  const r = p.ah(['close'], { env: gitQueCommitaNaRemocao(p, APAGA) });
+  assert.equal(r.codigo, 0, r.erro);
+  assert.equal(temRamo(p), false);
+  assert.doesNotMatch(r.erro, /não apaguei o ramo feature\/carrinho/);
+});
+
 test('git que recusa apagar o ramo (.lock) com o topo igual ao do PR: aviso com o erro do git e o comando para apagar', t => {
   const { p } = comFrente();
   t.after(() => p.limpar());

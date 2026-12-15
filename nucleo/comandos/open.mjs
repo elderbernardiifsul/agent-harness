@@ -78,6 +78,9 @@ function conferirPlano(plano, raiz) {
   return { caminho, noPrincipal: true };
 }
 
+// A linha que confirma o plano gravado na frente (vazia sem plano).
+const linhaDoPlano = plano => (plano ? `Plano gravado na frente: ${plano}\n` : '');
+
 // Frente nova: o plano tem de estar no checkout principal (ela ainda não tem ramo).
 function planoDaFrenteNova(pedido) {
   if (!pedido) return null;
@@ -346,7 +349,7 @@ export async function executar(args, amb) {
     if (tomado) registrarEvento(dirEstado, { tipo: 'abertura-retomada', sessao: dona, frente: o.nome, id, de: tomado.dona ?? null });
     return { frente: nova, partida };
   }, { venceMs: 120000 });
-  if (retomada) return terminarRetomada(retomada, { amb, login, oGh, rotulo, remota, dona, destino });
+  if (retomada) return terminarRetomada(retomada, { amb, login, oGh, rotulo, remota, dona, destino, planoTrocado: planoPedido !== null });
   const id = frente.id;
 
   // Some com o registro `abrindo` (se ainda é deste open).
@@ -414,7 +417,7 @@ export async function executar(args, amb) {
     if (sujos.length) {
       amb.avisar(`Aviso: o checkout principal tem arquivos modificados (não os toquei):\n${sujos.map(l => `  ${l}`).join('\n')}\n`);
     }
-    amb.escrever(`Frente ${id} ${frente.nome} aberta.\n${destino ? `Dona: sessão ${idCurto(destino)} (aberta por esta sessão).\n` : ''}Trabalhe em: ${frente.worktree}\n`);
+    amb.escrever(`Frente ${id} ${frente.nome} aberta.\n${destino ? `Dona: sessão ${idCurto(destino)} (aberta por esta sessão).\n` : ''}Trabalhe em: ${frente.worktree}\n${linhaDoPlano(frente.plano)}`);
   }, { venceMs: 120000 });
 
   // Fora da trava (o git das outras frentes pode demorar): avisos sobre quem já mexe no mesmo lugar. Nunca recusa.
@@ -480,7 +483,7 @@ function retomarSobTrava(f, { amb, cfg, login, plano, caminhos, remoto, dona = a
 // Retomada de outra máquina (`remota`): direto no GitHub, com a corrida decidida; quem perde desfaz e recusa.
 // `remota` (conferida no GitHub): {proprios, anterior}; `anterior` é o registro local de antes (null quando a
 // frente veio de outra máquina), que volta se a retomada não fica.
-async function terminarRetomada(frente, { amb, login, oGh, rotulo, remota = null, dona = amb.sessaoId, destino = null }) {
+async function terminarRetomada(frente, { amb, login, oGh, rotulo, remota = null, dona = amb.sessaoId, destino = null, planoTrocado = false }) {
   if ((frente.tickets ?? []).length) {
     let r;
     if (remota) {
@@ -527,7 +530,7 @@ async function terminarRetomada(frente, { amb, login, oGh, rotulo, remota = null
     }
   }
   if (destino) registrarEvento(amb.dirEstado, { tipo: 'atribuicao', sessao: amb.sessaoId, para: destino, frente: frente.nome, id: frente.id });
-  amb.escrever(`Frente ${frente.id} ${frente.nome} retomada.\n${destino ? `Dona: sessão ${idCurto(destino)} (retomada por esta sessão).\n` : ''}Trabalhe em: ${frente.worktree}\n`);
+  amb.escrever(`Frente ${frente.id} ${frente.nome} retomada.\n${destino ? `Dona: sessão ${idCurto(destino)} (retomada por esta sessão).\n` : ''}Trabalhe em: ${frente.worktree}\n${planoTrocado ? linhaDoPlano(frente.plano) : ''}`);
   avisarDasOutrasSemFalhar(frente, Array.isArray(frente.caminhos) ? frente.caminhos.filter(c => typeof c === 'string') : [], amb);
   await reagirDepoisDeAbrir(frente, amb, true);
   avisarDeBloqueios(frente, amb);

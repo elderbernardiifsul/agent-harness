@@ -2,16 +2,28 @@
 // Com GH_FALSO_TICKETS, guarda os tickets nesse arquivo ({"<n>": {state, assignees, labels, comments, apagado?}})
 // e responde a issue view/comment/edit/list e label list/create como o gh faria. Responde também à API REST de issues
 // e de dependências (`gh api repos/<dono>/<repo>/issues[/<n>[/dependencies/blocked_by|blocking]]`).
-// Com GH_FALSO_PRS, responde a `pr list --head <ramo> --base <base> --state <estado> --limit <n> --json <campos>` com os PRs desse arquivo
+// O corpo de `issue comment` e `pr create` vem de --body, de --body-file <arquivo> ou de --body-file - (entrada padrão);
+// --jq só atende o filtro de um campo (.campo). Com GH_FALSO_PRS, responde a `pr list --head <ramo> --base <base> --state <estado> --limit <n> --json <campos>` com os PRs desse arquivo
 // ([{number, headRefName, headRefOid, baseRefName, state, mergeCommit}]); sem ele, a lista vem vazia.
 import { appendFileSync, existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 
 const argv = process.argv.slice(2);
+// Valor de uma opção, nas duas formas do gh: `--nome valor` e `--nome=valor`. Com vários nomes (curto e longo), vale o
+// primeiro achado.
+const opcao = (...nomes) => {
+  for (const nome of nomes) {
+    const i = argv.indexOf(nome);
+    if (i >= 0) return argv[i + 1];
+    const junto = argv.find(a => a.startsWith(`${nome}=`));
+    if (junto !== undefined) return junto.slice(nome.length + 1);
+  }
+  return undefined;
+};
+// A entrada padrão só é lida quando a chamada a pede (`--body-file -`, `-F -`, `--input -`). Ler sempre travava o gh
+// falso quando a entrada ficava aberta, como no terminal de um agente (ensaio da #2).
 let entrada = '';
-try {
-  entrada = readFileSync(0, 'utf8');
-} catch {
-  entrada = '';
+if (opcao('--body-file', '-F', '--input') === '-') {
+  try { entrada = readFileSync(0, 'utf8'); } catch { entrada = ''; }
 }
 // GH_FALSO_ESPIA: arquivo cujo conteúdo vai junto no registro da chamada (para ver o estado no meio de um comando).
 let espia;
@@ -20,13 +32,37 @@ if (process.env.GH_FALSO_ESPIA) {
 }
 if (process.env.GH_FALSO_LOG) appendFileSync(process.env.GH_FALSO_LOG, `${JSON.stringify({ argv, entrada, ...(espia !== undefined ? { espia } : {}) })}\n`);
 
+// Com o filtro de --jq, a saída JSON vira o valor do campo (texto puro, como no gh); saída que não é JSON passa igual.
+function filtrar(saida) {
+  let valor;
+  try { valor = JSON.parse(saida); } catch { return saida; }
+  for (const campo of filtro.slice(1).split('.')) valor = valor?.[campo] ?? null;
+  return `${typeof valor === 'string' ? valor : JSON.stringify(valor)}\n`;
+}
+
 function responder(codigo, saida, erro = '') {
+  if (saida && codigo === 0 && filtro !== undefined) saida = filtrar(saida);
   if (saida) process.stdout.write(saida);
   if (erro) process.stderr.write(erro);
   process.exit(codigo);
 }
 
 if (process.env.GH_FALSO_FORA === '1') responder(1, '', 'sem rede\n');
+
+// --jq (-q): só o filtro de um campo (`.campo` ou `.a.b`), o que o harness usa (`repo view`, `pr view`). Outro
+// filtro é recusado na hora, em vez de sair o JSON inteiro como se tivesse sido filtrado.
+const filtro = opcao('--jq', '-q');
+if (filtro !== undefined && !/^(\.[A-Za-z_]\w*)+$/.test(filtro)) {
+  responder(1, '', `O gh falso não atende --jq ${filtro.slice(0, 40)}: só o filtro de um campo, como .number ou .author.login.\nFaça: tire o --jq e filtre o JSON com node, como em gh issue view 7 --json comments | node -e "…"\n`);
+}
+
+// O corpo de issue comment e pr create: --body (-b), --body-file (-F) com arquivo, ou - para a entrada padrão.
+function corpoDaChamada() {
+  const arquivo = opcao('--body-file', '-F');
+  if (arquivo === undefined) return opcao('--body', '-b') ?? '';
+  if (arquivo === '-') return entrada;
+  try { return readFileSync(arquivo, 'utf8'); } catch { return responder(1, '', `open ${arquivo}: no such file or directory\n`); }
+}
 
 let lista = [];
 if (process.env.GH_FALSO_RESPOSTAS) {
@@ -42,6 +78,17 @@ if (casa) responder(casa.codigo ?? 0, casa.saida ?? '', casa.erro ?? '');
 const login = process.env.GH_FALSO_LOGIN || 'ana-souza';
 if (argv[0] === 'api' && argv[1] === 'user') responder(0, `${JSON.stringify({ login })}\n`);
 if (argv[0] === 'repo' && argv[1] === 'view') responder(0, 'exemplo/loja\n');
+
+// `pr create`: com GH_FALSO_PRS, o PR entra no arquivo (aberto), e o `pr list` passa a vê-lo.
+if (argv[0] === 'pr' && argv[1] === 'create') {
+  const body = corpoDaChamada();
+  let prs = [];
+  try { prs = process.env.GH_FALSO_PRS ? JSON.parse(readFileSync(process.env.GH_FALSO_PRS, 'utf8')) : []; } catch { prs = []; }
+  const number = Math.max(100, ...prs.map(x => Number(x.number) || 0)) + 1;
+  prs.push({ number, headRefName: opcao('--head', '-H') ?? null, baseRefName: opcao('--base', '-B') ?? null, state: 'OPEN', title: opcao('--title', '-t') ?? '', body });
+  if (process.env.GH_FALSO_PRS) writeFileSync(process.env.GH_FALSO_PRS, JSON.stringify(prs, null, 2));
+  responder(0, `https://github.com/exemplo/loja/pull/${number}\n`);
+}
 
 if (argv[0] === 'pr' && argv[1] === 'list') {
   const valor = nome => { const i = argv.indexOf(nome); return i >= 0 ? argv[i + 1] : undefined; };
@@ -96,10 +143,6 @@ function pausar() {
 }
 const vazio = () => ({ state: 'OPEN', assignees: [], labels: [], comments: [] });
 const ticketDe = (t, n) => ({ ...vazio(), ...(t[n] ?? {}) });
-const opcao = nome => {
-  const i = argv.indexOf(nome);
-  return i >= 0 ? argv[i + 1] : undefined;
-};
 const opcoes = nome => argv.flatMap((a, i) => (a === nome && argv[i + 1] !== undefined ? [argv[i + 1]] : []));
 const quem = x => (x === '@me' ? login : x);
 const NAO_ACHEI = 'GraphQL: Could not resolve to an issue or pull request with the number of %n. (repository.issue)\n';
@@ -229,7 +272,7 @@ if (argv[0] === 'issue' && ['view', 'comment', 'edit'].includes(argv[1])) {
   }
 
   if (argv[1] === 'comment') {
-    const corpo = opcao('--body-file') === '-' ? entrada : (opcao('--body') ?? '');
+    const corpo = corpoDaChamada();
     // Corrida: outra abertura comenta (e se põe de responsável) no meio desta. GH_FALSO_CORRIDA é um objeto ou
     // uma lista de {ticket, autor, body, antesDe?, depoisDe?}: sem os dois, entra antes do primeiro comentário
     // deste login no `ticket`; com `antesDe`/`depoisDe` (número de ticket), antes/depois do comentário deste

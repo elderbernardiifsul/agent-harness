@@ -4,7 +4,7 @@ import { criarRepo, escreverConfig } from './apoio/repo.mjs';
 import { gh } from '../nucleo/lib/github.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { processoExiste } from '../nucleo/lib/vida.mjs';
 
@@ -169,4 +169,78 @@ test('limpar mata o grupo que a fila do teste registrou quando o ah pesado morre
   const sobrou = processoExiste(comando);
   if (sobrou) process.kill(comando, 'SIGKILL');
   assert.equal(sobrou, false, 'o comando órfão sobreviveu ao limpar');
+});
+
+// Ensaio da #2: o gh falso do laboratório travava com a entrada padrão aberta (lia sempre a entrada), gravava corpo
+// vazio com --body-file <arquivo> e ignorava o --jq. Roda o gh falso como um agente o rodaria: entrada aberta, sem fim.
+const GH_FALSO = path.join(path.dirname(new URL(import.meta.url).pathname), 'apoio', 'gh-falso.mjs');
+function ghComEntradaAberta(args, env, { entrada = null, ms = 5000 } = {}) {
+  return new Promise(resolver => {
+    const filho = spawn(process.execPath, [GH_FALSO, ...args], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+    let saida = '';
+    let erro = '';
+    filho.stdout.on('data', d => { saida += d; });
+    filho.stderr.on('data', d => { erro += d; });
+    if (entrada !== null) filho.stdin.end(entrada);
+    const relogio = setTimeout(() => { filho.kill('SIGKILL'); resolver({ codigo: 'travou', saida, erro }); }, ms);
+    filho.on('close', codigo => { clearTimeout(relogio); resolver({ codigo, saida, erro }); });
+  });
+}
+
+test('gh falso: --body-file <arquivo> e --body-file - gravam o corpo, sem travar com a entrada aberta', async t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  const arquivo = path.join(p.raiz, 'corpo.md');
+  fs.writeFileSync(arquivo, 'achados do pacote\n');
+  const r1 = await ghComEntradaAberta(['issue', 'comment', '12', '--body-file', arquivo], p.env);
+  assert.equal(r1.codigo, 0, r1.erro);
+  assert.match(r1.saida, /issues\/12#issuecomment-\d+/);
+  const r2 = await ghComEntradaAberta(['issue', 'comment', '12', `--body-file=${arquivo}`], p.env);
+  assert.equal(r2.codigo, 0, r2.erro);
+  const r3 = await ghComEntradaAberta(['issue', 'comment', '12', '-F', '-'], p.env, { entrada: 'pela entrada\n' });
+  assert.equal(r3.codigo, 0, r3.erro);
+  const r4 = await ghComEntradaAberta(['issue', 'comment', '12', '--body', 'curto'], p.env);
+  assert.equal(r4.codigo, 0, r4.erro);
+  assert.deepEqual(p.ghTicket(12).comments.map(c => c.body), ['achados do pacote\n', 'achados do pacote\n', 'pela entrada\n', 'curto']);
+  const r5 = await ghComEntradaAberta(['issue', 'view', '12', '--json', 'number'], p.env);
+  assert.equal(r5.codigo, 0, r5.erro);
+  const sem = await ghComEntradaAberta(['issue', 'comment', '12', '--body-file', path.join(p.raiz, 'nao-existe.md')], p.env);
+  assert.equal(sem.codigo, 1);
+  assert.match(sem.erro, /nao-existe\.md: no such file or directory/);
+  assert.equal(p.ghTicket(12).comments.length, 4, 'o arquivo que falta não vira comentário vazio');
+});
+
+test('gh falso: --jq atende o filtro de um campo e recusa o resto na hora, com o motivo e o que fazer', async t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  p.ghSemear(12, { title: 'Carrinho' });
+  for (const [args, esperado] of [[['api', 'user', '-q', '.login'], 'ana-souza\n'], [['issue', 'view', '12', '--json', 'title', '--jq', '.title'], 'Carrinho\n'], [['issue', 'view', '12', '--json', 'number', '--jq=.number'], '12\n']]) {
+    const r = await ghComEntradaAberta(args, p.env);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.equal(r.saida, esperado, args.join(' '));
+  }
+  for (const args of [['issue', 'view', '12', '--json', 'comments', '--jq', '.comments[].body'], ['pr', 'list', '--json', 'number', '--jq=.[0]'], ['api', 'user', '-q', '.login | ascii_upcase']]) {
+    const r = await ghComEntradaAberta(args, p.env);
+    assert.equal(r.codigo, 1, args.join(' '));
+    assert.match(r.erro, /^O gh falso não atende --jq .*: só o filtro de um campo.*\nFaça: tire o --jq e filtre o JSON com node/, args.join(' '));
+  }
+});
+
+test('gh falso: pr create lê o corpo do arquivo ou da entrada e registra o PR', async t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  p.ghPrs([]);
+  const arquivo = path.join(p.raiz, 'pr.md');
+  fs.writeFileSync(arquivo, 'Fecha #12\n');
+  const r1 = await ghComEntradaAberta(['pr', 'create', '--base', 'develop', '--head', 'feature/carrinho', '--title', 'Carrinho', '--body-file', arquivo], p.env);
+  assert.equal(r1.codigo, 0, r1.erro);
+  assert.match(r1.saida, /^https:\/\/github\.com\/exemplo\/loja\/pull\/\d+\n$/);
+  const r2 = await ghComEntradaAberta(['pr', 'create', '--base', 'develop', '--head', 'feature/frete', '--title', 'Frete', '--body-file', '-'], p.env, { entrada: 'Fecha #13\n' });
+  assert.equal(r2.codigo, 0, r2.erro);
+  const prs = JSON.parse(fs.readFileSync(p.env.GH_FALSO_PRS, 'utf8'));
+  assert.deepEqual(prs.map(x => [x.headRefName, x.baseRefName, x.state, x.title, x.body]), [
+    ['feature/carrinho', 'develop', 'OPEN', 'Carrinho', 'Fecha #12\n'],
+    ['feature/frete', 'develop', 'OPEN', 'Frete', 'Fecha #13\n'],
+  ]);
+  assert.notEqual(prs[0].number, prs[1].number);
 });

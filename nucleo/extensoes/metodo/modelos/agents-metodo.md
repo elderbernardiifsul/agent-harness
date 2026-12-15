@@ -4,7 +4,7 @@
 As skills do método ficam na pasta de cada agente: `.claude/skills/` (Claude Code) e `.agents/skills/` (Codex, OpenCode e Antigravity). A origem de cada skill (coleção e commit) e o hash de cada arquivo estão na trava `.harness/skills.lock.json`. Skill mudada à mão faz o `tools/ah doctor` avisar, e a próxima instalação recusa sobrescrevê-la.
 
 - **Escolha a trilha antes de começar.** O método (trilhas, quem cuida de cada etapa, nível de modelo, quando guardar os registros) está em `docs/agents/metodo.md`.
-- **Começo da sessão.** Rode `tools/ah doctor` no começo da sessão e siga o "Faça" de cada aviso.
+- **Começo da sessão.** Rode `tools/ah doctor` no começo da sessão e siga o "Faça" de cada aviso. Leve ao dono do projeto, pelo desenvolvedor, o aviso que depende da decisão dele, como proteção de ramo e CI. Não siga o "Faça" desse aviso por conta própria.
 - **Registros.** Com a extensão registros ligada, rode `tools/ah registros guardar` depois da revisão final da skill de execução e antes do `tools/ah close`. O comando entra no lugar do passo em que a skill apaga a pasta do plano (detalhe em `docs/agents/metodo.md`).
 - **Nomes com prefixo.** Onde `superpowers:<nome>` ou `mattpocock-skills:<nome>` aparece numa skill, use a skill `<nome>` do projeto.
 - **Worktree e encerramento são do harness (`tools/ah`).** O trabalho acontece no worktree da frente, aberto por `tools/ah open`. Integre e feche como em `docs/agents/sessoes-paralelas.md`, passos 4 e 5. Para passar a frente sem fechá-la, use `tools/ah handoff`.

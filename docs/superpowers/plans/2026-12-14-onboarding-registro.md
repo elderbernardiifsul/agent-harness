@@ -114,42 +114,81 @@ Menores dessas revisões, deixados como estão:
 - o `uso` do `init` lista opções que a cópia instalada recusa;
 - no `close`, a frente não integrada, em projeto com remoto, passa a consultar o GitHub antes de recusar, e a recusa de uma extensão pode sair antes;
 - no `close`, a leitura do topo e o `git branch -D` não são um passo só: uma escrita à mão no ramo nesse instante escaparia;
-- no `close`, o aviso de topo mudado fala em commits "depois" do PR mesmo quando o ramo foi reescrito, e o ramo ilegível nesse ponto fica sem aviso;
-- a recusa do ramo em rebase ou em bisect em outro worktree foi conferida no git 2.56; o harness não declara versão mínima do git;
-- anterior a estas mudanças: o worktree da frente com HEAD destacado e commits novos passa pelo `git worktree remove`, e os commits ficam soltos. Vale para todo `close`. Sugestão do revisor: comparar o HEAD do worktree com o ramo antes de remover.
+- a recusa do ramo em rebase ou em bisect em outro worktree foi conferida no git 2.56; o harness não declara versão mínima do git.
 
-Achadas no ensaio, fora do escopo da #2:
+### Achados do ensaio e menores, resolvidos
 
-- o `executing-plans` e o `task-brief` recusam títulos "Tarefa": plano em português precisa de títulos "Task";
-- o `executing-plans` exige a `test-driven-development` e um teste que falha em trabalho só de texto;
-- `tools/ah registros guardar` deixa no worktree os arquivos de teste do `executing-plans`, e o `tools/ah close` recusa até a segunda chamada ou até o `--descartar-ignorados`;
-- as linhas do diário do `executing-plans` escritas à mão, fora do formato, só são acusadas no `registros guardar`;
-- a trilha Plano de partida pede sessão nova e revisão do plano pelo dono do projeto, sem dizer o que fazer quando ele não está na sessão;
-- `tools/ah open --plano` não diz que leu o plano;
-- depois de um `tools/ah handoff`, o `tools/ah close` não apagou o ramo local já integrado (o git recusou por causa do upstream), e o ramo remoto da frente ficou no remoto;
-- o `AGENTS.md` instalado manda seguir o "Faça" de cada aviso do `tools/ah doctor`, inclusive o que depende de decisão do dono do projeto;
-- o `init` sai com código 1 e sugere `--sobrescrever` quando um arquivo que ele nunca sobrescreve é link simbólico;
-- o comentário de abertura da frente é assinado pelo login do `gh`, que pode não ser quem conduz a sessão;
-- o `gh` falso do laboratório trava ou grava corpo vazio com `--body-file` e trava com `--jq`.
+Ainda em 14/12, o autor pediu para resolver o que continuava aberto nesta seção. O trabalho ficou no ramo `achados-do-ensaio`, em três frentes de subagentes, com teste primeiro.
 
-Pontos da skill `onboarding` vistos na última repetição e deixados para uma rodada de polimento:
+**Textos do método** (`5c7ee9d`, `fdfa325`, `e415864`):
 
-- na atualização, a skill não diz o que fazer quando muda a resposta citada como origem de um princípio;
-- o relatório refeito no mesmo dia não tem regra de nome (arquivo novo ou o mesmo);
-- a página não prevê que o grep da máquina muda a mensagem de erro da conferência do cofre.
+| Achado | Conserto |
+|---|---|
+| O `executing-plans` e o `task-brief` recusam títulos "Tarefa" | o passo 2 do Plano de partida pede o título markdown `### Task N: <nome em português>` |
+| O `executing-plans` exige teste que falha em trabalho só de texto | o `metodo.md` diz que o teste que falha é a conferência que o projeto tiver e, sem nenhuma, manda registrar no plano |
+| Revisão do plano sem o dono do projeto na sessão | o agente comenta no ticket o caminho do plano commitado e espera a resposta; a sessão de execução lê a resposta antes de começar |
+| O "Faça" do `tools/ah doctor` que depende do dono do projeto | exceção no trecho do `AGENTS.md` e na skill `preparar-projeto`: o agente leva o item ao dono do projeto, pelo desenvolvedor |
+| Comentário de abertura assinado pelo login do `gh` | sem mudança de código; limite registrado na seção do `open` de `docs/referencia/comandos.md` |
+| Triagem do desenvolvedor novo sem registro no ticket | o item da triagem manda registrar a resposta no ticket |
+| Os três pontos de polimento da skill `onboarding` | regra para o princípio cuja resposta de origem mudou, nome do relatório refeito no mesmo dia e conferência de falha descrita pelo efeito |
+| Critério do ramo de integração no uso 2 da skill | `git fetch`, o ramo em que o `git ls-tree` imprime uma linha e, com mais de um, o `git.base` do `.harness/config.json` |
+| Frase de 26 palavras em `referencia/pacote.md` | dividida em duas |
+| Asserção frouxa em `teste/metodo-principios.test.mjs` | a busca acha a linha pelo começo do item |
 
-O cruzamento das respostas 3 e 6 saiu desta lista: a decisão sobre o fim do ciclo o resolveu (`referencia/pesquisa.md`).
+**Resto do núcleo** (`074aae6`, `97a5d75`, `3506968`, `42fea4b`, `a13bad7`, `d5a76ac`, merge `cced105`):
 
-Menores das revisões deixados como estão:
+| Achado | Conserto |
+|---|---|
+| `init` com link simbólico em arquivo que ele nunca sobrescreve | o link fica em "Mantive como estavam", sem ser seguido, e o código de saída é 0 |
+| `tools/ah open --plano` não confirmava o plano | linha nova: `Plano gravado na frente: <caminho>` |
+| `registros guardar` deixava arquivos do `executing-plans` no worktree | o `task-<N>-tests.log` entra na cópia; a pasta `.superpowers/sdd/` só com o `.gitignore` da skill sai com o worktree |
+| Linha do diário fora do formato acusada tarde | item novo do `tools/ah doctor`: "Diário no formato (registros)" |
+| O `gh` falso travava com a entrada aberta e gravava corpo vazio | lê a entrada só com `-`, lê o `--body-file`, atende o `--jq` de um campo e recusa o resto com o motivo |
+| `raizDoTrabalho` em duas cópias | uma só, em `nucleo/lib/caminhos.mjs` |
+| Âncora cortada no primeiro `#` em `metodo/caminhos.mjs` | a âncora é o que vem depois do último `#` do último segmento |
 
-- `raizDoTrabalho` tem duas cópias iguais, nas extensões `wiki` e `metodo`;
-- na triagem do `metodo.md`, o item do desenvolvedor novo não manda registrar a resposta no ticket;
-- em `teste/metodo-principios.test.mjs`, a asserção do guia acha a linha pela primeira que contém "onboarding";
+**O `close`** (`a9cf665`, `e269f07`, `223afb6`, merge `5cc6790`, `bc44ff0`):
+
+| Achado | Conserto |
+|---|---|
+| HEAD solto com commits novos passava pelo `git worktree remove` | o `close` recusa, lista os commits e dá duas saídas; operação do git em andamento no worktree também recusa |
+| Ramo local integrado ficava depois do `handoff` | a causa era o `git branch -d`, que compara com o upstream; o `close` reconfere o topo e usa `git branch -D` |
+| Avisos imprecisos do caminho do PR | texto próprio para o ramo reescrito e aviso para o topo ilegível |
+
+O ramo remoto que ficou no ensaio não era defeito. O ramo de integração ainda não tinha sido enviado, e o `close` já avisava isso, com o comando.
+
+Revisões independentes:
+
+- **Textos.** A primeira revisão não aprovou: a skill `onboarding` dizia quem revisa o plano, sem dizer o que fazer na ausência dele. Esse achado e oito menores foram consertados em `e415864`.
+- **O `close`.** Aprovado. A revisão não achou caminho em que o `git branch -D` apague um ramo sem os commits preservados. Dois menores de texto entraram em `bc44ff0`.
+- **Resto do núcleo.** Sem revisor independente. O autor pediu para simplificar a conferência depois do lançamento das outras duas revisões. O coordenador leu a mudança da extensão `registros`, que altera o que o `close` aceita descartar.
+
+### O que continua aberto
+
+Para o autor decidir:
+
+- **Ramo apagado no servidor sem integração.** Para o `close`, "no remoto" é a referência local `origin/<ramo>`, lida sem consultar o servidor. Se o ramo foi apagado no servidor sem integração, o `close` apaga o ramo local, e os commits ficam sem referência depois do `git fetch --prune`. O defeito é anterior a estas mudanças; a revisão o reproduziu no código antigo e no novo. Correção sugerida: confirmar com `git ls-remote` antes de apagar quando o topo só está no ramo remoto.
+
+Menores da revisão do `close`, deixados como estão:
+
+- um commit feito no HEAD solto entre a reconferência e o `git worktree remove` se perde; a janela é de milissegundos;
+- no caminho sem PR, o ramo que some ou fica ilegível depois da remoção do worktree recebe o aviso do topo fora da base;
+- o caminho do topo fora da base e do remoto não tem teste; a revisão o conferiu à mão;
+- o `bisect` passou a recusar também no `open` e no `handoff`, sem teste próprio e sem citação na referência desses comandos;
+- um `git am` em andamento é lido como rebase, e a saída sugerida é a do rebase.
+
+Do resto do núcleo:
+
+- arquivo com `#` no nome, citado sem âncora, é lido sem o trecho depois do `#` (registrado em `docs/referencia/comandos.md`);
+- o `--jq` do `gh` falso atende só o filtro de um campo.
+
+Deixados fora desta rodada pelo coordenador, sem consulta ao autor:
+
+- o harness não declara versão mínima do git;
 - os testes de texto da skill fixam frases literais: mudar a redação exige mudar o teste;
-- no uso 2 da skill, "procure o ramo de integração com `git branch -r`" não dá critério para escolher entre os ramos remotos;
-- em `referencia/pacote.md`, a frase da conferência da sigla com o dono do projeto tem 26 palavras;
-- em `caminhos.mjs`, o alvo de link ainda é cortado no primeiro `#`, e o caminho em código inline, só na âncora do último segmento;
 - limites dos dois itens do `doctor`, registrados em `docs/referencia/comandos.md`: link por referência, título entre aspas simples, link que começa com `/`, cerca de código com recuo de quatro espaços ou mais e subpasta de `docs/onboarding/`.
+
+Nos dois achados com skills de terceiros (títulos "Task" e teste em tarefa de texto), o harness não muda a skill: o método diz o que fazer.
 
 ## Verificação final
 
@@ -179,4 +218,33 @@ ok      suíte no Node v26.13.1: 1662 testes, 1661 passaram, 0 falharam, 1 pulad
 ok      varredura de termos
 ```
 
-Código de saída 0. São os 1625 testes de antes, 7 do `init` da cópia instalada e 30 do `close` com PR. O commit deste trecho muda só o registro e o desenho. Estas mudanças não passaram por ensaio no laboratório: a prova delas são os testes e as revisões.
+Código de saída 0. São os 1625 testes de antes, 7 do `init` da cópia instalada e 30 do `close` com PR. O commit deste trecho muda só o registro e o desenho. Estas mudanças foram ao laboratório só na rodada seguinte, descrita abaixo.
+
+### Depois dos achados do ensaio
+
+No ramo `achados-do-ensaio`, em `bc44ff0`:
+
+```
+$ node ferramentas/verifica.mjs --node "$(mise where node@22)/bin/node" --node "$(command -v node)"
+ok      suíte no Node v22.23.5: 1691 testes, 1690 passaram, 0 falharam, 1 pulados
+ok      suíte no Node v26.13.1: 1691 testes, 1690 passaram, 0 falharam, 1 pulados
+ok      varredura de termos
+```
+
+São os 1662 testes de antes e 29 novos. A verificação foi repetida depois do commit deste trecho, antes do merge na `dev`.
+
+O autor dispensou o ensaio completo com agentes a cada mudança. No lugar dele, o coordenador atualizou o harness da loja do laboratório (`tools/ah atualizar`) e rodou só os comandos mudados:
+
+| Cenário | Resultado |
+|---|---|
+| `tools/ah open etiqueta --plano docs/superpowers/plans/etiqueta.md`, na retomada | `Plano gravado na frente: docs/superpowers/plans/etiqueta.md` |
+| `tools/ah close` depois de `handoff`, retomada, commit e merge, com o upstream um commit atrás do topo | código 0, sem aviso; o ramo local e o ramo remoto saíram |
+| `tools/ah close` com HEAD solto e um commit novo no worktree | `Recusado: Fechar a frente lj-5 cupom perderia trabalho.`, com o commit listado; depois do `cherry-pick` no ramo da frente e do merge, código 0 |
+| `tools/ah close` depois de squash, com o ramo remoto apagado e sem PR no `gh` | recusa: "o GitHub não tem PR do ramo integrado na develop" |
+| O mesmo, com o PR #104 integrado e de mesmo topo | código 0 e `O PR #104 integrou o ramo feature/amostra na develop.`; o ramo local saiu |
+| `tools/ah init --sigla zz` num clone novo, pela cópia instalada | `Preparei só esta máquina`, ramo `stage` criado, `git status --short` vazio, `tools/ah doctor` com `0 falha(s), 3 aviso(s)` |
+| `tools/ah init --sigla zz --sobrescrever` no mesmo clone | recusa: "--sobrescrever é da instalação" |
+
+Um erro do coordenador na primeira montagem do squash: o ramo foi enviado e não apagado, e o `close` passou pelo caminho antigo, do topo no ramo remoto. O cenário foi refeito com o ramo remoto apagado, como o GitHub faz depois do merge.
+
+Não foram exercitados no laboratório: o `init` com link simbólico, o `registros guardar`, o item novo do `doctor` com linha fora do formato e os avisos do ramo reescrito. A prova deles são os testes.

@@ -27,7 +27,7 @@ import path from 'node:path';
 // extensão acompanha o harness: o caminho vale no clone (nucleo/) e na cópia instalada (.harness/nucleo/).
 import { comAcesso, lerMarcadores } from '../../lib/reserva.mjs';
 import {
-  acharDiarios, arquivosDoSdd, corpoDoDiario, devolverDiario, diarioDoComentario, gitignoreDoSdd, lerDiario, lerMarcador, limparPastaDoSdd,
+  acharDiarios, arquivosDe, arquivosDoSdd, corpoDoDiario, devolverDiario, diarioDoComentario, FORMATO_DA_CONCLUIDA, gitignoreDoSdd, lerDiario, linhasForaDoFormato, lerMarcador, limparPastaDoSdd,
   pastasDoSdd, resumoDoFechamento,
 } from './diario.mjs';
 
@@ -42,7 +42,9 @@ const planos = n => `${n} ${n === 1 ? 'plano' : 'planos'}`;
 const primeiraLinha = r => ((r.erro || r.saida || '').trim().split('\n')[0] || `código ${r.codigo}`).slice(0, 200);
 const worktreeDe = frente => (typeof frente?.worktree === 'string' && fs.existsSync(frente.worktree) ? frente.worktree : null);
 const pastaSdd = wt => path.join(wt, '.superpowers', 'sdd');
-const entradasDoSdd = wt => { try { return fs.readdirSync(pastaSdd(wt)); } catch { return []; } };
+// A pasta .superpowers/sdd/ existe e não tem arquivo nenhum além do .gitignore do sdd-workspace (pastas vazias valem).
+const sddVazia = wt => fs.existsSync(pastaSdd(wt))
+  && arquivosDe(pastaSdd(wt)).every(abs => abs === path.join(pastaSdd(wt), '.gitignore') && gitignoreDoSdd(wt));
 
 // Um caminho montado com dados de fora (o id da frente, que pode ter vindo de um marcador de ticket, ou a pasta de um
 // plano) só vale dentro de `base`: `path.relative` diz se ele sai de lá (`..`) ou vai para outro disco (absoluto).
@@ -422,6 +424,25 @@ function frenteAlvo(ctx, nome, sub) {
   return f;
 }
 
+// Doctor: as linhas complete fora do formato nos diários dos worktrees das frentes desta máquina. O guardar as
+// contaria como tarefa parada; o doctor, que se roda antes dele, as aponta enquanto dá para reescrevê-las.
+function conferirFormato(ctx) {
+  const achadas = [];
+  for (const f of ctx.frentes()) {
+    const wt = worktreeDe(f);
+    if (!wt) continue;
+    for (const d of acharDiarios(wt)) {
+      for (const linha of linhasForaDoFormato(d.texto)) achadas.push(`${f.nome}, plano ${d.pasta}: ${linha.slice(0, 100)}`);
+    }
+  }
+  if (!achadas.length) return { estado: 'ok' };
+  return {
+    estado: 'aviso',
+    detalhe: `linha complete fora do formato (${achadas.slice(0, 3).join('; ')})`,
+    conserto: `reescreva cada uma como ${FORMATO_DA_CONCLUIDA} (o scripts/task-done do executing-plans a escreve assim) antes do tools/ah registros guardar`,
+  };
+}
+
 export default {
   versaoDaInterface: 1,
   descricao: 'leva o diário da execução por subagentes para o ticket da frente',
@@ -446,19 +467,19 @@ export default {
     },
   },
   // Só o que é do subagent-driven-development: as pastas de plano e, com alguma delas, o .gitignore que o
-  // sdd-workspace cria. Um arquivo do desenvolvedor em .superpowers/sdd/ fica na linha de sempre do close, porque o guardar
-  // não o tira. Lê só o disco, rápido: o close chama sob a trava.
+  // sdd-workspace cria (guardados: o close aponta o guardar). Sem arquivo nenhum além desse .gitignore (o
+  // desenvolvedor apagou o que o guardar deixou), sobram só ele e pastas vazias: nada se perde, e a pasta sai com o
+  // worktree (descartável). Um arquivo do desenvolvedor fica na linha de sempre do close, porque o guardar não o tira.
+  // Lê só o disco, rápido: o close chama sob a trava.
   ignorados(ctx) {
     const wt = typeof ctx.frente?.worktree === 'string' ? ctx.frente.worktree : null;
     if (!wt) return [];
     const pastas = pastasDoSdd(wt);
-    // O .gitignore entra com alguma pasta de plano, ou sozinho quando é o do sdd-workspace (`*`) e nada mais sobrou
-    // na pasta: com um arquivo do desenvolvedor ao lado, o guardar não o tira, e o close fica na linha de sempre.
-    const sozinho = gitignoreDoSdd(wt) && entradasDoSdd(wt).every(n => n === '.gitignore');
-    const ignora = pastas.length || sozinho ? ['.superpowers/sdd/.gitignore'] : [];
+    if (!pastas.length) return sddVazia(wt) ? [{ caminho: '.superpowers/sdd/', descartavel: true }] : [];
     const guardar = `tools/ah registros guardar --frente ${ctx.frente.nome}`;
-    return [...pastas, ...ignora].map(caminho => ({ caminho, guardar }));
+    return [...pastas, '.superpowers/sdd/.gitignore'].map(caminho => ({ caminho, guardar }));
   },
+  verificacoes: [{ item: 'Diário no formato', conferir: conferirFormato }],
   reacoes: {
     async aoPassar(ctx) {
       await guardar(ctx.frente, ctx, { remover: false, calado: true });

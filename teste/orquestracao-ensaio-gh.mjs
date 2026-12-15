@@ -55,5 +55,7 @@ if (a0 === 'issue' && a1 === 'list' && !argv.includes('--json')) {
   if (r.status !== 0) sair(r.status ?? 1, r.stdout, r.stderr);
   sair(0, JSON.parse(r.stdout).map(i => `#${i.number}\t${i.state}\t${i.title}\t${i.labels.map(l => l.name).join(', ')}\n`).join(''));
 }
-const r = spawnSync(process.execPath, [FALSO, ...argv], { encoding: 'utf8', env: process.env, input: entrada() });
-sair(r.status ?? 1, r.stdout ?? '', r.stderr ?? '');
+// A entrada padrão passa direto: o gh falso só a lê quando a chamada a pede (--body-file -). Lê-la aqui travava
+// com a entrada aberta, como no terminal de um agente.
+const r = spawnSync(process.execPath, [FALSO, ...argv], { stdio: 'inherit', env: process.env });
+process.exit(r.status ?? 1);

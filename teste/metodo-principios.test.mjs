@@ -380,8 +380,9 @@ test('o brainstorming recebe a lista dos lugares onde estão as decisões', () =
 
 test('a triagem e a tabela de etapas tratam a entrada de desenvolvedor novo', () => {
   const texto = ler(METODO);
-  const triagem = secao(texto, '## Triagem antes da trilha').split('\n').find(l => l.includes('`onboarding`'));
-  assert.ok(triagem, 'a triagem não cita a skill onboarding');
+  const triagem = secao(texto, '## Triagem antes da trilha').split('\n').find(l => l.startsWith('- **Desenvolvedor novo no projeto:**'));
+  assert.ok(triagem, 'falta o item Desenvolvedor novo no projeto na triagem');
+  assert.ok(triagem.includes('`onboarding`'), triagem);
   assert.ok(triagem.includes('docs/onboarding/README.md'), triagem);
   assert.match(triagem, /Plano de partida/);
   const tabela = secao(texto, '## Etapas, skills e motivos');
@@ -392,6 +393,36 @@ test('a triagem e a tabela de etapas tratam a entrada de desenvolvedor novo', ()
   assert.ok(colunas.every(c => c.length > 0), linha);
   assert.deepEqual(skillsCitadas(colunas[1]), ['documentar', 'onboarding', 'research']);
   assert.ok(colunas[2].includes('docs/onboarding/') && colunas[2].includes('docs/research/onboarding/'), linha);
-  const guia = secao(ler(GUIA), '## 3. Abrir a primeira sessão').split('\n').find(l => l.includes('`onboarding`'));
-  assert.ok(guia && guia.includes('docs/onboarding/README.md'), 'o guia não cita a skill onboarding na primeira sessão');
+  // A linha do guia é achada pelo começo dela, e não pela primeira que cita a skill.
+  const guia = secao(ler(GUIA), '## 3. Abrir a primeira sessão').split('\n').find(l => l.startsWith('- quando uma pessoa vai entrar no projeto'));
+  assert.ok(guia, 'o guia não tem a linha da pessoa que entra no projeto na primeira sessão');
+  assert.ok(guia.includes('`onboarding`') && guia.includes('docs/onboarding/README.md'), guia);
+});
+
+// ---------------------------------------------------------------- achados do ensaio do onboarding (14/12)
+// As skills de execução só reconhecem títulos "Task N" e exigem um teste que falha, mesmo em tarefa só de texto.
+test('Plano de partida: títulos Task N, teste de tarefa só de texto e revisão do plano fora da sessão', () => {
+  const plano = secao(ler(METODO), '### Plano de partida');
+  const passo = n => plano.split('\n').find(l => l.trim().startsWith(`${n}. `));
+  assert.match(passo(2), /título de cada tarefa como título markdown, no formato `### Task N: <nome em português>`, o único que as skills de execução reconhecem/);
+  assert.match(passo(3), /[Ss]em ele na sessão, comente no ticket o caminho do plano commitado, peça a revisão por lá e não comece a execução sem a resposta/);
+  assert.match(passo(4), /A sessão de execução lê a resposta no ticket antes de começar/);
+  assert.match(passo(5), /[Ee]m tarefa só de texto, o teste que falha é a conferência que o projeto tiver/);
+  assert.match(passo(5), /`tools\/ah doctor`[^\n]*teste de texto[^\n]*verificador de links/);
+  assert.match(passo(5), /[Ss]em nenhuma, registre no plano que a tarefa é só de texto, sem inventar teste/);
+});
+
+test('o trecho do AGENTS.md leva ao dono do projeto o aviso do doctor que depende dele', () => {
+  const linha = ler(TRECHO).split('\n').find(l => l.includes('**Começo da sessão.**'));
+  assert.match(linha, /Leve ao dono do projeto, pelo desenvolvedor, o aviso que depende da decisão dele, como proteção de ramo e CI\. Não siga o "Faça" desse aviso por conta própria\./);
+});
+
+test('o preparar-projeto também leva ao dono do projeto o aviso do doctor que depende dele', () => {
+  const linha = ler('nucleo/extensoes/metodo/skills/preparar-projeto/SKILL.md').split('\n').find(l => l.includes('Siga o "Faça" de cada item'));
+  assert.match(linha, /Leve ao dono do projeto, pelo desenvolvedor, o item que depende da decisão dele, como proteção de ramo e CI\. Não siga o "Faça" desse item por conta própria\./);
+});
+
+test('a triagem do desenvolvedor novo manda registrar a resposta no ticket', () => {
+  const linha = secao(ler(METODO), '## Triagem antes da trilha').split('\n').find(l => l.startsWith('- **Desenvolvedor novo no projeto:**'));
+  assert.match(linha, /Registre a resposta do desenvolvedor no ticket do trabalho/);
 });

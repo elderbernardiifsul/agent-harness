@@ -9,6 +9,8 @@ import { trechoDe } from './trecho.mjs';
 import { pluginsDuplicados } from './plugins.mjs';
 import { ARQUIVO_TRAVA, conferir, hashesDe, lerTrava } from './trava.mjs';
 import { conferirArquitetura, conferirPacote } from './caminhos.mjs';
+// Dentro do worktree de uma frente, o pacote e a arquitetura conferidos são os dele (raizDoTrabalho).
+import { raizDoTrabalho } from '../../lib/caminhos.mjs';
 
 const DO_HARNESS = 'agent-harness';
 const curto = h => String(h).slice(0, 7);
@@ -67,13 +69,6 @@ function avisoDosAchados(achados, conserto) {
   let corpo = lista.join('; ');
   if (corpo.length > cabe) corpo = `${corpo.slice(0, cabe - 1)}…`;
   return { estado: 'aviso', detalhe: `${cabeca}${corpo}${fim}`, conserto };
-}
-
-// A raiz do checkout em que o comando roda, como no `ah wiki conferir`: dentro do worktree de uma frente, o pacote
-// e a arquitetura conferidos são os dele, e não os do checkout principal (ctx.raiz).
-function raizDoTrabalho(ctx) {
-  const r = ctx.git(['rev-parse', '--show-toplevel'], { cwd: ctx.cwd ?? ctx.raiz });
-  return r.codigo === 0 && r.saida.trim() ? r.saida.trim() : ctx.raiz;
 }
 
 const CONSERTO_ILEGIVEL = 'devolva a permissão de leitura (ou apague o arquivo ou link quebrado) e rode ah doctor de novo; se a skill não for sua, rode tools/ah metodo instalar --forcar';

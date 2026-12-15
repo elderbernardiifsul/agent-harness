@@ -118,7 +118,7 @@ git init -b main && git commit --allow-empty -m "começo"
 node <clone>/nucleo/bin/ah.mjs init --projeto loja --sigla as --sem-protecao
 ```
 
-Em seguida, faça o commit que o `init` indica, na `develop`, e rode `tools/ah doctor`. As variáveis precisam estar exportadas em todo terminal que usar o laboratório. Para ver o gancho recusar sem abrir um agente, mande a ele o evento que o Claude Code mandaria. Os exemplos estão nas saídas da demonstração, passos 09 a 11. Para ver com o agente real, abra o Claude Code na pasta da loja.
+Em seguida, faça o commit que o `init` indica, na `develop`, e rode `tools/ah doctor`. As variáveis precisam estar exportadas em todo terminal que usar o laboratório. O `gh` falso aceita o corpo em `--body`, `--body-file <arquivo>` e `--body-file -` (entrada padrão). Do `--jq`, ele atende só o filtro de um campo (`.number`). Para outro filtro, use `node` sobre o JSON. Para ver o gancho recusar sem abrir um agente, mande a ele o evento que o Claude Code mandaria. Os exemplos estão nas saídas da demonstração, passos 09 a 11. Para ver com o agente real, abra o Claude Code na pasta da loja.
 
 Uma lista de experimentos para o laboratório está no guia de estudo.
 
