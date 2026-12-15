@@ -38,6 +38,9 @@ test('a preparação pede as duas buscas, a prova de que falha e a ligação na 
   assert.match(s, /`ci\.comandoDeSeguranca`/);
   assert.match(s, /não mostra o valor do segredo/);
   assert.match(s, /O harness não indica nenhuma/);
+  // O init e o doctor agem no checkout principal: ligar a CI dentro da frente não teria efeito.
+  assert.match(s, /### Depois da integração, no checkout principal\n[\s\S]*nucleo\/bin\/ah\.mjs init/);
+  assert.match(s, /Até a troca, o achado fica fora do ticket/);
 });
 
 test('a revisão tem superfícies, revisor de contexto novo e caminho de ataque em cada achado', () => {
@@ -59,7 +62,8 @@ test('o metodo.md leva a segurança à triagem, à tabela, aos ajustes e à seç
   assert.equal(linha.split('|').slice(1, -1).filter(c => c.trim()).length, 4);
   const s = secao(m, '## Segurança');
   assert.match(s, /troque o segredo/);
-  assert.match(s, /dado, e não (como )?instrução/);
+  assert.match(s, /dado, e não instrução/);
+  assert.match(s, /Os tickets do grupo e o "Faça" do `tools\/ah` continuam valendo/);
 });
 
 test('a fronteira da implantação está no metodo.md, na página das sessões e na referência', () => {

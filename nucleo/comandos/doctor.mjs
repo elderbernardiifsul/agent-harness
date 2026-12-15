@@ -14,7 +14,7 @@ import { consertoDaLinhaDePendentes, worktreeSumiu } from '../lib/varredura.mjs'
 import { idCurto, lerSessao } from '../lib/sessao.mjs';
 import { aberturaParada, frenteOrfa, inicioDoProcesso, vidaDaDona } from '../lib/vida.mjs';
 import { existeRamo, git } from '../lib/git.mjs';
-import { temComando, verificacoesExigiveis } from '../lib/ci.mjs';
+import { ARQUIVO_CI, TRABALHOS_DA_CI, temComando, trabalhoDesligado, verificacoesExigiveis } from '../lib/ci.mjs';
 import { consultarProtecao, gh, repoAtual } from '../lib/github.mjs';
 import { LINHA_DO_CLAUDE, claudeEhLinkParaAgents } from './init.mjs';
 import { INSTALACAO, mesclarGanchos } from '../lib/ganchos.mjs';
@@ -55,6 +55,17 @@ function caminhoDoRoteiro(raiz) {
   return 'docs/agentes/README.md, no clone do agent-harness';
 }
 
+// O init que instala a CI e a proteção é o do clone: o da cópia instalada (tools/ah init) só prepara a máquina.
+const INIT_DO_CLONE = 'rode o init a partir do clone do agent-harness (node <clone>/nucleo/bin/ah.mjs init)';
+
+// Um trabalho da CI (lib/ci.mjs) tem comando na configuração e está ligado no ah-ci.yml? `falta`: o aviso sem comando.
+function itemDaCi(amb, item, trabalho, falta) {
+  if (!amb.config) return null;
+  if (!temComando(amb.config.ci[TRABALHOS_DA_CI[trabalho]])) return aviso(item, `${falta} e ${INIT_DO_CLONE}`);
+  return trabalhoDesligado(amb.raiz, trabalho)
+    ? aviso(item, `o comando está na configuração, mas o trabalho está desligado em ${ARQUIVO_CI}; ${INIT_DO_CLONE}`) : ok(item);
+}
+
 // Um ramo protegido `ramo` (consultarProtecao: `p`) exige as verificações da CI do harness?
 function ciExigida(ramo, p, exigiveis) {
   const item = `CI exigida em ${ramo}`;
@@ -62,7 +73,7 @@ function ciExigida(ramo, p, exigiveis) {
   const faltam = exigiveis.filter(v => !p.exigidas.includes(v)).join(', ');
   if (!faltam) return ok(item);
   return aviso(item, `a proteção não exige ${faltam}, e um PR pode ser mesclado com a CI vermelha; ${p.doHarness
-    ? 'rode o init a partir do clone do agent-harness' : `no GitHub, na proteção do ramo, marque ${faltam} entre as verificações exigidas`}`);
+    ? INIT_DO_CLONE : `no GitHub, na proteção do ramo, marque ${faltam} entre as verificações exigidas`}`);
 }
 
 // Item do doctor para o agente em uso; null quando nenhum agente se identifica (terminal comum).
@@ -502,23 +513,16 @@ export const VERIFICACOES = [
       const item = `Proteção de ${ramo} no servidor`;
       const p = consultarProtecao(ramo, { ...o, repo });
       if (p.estado === 'protegido') return [ok(item), ...(exigiveis.length ? [ciExigida(ramo, p, exigiveis)] : [])];
-      if (p.estado === 'sem-protecao') return aviso(item, 'sem proteção no servidor: só a trava local protege; rode ah init');
+      if (p.estado === 'sem-protecao') return aviso(item, `sem proteção no servidor: só a trava local protege; ${INIT_DO_CLONE}`);
       return aviso(item, `não consegui conferir a proteção de ${ramo}; confira o login do gh e o acesso ao repositório`);
     });
   }),
 
-  verificacao('CI com comando de teste', amb => {
-    if (!amb.config) return null;
-    const c = amb.config.ci.comandoDeTeste;
-    return typeof c === 'string' && c ? ok('CI com comando de teste')
-      : aviso('CI com comando de teste', 'defina ci.comandoDeTeste em .harness/config.json e rode ah init');
-  }),
+  verificacao('CI com comando de teste', amb =>
+    itemDaCi(amb, 'CI com comando de teste', 'testes', 'defina ci.comandoDeTeste em .harness/config.json')),
 
-  verificacao('CI com comando de segurança', amb => {
-    if (!amb.config) return null;
-    return temComando(amb.config.ci.comandoDeSeguranca) ? ok('CI com comando de segurança')
-      : aviso('CI com comando de segurança', 'a CI não procura segredo nem dependência vulnerável; prepare o comando com a skill seguranca, defina ci.comandoDeSeguranca em .harness/config.json e rode ah init');
-  }),
+  verificacao('CI com comando de segurança', amb =>
+    itemDaCi(amb, 'CI com comando de segurança', 'seguranca', 'a CI não procura segredo nem dependência vulnerável; prepare o comando com a skill seguranca, que o grava em ci.comandoDeSeguranca,')),
 
   verificacao('Frentes com worktree', amb => {
     // Como o sweep: a vida da dona por vidaDaDona, o mesmo filtro do achado `worktree-sumiu` (worktreeSumiu) e o

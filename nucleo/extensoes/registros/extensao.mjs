@@ -352,22 +352,35 @@ function devolver(ctx, frente, { soPassagem }) {
 const arquivoDoFechamento = (ctx, frente) => dentroDe(dirDasCopias(ctx, frente), 'fechamento.json');
 const gravarFechamento = (ctx, frente, fechamento) => arquivoPrivado(arquivoDoFechamento(ctx, frente), `${JSON.stringify(fechamento, null, 2)}\n`);
 
+// O erro do gh que é do ticket, e não da rede: ele não existe mais, foi transferido ou está travado.
+const RECUSA_DO_TICKET = /Could not resolve to an? |is locked|HTTP 4(04|10)\b/i;
+const textoDasRecusas = recusas => [...recusas].map(([n, erro]) => `o ticket #${n} recusou o comentário (${erro})`).join(' e ');
+
 // Leva ao ticket o que falta, só onde falta: primeiro o diário pendente de cada cópia, depois o resumo. Cada
 // comentário que dá certo vai para o meta.json da cópia ou para `fechamento.tickets` na hora, para a repetição não
-// duplicar; `aCada` também grava o fechamento.json a cada resumo (o sweep). Na primeira falha, para de chamar o gh.
-// Devolve {semRede: o erro ou null, comentados: os tickets que receberam o resumo agora, corpo: o resumo}.
+// duplicar; `aCada` também grava o fechamento.json a cada resumo (o sweep). O ticket que recusa o comentário (apagado,
+// travado) é pulado dali em diante; qualquer outra falha conta como falta de rede, e o gh não é mais chamado.
+// Devolve {semRede: o erro ou null, recusas: Map(ticket -> erro), comentados: os tickets que receberam o resumo agora,
+// corpo: o resumo}.
 function levarAoTicket(ctx, frente, copias, fechamento, { aCada = false } = {}) {
   const tickets = Object.keys(fechamento.tickets);
+  const recusas = new Map();
   let semRede = null;
+  // true se o comentário chegou; a falha vai para `recusas` ou para `semRede`.
+  const tentar = (n, corpo) => {
+    const erro = comentar(ctx, n, corpo);
+    if (erro && RECUSA_DO_TICKET.test(erro)) recusas.set(n, erro);
+    else semRede = erro;
+    return !erro;
+  };
   for (const c of copias) {
     for (const n of tickets) {
-      if (semRede || c.meta.tickets?.[n] === 'comentado') continue;
+      if (semRede || recusas.has(n) || c.meta.tickets?.[n] === 'comentado') continue;
       // O pendente sai com a fase e a data de quando foi guardado, não as de agora.
       const quando = emDa(c) ? { em: emDa(c) } : {};
       const { corpo, removidos } = corpoDoDiario({ frente, diario: c, commit: c.meta.commit ?? 'desconhecido', fase: c.meta.fase ?? 'passagem', ...quando });
       avisarSegredos(ctx, c.pasta, removidos);
-      semRede = comentar(ctx, n, corpo);
-      if (semRede) break;
+      if (!tentar(n, corpo)) continue;
       c.meta.tickets = { ...c.meta.tickets, [n]: 'comentado' };
       arquivoPrivado(path.join(dirDaCopia(ctx, frente, c.pasta), 'meta.json'), `${JSON.stringify(c.meta, null, 2)}\n`);
     }
@@ -375,14 +388,12 @@ function levarAoTicket(ctx, frente, copias, fechamento, { aCada = false } = {}) 
   const corpo = resumoDoFechamento({ frente, copias });
   const comentados = [];
   for (const n of tickets) {
-    if (semRede || fechamento.tickets[n] === 'comentado') continue;
-    semRede = comentar(ctx, n, corpo);
-    if (semRede) break;
+    if (semRede || recusas.has(n) || fechamento.tickets[n] === 'comentado' || !tentar(n, corpo)) continue;
     fechamento.tickets[n] = 'comentado';
     comentados.push(n);
     if (aCada) gravarFechamento(ctx, frente, fechamento);
   }
-  return { semRede, comentados, corpo };
+  return { semRede, recusas, comentados, corpo };
 }
 
 // Fechamento: o diário pendente vai primeiro; depois, o resumo. Roda sob a trava das frentes do close, e cada gh
@@ -403,13 +414,14 @@ async function resumir(ctx) {
     id: frente.id, nome: frente.nome, em: new Date().toISOString(), soLocal: Boolean(ctx.soLocal),
     tickets: Object.fromEntries(tickets.map(n => [n, 'pendente'])),
   };
-  const { semRede, comentados, corpo } = levarAoTicket(ctx, frente, copias, fechamento);
+  const { semRede, recusas, comentados, corpo } = levarAoTicket(ctx, frente, copias, fechamento);
+  if (recusas.size) ctx.avisar(`Aviso: ${textoDasRecusas(recusas)}; o diário e o resumo ficam em ${base}. Faça: confira o ticket no GitHub e rode ah sweep --reparar\n`);
   if (semRede) ctx.avisar(`Aviso: sem rede (${semRede}): parei de comentar; o diário e o resumo ficam em ${base}. Faça: com rede, rode ah sweep --reparar\n`);
   if (comentados.length) ctx.escrever(`Registros: resumo da execução comentado em ${comentados.map(n => `#${n}`).join(', ')}.\n`);
   else ctx.escrever(corpo.split('\n').slice(1).join('\n'));
   const cortados = copias.filter(c => c.meta.cortado);
   for (const c of cortados) ctx.escrever(`Registros: o diário do plano ${c.pasta} foi cortado no ticket; a cópia inteira fica em ${base}.\n`);
-  if (tickets.length && !semRede && !cortados.length) {
+  if (tickets.length && !semRede && !recusas.size && !cortados.length) {
     fs.rmSync(base, { recursive: true, force: true });
     return;
   }
@@ -471,10 +483,14 @@ function cuidarDaOrfa(ctx, id, rede) {
   }
   const falta = oQueFalta(copias, fechamento);
   if (!ctx.reparar) return linha(falta ? `${falta} (faltou rede no fechamento)` : 'tudo já chegou ao ticket', 'ah sweep --reparar, com rede');
-  const semRede = rede.falha ?? levarAoTicket(ctx, frente, copias, fechamento, { aCada: true }).semRede;
+  const { semRede, recusas } = rede.falha ? { semRede: rede.falha } : levarAoTicket(ctx, frente, copias, fechamento, { aCada: true });
   if (semRede) {
     rede.falha = semRede;
     return linha(`sem rede (${semRede}): parei de comentar, e o que falta continua na cópia`, 'repita ah sweep --reparar com rede');
+  }
+  if (recusas.size) {
+    return linha(`${textoDasRecusas(recusas)}, e o diário continua na cópia`,
+      'confira o ticket no GitHub e repita ah sweep --reparar; se ele foi apagado, guarde o progress.md de cada plano onde for útil e apague a pasta à mão');
   }
   fs.rmSync(base, { recursive: true, force: true });
   return `cópia órfã da frente ${id} ${frente.nome} levada ao ticket (${listaDeTickets(Object.keys(fechamento.tickets))}) e apagada de ${base}`;

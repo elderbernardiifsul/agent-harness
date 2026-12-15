@@ -7,7 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { criarRepo, criarProjeto } from './apoio/repo.mjs';
 import { VERSAO } from '../nucleo/versao.mjs';
-import { listarArquivosDoNucleo } from '../nucleo/comandos/init.mjs';
+import { listarArquivosDoNucleo, SESSOES_PUBLICADAS } from '../nucleo/comandos/init.mjs';
+import { sha256DoNucleo } from '../nucleo/lib/copia.mjs';
 
 const ler = (p, rel) => fs.readFileSync(path.join(p.raiz, rel), 'utf8');
 const gravar = (p, rel, texto) => fs.writeFileSync(path.join(p.raiz, rel), texto);
@@ -938,7 +939,37 @@ test('doctor com agentes [] no Codex: sem falha, e o único aviso do agente é a
   const r = initLoja(p, '--agentes', 'nenhum', '--teste', 'npm test');
   for (const args of passosImpressos(r.saida)) exigirGit(p, args);
   const d = p.ah(['doctor', '--json'], { env: { AH_AGENTE: 'codex', CLAUDECODE: '' } });
-  const avisos = JSON.parse(d.saida).itens.filter(i => i.estado !== 'ok');
+  // Os itens da CI não dependem do agente: o gh falso não devolve a proteção, e não há comando de segurança.
+  const avisos = JSON.parse(d.saida).itens.filter(i => i.estado !== 'ok' && !i.item.startsWith('CI '));
   assert.deepEqual(avisos.map(i => i.item), ['Adaptador do agente em uso'], d.saida);
   assert.match(avisos[0].fazer, /o agente em uso \(codex\) não tem adaptador/);
+});
+
+// --- docs/agents/sessoes-paralelas.md de versão anterior (revisão da beta) ---
+
+test('o modelo atual de sessoes-paralelas.md está na lista dos publicados', () => {
+  const atual = sha256DoNucleo(fs.readFileSync(new URL('../modelos/sessoes-paralelas.md', import.meta.url)));
+  assert.ok(SESSOES_PUBLICADAS.includes(atual), `o modelo mudou: acrescente ${atual} a SESSOES_PUBLICADAS (nucleo/comandos/init.mjs), sem tirar os anteriores`);
+});
+
+test('sessoes-paralelas.md igual ao de uma versão publicada é atualizado; editado à mão, é mantido com código 1', t => {
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  assert.equal(initLoja(p).codigo, 0);
+  const arquivo = path.join(p.raiz, 'docs', 'agents', 'sessoes-paralelas.md');
+  const modelo = fs.readFileSync(arquivo, 'utf8');
+  // O texto da 0.6.1 é o atual sem as frases da CI exigida e da implantação.
+  const antigo = modelo.replace(/ Com a CI exigida na proteção dos ramos, .*?a implantação é do projeto\./, '');
+  assert.equal(sha256DoNucleo(antigo), '42d89bca84be3763f1f04165a08d96f0dfd780a0cdb61014a3afa267c2851512');
+  for (const texto of [antigo, antigo.replaceAll('\n', '\r\n')]) {
+    fs.writeFileSync(arquivo, texto);
+    const r = p.ah(['init', '--sem-protecao']);
+    assert.equal(r.codigo, 0, r.erro);
+    assert.match(r.saida, /Atualizei:\n(?: {2}.*\n)* {2}docs\/agents\/sessoes-paralelas\.md/);
+    assert.equal(fs.readFileSync(arquivo, 'utf8'), modelo);
+  }
+  fs.writeFileSync(arquivo, `${antigo}\nnota do grupo\n`);
+  const r = p.ah(['init', '--sem-protecao']);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /Não sobrescrevi:\n {2}docs\/agents\/sessoes-paralelas\.md/);
 });

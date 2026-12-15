@@ -12,7 +12,7 @@ import { consultarProtecao, loginAtual, protegerRamo, repoAtual } from '../lib/g
 import { INSTALACAO, ganchosMesclados } from '../lib/ganchos.mjs';
 import { VERSAO } from '../versao.mjs';
 import { baiaCalada, textoDaAbertura } from '../marca/baia.mjs';
-import { arquivosDaCopia, commitDoClone, listarArquivosDoNucleo, listaDoManifesto, montarManifesto } from '../lib/copia.mjs';
+import { arquivosDaCopia, commitDoClone, listarArquivosDoNucleo, listaDoManifesto, montarManifesto, sha256DoNucleo } from '../lib/copia.mjs';
 
 export const descricao = 'instala o harness neste projeto, a partir do clone do agent-harness; pela cópia instalada, prepara só esta máquina';
 export const uso = 'ah init [--projeto <nome>] [--sigla <sigla>] [--agentes claude-code,antigravity|nenhum] [--teste "<comando>"] [--sem-protecao] [--sobrescrever]';
@@ -23,6 +23,14 @@ const AGENTES_SUPORTADOS = Object.keys(INSTALACAO);
 // `--agentes nenhum`: projeto sem ganchos (só de Codex ou OpenCode, que ainda não têm adaptador).
 const NENHUM = 'nenhum';
 const SEM_ADAPTADOR = ['codex', 'opencode'];
+// sha256 do docs/agents/sessoes-paralelas.md de cada versão publicada: igual a um deles, ninguém do projeto o editou, e
+// ele acompanha o clone. Ao mudar o modelo, acrescente o novo e mantenha os anteriores.
+export const SESSOES_PUBLICADAS = [
+  '0fafa5e2a3bbf58b825462de6cc69c70009ba0a8443c1a39704acaa24366c266', // 0.4.0
+  '9f66f8bb8029407711007e0aebb88e855d1b5dc3f26bc820a8b9de8a8f32b3db', // 0.5.0
+  '42d89bca84be3763f1f04165a08d96f0dfd780a0cdb61014a3afa267c2851512', // 0.6.0 e 0.6.1
+  '8f8c33118b2f94776f57585de15ff433f6604e5ebb629c450f674a19ad409431', // 0.7.0
+];
 const ENTRADA_GITKEEP = '.harness/extensoes/.gitkeep';
 const PREFIXO_NUCLEO = '.harness/nucleo/';
 const COM_VALOR = new Set(['--projeto', '--sigla', '--agentes', '--teste']);
@@ -315,7 +323,8 @@ export async function executar(args, amb) {
   // 3. Entrada do harness e documentos.
   colocar('tools/ah', fs.readFileSync(path.join(dirModelos, 'ah')), { modo: 0o755 });
   colocar('tools/ah.cmd', fs.readFileSync(path.join(dirModelos, 'ah.cmd')));
-  colocar('docs/agents/sessoes-paralelas.md', fs.readFileSync(path.join(dirModelos, 'sessoes-paralelas.md')));
+  colocar('docs/agents/sessoes-paralelas.md', fs.readFileSync(path.join(dirModelos, 'sessoes-paralelas.md')),
+    { atualizaSe: atual => SESSOES_PUBLICADAS.includes(sha256DoNucleo(atual)) });
   // O histórico das frentes é dado do projeto (o close grava nele), como a configuração: nasce do modelo
   // quando falta e nunca é trocado, nem com --sobrescrever.
   colocar('docs/agents/historico-das-frentes.md', fs.readFileSync(path.join(dirModelos, 'historico-das-frentes.md')), { nunca: true });

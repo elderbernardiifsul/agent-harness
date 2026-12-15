@@ -222,3 +222,32 @@ test('configuração de versão anterior, sem a chave, continua válida', () => 
   assert.equal(p.ah(['init', '--sem-protecao']).codigo, 0);
   assert.match(p.ah(['doctor']).saida, /^ok\s+\.harness\/config\.json válido$/m);
 });
+
+test('doctor: comando na configuração com a CI ainda desligada é aviso, e o conserto é o init a partir do clone', () => {
+  const p = criarRepo();
+  init(p, '--sem-protecao');
+  const cfg = JSON.parse(ler(p, '.harness/config.json'));
+  cfg.ci = { comandoDeTeste: 'npm test', comandoDeSeguranca: 'sh seguranca.sh' };
+  fs.writeFileSync(path.join(p.raiz, '.harness/config.json'), JSON.stringify(cfg));
+  const desligada = item => new RegExp(`^aviso\\s+${item}: o comando está na configuração, mas o trabalho está desligado.*node <clone>/nucleo/bin/ah\\.mjs init`, 'm');
+  for (const item of ['CI com comando de teste', 'CI com comando de segurança']) assert.match(p.ah(['doctor']).saida, desligada(item));
+  // O arquivo do modelo antigo só tem o trabalho testes: falta o seguranca.
+  p.ah(['init', '--sem-protecao']);
+  fs.writeFileSync(path.join(p.raiz, ARQ), ler(p, ARQ).split('  seguranca:')[0]);
+  assert.match(p.ah(['doctor']).saida, desligada('CI com comando de segurança'));
+  assert.match(p.ah(['doctor']).saida, /^ok\s+CI com comando de teste$/m);
+  // No arquivo personalizado os trabalhos são do projeto, e o harness não os julga.
+  fs.writeFileSync(path.join(p.raiz, ARQ), 'name: minha\n');
+  assert.match(p.ah(['doctor']).saida, /^ok\s+CI com comando de segurança$/m);
+});
+
+test('doctor: o trabalho que falta no ah-ci.yml não é exigível, porque exigi-lo bloquearia todo PR', () => {
+  const alheia = doHarness({ ...exige('testes'), enforce_admins: { enabled: false } });
+  const p = projeto({ main: alheia, stage: alheia });
+  init(p, '--teste', 'npm test');
+  fs.writeFileSync(path.join(p.raiz, ARQ), ler(p, ARQ).split('  seguranca:')[0]);
+  comSeguranca(p, 'sh seguranca.sh');
+  const r = p.ah(['doctor']);
+  assert.match(r.saida, /^ok\s+CI exigida em main$/m);
+  assert.doesNotMatch(r.saida, /marque seguranca/);
+});
