@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { criarProjeto, envelhecerSinal } from './apoio/repo.mjs';
+import { GIT_REAL, criarProjeto, envelhecerSinal } from './apoio/repo.mjs';
 
 const HISTORICO = 'docs/agents/historico-das-frentes.md';
 const ler = (p, rel) => fs.readFileSync(path.join(p.raiz, rel), 'utf8');
@@ -311,11 +311,10 @@ test('conferência que falha ao rodar vira recusa e nada é apagado', { skip: pr
   mescla(p);
   const real = p.git(['--exec-path']).saida.trim();
   const dirReal = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'fake-'));
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
-  assert.ok(gitReal && real);
+  assert.ok(real);
   for (const quebrar of ['ls-files', 'status', 'log']) {
     const script = path.join(dirReal, 'git');
-    fs.writeFileSync(script, `#!/bin/sh\nfor a in "$@"; do if [ "$a" = "${quebrar}" ]; then echo "falha injetada" >&2; exit 3; fi; done\nexec ${gitReal} "$@"\n`, { mode: 0o755 });
+    fs.writeFileSync(script, `#!/bin/sh\nfor a in "$@"; do if [ "$a" = "${quebrar}" ]; then echo "falha injetada" >&2; exit 3; fi; done\nexec ${GIT_REAL} "$@"\n`, { mode: 0o755 });
     const r = p.ah(['close'], { env: { PATH: `${dirReal}${path.delimiter}${process.env.PATH}` } });
     assert.equal(r.codigo, 1, `${quebrar}: ${r.saida}`);
     assert.match(r.erro, /Não consegui conferir/, quebrar);
@@ -409,10 +408,8 @@ test('M7: remoto que some entre a remoção do worktree e o -D deixa o ramo e av
   p.git(['add', 'a.txt'], { cwd: wt });
   p.git(['commit', '-m', 'feat: a'], { cwd: wt });
   assert.equal(p.git(['push', '-u', 'origin', 'feature/carrinho'], { cwd: wt }).codigo, 0);
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
-  assert.ok(gitReal);
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'fake-'));
-  fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\n${gitReal} "$@"; c=$?\nif [ "$1" = worktree ] && [ "$2" = remove ]; then ${gitReal} update-ref -d refs/remotes/origin/feature/carrinho; fi\nexit $c\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\n${GIT_REAL} "$@"; c=$?\nif [ "$1" = worktree ] && [ "$2" = remove ]; then ${GIT_REAL} update-ref -d refs/remotes/origin/feature/carrinho; fi\nexit $c\n`, { mode: 0o755 });
   const r = p.ah(['close'], { env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` } });
   assert.equal(r.codigo, 0, r.erro);
   assert.match(r.erro, /não apaguei o ramo feature\/carrinho/);
@@ -423,10 +420,9 @@ test('M7: remoto que some entre a remoção do worktree e o -D deixa o ramo e av
 test('M5: git que morre nas conferências do início do close vira recusa', { skip: process.platform === 'win32' }, () => {
   const { p, wt } = comFrente();
   mescla(p);
-  const gitReal = ['/usr/bin/git', '/bin/git', '/usr/local/bin/git'].find(c => fs.existsSync(c));
   const dir = fs.mkdtempSync(path.join(path.dirname(p.raiz), 'fake-'));
   for (const [quebrar, oque] of [['--show-toplevel', /em que checkout estou/], ['status', /Não consegui conferir docs\/agents\/historico-das-frentes\.md/]]) {
-    fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\nfor a in "$@"; do if [ "$a" = "${quebrar}" ]; then kill -9 $$; fi; done\nexec ${gitReal} "$@"\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\nfor a in "$@"; do if [ "$a" = "${quebrar}" ]; then kill -9 $$; fi; done\nexec ${GIT_REAL} "$@"\n`, { mode: 0o755 });
     const r = p.ah(['close'], { env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` } });
     assert.equal(r.codigo, 1, quebrar);
     assert.match(r.erro, oque);
@@ -501,10 +497,10 @@ test('arquivo novo que aparece antes do worktree remove: close recusa e não apa
     const { p, wt } = comFrente();
     t.after(() => p.limpar());
     mescla(p);
-    const gitReal = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+    const GIT_REAL = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
     const dirBin = path.join(path.dirname(p.raiz), 'bin-embrulho');
     fs.mkdirSync(dirBin, { recursive: true });
-    fs.writeFileSync(path.join(dirBin, 'git'), `#!/bin/sh\ncase "$*" in *"worktree remove"*) eval "ult=\\\${$#}"; echo novo > "$ult/novo.txt";; esac\nexec "${gitReal}" "$@"\n`);
+    fs.writeFileSync(path.join(dirBin, 'git'), `#!/bin/sh\ncase "$*" in *"worktree remove"*) eval "ult=\\\${$#}"; echo novo > "$ult/novo.txt";; esac\nexec "${GIT_REAL}" "$@"\n`);
     fs.chmodSync(path.join(dirBin, 'git'), 0o755);
     const r = p.ah(['close', '--descartar-ignorados'], { env: { PATH: `${dirBin}${path.delimiter}${p.env.PATH ?? process.env.PATH}` } });
     assert.equal(r.codigo, 1, r.saida + r.erro);
@@ -550,7 +546,7 @@ test('close não apaga o ramo remoto que não está na base, nem o que avançou 
   assert.equal(q.p.git(['--git-dir', q.p.remoto, 'update-ref', 'refs/heads/feature/frete', outro]).codigo, 0);
   const r = q.p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /Aviso: não apaguei o ramo remoto feature\/frete .*\nFaça: .*git push origin --delete feature\/frete/);
+  assert.match(r.erro, /Aviso: não apaguei o ramo remoto feature\/frete .*\nFaça: .*git push origin --delete feature\/frete \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git branch -dr origin\/feature\/frete\)\n/);
   assert.equal(temRamoNoRemoto(q.p, 'feature/frete'), true);
 });
 
@@ -562,7 +558,7 @@ test('frente integrada só na base local (a base não foi enviada): o ramo remot
   mescla(p);
   const r = p.ah(['close']);
   assert.equal(r.codigo, 0, r.erro);
-  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada .*\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git fetch --prune origin\)\n/);
+  assert.match(r.erro, /Aviso: o ramo remoto feature\/carrinho ficou porque a develop ainda não foi enviada .*\nFaça: git push origin develop e depois git push origin --delete feature\/carrinho \(se o git responder que o ramo não existe no servidor, ele já foi apagado lá: git branch -dr origin\/feature\/carrinho\)\n/);
   assert.equal(temRamoNoRemoto(p, 'feature/carrinho'), true);
 });
 
@@ -696,10 +692,10 @@ test('remoção do worktree recusada depois do comentário: o quadro mostra e o 
     const { p, wt } = comFrente();
     t.after(() => p.limpar());
     mescla(p);
-    const gitReal = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+    const GIT_REAL = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
     const dirBin = path.join(path.dirname(p.raiz), 'bin-embrulho');
     fs.mkdirSync(dirBin, { recursive: true });
-    fs.writeFileSync(path.join(dirBin, 'git'), `#!/bin/sh\ncase "$*" in *"worktree remove"*) eval "ult=\\\${$#}"; echo novo > "$ult/novo.txt";; esac\nexec "${gitReal}" "$@"\n`);
+    fs.writeFileSync(path.join(dirBin, 'git'), `#!/bin/sh\ncase "$*" in *"worktree remove"*) eval "ult=\\\${$#}"; echo novo > "$ult/novo.txt";; esac\nexec "${GIT_REAL}" "$@"\n`);
     fs.chmodSync(path.join(dirBin, 'git'), 0o755);
     const r = p.ah(['close'], { env: { PATH: `${dirBin}${path.delimiter}${p.env.PATH ?? process.env.PATH}` } });
     assert.equal(r.codigo, 1, r.saida + r.erro);

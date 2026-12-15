@@ -6,7 +6,7 @@ import { comTrava, lerJson, registrarEvento } from '../lib/estado.mjs';
 import { reagir } from '../lib/extensoes.mjs';
 import { frentesDa, gravarFrente, lerFrente, listarFrentesTolerante, nomeValido, novaFrente, proximoId, removerFrente, siglaValida } from '../lib/frente.mjs';
 import { fechamentoDa } from '../lib/fechamento.mjs';
-import { existeRamo, git, recusaDoWorktree } from '../lib/git.mjs';
+import { CREDENCIAL_GUARDADA, PRAZO_DA_CONSULTA_MS, existeRamo, git, gitDeRede, linhaDoErro, ramoNoServidor, recusaDoWorktree } from '../lib/git.mjs';
 import { loginAtual } from '../lib/github.mjs';
 import { reenviarComAviso, reenviarPendentes, temDoTicket } from '../lib/pendentes.mjs';
 import { FACA_GH_SEM_ASSOCIACAO, MOTIVO_GH_SEM_ASSOCIACAO, acharPassagem, ativaDaSessao, avisarDaMarcacao, confirmarRetomada, desfazerReserva, marcarTickets, paraQuem, quemTemAFrente, reservar, sessoesDaquiDaFrente } from '../lib/reserva.mjs';
@@ -21,6 +21,10 @@ export const requisitos = { config: true, sessao: true };
 
 const COM_VALOR = new Set(['--tickets', '--plano', '--caminhos', '--para']);
 const ARQUIVO_DO_HISTORICO = 'docs/agents/historico-das-frentes.md';
+// Prazo de cada fetch do open: maior que o de uma consulta, porque o fetch traz commits. AH_OPEN_PRAZO_DO_FETCH_MS
+// troca o valor (testes).
+const PRAZO_DO_FETCH_MS = 60000;
+const prazoDoFetch = env => (Number(env.AH_OPEN_PRAZO_DO_FETCH_MS) > 0 ? Number(env.AH_OPEN_PRAZO_DO_FETCH_MS) : PRAZO_DO_FETCH_MS);
 
 function lerOpcoes(args) {
   const o = { nome: null };
@@ -219,17 +223,26 @@ export async function executar(args, amb) {
   // Rede fora da trava das frentes: o fetch e (abaixo) a reserva podem levar segundos, e a trava segura o
   // começo de sessão, o close, o whoami e o papel de todas as sessões da máquina.
   const temRemoto = git(['remote'], { cwd: amb.raiz, env: amb.env }).saida.split('\n').includes(remoto);
+  let passouDoPrazo = false;
   if (temRemoto) {
-    const f = git(['fetch', '--', remoto, cfg.git.base], { cwd: amb.raiz, env: amb.env });
-    if (f.codigo !== 0) amb.avisar(`Aviso: não consegui atualizar ${remoto}/${cfg.git.base}; sigo com o que há aqui. (${f.erro.trim().split('\n')[0]})\n`);
+    const f = gitDeRede(['fetch', '--', remoto, cfg.git.base], { cwd: amb.raiz, env: amb.env, timeoutMs: prazoDoFetch(amb.env) });
+    passouDoPrazo = Boolean(f.semResposta);
+    if (f.codigo !== 0) {
+      const saida = passouDoPrazo ? `rode git fetch ${remoto} à mão, que não tem prazo`
+        : `resolva o que o git descreve (rede, acesso ao remoto ${remoto}, ${cfg.git.base} ainda não enviada; ${CREDENCIAL_GUARDADA})`;
+      amb.avisar(`Aviso: não consegui atualizar ${remoto}/${cfg.git.base}; sigo com o que há aqui. (${linhaDoErro(f)})\n`
+        + `Faça: ${saida}; sem o remoto, o ah open não vê a frente passada em outra máquina\n`);
+    }
   }
   // Frente passada aqui, com tickets: o GitHub diz se outra máquina já a retomou (o registro local não sabe).
   const local = lerFrente(dirEstado, o.nome);
   const conferida = local?.estado === 'passada' && (local.tickets ?? []).length && !tickets.length
     ? conferirAntesDeRetomar(local, { amb, login, rotulo, oGh, dona }) : null;
-  if (local?.estado === 'passada' && temRemoto) buscarRamo(amb, remoto, local.ramo ?? ramo);
+  const daFrente = local?.ramo ?? ramo;
+  if (temRemoto && passouDoPrazo && (!local || local.estado === 'passada')) conferirSemFetch(amb, { nome: o.nome, ramo: daFrente, remoto });
+  else if (local?.estado === 'passada' && temRemoto) buscarRamo(amb, remoto, daFrente);
   // Frente passada em outra máquina: sem estado nem ramo aqui e com o ramo no remoto, a passagem está nos tickets.
-  const passagem = temRemoto && !local ? procurarPassagem({ amb, nome: o.nome, ramo, remoto, tickets, rotulo, oGh, login, dona }) : null;
+  const passagem = temRemoto && !local ? procurarPassagem({ amb, nome: o.nome, ramo, remoto, buscar: !passouDoPrazo, tickets, rotulo, oGh, login, dona }) : null;
 
   // O registro `abrindo` é deste open enquanto guarda este processo (mesma sessão pode rodar dois open).
   const processoDesteOpen = { pid: process.pid, inicio: inicioDoProcesso(process.pid) };
@@ -540,7 +553,17 @@ async function terminarRetomada(frente, { amb, login, oGh, rotulo, remota = null
 // Fora da trava: traz o ramo da frente do remoto (o que outra máquina empurrou). Falha não para nada: vale a
 // referência que já houver.
 function buscarRamo(amb, remoto, ramo) {
-  git(['fetch', '--', remoto, `+refs/heads/${ramo}:refs/remotes/${remoto}/${ramo}`], { cwd: amb.raiz, env: amb.env });
+  gitDeRede(['fetch', '--', remoto, `+refs/heads/${ramo}:refs/remotes/${remoto}/${ramo}`], { cwd: amb.raiz, env: amb.env, timeoutMs: prazoDoFetch(amb.env) });
+}
+
+// O fetch da base passou do prazo, e outro também passaria. A consulta é leve: se o servidor tem o ramo da frente num
+// topo que não está aqui, abrir duplicaria a frente passada em outra máquina (ou retomaria a daqui sem os commits de
+// lá), e o open recusa. Servidor sem resposta: segue com o que há aqui, como sem rede.
+function conferirSemFetch(amb, { nome, ramo, remoto }) {
+  const { oid } = ramoNoServidor(remoto, ramo, { cwd: amb.raiz, env: amb.env, timeoutMs: PRAZO_DA_CONSULTA_MS });
+  if (!oid || git(['rev-parse', '--verify', '-q', `refs/remotes/${remoto}/${ramo}`], { cwd: amb.raiz, env: amb.env }).saida.trim() === oid) return;
+  throw recusa(`Não abri ${nome}: o ramo ${ramo} existe em ${remoto}, e o git fetch passou do prazo antes de trazê-lo.`,
+    `rode git fetch ${remoto} à mão, que não tem prazo, e depois ah open ${nome} de novo; nada mudou`);
 }
 
 // Sob a trava, na retomada: o ramo do remoto à frente do worktree avança por fast-forward (worktree limpo); com
@@ -607,10 +630,10 @@ function conferirAntesDeRetomar(local, { amb, login, rotulo, oGh, dona = amb.ses
 
 // Fora da trava (o fetch e o gh levam rede): sem frente nem ramo locais e com o ramo `<prefixo><nome>` no remoto,
 // procura a passagem nos tickets (`--tickets` só diz onde procurar). Devolve a passagem ou recusa.
-function procurarPassagem({ amb, nome, ramo, remoto, tickets, rotulo, oGh, login, dona = amb.sessaoId }) {
+function procurarPassagem({ amb, nome, ramo, remoto, buscar, tickets, rotulo, oGh, login, dona = amb.sessaoId }) {
   if (lerFrente(amb.dirEstado, nome) || existeRamo(amb.raiz, ramo, { env: amb.env })) return null;
   // Um ramo que não existe lá faz o fetch falhar; o que vale é a referência depois dele.
-  git(['fetch', '--', remoto, `+refs/heads/${ramo}:refs/remotes/${remoto}/${ramo}`], { cwd: amb.raiz, env: amb.env });
+  if (buscar) buscarRamo(amb, remoto, ramo);
   if (!existeRamo(amb.raiz, ramo, { remoto, env: amb.env })) return null;
   const a = acharPassagem({ nome, tickets, rotulo }, oGh);
   if (a.semAssociacao) throw recusaSemAssociacao(nome);

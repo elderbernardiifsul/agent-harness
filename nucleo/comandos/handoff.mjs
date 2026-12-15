@@ -4,7 +4,7 @@ import { comTrava, registrarEvento } from '../lib/estado.mjs';
 import { reagir } from '../lib/extensoes.mjs';
 import { fechamentoDa } from '../lib/fechamento.mjs';
 import { frentesDa, gravarFrente, lerFrente, listarFrentes, listarFrentesTolerante, nomeValido } from '../lib/frente.mjs';
-import { git, recusaDoWorktree } from '../lib/git.mjs';
+import { CREDENCIAL_GUARDADA, git, gitDeRede, linhaDoErro, recusaDoWorktree } from '../lib/git.mjs';
 import { loginDeQuemAge } from '../lib/github.mjs';
 import { enfileirar, pendentesDoTicket, reenviarComAviso } from '../lib/pendentes.mjs';
 import { avisarDaMarcacao, corpoDaMarcacao } from '../lib/reserva.mjs';
@@ -126,7 +126,8 @@ export async function executar(args, amb) {
   const comRemoto = temRemoto(amb, remoto);
   if (comRemoto) {
     const ref = `refs/heads/${frente.ramo}`;
-    const p = git(['push', '-u', remoto, `${ref}:${ref}`], { cwd: amb.raiz, env });
+    // Sem prazo: o push leva os commits da frente e roda o pre-push do projeto, que pode demorar.
+    const p = gitDeRede(['push', '-u', remoto, `${ref}:${ref}`], { cwd: amb.raiz, env });
     if (p.codigo !== 0) {
       // Outro handoff (ou close) da mesma frente pode ter passado na frente: então o erro do git não é a causa.
       const mudou = await comTrava(dirEstado, 'frentes', async () => {
@@ -137,8 +138,8 @@ export async function executar(args, amb) {
         throw recusa(`A frente ${frente.nome} mudou durante o handoff (agora: ${mudou.estado}${mudou.dona !== undefined ? `, dona ${mudou.dona ?? '—'}` : ''}); o push dela não foi deste handoff.`,
           'rode ah board para ver quem está com ela; o estado local não mudou');
       }
-      throw recusa(`O git push do ramo ${frente.ramo} para ${remoto} falhou: ${primeiraLinha(p)}`,
-        `resolva o que o git descreve (rede, permissão, ramo divergente no remoto) e rode ah handoff de novo; nada mudou`);
+      throw recusa(`O git push do ramo ${frente.ramo} para ${remoto} falhou: ${linhaDoErro(p)}`,
+        `resolva o que o git descreve (rede, permissão, ramo divergente no remoto; ${CREDENCIAL_GUARDADA}) e rode ah handoff de novo; nada mudou`);
     }
   } else {
     amb.avisar(`Aviso: sem remoto: só esta máquina retoma a frente ${frente.nome} (o ramo ${frente.ramo} fica só aqui).\n`);

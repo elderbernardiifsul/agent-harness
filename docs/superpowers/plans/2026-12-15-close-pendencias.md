@@ -105,6 +105,8 @@ Código de saída 0. Antes desta rodada a suíte tinha 1706 testes. Os dez novos
 
 ## Pendências
 
+Tratadas no mesmo dia, a pedido do autor, com registro em [`2026-12-15-rede-do-git.md`](2026-12-15-rede-do-git.md). A lista abaixo fica como histórico.
+
 - A conferência do HEAD solto do worktree continua a ler as referências locais do remoto (ver "HEAD solto", acima).
 - O `handoff` (`git push -u`) e o `open` (`git fetch`, em três pontos) também falam com o remoto pelo git sem desligar o pedido de senha e sem prazo. Não foram mexidos: a pendência tratada era a do `close`. O `init` e as extensões `metodo` e `identidade` desligam o pedido com literal próprio, sem usar `semPedidoDeSenha`.
 - O pedido do `ssh` (frase-senha, confirmação do servidor) e o de um programa de `askpass` não são desligados pelo `GIT_TERMINAL_PROMPT=0`. Nesses casos, cada chamada espera até o prazo de 20 s.
