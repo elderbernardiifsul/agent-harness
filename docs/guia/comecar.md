@@ -21,6 +21,12 @@ O que o agente vai perguntar antes de agir:
 
 A instalação deu certo quando os commits que o agente indicou foram feitos, o `tools/ah doctor` termina sem falha e o agente explicou cada aviso.
 
+**Projeto que já tem o harness.** O desenvolvedor que clona um projeto já instalado, ou que o usa numa segunda máquina, não instala nada e não precisa do agent-harness. Na pasta do projeto, peça ao agente:
+
+> Prepare esta máquina para o harness do projeto, com a sigla cd.
+
+O agente roda `tools/ah init --sigla cd`, que grava a sigla da máquina e cria os ramos locais que faltam. Nenhum arquivo do projeto muda. Deu certo quando o `tools/ah doctor` não acusa falha na sigla nem nos ramos.
+
 ## 2. Criar ou referenciar a identidade visual (projeto com interface)
 
 Sem um lugar só para a identidade, cada tela fica com uma cor própria, escrita à mão, e trocar a marca exige procurar cada valor hexadecimal no código. Por isso, num projeto com tela, página ou aplicativo, a tarefa seguinte à instalação é ligar o projeto ao repositório de identidade visual do grupo. Essa tarefa vem antes do primeiro trabalho em tela. No repositório estão os tokens, a marca e as versões por tag que a aplicação instala. Num projeto sem interface, pule esta seção. Se, na instalação, o desenvolvedor disse que o projeto tem interface, o agente já fez esta tarefa ali. Ela vale também para o projeto instalado antes ou que ganhou interface depois.

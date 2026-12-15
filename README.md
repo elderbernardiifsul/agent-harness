@@ -82,6 +82,8 @@ Projeto com interface: logo depois de instalar, vem a tarefa de criar o reposit�
 
 A proteção de ramo no servidor só é aplicada aos ramos que já estão no remoto. Depois do primeiro push de `develop`, `stage` e `main`, rode o `init` de novo. O `doctor` acusa a falta da proteção enquanto ela não for aplicada.
 
+Num clone novo de um projeto que já tem o harness (outro desenvolvedor do grupo ou uma segunda máquina), o clone do agent-harness não é necessário. Na pasta do projeto, rode `tools/ah init --sigla <sigla>`. Nesse modo restrito, o `init` grava a sigla da máquina e cria os ramos locais que faltam, do commit do remoto. Nenhum arquivo do projeto muda, não há commit e a proteção dos ramos fica como está. Depois, rode `tools/ah doctor`.
+
 A partir daí, cada sessão do agente abre a própria frente com `tools/ah open <nome>`, trabalha no worktree, integra na `develop` e fecha com `tools/ah close` (ou interrompe no meio com `tools/ah handoff`). O agente executa esses comandos, e a identificação da sessão vem do gancho dele. Para executá-los à mão, num terminal, informe a sessão em `AH_SESSAO` (um nome qualquer, o mesmo no `open` e no `close`):
 
 ```
