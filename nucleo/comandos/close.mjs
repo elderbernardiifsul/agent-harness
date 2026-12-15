@@ -569,6 +569,8 @@ export async function executar(args, amb) {
   // Apaga o ramo da frente integrada pelo PR, depois da remoção do worktree dela. Só se o topo ainda é o do PR: um
   // commit pode ter entrado depois da reconferência. O branch -D recusa sozinho o ramo em uso, em rebase ou em bisect
   // noutro worktree. Devolve true se o ramo ganhou commits que o PR não levou.
+  // Limite: a leitura do topo e o branch -D não são um passo só. Sem o worktree da frente, só uma escrita à mão no
+  // ramo (git branch -f, por exemplo) nesse instante escaparia da conferência.
   function apagarRamoDoPr(refRamo) {
     const { headRefOid, number } = prDoRamo;
     const agora = topoDe(refRamo);
