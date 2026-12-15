@@ -17,8 +17,10 @@
 //   - `aoPassar` (handoff): comenta (fase `passagem`) e guarda a cópia, sem tirar a pasta, porque o trabalho continua;
 //   - `depoisDeAbrir` na retomada: devolve o diário de passagem mais novo, para a execução continuar de onde parou,
 //     inclusive em outra máquina; o que saiu de propósito (fase `guardado`) não volta sozinho;
-//   - `depoisDeFechar`: comenta no ticket um resumo a partir das cópias e apaga as cópias; fechamento só local ou
-//     sem ticket mostra o resumo e mantém a cópia;
+//   - `depoisDeFechar`: comenta no ticket um resumo a partir das cópias e apaga as cópias; fechamento só local, sem
+//     ticket ou sem rede mostra o resumo e mantém a cópia, com o fechamento.json que diz o que ficou pendente;
+//   - `noSweep`: lista as cópias órfãs (de frentes que não estão mais no estado); com --reparar, leva ao ticket o que
+//     faltou por falta de rede e apaga a cópia;
 //   - `resumo`: no começo da sessão, lembra o `guardar` antes do `close`, quando o worktree tem diário não guardado.
 // Nada disto recusa o trabalho: só o comando recusa o próprio erro de uso. O formato do diário está em diario.mjs.
 import fs from 'node:fs';
@@ -26,6 +28,8 @@ import path from 'node:path';
 // Os marcadores que o núcleo deixa nos tickets (abertura, retomada, passagem), para saber quem é da frente. Esta
 // extensão acompanha o harness: o caminho vale no clone (nucleo/) e na cópia instalada (.harness/nucleo/).
 import { comAcesso, lerMarcadores } from '../../lib/reserva.mjs';
+// A lista das frentes que diz quais arquivos não se leem (o ctx.frentes() os deixa de fora em silêncio).
+import { listarFrentesTolerante } from '../../lib/frente.mjs';
 import {
   acharDiarios, arquivosDe, arquivosDoSdd, corpoDoDiario, devolverDiario, diarioDoComentario, FORMATO_DA_CONCLUIDA, gitignoreDoSdd, lerDiario, linhasForaDoFormato, lerMarcador, limparPastaDoSdd,
   pastasDoSdd, resumoDoFechamento,
@@ -100,11 +104,12 @@ function gravarCopia(ctx, frente, { pasta, plano, texto, commit, fase, em, ticke
   arquivoPrivado(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
 }
 
-// As cópias guardadas da frente nesta máquina: [{pasta, plano, texto, meta}], em ordem de pasta.
+// As cópias guardadas da frente nesta máquina: [{pasta, plano, texto, meta}], em ordem de pasta. Só as pastas:
+// o fechamento.json ao lado delas não é cópia.
 function lerCopias(ctx, frente) {
   const base = dirDasCopias(ctx, frente);
   let nomes;
-  try { nomes = fs.readdirSync(base).sort(); } catch { return []; }
+  try { nomes = fs.readdirSync(base, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort(); } catch { return []; }
   return nomes.map(pasta => {
     const dir = dirDaCopia(ctx, frente, pasta);
     const texto = lerOuNada(path.join(dir, 'progress.md'));
@@ -342,9 +347,48 @@ function devolver(ctx, frente, { soPassagem }) {
   return { devolvidos, achados: achados.size, avisos, semWorktree: false };
 }
 
+// O registro do fechamento, gravado ao lado das cópias quando elas ficam: {id, nome, em, soLocal, tickets: {<n>:
+// 'comentado'|'pendente'}}, o estado do resumo em cada ticket. Com ele, o sweep sabe o que falta levar ao ticket.
+const arquivoDoFechamento = (ctx, frente) => dentroDe(dirDasCopias(ctx, frente), 'fechamento.json');
+const gravarFechamento = (ctx, frente, fechamento) => arquivoPrivado(arquivoDoFechamento(ctx, frente), `${JSON.stringify(fechamento, null, 2)}\n`);
+
+// Leva ao ticket o que falta, só onde falta: primeiro o diário pendente de cada cópia, depois o resumo. Cada
+// comentário que dá certo vai para o meta.json da cópia ou para `fechamento.tickets` na hora, para a repetição não
+// duplicar; `aCada` também grava o fechamento.json a cada resumo (o sweep). Na primeira falha, para de chamar o gh.
+// Devolve {semRede: o erro ou null, comentados: os tickets que receberam o resumo agora, corpo: o resumo}.
+function levarAoTicket(ctx, frente, copias, fechamento, { aCada = false } = {}) {
+  const tickets = Object.keys(fechamento.tickets);
+  let semRede = null;
+  for (const c of copias) {
+    for (const n of tickets) {
+      if (semRede || c.meta.tickets?.[n] === 'comentado') continue;
+      // O pendente sai com a fase e a data de quando foi guardado, não as de agora.
+      const quando = emDa(c) ? { em: emDa(c) } : {};
+      const { corpo, removidos } = corpoDoDiario({ frente, diario: c, commit: c.meta.commit ?? 'desconhecido', fase: c.meta.fase ?? 'passagem', ...quando });
+      avisarSegredos(ctx, c.pasta, removidos);
+      semRede = comentar(ctx, n, corpo);
+      if (semRede) break;
+      c.meta.tickets = { ...c.meta.tickets, [n]: 'comentado' };
+      arquivoPrivado(path.join(dirDaCopia(ctx, frente, c.pasta), 'meta.json'), `${JSON.stringify(c.meta, null, 2)}\n`);
+    }
+  }
+  const corpo = resumoDoFechamento({ frente, copias });
+  const comentados = [];
+  for (const n of tickets) {
+    if (semRede || fechamento.tickets[n] === 'comentado') continue;
+    semRede = comentar(ctx, n, corpo);
+    if (semRede) break;
+    fechamento.tickets[n] = 'comentado';
+    comentados.push(n);
+    if (aCada) gravarFechamento(ctx, frente, fechamento);
+  }
+  return { semRede, comentados, corpo };
+}
+
 // Fechamento: o diário pendente vai primeiro; depois, o resumo. Roda sob a trava das frentes do close, e cada gh
 // tem o prazo de 15 s do núcleo: na primeira falha, para de chamar o gh, para a rede travada não segurar a trava.
-// Falha vira aviso, sem desfazer o fechamento. A cópia só sai quando tudo chegou ao ticket e nada foi cortado.
+// Falha vira aviso, sem desfazer o fechamento. A cópia só sai quando tudo chegou ao ticket e nada foi cortado; se
+// fica, o fechamento.json vai junto, gravado só no fim: enquanto ele não existe, o sweep só lista a cópia.
 async function resumir(ctx) {
   const frente = ctx.frente;
   if (!frente || ctx.aberturaDesfeita) return;
@@ -355,31 +399,113 @@ async function resumir(ctx) {
   }
   const base = dirDasCopias(ctx, frente);
   const tickets = ctx.soLocal ? [] : (frente.tickets ?? []);
-  let semRede = null;
-  const tentar = (n, corpo) => {
-    if (semRede) return false;
-    semRede = comentar(ctx, n, corpo);
-    return !semRede;
+  const fechamento = {
+    id: frente.id, nome: frente.nome, em: new Date().toISOString(), soLocal: Boolean(ctx.soLocal),
+    tickets: Object.fromEntries(tickets.map(n => [n, 'pendente'])),
   };
-  for (const c of copias) {
-    for (const n of tickets) {
-      if (c.meta.tickets?.[n] === 'comentado') continue;
-      // O pendente sai com a fase e a data de quando foi guardado, não as de agora.
-      const quando = emDa(c) ? { em: emDa(c) } : {};
-      const { corpo, removidos } = corpoDoDiario({ frente, diario: c, commit: c.meta.commit ?? 'desconhecido', fase: c.meta.fase ?? 'passagem', ...quando });
-      avisarSegredos(ctx, c.pasta, removidos);
-      tentar(n, corpo);
-    }
-  }
-  const corpo = resumoDoFechamento({ frente, copias });
-  const comentados = tickets.filter(n => tentar(n, corpo));
-  if (semRede) ctx.avisar(`Aviso: sem rede (${semRede}): parei de comentar; o diário e o resumo ficam em ${base}.\n`);
+  const { semRede, comentados, corpo } = levarAoTicket(ctx, frente, copias, fechamento);
+  if (semRede) ctx.avisar(`Aviso: sem rede (${semRede}): parei de comentar; o diário e o resumo ficam em ${base}. Faça: com rede, rode ah sweep --reparar\n`);
   if (comentados.length) ctx.escrever(`Registros: resumo da execução comentado em ${comentados.map(n => `#${n}`).join(', ')}.\n`);
   else ctx.escrever(corpo.split('\n').slice(1).join('\n'));
   const cortados = copias.filter(c => c.meta.cortado);
   for (const c of cortados) ctx.escrever(`Registros: o diário do plano ${c.pasta} foi cortado no ticket; a cópia inteira fica em ${base}.\n`);
-  if (tickets.length && !semRede && !cortados.length) fs.rmSync(base, { recursive: true, force: true });
-  else if (!cortados.length) ctx.escrever(`Registros: a cópia do diário fica em ${base}.\n`);
+  if (tickets.length && !semRede && !cortados.length) {
+    fs.rmSync(base, { recursive: true, force: true });
+    return;
+  }
+  gravarFechamento(ctx, frente, fechamento);
+  if (!cortados.length) ctx.escrever(`Registros: a cópia do diário fica em ${base}.\n`);
+}
+
+// ---------------------------------------------------------------- cópias órfãs (ah sweep)
+//
+// Cópia órfã é a de uma frente que não está mais no estado desta máquina: o fechamento perdeu a rede, foi só local,
+// não tinha ticket ou teve o diário cortado. O sweep lista cada uma; o --reparar leva ao ticket só o que faltou por
+// falta de rede e apaga a cópia quando tudo chegou. O resto só é listado: o harness não sabe se o conteúdo está noutro
+// lugar, e apagar perderia o diário.
+
+const ESTADOS_NO_TICKET = new Set(['comentado', 'pendente']);
+const eObjeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+// O fechamento.json só vale se for desta pasta e tiver a forma que o resumir grava.
+const fechamentoValido = (f, id) => eObjeto(f) && f.id === id && typeof f.nome === 'string' && typeof f.soLocal === 'boolean'
+  && eObjeto(f.tickets) && Object.entries(f.tickets).every(([n, e]) => /^\d+$/.test(n) && ESTADOS_NO_TICKET.has(e));
+const metaValida = c => eObjeto(c.meta.tickets) && Object.values(c.meta.tickets).every(e => ESTADOS_NO_TICKET.has(e));
+const listaDeTickets = ns => ns.map(n => `#${n}`).join(', ');
+
+// O que falta no ticket, em texto ('o diário em #7 e o resumo em #7, #8'), ou '' se nada falta.
+function oQueFalta(copias, fechamento) {
+  const tickets = Object.keys(fechamento.tickets);
+  const doDiario = tickets.filter(n => copias.some(c => c.meta.tickets[n] !== 'comentado'));
+  const doResumo = tickets.filter(n => fechamento.tickets[n] !== 'comentado');
+  if (doDiario.length && doDiario.join() === doResumo.join()) return `o diário e o resumo não chegaram a ${listaDeTickets(doDiario)}`;
+  const partes = [doDiario.length ? `o diário em ${listaDeTickets(doDiario)}` : '', doResumo.length ? `o resumo em ${listaDeTickets(doResumo)}` : ''].filter(Boolean);
+  if (!partes.length) return '';
+  return `${partes.join(' e ')} ${partes.length === 1 ? 'não chegou' : 'não chegaram'} ao ticket`;
+}
+
+// Uma cópia órfã: a linha do sweep e, com `reparar`, o reparo. `rede.falha` guarda o primeiro erro de rede da
+// rodada, para não chamar o gh de novo depois dele.
+function cuidarDaOrfa(ctx, id, rede) {
+  const base = dirDasCopias(ctx, { id });
+  const fechamento = lerJson(path.join(base, 'fechamento.json'));
+  const valido = fechamentoValido(fechamento, id);
+  const frente = { id, nome: valido ? fechamento.nome : '', tickets: [] };
+  const linha = (motivo, faca) => `cópia órfã da frente ${[id, frente.nome].filter(Boolean).join(' ')} em ${base}: ${motivo}; Faça: ${faca}`;
+  if (!valido) {
+    return linha('sem registro legível do fechamento (cópia de versão anterior do harness ou fechamento interrompido), e não sei se o diário chegou ao ticket',
+      'confira o diário (progress.md de cada plano) no ticket da frente e apague a pasta à mão');
+  }
+  if (fechamento.soLocal) {
+    return linha('o fechamento foi só local, e a frente continua noutra máquina', 'confira se o diário está no ticket ou na máquina que continuou a frente e apague a pasta à mão');
+  }
+  if (!Object.keys(fechamento.tickets).length) {
+    return linha('a frente não tinha ticket, e o diário só existe aqui', 'guarde o que quiser do progress.md de cada plano e apague a pasta à mão');
+  }
+  const copias = lerCopias(ctx, frente);
+  if (!copias.length || !copias.every(metaValida)) {
+    return linha('a pasta não tem diário com meta.json legível, e não sei o que chegou ao ticket', 'confira o ticket da frente e apague a pasta à mão');
+  }
+  const cortados = copias.filter(c => c.meta.cortado).map(c => c.pasta);
+  if (cortados.length) {
+    return linha(`o diário do plano ${cortados.join(', ')} foi cortado no ticket, e o inteiro só existe aqui`, 'guarde o progress.md inteiro onde for útil e apague a pasta à mão');
+  }
+  const falta = oQueFalta(copias, fechamento);
+  if (!ctx.reparar) return linha(falta ? `${falta} (faltou rede no fechamento)` : 'tudo já chegou ao ticket', 'ah sweep --reparar, com rede');
+  const semRede = rede.falha ?? levarAoTicket(ctx, frente, copias, fechamento, { aCada: true }).semRede;
+  if (semRede) {
+    rede.falha = semRede;
+    return linha(`sem rede (${semRede}): parei de comentar, e o que falta continua na cópia`, 'repita ah sweep --reparar com rede');
+  }
+  fs.rmSync(base, { recursive: true, force: true });
+  return `cópia órfã da frente ${id} ${frente.nome} levada ao ticket (${listaDeTickets(Object.keys(fechamento.tickets))}) e apagada de ${base}`;
+}
+
+// noSweep: uma linha por cópia órfã em <estado>/registros/. O id da pasta vem do disco e passa pela conferência de
+// caminho (dentroDe). Com um arquivo de frente ilegível, nada é órfão: a cópia de uma frente aberta pareceria órfã.
+function cuidarDasOrfas(ctx) {
+  if (!ctx.dirEstado) return [];
+  let ids;
+  try {
+    ids = fs.readdirSync(path.join(ctx.dirEstado, 'registros'), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
+  } catch { return []; }
+  if (!ids.length) return [];
+  let estado;
+  try { estado = listarFrentesTolerante(ctx.dirEstado); } catch (e) { estado = { frentes: [], ilegiveis: [`(a pasta frentes/: ${e.message})`] }; }
+  if (estado.ilegiveis.length) {
+    const quais = estado.ilegiveis.map(n => (n.startsWith('(') ? n : `${n}.json`)).join(', ');
+    return [`não procurei cópias órfãs: o arquivo de frente ${quais} não se lê, e a cópia de uma frente aberta pareceria órfã; Faça: conserte ou apague o arquivo (veja estado-ilegivel acima) e repita ah sweep`];
+  }
+  const doEstado = new Set(estado.frentes.map(f => f.id));
+  const rede = { falha: null };
+  const linhas = [];
+  for (const id of ids.filter(i => !doEstado.has(i))) {
+    try {
+      linhas.push(cuidarDaOrfa(ctx, id, rede));
+    } catch (e) {
+      linhas.push(`não conferi a cópia órfã ${id} (${e.message}); Faça: confira a pasta ${path.join(ctx.dirEstado, 'registros')} à mão`);
+    }
+  }
+  return linhas;
 }
 
 // Começo de sessão: há diário no worktree da frente que não está guardado (sem cópia, ou diferente dela)? A linha só
@@ -488,6 +614,7 @@ export default {
       if (ctx.retomada) devolver(ctx, ctx.frente, { soPassagem: true });
     },
     depoisDeFechar: resumir,
+    noSweep: cuidarDasOrfas,
   },
   resumo: lembrete,
 };
