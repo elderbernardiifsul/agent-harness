@@ -116,3 +116,16 @@ test('frente nova com o plano ausente recusa antes de qualquer rede', t => {
   assert.equal(fs.readFileSync(p.env.GH_FALSO_LOG, 'utf8'), '', 'nenhuma chamada ao gh');
   assert.doesNotMatch(r.erro, /não consegui atualizar/, 'nem o fetch da base');
 });
+
+// Ensaio da #2: a saída do open não dizia se o plano tinha sido lido. Agora ela mostra o caminho gravado na frente.
+test('open com --plano mostra o plano gravado, na frente nova e na retomada; sem --plano, nada', t => {
+  const { p } = frenteComPlanoPassada(t);
+  const nova = ok(p.ah(['open', 'cupom', '--plano', './docs/agents/../agents/sessoes-paralelas.md'], B));
+  assert.match(nova.saida, /aberta\.\nTrabalhe em: .*\nPlano gravado na frente: docs\/agents\/sessoes-paralelas\.md\n/);
+  ok(p.ah(['handoff'], B));
+  const semPlano = ok(p.ah(['open', 'carrinho']));
+  assert.doesNotMatch(semPlano.saida, /Plano gravado/);
+  ok(p.ah(['handoff']));
+  const retomada = ok(p.ah(['open', 'carrinho', '--plano', PLANO]));
+  assert.match(retomada.saida, /retomada\.\nTrabalhe em: .*\nPlano gravado na frente: docs\/planos\/carrinho\.md\n/);
+});

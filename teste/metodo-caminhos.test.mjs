@@ -95,6 +95,22 @@ test('caminho com # numa pasta: o caminho fica inteiro, e só a âncora do fim s
   assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md').map(a => `${a.linha}: ${a.motivo}`), ['2: caminho citado não existe: docs/c#/sumiu.md']);
 });
 
+// A mesma regra nos links e no código inline: a âncora é o que vem depois do último # do último segmento. Por
+// isso, f#1.md sem âncora seria lido como f com a âncora 1.md: com # no nome do arquivo, a citação leva âncora.
+test('link e código inline com # na pasta e no nome do arquivo: só sai a âncora depois do último #', t => {
+  const { raiz } = pasta(t);
+  escrever(raiz, 'docs/c#/guia.md', '# Guia\n');
+  escrever(raiz, 'docs/c#/f#1.md', '# F1\n');
+  escrever(raiz, 'docs/pagina.md', [
+    'Existem: [g](c#/guia.md), [g](c#/guia.md#topo), [f](c#/f#1.md#topo), [a](#topo) e `docs/c#/f#1.md#topo`.',
+    'Não existem: [s](c#/sumiu.md#topo) e `docs/c#/f#2.md#topo`.',
+  ].join('\n'));
+  assert.deepEqual(achadosDoTexto(raiz, 'docs/pagina.md').map(a => `${a.linha}: ${a.motivo}`), [
+    '2: link quebrado: c#/sumiu.md#topo',
+    '2: caminho citado não existe: docs/c#/f#2.md',
+  ]);
+});
+
 test('caminho proibido na linha: um achado por caminho da lista que a linha cita', t => {
   const { raiz } = pasta(t);
   pacoteCompleto(raiz);

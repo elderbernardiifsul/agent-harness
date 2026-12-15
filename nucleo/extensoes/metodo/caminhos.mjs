@@ -30,22 +30,29 @@ function existeNaRaiz(raiz, abs) {
   return fs.existsSync(abs);
 }
 
-// O alvo de um link, sem âncora nem consulta e decodificado (%20); null quando não é link relativo.
+// O caminho sem a âncora, nos links e no código inline: a âncora é o que vem depois do último # do último segmento.
+// docs/c#/guia.md fica inteiro; docs/c#/f#1.md#uso vira docs/c#/f#1.md.
+function semAncora(caminho) {
+  const i = caminho.lastIndexOf('#');
+  return i > caminho.lastIndexOf('/') ? caminho.slice(0, i) : caminho;
+}
+
+// O alvo de um link, sem âncora nem consulta (?v=1, no último segmento) e decodificado (%20); null quando não é
+// link relativo.
 function caminhoDoLink(alvo) {
   if (ESQUEMA.test(alvo) || alvo.startsWith('/')) return null;
   // ./pagina.md é o mesmo que pagina.md.
-  const semAncora = alvo.split(/[#?]/)[0].replace(/^(\.\/)+/, '');
-  if (!semAncora) return null;
-  try { return decodeURIComponent(semAncora); } catch { return semAncora; }
+  const caminho = semAncora(alvo).replace(/\?[^/]*$/, '').replace(/^(\.\/)+/, '');
+  if (!caminho) return null;
+  try { return decodeURIComponent(caminho); } catch { return caminho; }
 }
 
 // O código inline é um caminho do repositório? Regra da seção 7.3 do desenho. Devolve o caminho sem a âncora
-// (#secao) e sem o sufixo de linha (:12, :12-20 ou :12:5). A âncora é o # no último segmento: docs/c#/guia.md
-// fica inteiro.
+// (semAncora) e sem o sufixo de linha (:12, :12-20 ou :12:5).
 function caminhoDoCodigo(raiz, codigo) {
   if (/\s/.test(codigo) || !codigo.includes('/')) return null;
   if (/^[/~@-]/.test(codigo) || ESQUEMA.test(codigo) || NAO_E_CAMINHO.test(codigo)) return null;
-  const caminho = codigo.replace(/#[^/]*$/, '').replace(/:\d+(?:-\d+|:\d+)?$/, '');
+  const caminho = semAncora(codigo).replace(/:\d+(?:-\d+|:\d+)?$/, '');
   const primeiro = caminho.split('/')[0];
   // O primeiro segmento precisa existir na raiz: assim nome de ramo (origin/develop) e rota não viram achado.
   if (!primeiro || primeiro === '.' || primeiro === '..' || !fs.existsSync(path.join(raiz, primeiro))) return null;

@@ -15,16 +15,12 @@ import path from 'node:path';
 import { configDaWiki, listarFontes, validarConfig } from './fontes.mjs';
 import { artigosDaWiki, conferir, contagem, ehArtigo, existeWiki, relatorio } from './conferir.mjs';
 import { fontesNovas, listaCurta } from './novidades.mjs';
+// Dentro do worktree de uma frente, a wiki e as fontes são as dele (raizDoTrabalho).
+import { raizDoTrabalho } from '../../lib/caminhos.mjs';
 
 const USO = 'ah wiki conferir [--json] [--pendentes] [<artigo>...] | fontes [--json]';
 
 const recusa = (ctx, motivo, saida) => new ctx.ErroDeUso(`${motivo}\nPróximo passo: ${saida}`);
-
-// A raiz do checkout em que o comando roda: dentro do worktree de uma frente, a wiki e as fontes são as dele.
-function raizDoTrabalho(ctx) {
-  const r = ctx.git(['rev-parse', '--show-toplevel'], { cwd: ctx.cwd ?? ctx.raiz });
-  return r.codigo === 0 && r.saida.trim() ? r.saida.trim() : ctx.raiz;
-}
 
 function lerOpcoes(args, ctx, aceitas) {
   const o = { json: false, pendentes: false, posicionais: [] };

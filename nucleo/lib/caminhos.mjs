@@ -23,6 +23,13 @@ export function raizPrincipal(cwd) {
   return linha.slice('worktree '.length).trim();
 }
 
+// A raiz do checkout em que o comando de uma extensão roda (ctx.cwd): dentro do worktree de uma frente, é a dele, e
+// não a do checkout principal (ctx.raiz). Fora de um repositório git, vale ctx.raiz. Usada pelas extensões wiki e metodo.
+export function raizDoTrabalho(ctx) {
+  const r = ctx.git(['rev-parse', '--show-toplevel'], { cwd: ctx.cwd ?? ctx.raiz });
+  return r.codigo === 0 && r.saida.trim() ? r.saida.trim() : ctx.raiz;
+}
+
 export function baseDeEstado(env, plataforma, casa) {
   if (env.AH_ESTADO) return env.AH_ESTADO;
   if (plataforma === 'win32') return path.join(env.LOCALAPPDATA ?? path.join(casa, 'AppData', 'Local'), 'agent-harness', 'estado');
