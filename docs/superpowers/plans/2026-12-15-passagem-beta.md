@@ -1,0 +1,35 @@
+# Passagem de sessão em 15/12/2026, depois da beta
+
+Este documento é o ponto de partida da próxima sessão. Ele substitui a [passagem anterior do mesmo dia](2026-12-15-passagem.md), que fica como histórico. Os "Cuidados" de lá continuam valendo.
+
+## Estado do repositório
+
+- A 0.7.0 é a beta candidata a lançamento, com a tag `v0.7.0`. A 0.6.1 foi publicada antes, com os consertos do `close` e da rede do git.
+- Desenho: [`2026-12-15-beta-design.md`](../specs/2026-12-15-beta-design.md). Plano e registro, com a revisão, o laboratório e os limites: [`2026-12-15-beta.md`](2026-12-15-beta.md).
+- O autor aprovou o escopo e pediu a execução autônoma. As escolhas dentro do escopo foram do agente e estão no desenho, para o autor corrigir. A principal é a versão `0.7.0` sem sufixo.
+
+## Issues no GitHub
+
+| Issue | Situação |
+|---|---|
+| #3 Adaptador do Antigravity | Falta só o ensaio do autor no IDE (2.10.0) e no App (2.40.0). O roteiro está em `docs/referencia/ensaio-antigravity.md`. |
+| #5 Manual do método | Liberada pela beta. Não iniciada. A issue ainda não recebeu comentário sobre isso. |
+
+## Próxima frente
+
+1. Usar a beta num projeto real no GitHub: a CI exigida e a skill `seguranca` só foram conferidas em laboratório.
+2. Começar a #5, com o levantamento da issue atualizado para a 0.7.0.
+
+## Pendências
+
+- As da seção "Limites e pendências" do registro da beta.
+- Cinco limites pequenos da rede do git ([`2026-12-15-rede-do-git.md`](2026-12-15-rede-do-git.md)).
+- As 11 dificuldades do roteiro de adaptação para agentes com plugin (`docs/referencia/ensaio-roteiro-de-adaptacao.md`).
+
+## Cuidado novo
+
+Ao mudar `modelos/sessoes-paralelas.md`, acrescente o sha256 novo a `SESSOES_PUBLICADAS`, em `nucleo/comandos/init.mjs`, e mantenha os anteriores. Um teste cobra a mudança e dá o valor.
+
+## Ações que dependem de ordem do autor
+
+Fechamento e comentário de issues, push e publicação de versão nova.
