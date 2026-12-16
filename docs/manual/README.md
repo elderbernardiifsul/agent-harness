@@ -49,14 +49,14 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 12. [Decisões, vocabulário e registro de decisão de arquitetura](decisoes-e-vocabulario.md)
 13. [Spec](spec.md)
 14. [Plano](plano.md)
-15. Execução com teste antes do código
-16. Sessões em paralelo
-17. Orquestração de várias frentes
-18. Revisão do código
-19. Verificação e critério de pronto
-20. Integração e fechamento
-21. Passagem e retomada
-22. Conhecimento do projeto
+15. [Execução com teste antes do código](execucao.md)
+16. [Sessões em paralelo](sessoes-em-paralelo.md)
+17. [Orquestração de várias frentes](orquestracao.md)
+18. [Revisão do código](revisao-do-codigo.md)
+19. [Verificação e critério de pronto](verificacao.md)
+20. [Integração e fechamento](integracao-e-fechamento.md)
+21. [Passagem e retomada](passagem-e-retomada.md)
+22. [Conhecimento do projeto](conhecimento-do-projeto.md)
 23. Documentação do projeto e da arquitetura
 24. Segurança
 25. Integração contínua e publicação
