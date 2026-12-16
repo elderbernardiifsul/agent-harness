@@ -81,3 +81,32 @@ test('HEAD em ramo órfão vazio ainda varre o histórico dos outros ramos', () 
   assert.deepEqual(achados.map((a) => a.onde), ['historico']);
   r.limpar();
 });
+
+// O endereço de um artigo científico pode conter um termo curto da lista por acaso (falso positivo da issue #5).
+test('o endereço completo de um artigo não conta como achado, e o resto da linha continua a contar', () => {
+  const artigo = 'https://arxiv.org/abs/2604.03551';
+  const site = new URL(artigo).hostname;
+  const termo = site.slice(0, 5);
+  const r = criarRepo({ remoto: false });
+  try {
+    const gravarLinhas = linhas => {
+      writeFileSync(join(r.raiz, 'fontes.md'), `${linhas.join('\n')}\n`);
+      r.git(['add', 'fontes.md']);
+      r.git(['commit', '-m', 'fontes']);
+    };
+    gravarLinhas([`[Ana](${artigo}), v2 em ${artigo}v2 e ${artigo.replace('/abs/', '/pdf/')}.`]);
+    assert.deepEqual(varrer({ raiz: r.raiz, termos: [termo] }), [], 'nem no arquivo nem no histórico');
+
+    gravarLinhas([
+      `${artigo} de ${termo}`, // o termo fora do endereço
+      `https://${site}/a/${termo}`, // outra página do site
+      `${artigo}${termo}`, // o termo colado no endereço
+      `https://exemplo.invalid/${termo}/2604.03551`, // outro site
+    ]);
+    const linhas = varrer({ raiz: r.raiz, termos: [termo] }).filter(a => a.onde === 'fontes.md').map(a => a.linha);
+    assert.deepEqual([...new Set(linhas)], [1, 2, 3, 4]);
+    assert.ok(varrer({ raiz: r.raiz, termos: ['2604'] }).some(a => a.linha === 4), 'só o endereço do artigo é ignorado');
+  } finally {
+    r.limpar();
+  }
+});
