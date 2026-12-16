@@ -112,7 +112,7 @@ Antes de integrar, o agente confere se a mudança toca uma destas superfícies:
 
 Se toca, um revisor de contexto novo procura o caminho de um ataque, com a skill `seguranca`. Se não toca, o agente escreve no ticket o motivo da dispensa, em uma linha. No frete, ela poderia ser: "Revisão de segurança dispensada: a mudança só altera o arredondamento de um cálculo interno."
 
-A busca automática de segredos e de dependências vulneráveis é assunto do capítulo de segurança, ainda em escrita.
+A busca automática de segredos e de dependências vulneráveis é assunto de [Segurança](seguranca.md).
 
 ## Fundamentação
 

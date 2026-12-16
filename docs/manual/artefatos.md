@@ -41,7 +41,7 @@ As pastas da spec e do plano são o padrão das skills `brainstorming` e `writin
 | Reserva | `tools/ah open --tickets` | Comentário, responsável e rótulo `em-andamento` |
 | Decisões | Agente | Cada pergunta com a resposta do desenvolvedor |
 | Passagem de bastão | `tools/ah handoff` | Ramo, últimos commits, nota e comando de retomada |
-| Diário da execução | `tools/ah registros guardar` e `tools/ah handoff`, com a extensão `registros` | Andamento das tarefas do plano e decisões do revisor |
+| Diário da execução | `tools/ah registros guardar` e `tools/ah handoff`, com a extensão `registros` | Andamento das tarefas do plano e decisões tomadas durante a execução |
 | Evidência | Agente | Comando executado e saída |
 | Fechamento | `tools/ah close` | Resumo da frente |
 

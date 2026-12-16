@@ -164,7 +164,7 @@ Rode os passos no worktree de uma frente. Troque o comando de teste pelo do proj
 3. Procure nos textos do projeto o comportamento que mudou. Troque a palavra pela da mudança:
 
    ```
-   $ git grep -n -i "frete" -- "*.md"
+   $ git grep -n -i "frete" -- "*.md" ":!.harness" ":!.claude"
    ```
 
 4. Com a extensão `prova` ligada e tudo commitado, peça ao agente da frente que grave uma prova. Só a sessão dona da frente pode gravá-la. A resposta contém `Prova gravada`:

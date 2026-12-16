@@ -147,3 +147,17 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
   - `tools/ah board | head` termina com o erro `EPIPE` do Node, com a pilha na tela.
 - Não conferidos: gancho e `/clear` dentro de um agente real, GitHub real, duas máquinas de verdade, macOS e Windows.
 - Falta o teste de leitura com duas pessoas do público.
+
+## 10. Registro do terceiro lote da Parte 3 (16/12/2026)
+
+- Textos: `docs/manual/documentacao-do-projeto.md`, `seguranca.md`, `integracao-continua-e-publicacao.md`, `fronteira-da-implantacao.md`, `onboarding.md` e `registros-e-numeros.md`, capítulos 23 a 28 do índice, escritos com a skill `escrita`. O glossário ganhou 20 termos. Com este lote, a Parte 3 está completa.
+- As saídas são de um laboratório com a 0.7.2. A proteção de ramo foi ensaiada com um `gh` simulado, que guarda a proteção num arquivo. A busca de segredos e de dependências usou o gitleaks 8.30.1 e o `npm audit`, que consultou o registro do npm com a lista de pacotes da loja fictícia. Os números do período são do registro de exemplo dos testes. Achado de segurança, procedimento de reversão e regras de produção são inventados, e isso está no texto.
+- Fontes lidas na origem em 16/12/2026. De Tan, Wagner e Treude, Perry et al., Ju et al. e Becker et al., as passagens citadas foram conferidas no texto completo. De Spracklen et al. e Meli, McNiece e Reaves, o texto usa só o resumo, e isso está nas tabelas.
+- O capítulo da implantação é curto, como decidido na seção 4 deste levantamento. A lista de perguntas do procedimento é sugestão do manual, sem fonte, e isso está nos limites dele.
+- Duas revisões independentes, uma de fatos e outra de fontes e escrita. A de fatos apontou um achado grave: o comando de publicação falhava fora de um terminal interativo. A de fontes não teve achado grave. Os achados das duas foram conferidos. Os que procediam foram tratados.
+- Defeitos do harness encontrados e não tratados, porque este lote só muda o manual:
+  - `docs/referencia/comandos.md` ("Publicação") e `modelos/sessoes-paralelas.md` ("Fluxo de ramos") mandam rodar `gh pr merge <número>` sem `--merge`, `--squash` ou `--rebase`. Fora de um terminal interativo, o `gh` 2.107.0 recusa. A mensagem foi lida no binário, sem execução contra o GitHub. A mudança no modelo pede hash novo em `SESSOES_PUBLICADAS`;
+  - com o `ah-ci.yml` personalizado, a exigência já gravada no GitHub continua. Um trabalho renomeado deixa o pull request à espera do nome antigo, e o `doctor` não avisa. A seção "CI exigida" de `comandos.md` diz só que nada é exigido;
+  - o gitleaks 8.30.1 acusa como segredo o hash de `resumo.mjs` em `.harness/nucleo/MANIFEST.json`. Todo projeto que usa essa ferramenta encontra o mesmo falso positivo, e a exceção por commit precisa ser refeita depois de cada `atualizar`.
+- Não conferidos: proteção e CI num repositório real do GitHub, skills `seguranca`, `arquitetura` e `onboarding` numa sessão de agente nesta versão, e o pacote de onboarding usado por uma pessoa.
+- Falta o teste de leitura com duas pessoas do público.

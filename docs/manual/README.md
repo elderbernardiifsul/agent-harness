@@ -57,12 +57,12 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 20. [Integração e fechamento](integracao-e-fechamento.md)
 21. [Passagem e retomada](passagem-e-retomada.md)
 22. [Conhecimento do projeto](conhecimento-do-projeto.md)
-23. Documentação do projeto e da arquitetura
-24. Segurança
-25. Integração contínua e publicação
-26. Fronteira da implantação
-27. Onboarding de desenvolvedor novo
-28. Registros e números
+23. [Documentação do projeto e da arquitetura](documentacao-do-projeto.md)
+24. [Segurança](seguranca.md)
+25. [Integração contínua e publicação](integracao-continua-e-publicacao.md)
+26. [Fronteira da implantação](fronteira-da-implantacao.md)
+27. [Onboarding de desenvolvedor novo](onboarding.md)
+28. [Registros e números](registros-e-numeros.md)
 
 ### Parte 4. Manutenção
 
