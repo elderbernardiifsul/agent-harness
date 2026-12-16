@@ -48,7 +48,10 @@ printf 'export const total = itens => itens.reduce((s, i) => s + i.preco, 0);\n'
 git add README.md src/total.js && git commit -q -m "começo da loja"
 
 passo 01-init "$LOJA" "node $CLONE/nucleo/bin/ah.mjs init --projeto loja --sigla as --sem-protecao"
-(cd "$LOJA" && git switch -q dev && git add -- .harness tools/ah tools/ah.cmd AGENTS.md docs/agents/sessoes-paralelas.md docs/agents/historico-das-frentes.md .claude/settings.json .github/workflows/ah-ci.yml && git commit -q -m "chore: instala o agent-harness")
+if ! (cd "$LOJA" && git switch -q develop && git add -- .harness tools/ah tools/ah.cmd AGENTS.md CLAUDE.md docs/agents/sessoes-paralelas.md docs/agents/historico-das-frentes.md .claude/settings.json .github/workflows/ah-ci.yml && git commit -q -m "chore: instala o agent-harness"); then
+  echo "não consegui commitar o harness no ramo de integração; os passos seguintes não valeriam" >&2
+  exit 1
+fi
 passo 02-doctor "$LOJA" "tools/ah doctor"
 passo 03-open-ana "$LOJA" "AH_SESSAO=ana-terminal tools/ah open carrinho"
 passo 04-whoami-ana "$LOJA" "AH_SESSAO=ana-terminal tools/ah whoami"
@@ -61,7 +64,7 @@ passo 07-nota-ana "$LOJA" "AH_SESSAO=ana-terminal tools/ah nota 'total corrigido
 passo 08-board "$LOJA" "tools/ah board"
 
 passo 09-t4 "$LOJA" "echo '$(evento carla-terminal Edit "{\"file_path\":\"$WT/src/total.js\",\"old_string\":\"a\",\"new_string\":\"b\"}")' | tools/ah gancho claude-code"
-passo 10-t5 "$LOJA" "echo '$(evento carla-terminal Bash '{"command":"git push origin dev:main"}')' | tools/ah gancho claude-code"
+passo 10-t5 "$LOJA" "echo '$(evento carla-terminal Bash '{"command":"git push origin develop:main"}')' | tools/ah gancho claude-code"
 passo 11-t2 "$LOJA" "echo '$(evento carla-terminal Bash '{"command":"git add -A"}')' | tools/ah gancho claude-code"
 
 passo 12-handoff-ana "$LOJA" "AH_SESSAO=ana-terminal tools/ah handoff --nota 'falta o teste do total'"
@@ -74,7 +77,7 @@ mkdir -p "$WT/teste"
 printf "import { total } from '../src/total.js';\nif (total([{ preco: 2, qtd: 3 }]) !== 6) throw new Error('total');\n" > "$WT/teste/total.test.js"
 passo 17-commit-carla "$WT" "git add teste/total.test.js && git commit -q -m 'test: total com quantidade' && git log --oneline -3"
 passo 18-close-antes "$LOJA" "AH_SESSAO=carla-terminal tools/ah close"
-passo 19-merge "$LOJA" "git merge -q --no-ff -m 'merge: carrinho' feat/carrinho && git log --oneline -1"
+passo 19-merge "$LOJA" "git merge -q --no-ff -m 'merge: carrinho' feature/carrinho && git log --oneline -1"
 passo 20-close "$LOJA" "AH_SESSAO=carla-terminal tools/ah close --resumo 'total multiplica pela quantidade'"
 passo 21-board-fim "$LOJA" "tools/ah board"
 passo 22-historico "$LOJA" "tail -n 3 docs/agents/historico-das-frentes.md && git log --oneline -3"

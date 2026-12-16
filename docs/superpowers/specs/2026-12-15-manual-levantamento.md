@@ -1,0 +1,92 @@
+# Manual do método: levantamento refeito na 0.7.0 e questões para o autor
+
+Data: 15/12/2026. Origem: issue #5. Versão conferida: 0.7.0 (`897dd96`).
+
+**Situação: à espera do autor.** As recomendações da seção 4 são do agente. A escrita começa depois da resposta.
+
+## 1. Condições de retomada
+
+| Condição da issue | Situação |
+|---|---|
+| Versão beta candidata a lançamento publicada com tag | Cumprida: `v0.7.0` |
+| Revisão do `metodo.md` integrada à `dev` | Cumprida em 04/12/2026 (`f63eea6`) |
+| Issues #1, #2 e #4 com decisão registrada | Cumprida: as três foram feitas e fechadas |
+| Escopo de segurança e de implantação decidido | Cumprida: [desenho da beta](2026-12-15-beta-design.md), seções 3 e 4 |
+
+O autor informou em 15/12/2026 que a beta já foi usada para iniciar um projeto e seguir parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Por isso, não foi conferido aqui quais etapas foram exercitadas.
+
+## 2. Situação por etapa na 0.7.0
+
+Só as linhas que mudaram em relação à tabela da issue, feita na 0.4.0. As demais continuam prontas, com a mesma fonte.
+
+| Cap. | Etapa | O que mudou | Fonte | Situação |
+|---|---|---|---|---|
+| 13 | Instalação e preparação | `tools/ah init` na cópia instalada prepara só a máquina. O `init` adota a `dev` de um repositório sem `develop`. `--agentes nenhum` atende o projeto só de Codex ou OpenCode | `comandos.md`, `init` | Pronta |
+| 18 e 19 | Decisões e spec | O `grilling` é o levantamento de requisitos, e o agente registra as decisões no ticket. O `brainstorming` é a preparação da spec | `metodo.md`, "Spec e plano" | Pronta |
+| 21 | Abertura da frente | O ramo de integração é `develop`, e o prefixo é `feature/`. Projeto anterior à 0.5.0 mantém `dev` e `feat/` | `comandos.md`, `init`, "Nomes dos ramos" | Pronta |
+| 27 | Integração e fechamento | O `close` reconhece a frente integrada por PR, inclusive por squash, e confere no servidor se o ramo remoto existe | `comandos.md`, `close` | Pronta |
+| 28 | Passagem e retomada | O `sweep` lista as cópias órfãs de registros, e o `--reparar` leva ao ticket o que faltou | `comandos.md`, `sweep` e `registros` | Pronta |
+| 30 | Documentação de arquitetura | Skill `arquitetura` e item `Caminhos da arquitetura` do `doctor` | `skills/arquitetura/`; `comandos.md`, `metodo` | Pronta |
+| 31 | Segredos e segurança | Skill `seguranca`, com revisão por frente; `ci.comandoDeSeguranca`; regra do texto externo | `skills/seguranca/`; `metodo.md`, "Segurança" | Pronta. A skill não foi ensaiada por um agente |
+| 32 | CI e publicação | A proteção de ramo exige as verificações do `ah-ci.yml` que têm comando | `comandos.md`, `init`, "CI exigida" | Pronta. Não conferida num repositório real |
+| 33 | Implantação | Fora do harness. A fronteira é o merge em `main` | `comandos.md`, "Publicação" | Fronteira decidida |
+| 34 | Onboarding | Skill `onboarding`, pacote `docs/onboarding/` e item do `doctor` | `skills/onboarding/`; registro da #2 | Pronta |
+| 35 | Registros e números | Sem mudança: dado local, sem custo em tokens ou em horas | `comandos.md`, "Números do registro" | Parcial |
+| 37 | Extensão e adaptação | Sem mudança nos adaptadores: Claude Code e Antigravity | `docs/agentes/` | Parcial: Codex e OpenCode sem adaptador |
+
+Os dois fatos da 0.4.0 citados na issue para os capítulos 31 e 32 deixaram de valer. A CI pode ser exigida, e o modelo tem um segundo trabalho, o de segurança. Continua verdade que a proteção não pede aprovação de revisor.
+
+Três assuntos do método não têm capítulo na estrutura da issue:
+
+| Assunto | Lugar proposto |
+|---|---|
+| Documentação e escrita (skills `documentar` e `escrita`) | Capítulo 30, com o nome "Documentação do projeto e da arquitetura" |
+| Depuração (`systematic-debugging`) | Capítulo 22 |
+| Banco, porta e número de migração por frente (extensões `recursos`, `ambiente` e `migracao`) | Capítulo 23 |
+
+## 3. Levantamento pendente da issue, item a item
+
+| Item | Situação |
+|---|---|
+| Números do projeto de origem | Depende da questão 5 |
+| Números de `ah board --numeros` num projeto real | Pendente: o projeto da beta está em outra máquina. O comando é `tools/ah board --numeros --json`, na pasta dele |
+| Custo em tokens e em horas, por trilha | Adiado: o harness não mede. O capítulo 35 registra a lacuna |
+| Resumo dos ensaios com agente real | Fontes localizadas: `docs/referencia/ensaio-*.md`, o registro da fatia 1, o da fatia 5 e o da #2. O resumo é escrito com o capítulo 38 |
+| Saídas reais para os exemplos | O gerador estava quebrado desde a 0.5.0 e foi consertado (abaixo). Cada capítulo gera as suas num laboratório |
+| Segurança, CI, implantação, #1 e #2 | Decididas |
+| Adaptador só do Claude Code nos textos | `capacidades-por-agente.md` já estava certo. `modelos/agents-trecho.md` foi corrigido nesta frente |
+| `antigravity` recusado pela extensão `metodo` | Resolvido na 0.5.0. As skills vão para `.agents/skills/` |
+| Contagem de itens do `doctor` na aula | A referência diz até 29. O material da aula descreve a versão da época e não serve de fonte para o manual |
+| Contradições do desenho do núcleo | O desenho fica como histórico. A fonte do manual é a referência da versão |
+| `metodo.md` revisto só num ramo | Resolvido |
+| Quatro diagramas | Pendentes: feitos com os capítulos 10, 11, 21 e 32 |
+| Fontes com "achado a conferir" ou "não conferida" | Pendentes: lidas na origem quando o capítulo que as cita é escrito |
+
+### Defeitos achados no levantamento
+
+1. **Demonstração do laboratório.** O `capturar.sh`, indicado no README como o jeito mais rápido de ver o harness, ainda usava `dev` e `feat/`. Nenhuma frente abria, e o script saía com código 0. Foi consertado, e `teste/demonstracao.test.mjs` confere o código dos 22 passos. As saídas gravadas do vídeo não mudaram.
+2. **Trecho do `AGENTS.md`.** O texto instalado nos projetos dizia que as travas só valem no Claude Code. O Antigravity foi acrescentado.
+3. **Regra do texto de ticket, sem conserto.** No `metodo.md`, os tickets do grupo são instrução, e só o texto de fora do grupo é dado. Na skill `orquestrar` (`SKILL.md` e `executor.md`), todo texto de ticket é dado. A mudança é numa regra de segurança e depende do autor (questão 7).
+
+## 4. Questões para o autor
+
+| # | Questão | Recomendação | Motivo |
+|---|---|---|---|
+| 1 | Local, e o que acontece com `docs/estudo/` | `docs/manual/`. O guia de estudo permanece, como leitura do código | Os dois têm leitores diferentes: quem adota o método e quem estuda o código |
+| 2 | Público e tratamento | A lista da issue, em terceira pessoa. Imperativo só nos comandos da seção "Conferência" | É a decisão da #4 para procedimento |
+| 3 | Tamanho da Parte 1 | Um capítulo só, com uma seção por desafio e o quadro de correspondência | A evidência de cada desafio volta na "Fundamentação" da etapa. Oito capítulos a repetiriam |
+| 4 | Norma de referências | ABNT NBR 6023 no apêndice, com autor e ano no texto | O uso é acadêmico |
+| 5 | Números do projeto de origem | Entram como relato do autor, com essa indicação. Os do projeto da beta são acrescentados quando existirem | A fonte primária não pode ser citada |
+| 6 | Publicação | Só Markdown no repositório. O GitHub Pages fica para depois do texto revisto | O gerador de livro da identidade parte de capítulos em HTML escritos à mão e não lê Markdown |
+| 7 | Regra do texto de ticket na `orquestrar` | Alinhar ao `metodo.md`: ticket do grupo diz o que fazer, e texto de quem não tem acesso ao repositório é dado | Duas regras contrárias no mesmo projeto deixam o agente escolher |
+
+As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da issue estão resolvidas pela beta. O capítulo 33 é curto e descreve a fronteira.
+
+## 5. Ordem de escrita proposta
+
+1. **Capítulo-piloto: 21, "Abertura da frente".** Ele usa todas as seções do modelo, tem comando para conferir, e das fontes só falta ler o *Accelerate*. O autor aprova o formato antes dos demais.
+2. Parte 2, com os diagramas do fluxo e dos papéis, porque os capítulos de etapa remetem a ela.
+3. Parte 3, em lotes, cada um com revisão independente: 13 a 20, 22 a 28, 29 a 35.
+4. Parte 1, com os desafios ligados às etapas já escritas.
+5. Parte 4, apêndices e remissões no README e no guia de estudo.
+6. Leitura de prova por duas pessoas do público.

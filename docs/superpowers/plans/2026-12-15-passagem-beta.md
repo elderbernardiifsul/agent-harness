@@ -13,12 +13,12 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 | Issue | Situação |
 |---|---|
 | #3 Adaptador do Antigravity | Falta só o ensaio do autor no IDE (2.10.0) e no App (2.40.0). O roteiro está em `docs/referencia/ensaio-antigravity.md`. |
-| #5 Manual do método | Liberada pela beta. Não iniciada. A issue ainda não recebeu comentário sobre isso. |
+| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com sete questões para o autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). A escrita espera a resposta. A issue ainda não recebeu comentário sobre isso. |
 
 ## Próxima frente
 
-1. Usar a beta num projeto real no GitHub: a CI exigida e a skill `seguranca` só foram conferidas em laboratório.
-2. Começar a #5, com o levantamento da issue atualizado para a 0.7.0.
+1. Usar a beta num projeto real no GitHub. O autor informou em 15/12/2026 que iniciou um projeto com ela e seguiu parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Falta saber se a CI exigida e a skill `seguranca` foram exercitadas: antes, elas só tinham sido conferidas em laboratório.
+2. Na #5, levar as questões do levantamento ao autor e escrever o capítulo-piloto.
 
 ## Pendências
 

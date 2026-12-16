@@ -361,7 +361,7 @@ test('init instala no AGENTS.md o ponteiro para o roteiro, e o caminho apontado 
   t.after(() => p.limpar());
   assert.equal(p.ah(['init', '--projeto', 'loja', '--sigla', 'as', '--sem-protecao']).codigo, 0);
   const texto = ler(p, 'AGENTS.md');
-  assert.match(texto, /não é o Claude Code, as travas automáticas não valem até existir adaptador/);
+  assert.match(texto, /não é o Claude Code nem o Antigravity, as travas automáticas não valem até existir adaptador/);
   const apontado = /`(\.harness\/nucleo\/docs\/agentes\/README\.md)`/.exec(texto)?.[1];
   assert.ok(apontado, texto);
   assert.ok(fs.existsSync(path.join(p.raiz, apontado)), apontado);
