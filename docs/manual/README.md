@@ -40,15 +40,15 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 
 ### Parte 3. Etapas
 
-6. Instalação do harness e preparação do projeto
-7. Identidade visual
-8. Triagem de pedidos
-9. Escolha da trilha
+6. [Instalação do harness e preparação do projeto](instalacao.md)
+7. [Identidade visual](identidade-visual.md)
+8. [Triagem de pedidos](triagem.md)
+9. [Escolha da trilha](escolha-da-trilha.md)
 10. [Abertura da frente](abertura-da-frente.md)
-11. Investigação antes do código
-12. Decisões, vocabulário e registro de decisão de arquitetura
-13. Spec
-14. Plano
+11. [Investigação antes do código](investigacao.md)
+12. [Decisões, vocabulário e registro de decisão de arquitetura](decisoes-e-vocabulario.md)
+13. [Spec](spec.md)
+14. [Plano](plano.md)
 15. Execução com teste antes do código
 16. Sessões em paralelo
 17. Orquestração de várias frentes
