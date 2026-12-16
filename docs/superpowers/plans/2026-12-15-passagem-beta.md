@@ -14,12 +14,12 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 | Issue | Situação |
 |---|---|
 | #3 Adaptador do Antigravity | Falta só o ensaio do autor no IDE (2.10.0) e no App (2.40.0). O roteiro está em `docs/referencia/ensaio-antigravity.md`. |
-| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com as sete questões decididas pelo autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). O capítulo-piloto está em [`docs/manual/abertura-da-frente.md`](../../manual/abertura-da-frente.md) e espera a aprovação do formato. A issue ainda não recebeu comentário sobre isso. |
+| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com as sete questões decididas pelo autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). O autor aprovou o formato do capítulo-piloto. A Parte 2 e o glossário estão escritos ([índice](../../manual/README.md)). A issue ainda não recebeu comentário sobre isso. |
 
 ## Próxima frente
 
 1. Usar a beta num projeto real no GitHub. O autor informou em 15/12/2026 que iniciou um projeto com ela e seguiu parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Falta saber se a CI exigida e a skill `seguranca` foram exercitadas: antes, elas só tinham sido conferidas em laboratório.
-2. Na #5, com o formato do piloto aprovado pelo autor, escrever a Parte 2 e depois as etapas, na ordem da seção 5 do levantamento.
+2. Na #5, escrever as etapas da Parte 3, na ordem da seção 5 do levantamento. O primeiro lote vai da instalação ao plano, com a skill `escrita` e a revisão independente.
 
 ## Pendências
 

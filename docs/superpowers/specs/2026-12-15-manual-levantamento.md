@@ -101,3 +101,17 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
 - Revisão independente de fatos e de escrita, com 19 achados (12 de fato e 7 de escrita). Todos foram tratados. Os mais graves: o texto dizia que toda abertura reserva ticket, omitia as travas T1 e T2 e dava a entender que os testes sempre rodam depois da integração.
 - A varredura de termos recusava o endereço dos artigos, porque um termo curto da lista aparece nele por acaso. Com a aprovação do autor, `ferramentas/varre-termos.mjs` ignora só o endereço completo de um artigo. O resto da linha continua conferido.
 - O autor aprovou o formato em 15/12/2026 e pediu a aplicação da skill `escrita` nos capítulos.
+
+## 7. Registro da Parte 2 (15/12/2026)
+
+- Textos: `docs/manual/principios.md`, `papeis.md`, `fluxo-completo.md` e `artefatos.md`, escritos com a skill `escrita`.
+- O glossário (`docs/manual/glossario.md`), previsto como apêndice, foi adiantado. Os quatro capítulos apontam para ele, em vez de repetir as definições. O capítulo-piloto mantém a própria tabela de termos, na forma aprovada pelo autor.
+- Revisão independente, com as regras 2 a 7 e 9 e a lista da regra 8: 4 achados graves, 12 médios e 16 leves, todos tratados. Os graves:
+  - o princípio da frente única aparecia como garantido pelas travas, e o trabalho sem frente não é recusado;
+  - a fundamentação contava errado os princípios sem fonte;
+  - a abertura do fluxo dizia que todo trabalho passa pela triagem e termina em integração;
+  - no Codex e no OpenCode, o texto omitia as recusas dos comandos `tools/ah`.
+- As saídas são de um laboratório com a 0.7.1, sem remoto e com o `gh` falso. As linhas do histórico, no capítulo do fluxo, têm valores inventados, e isso está no texto.
+- Dos três artigos citados (Gloaguen et al., Lulla et al. e Cemri et al.), só o resumo serviu de fonte, e isso está no texto.
+- Fonte a considerar no capítulo da documentação: a página de boas práticas do Claude Code desaconselha descrever a arquitetura no `CLAUDE.md`. O capítulo dos artefatos registra a diferença em relação à skill `arquitetura`.
+- Falta o teste de leitura com duas pessoas do público.
