@@ -68,11 +68,11 @@ Para cada arquivo, o teste com o mesmo nome em `teste/` mostra o comportamento e
 
 ## Experimentos
 
-Num laboratório (README, seção "Laboratório"), cada experimento mostra um mecanismo funcionando. As saídas de referência estão em [`docs/video/apresentacao/demo/saidas/`](../video/apresentacao/demo/saidas/), gravadas pelo `capturar.sh` da mesma pasta em 13/11/2026. Hashes de commit e a contagem de arquivos do núcleo mudam a cada execução e a cada versão.
+Num laboratório (README, seção "Laboratório"), cada experimento mostra um mecanismo funcionando. As saídas de referência estão em [`docs/video/apresentacao/demo/saidas/`](../video/apresentacao/demo/saidas/), gravadas pelo `capturar.sh` da mesma pasta em 13/11/2026. Hashes de commit e a contagem de arquivos do núcleo mudam a cada execução e a cada versão. As saídas gravadas são de uma versão em que o ramo de integração era `dev` e o prefixo das frentes era `feat/`. Num laboratório novo, são `develop` e `feature/`.
 
 1. **Isolamento.** Abra duas frentes com sessões diferentes (`AH_SESSAO=ana tools/ah open carrinho`, `AH_SESSAO=carla tools/ah open cupom`) e mande ao gancho, em nome de `carla`, uma edição no worktree de `ana`. Esperado: recusa T4 com a saída (`09-t4.txt`).
 2. **Checkout comum.** Mande ao gancho `git add -A` no checkout principal (`11-t2.txt`) e depois `git add src/total.js`. Compare.
-3. **Publicação.** Mande `git push origin dev:main` (`10-t5.txt`). Depois, escreva o mesmo push de três formas disfarçadas (`bash -c`, `cd` antes, encadeado com `&&`) e confira se a T5 continua recusando.
+3. **Publicação.** Mande `git push origin develop:main` (`10-t5.txt`). Depois, escreva o mesmo push de três formas disfarçadas (`bash -c`, `cd` antes, encadeado com `&&`) e confira se a T5 continua recusando.
 4. **Passagem de bastão.** Faça `ana` passar a frente com `ah handoff --nota`, e `carla` tentar retomá-la tendo outra frente aberta (`12-handoff-ana.txt`, `13-open-carla-recusa.txt`).
 5. **Sessão morta.** Abra uma frente com `AH_PID_AGENTE` apontando para um `sleep 900 &`, mate o `sleep` e assuma a frente com `ah takeover <nome> --confirmado` a partir de outra sessão.
 6. **Limite.** Escreva um comando que a T4 deixa passar e explique por quê, usando a seção "Limites" da referência.

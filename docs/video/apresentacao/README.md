@@ -8,7 +8,7 @@ Vídeo narrado (8 a 10 min) que apresenta o agent-harness: cenário e problemát
 | `palco.html`, `palco.css`, `telas.js` | a tela de 1920×1080; `mostrar(cena, passo, t)` desenha cada quadro em função do tempo |
 | `gerar.mjs` | narração (edge-tts), quadros (chromium headless pelo protocolo de depuração), legenda `.srt` e mp4 (ffmpeg) |
 | `demo/capturar.sh` | roda o ciclo do harness num repositório descartável, sem rede, e grava cada comando com a saída em `demo/saidas/` |
-| `demo/saidas/` | as saídas capturadas, fonte das telas da demonstração; `<demo>` substitui a pasta do ensaio, e `[código N]` é o código de saída anotado pelo script |
+| `demo/saidas/` | as saídas capturadas, fonte das telas da demonstração; `<demo>` substitui a pasta do ensaio, e `[código N]` é o código de saída anotado pelo script. São de 13/11/2026, com os nomes `dev` e `feat/` da época: regravá-las muda as telas e pede a revisão das falas do `roteiro.mjs` |
 
 Requisitos: Node 22 ou mais novo, `chromium`, `ffmpeg` e `ffprobe` no PATH, e o `edge-tts` (num venv: `python3 -m venv <venv> && <venv>/bin/pip install -U edge-tts`). A narração usa a rede (serviço de voz do edge-tts); a demonstração não.
 
