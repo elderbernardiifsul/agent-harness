@@ -2,7 +2,7 @@
 
 Data: 15/12/2026. Origem: issue #5. Versão conferida: 0.7.0 (`897dd96`).
 
-**Situação: à espera do autor.** As recomendações da seção 4 são do agente. A escrita começa depois da resposta.
+**Situação: decidido.** O autor respondeu às sete questões da seção 4 em 15/12/2026. Só a 4 saiu diferente da recomendação do agente.
 
 ## 1. Condições de retomada
 
@@ -48,7 +48,7 @@ Três assuntos do método não têm capítulo na estrutura da issue:
 
 | Item | Situação |
 |---|---|
-| Números do projeto de origem | Depende da questão 5 |
+| Números do projeto de origem | Entram como relato do autor (questão 5) |
 | Números de `ah board --numeros` num projeto real | Pendente: o projeto da beta está em outra máquina. O comando é `tools/ah board --numeros --json`, na pasta dele |
 | Custo em tokens e em horas, por trilha | Adiado: o harness não mede. O capítulo 35 registra a lacuna |
 | Resumo dos ensaios com agente real | Fontes localizadas: `docs/referencia/ensaio-*.md`, o registro da fatia 1, o da fatia 5 e o da #2. O resumo é escrito com o capítulo 38 |
@@ -66,19 +66,19 @@ Três assuntos do método não têm capítulo na estrutura da issue:
 
 1. **Demonstração do laboratório.** O `capturar.sh`, indicado no README como o jeito mais rápido de ver o harness, ainda usava `dev` e `feat/`. Nenhuma frente abria, e o script saía com código 0. Foi consertado, e `teste/demonstracao.test.mjs` confere o código dos 22 passos. As saídas gravadas do vídeo não mudaram.
 2. **Trecho do `AGENTS.md`.** O texto instalado nos projetos dizia que as travas só valem no Claude Code. O Antigravity foi acrescentado.
-3. **Regra do texto de ticket, sem conserto.** No `metodo.md`, os tickets do grupo são instrução, e só o texto de fora do grupo é dado. Na skill `orquestrar` (`SKILL.md` e `executor.md`), todo texto de ticket é dado. A mudança é numa regra de segurança e depende do autor (questão 7).
+3. **Regra do texto de ticket.** No `metodo.md`, os tickets do grupo são instrução, e só o texto de fora do grupo é dado. Na skill `orquestrar` (`SKILL.md` e `executor.md`), todo texto de ticket era dado. Com a decisão do autor (questão 7), a skill segue o `metodo.md` e diz como conferir o acesso: o `authorAssociation` do GitHub, o mesmo critério de `nucleo/lib/reserva.mjs`.
 
-## 4. Questões para o autor
+## 4. Questões decididas pelo autor
 
-| # | Questão | Recomendação | Motivo |
+| # | Questão | Decisão | Motivo |
 |---|---|---|---|
 | 1 | Local, e o que acontece com `docs/estudo/` | `docs/manual/`. O guia de estudo permanece, como leitura do código | Os dois têm leitores diferentes: quem adota o método e quem estuda o código |
 | 2 | Público e tratamento | A lista da issue, em terceira pessoa. Imperativo só nos comandos da seção "Conferência" | É a decisão da #4 para procedimento |
 | 3 | Tamanho da Parte 1 | Um capítulo só, com uma seção por desafio e o quadro de correspondência | A evidência de cada desafio volta na "Fundamentação" da etapa. Oito capítulos a repetiriam |
-| 4 | Norma de referências | ABNT NBR 6023 no apêndice, com autor e ano no texto | O uso é acadêmico |
+| 4 | Norma de referências | Links no texto: o nome da fonte com o endereço. Sem ABNT | Decisão do autor, contra a recomendação do agente (ABNT NBR 6023). É a forma dos outros documentos do repositório |
 | 5 | Números do projeto de origem | Entram como relato do autor, com essa indicação. Os do projeto da beta são acrescentados quando existirem | A fonte primária não pode ser citada |
 | 6 | Publicação | Só Markdown no repositório. O GitHub Pages fica para depois do texto revisto | O gerador de livro da identidade parte de capítulos em HTML escritos à mão e não lê Markdown |
-| 7 | Regra do texto de ticket na `orquestrar` | Alinhar ao `metodo.md`: ticket do grupo diz o que fazer, e texto de quem não tem acesso ao repositório é dado | Duas regras contrárias no mesmo projeto deixam o agente escolher |
+| 7 | Regra do texto de ticket na `orquestrar` | Vale a do `metodo.md`: ticket do grupo diz o que fazer, e texto de quem não tem acesso ao repositório é dado | Duas regras contrárias no mesmo projeto deixam o agente escolher |
 
 As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da issue estão resolvidas pela beta. O capítulo 33 é curto e descreve a fronteira.
 
