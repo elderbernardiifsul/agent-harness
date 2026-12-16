@@ -5,6 +5,7 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 ## Estado do repositório
 
 - A 0.7.0 é a beta candidata a lançamento, com a tag `v0.7.0`. A 0.6.1 foi publicada antes, com os consertos do `close` e da rede do git.
+- A 0.7.1, publicada por ordem do autor no mesmo dia, traz três consertos: a demonstração do laboratório, o trecho do `AGENTS.md` que omitia o Antigravity e a regra do texto de ticket na skill `orquestrar`. Motivos em [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md), seção 3.
 - Desenho: [`2026-12-15-beta-design.md`](../specs/2026-12-15-beta-design.md). Plano e registro, com a revisão, o laboratório e os limites: [`2026-12-15-beta.md`](2026-12-15-beta.md).
 - O autor aprovou o escopo e pediu a execução autônoma. As escolhas dentro do escopo foram do agente e estão no desenho, para o autor corrigir. A principal é a versão `0.7.0` sem sufixo.
 
@@ -13,12 +14,12 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 | Issue | Situação |
 |---|---|
 | #3 Adaptador do Antigravity | Falta só o ensaio do autor no IDE (2.10.0) e no App (2.40.0). O roteiro está em `docs/referencia/ensaio-antigravity.md`. |
-| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com sete questões para o autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). A escrita espera a resposta. A issue ainda não recebeu comentário sobre isso. |
+| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com as sete questões decididas pelo autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). O próximo passo é o capítulo-piloto. A issue ainda não recebeu comentário sobre isso. |
 
 ## Próxima frente
 
 1. Usar a beta num projeto real no GitHub. O autor informou em 15/12/2026 que iniciou um projeto com ela e seguiu parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Falta saber se a CI exigida e a skill `seguranca` foram exercitadas: antes, elas só tinham sido conferidas em laboratório.
-2. Na #5, levar as questões do levantamento ao autor e escrever o capítulo-piloto.
+2. Na #5, escrever o capítulo-piloto (21, "Abertura da frente") em `docs/manual/` e levar o formato ao autor antes dos demais.
 
 ## Pendências
 
