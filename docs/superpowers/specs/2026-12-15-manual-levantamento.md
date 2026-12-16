@@ -131,3 +131,19 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
   - em que frente é commitado o `.out-of-scope/`, gravado pela skill `triage`;
   - o destino do relatório de pesquisa pedido por um mapa. A skill `wayfinder` usa um ramo que nunca é integrado, e o `metodo.md` usa `docs/research/` numa frente.
 - Falta o teste de leitura com duas pessoas do público.
+
+## 9. Registro do segundo lote da Parte 3 (16/12/2026)
+
+- Textos: `docs/manual/execucao.md`, `sessoes-em-paralelo.md`, `orquestracao.md`, `revisao-do-codigo.md`, `verificacao.md`, `integracao-e-fechamento.md`, `passagem-e-retomada.md` e `conhecimento-do-projeto.md`, capítulos 15 a 22 do índice, escritos com a skill `escrita`. O glossário ganhou 24 termos.
+- As saídas do harness são de um laboratório com a 0.7.2, o `gh` falso, várias sessões de terminal e um segundo clone no papel de outra máquina. Ticket de decisões, achados de revisão, comentário de verificação e artigo da wiki são inventados, e isso está no texto.
+- Fontes lidas na origem em 16/12/2026. De Mathews e Nagappan, Bacchelli e Bird, Sadowski et al., Wang et al. e Avelino et al., as passagens citadas foram conferidas no texto completo. De Fucci et al., Cihan et al., Cemri et al., Xia et al. e Ogenrwot e Businge, o texto usa só o resumo, e isso está nas tabelas.
+- Evidência contrária mantida no texto: Fucci et al. não encontraram influência importante da ordem entre teste e código, a nota do METR mostra que teste verde não garante o merge, e o relato do Google sobre a wiki interna pesa contra uma wiki sem responsável.
+- Duas revisões independentes, uma de fatos e outra de fontes e escrita. A de fontes apontou dois achados graves, os dois em `revisao-do-codigo.md`: uma frase atribuída à documentação do Claude Code que não está nela, e uma conclusão que os estudos citados não sustentam. A de fatos não teve achado grave. Os achados das duas foram conferidos e tratados.
+- Lacunas e defeitos do harness encontrados e não tratados, porque este lote só muda o manual:
+  - o `metodo.md` e o `sessoes-paralelas.md` não mandam atualizar o ramo de integração (`git pull origin <base>`) antes da reintegração. Com outra máquina adiantada, o push é recusado depois do merge. O capítulo da integração já descreve o passo. A mudança do método é decisão do autor;
+  - a lista de superfícies de segurança do `metodo.md` não tem "Configuração e CI", que está na skill `seguranca`;
+  - o `metodo.md` chama as linhas `Ruling:` de decisões do revisor. Na skill, elas são da sessão que conduz a execução;
+  - no `close`, o aviso `Wiki: a frente mudou fonte(s) sem ingestão` sai também quando a mudança veio de outra frente, já integrada (`nucleo/extensoes/wiki/extensao.mjs`, `antesDeFechar`);
+  - `tools/ah board | head` termina com o erro `EPIPE` do Node, com a pilha na tela.
+- Não conferidos: gancho e `/clear` dentro de um agente real, GitHub real, duas máquinas de verdade, macOS e Windows.
+- Falta o teste de leitura com duas pessoas do público.
