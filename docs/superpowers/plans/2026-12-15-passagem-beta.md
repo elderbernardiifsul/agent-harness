@@ -6,6 +6,7 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 
 - A 0.7.0 é a beta candidata a lançamento, com a tag `v0.7.0`. A 0.6.1 foi publicada antes, com os consertos do `close` e da rede do git.
 - A 0.7.1, publicada por ordem do autor no mesmo dia, traz três consertos: a demonstração do laboratório, o trecho do `AGENTS.md` que omitia o Antigravity e a regra do texto de ticket na skill `orquestrar`. Motivos em [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md), seção 3.
+- A 0.7.2 leva à `main` o começo do manual do método (Parte 2, capítulo da abertura da frente e glossário), por decisão do autor em 16/12/2026. O resto do manual continua em escrita. Os comandos, as travas e as skills são os da 0.7.1. Traz também a exceção da varredura para o endereço de artigo citado e o conserto de um teste da fila. O teste aceitava a pasta da trava de outro processo, que a apagava antes da gravação do dono: num ensaio da corrida, 59 falhas em 1500 tentativas antes do conserto e nenhuma depois.
 - Desenho: [`2026-12-15-beta-design.md`](../specs/2026-12-15-beta-design.md). Plano e registro, com a revisão, o laboratório e os limites: [`2026-12-15-beta.md`](2026-12-15-beta.md).
 - O autor aprovou o escopo e pediu a execução autônoma. As escolhas dentro do escopo foram do agente e estão no desenho, para o autor corrigir. A principal é a versão `0.7.0` sem sufixo.
 
@@ -18,14 +19,13 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 
 ## Próxima frente
 
-1. Usar a beta num projeto real no GitHub. O autor informou em 15/12/2026 que iniciou um projeto com ela e seguiu parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Falta saber se a CI exigida e a skill `seguranca` foram exercitadas: antes, elas só tinham sido conferidas em laboratório.
+1. Usar a beta num projeto real no GitHub. O autor informou em 15/12/2026 que iniciou um projeto com ela e seguiu parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Falta saber se a CI exigida e a skill `seguranca` foram exercitadas: antes, elas só tinham sido conferidas em laboratório. Em 16/12/2026 o autor relatou que a CI rodou em parte localmente e que a skill foi usada em parte. O projeto e as etapas não foram conferidos. Os números do projeto da beta continuam pendentes.
 2. Na #5, escrever as etapas da Parte 3, na ordem da seção 5 do levantamento. O primeiro lote vai da instalação ao plano, com a skill `escrita` e a revisão independente.
 
 ## Pendências
 
 - As da seção "Limites e pendências" do registro da beta.
 - Cinco limites pequenos da rede do git ([`2026-12-15-rede-do-git.md`](2026-12-15-rede-do-git.md)).
-- Corrida num teste: `trava da fila com dono morto não derruba quem espera` (`teste/pesado.test.mjs`) falhou uma vez com `ENOENT` e passou em 25 repetições. O `mkdirSync` do teste aceita a pasta que o processo em espera criou, e esse processo a apaga antes do `writeFileSync`. O defeito é do teste, e não da fila.
 - As 11 dificuldades do roteiro de adaptação para agentes com plugin (`docs/referencia/ensaio-roteiro-de-adaptacao.md`).
 
 ## Cuidado novo

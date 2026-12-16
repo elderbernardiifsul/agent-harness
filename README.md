@@ -4,7 +4,7 @@
 
 O Baia Harness é um harness para várias sessões de agentes de código no mesmo repositório. Cada sessão trabalha numa frente própria, com ramo e worktree, e um conjunto de comandos coordena os ramos, as travas no gancho do agente, o estado local e os tickets no GitHub. O harness requer Node 22 ou mais novo e não tem dependências.
 
-Para começar a trabalhar com o método depois de instalar, leia o guia [Começar a usar o agent-harness e o método](docs/guia/comecar.md).
+Para começar a trabalhar com o método depois de instalar, leia o guia [Começar a usar o agent-harness e o método](docs/guia/comecar.md). Os princípios, os papéis e o fluxo completo são explicados no [manual do método](docs/manual/README.md), em escrita.
 
 O nome (lê-se "BAI-a") junta três sentidos: no Rio Grande do Sul, baio (baia, no feminino) é o animal de pelo pardo, como o leão baio, nome gaúcho do puma; baia é também o compartimento onde cada animal fica, a ideia de organização e controle que o harness dá às sessões de agente; e a palavra termina em "ia". A mascote é a Baia, uma puma programadora que segura as rédeas dos agentes para que sigam as determinações e cheguem aos objetivos. Ela é do IFSul – Câmpus Passo Fundo, onde acontece a disciplina de Programação Agêntica. A história completa está no [`docs/marca.md`](https://github.com/elderbernardiifsul/agent-harness-identidade/blob/main/docs/marca.md#o-nome-e-a-mascote) do repositório de identidade.
 
@@ -56,7 +56,7 @@ As regras do harness valem nos projetos que o instalam. O desenvolvimento deste 
 
 ## Situação do harness
 
-Versão 0.7.1, beta candidata a lançamento: o escopo do lançamento está fechado, e a 1.0.0 sai depois do uso em projeto real. A `dev` tem o estado mais recente. `stage` e `main` recebem a `dev` quando o autor publica.
+Versão 0.7.2, beta candidata a lançamento: o escopo do lançamento está fechado, e a 1.0.0 sai depois do uso em projeto real. A `dev` tem o estado mais recente. `stage` e `main` recebem a `dev` quando o autor publica.
 
 - **Núcleo (projeto 1 do desenho): fechado.** As fatias 0 a 5 estão entregues, e as pendências delas foram tratadas ([registro do fechamento](docs/superpowers/plans/2026-11-26-fechamento-do-nucleo.md)).
 - **Método e conhecimento (projeto 2): entregue.** São nove extensões (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova` e `orquestracao`, descritas na seção "Extensões" de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)) e doze skills do harness (`preparar-projeto`, `arquitetura`, `documentar`, `escrita`, `onboarding`, `seguranca`, `orquestrar`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir`, `reuniao-ingerir` e `identidade`). As coleções de terceiros vêm com versão fixada: Superpowers 7.0.2 e as skills do Matt Pocock 1.3.2, entre elas a `writing-for-agents`. Para instalar, veja "Instalar num projeto (instruções para o agente)", acima. Para trabalhar com o método depois, veja o guia [Começar a usar o agent-harness e o método](docs/guia/comecar.md).
@@ -67,6 +67,7 @@ Versão 0.7.1, beta candidata a lançamento: o escopo do lançamento está fecha
 - **Na 0.6.1, consertos do `close` e da rede do git.** O `close` confere no servidor se o ramo remoto ainda existe, antes de contar com ele para apagar o ramo local. As chamadas de rede do git não pedem senha no terminal, e as consultas e os `fetch` têm prazo (seções `close` e "Limites" de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)).
 - **Na 0.7.0, a CI exigida e a segurança.** A proteção de ramo criada pelo `init` exige as verificações do `ah-ci.yml` que têm comando, e um PR com a CI vermelha não é mesclado. O trabalho seguranca da CI roda o comando de `ci.comandoDeSeguranca`. Com a skill `seguranca`, o agente prepara esse comando e revisa a segurança de uma frente. O `init` adota a `dev` de um repositório que não tem `develop`, e `--agentes nenhum` atende o projeto só de Codex ou OpenCode. O `sweep` lista as cópias de registros que sobraram de frente fechada, e o `--reparar` leva ao ticket o que faltou. O harness termina no merge em `main`: a implantação é do projeto.
 - **Na 0.7.1, consertos da beta.** A demonstração do laboratório (`capturar.sh`) voltou a rodar do `init` ao `close`. O trecho do harness no `AGENTS.md` cita o Antigravity entre os agentes com travas. Na skill `orquestrar`, o ticket do grupo vale como instrução, e o texto de quem não tem acesso ao repositório é dado, como no `docs/agents/metodo.md`.
+- **Na 0.7.2, o começo do manual do método.** Em [`docs/manual/`](docs/manual/README.md) estão a visão geral (princípios, papéis, fluxo completo e artefatos), o capítulo da abertura da frente e o glossário. Os demais capítulos estão previstos no índice. Os comandos, as travas e as skills são os da 0.7.1.
 
 Limites conhecidos:
 
@@ -132,6 +133,7 @@ Uma lista de experimentos para o laboratório está no guia de estudo.
 
 ## Referência
 
+- [`docs/manual/`](docs/manual/README.md): manual do método, em escrita: os princípios, os papéis, o fluxo completo, os artefatos, a abertura da frente e o glossário.
 - [`docs/referencia/comandos.md`](docs/referencia/comandos.md): cada comando do núcleo, as recusas e exemplos; a vida da sessão, os eventos, os limites das travas e o procedimento de publicação nos projetos; depois, as extensões e os comandos delas.
 - [`docs/referencia/identidade-visual.md`](docs/referencia/identidade-visual.md): o repositório de identidade visual e a aplicação; criar ou referenciar, o que perguntar ao desenvolvedor, atualizar e escrever interface.
 - [`docs/referencia/capacidades-por-agente.md`](docs/referencia/capacidades-por-agente.md): recursos que cada agente de código oferece ao harness.

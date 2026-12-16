@@ -29,7 +29,7 @@ export const SESSOES_PUBLICADAS = [
   '0fafa5e2a3bbf58b825462de6cc69c70009ba0a8443c1a39704acaa24366c266', // 0.4.0
   '9f66f8bb8029407711007e0aebb88e855d1b5dc3f26bc820a8b9de8a8f32b3db', // 0.5.0
   '42d89bca84be3763f1f04165a08d96f0dfd780a0cdb61014a3afa267c2851512', // 0.6.0 e 0.6.1
-  '8f8c33118b2f94776f57585de15ff433f6604e5ebb629c450f674a19ad409431', // 0.7.0 e 0.7.1
+  '8f8c33118b2f94776f57585de15ff433f6604e5ebb629c450f674a19ad409431', // 0.7.0 a 0.7.2
 ];
 const ENTRADA_GITKEEP = '.harness/extensoes/.gitkeep';
 const PREFIXO_NUCLEO = '.harness/nucleo/';

@@ -1,8 +1,8 @@
 # Fluxo completo
 
-O fluxo vai do pedido à publicação. O pedido vago, externo ou sem ticket passa antes pela triagem. Depois, o agente escolhe a trilha, a sequência de etapas adequada ao tamanho do trabalho.
+O fluxo vai do pedido à publicação. O pedido vago, externo ou sem ticket passa antes pela triagem. Depois, o agente escolhe a trilha, a sequência de etapas adequada ao trabalho.
 
-O trabalho que muda o projeto é feito numa frente, que termina com a integração e o fechamento. Há duas exceções. A tarefa da identidade visual é feita sem frente, e a frente de um protótipo é fechada sem integração.
+O trabalho que muda o projeto é feito numa frente, que termina com a integração e o fechamento. A identidade visual e a instalação ou atualização do harness são feitas sem frente, no ramo de integração. A frente de um protótipo é fechada sem integração, depois do envio do ramo ao GitHub.
 
 Os termos do método estão no [glossário](glossario.md).
 
@@ -87,10 +87,11 @@ Na segunda sessão:
 1. Ana cola a linha que está no topo do plano: `tools/ah open cupom --plano <arquivo do plano>`, seguida de "execute o plano".
 2. O agente executa cada tarefa, com o teste escrito antes do código.
 3. Um revisor com contexto novo lê o código da frente, e o agente conserta os achados.
-4. Com a extensão `registros` ligada, o agente leva o diário da execução ao ticket, com `tools/ah registros guardar`.
-5. O agente registra no ticket o comando de teste e a saída.
-6. O agente faz o merge no ramo de integração e envia o ramo ao GitHub.
-7. O agente fecha a frente com `tools/ah close` e envia de novo, porque o fechamento grava um commit.
+4. Um revisor com contexto novo faz a revisão de segurança, porque o código do cupom é entrada externa.
+5. Com a extensão `registros` ligada, o agente leva o diário da execução ao ticket, com `tools/ah registros guardar`.
+6. O agente registra no ticket o comando de teste e a saída.
+7. O agente faz o merge no ramo de integração e envia o ramo ao GitHub.
+8. O agente fecha a frente com `tools/ah close` e envia de novo, porque o fechamento grava um commit.
 
 O `tools/ah close` não fecha o ticket. Na orquestração, a orquestradora o fecha depois do push. Nos outros casos, o time define quem fecha.
 
