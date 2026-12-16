@@ -4,7 +4,7 @@ O Baia Harness é um conjunto de comandos e de ganchos de agente instalado num p
 
 Neste manual, o método do Baia Harness é explicado de ponta a ponta, da instalação do harness à entrada de um desenvolvedor novo no time. O recorte é o projeto grande, duradouro e desenvolvido por um time com agentes de código.
 
-**Situação: em escrita.** O capítulo "Abertura da frente" é o piloto do formato. Os demais estão previstos.
+**Situação: em escrita.** Os capítulos com link no índice estão escritos. Os demais estão previstos.
 
 ## Público
 
@@ -33,10 +33,10 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 
 ### Parte 2. Visão geral
 
-2. Princípios do método
-3. Papéis
-4. Fluxo completo
-5. Artefatos e local de cada um
+2. [Princípios do método](principios.md)
+3. [Papéis](papeis.md)
+4. [Fluxo completo](fluxo-completo.md)
+5. [Artefatos e local de cada um](artefatos.md)
 
 ### Parte 3. Etapas
 
@@ -72,5 +72,5 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 
 ### Apêndices
 
-- Glossário
+- [Glossário](glossario.md)
 - Comandos por etapa
