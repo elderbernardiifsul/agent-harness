@@ -25,6 +25,7 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 
 - As da seção "Limites e pendências" do registro da beta.
 - Cinco limites pequenos da rede do git ([`2026-12-15-rede-do-git.md`](2026-12-15-rede-do-git.md)).
+- Corrida num teste: `trava da fila com dono morto não derruba quem espera` (`teste/pesado.test.mjs`) falhou uma vez com `ENOENT` e passou em 25 repetições. O `mkdirSync` do teste aceita a pasta que o processo em espera criou, e esse processo a apaga antes do `writeFileSync`. O defeito é do teste, e não da fila.
 - As 11 dificuldades do roteiro de adaptação para agentes com plugin (`docs/referencia/ensaio-roteiro-de-adaptacao.md`).
 
 ## Cuidado novo

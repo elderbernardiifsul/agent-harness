@@ -9,6 +9,12 @@ import { fileURLToPath } from 'node:url';
 const LISTA_PADRAO = join(homedir(), '.config', 'agent-harness', 'termos-proibidos.txt');
 const GRANDE = 256 * 1024 * 1024;
 
+// Um termo curto da lista pode aparecer por acaso no endereço do repositório de artigos que os textos citam. Só o
+// endereço completo de um artigo é ignorado, e o resto da linha é conferido. O nome do site sai do exemplo, porque
+// escrito solto ele seria um achado neste arquivo.
+const ARTIGO = new URL('https://arxiv.org/abs/2604.03551');
+const ENDERECO_DE_ARTIGO = new RegExp(`https://${ARTIGO.hostname.replaceAll('.', '\\.')}/(?:abs|pdf)/\\d{4}\\.\\d{4,5}(?:v\\d+)?(?!\\w)`, 'g');
+
 export class FalhaDoGit extends Error {
   constructor(motivo, proximo) {
     super(motivo);
@@ -33,7 +39,7 @@ function git(raiz, args) {
 function achar(texto, termos, onde, achados) {
   const linhas = texto.split(/\r?\n/);
   linhas.forEach((conteudo, i) => {
-    const minusculo = conteudo.toLowerCase();
+    const minusculo = conteudo.replace(ENDERECO_DE_ARTIGO, ' ').toLowerCase();
     for (const termo of termos) {
       if (minusculo.includes(termo.toLowerCase())) achados.push({ onde, linha: i + 1, termo });
     }

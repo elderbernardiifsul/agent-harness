@@ -99,5 +99,5 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
 - Fontes lidas na origem em 15/12/2026: DORA, documentação do Git e do Claude Code. De Ogenrwot e Businge e de Xia, Wu e Park, só o resumo foi lido, e isso está no texto.
 - Vasilescu et al. (2015) trata do efeito da integração contínua, e não de ramo curto. A fonte passa ao capítulo de integração contínua. *Accelerate* e Shahin et al. não foram usados.
 - Revisão independente de fatos e de escrita, com 19 achados (12 de fato e 7 de escrita). Todos foram tratados. Os mais graves: o texto dizia que toda abertura reserva ticket, omitia as travas T1 e T2 e dava a entender que os testes sempre rodam depois da integração.
-- Os dois artigos lidos só no resumo estão sem link. O endereço do repositório de artigos contém um termo de três letras da lista da varredura, e ela recusa o commit. É um falso positivo, que vai se repetir nas outras fontes do mesmo repositório. A exceção na ferramenta ou na lista é decisão do autor.
-- Falta a aprovação do formato pelo autor.
+- A varredura de termos recusava o endereço dos artigos, porque um termo curto da lista aparece nele por acaso. Com a aprovação do autor, `ferramentas/varre-termos.mjs` ignora só o endereço completo de um artigo. O resto da linha continua conferido.
+- O autor aprovou o formato em 15/12/2026 e pediu a aplicação da skill `escrita` nos capítulos.
