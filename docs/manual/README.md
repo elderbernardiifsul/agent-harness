@@ -1,10 +1,10 @@
 # Manual do método
 
-O Baia Harness é um conjunto de comandos e de ganchos de agente instalado num projeto. Com ele, várias sessões de agentes de código trabalham no mesmo repositório sem interferir uma na outra. O método é a sequência de trabalho sugerida dentro do harness, da triagem do pedido à integração.
-
-Neste manual, o método do Baia Harness é explicado de ponta a ponta, da instalação do harness à entrada de um desenvolvedor novo no time. O recorte é o projeto grande, duradouro e desenvolvido por um time com agentes de código.
+O Baia Harness é um conjunto de comandos e de ganchos de agente instalado num projeto. Com ele, várias sessões de agentes de código trabalham no mesmo repositório, cada uma no próprio ramo e na própria pasta. O método é a sequência de trabalho sugerida dentro do harness, da triagem do pedido à integração.
 
 **Situação: em escrita.** Os capítulos com link no índice estão escritos. Os demais estão previstos.
+
+O manual completo vai da instalação do harness à entrada de um desenvolvedor novo no time. O recorte é o projeto grande, duradouro e desenvolvido por um time com agentes de código.
 
 ## Público
 

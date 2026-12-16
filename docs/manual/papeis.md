@@ -33,7 +33,7 @@ flowchart TD
     R -->|achados| O
 ```
 
-O trabalho comum não tem orquestradora. Há uma sessão executora por vez e, nas trilhas com plano, um revisor. A orquestradora entra quando há vários tickets prontos para distribuir.
+O trabalho comum não tem orquestradora. Cada frente tem uma sessão executora por vez e, nas trilhas com plano, um revisor. A orquestradora entra quando há vários tickets prontos para distribuir.
 
 ## Divisão das decisões
 
@@ -67,7 +67,7 @@ A sessão muda de papel com `tools/ah papel orquestrador`. Com o novo papel, ela
 - abrir, retomar e assumir várias frentes;
 - abrir uma frente para outra sessão viva, com `tools/ah open <nome> --para <sessão>`.
 
-A conversa nova que continua a sessão, como a de depois de um `/clear` no Claude Code, herda o papel e a frente. No Windows nativo, a herança não acontece.
+A conversa nova que continua a sessão, como a de depois de um `/clear` no Claude Code, herda o papel e a frente. No Windows nativo e no Antigravity, a herança não acontece.
 
 ## Subagente e sessão
 

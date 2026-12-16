@@ -114,4 +114,5 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
 - As saídas são de um laboratório com a 0.7.1, sem remoto e com o `gh` falso. As linhas do histórico, no capítulo do fluxo, têm valores inventados, e isso está no texto.
 - Dos três artigos citados (Gloaguen et al., Lulla et al. e Cemri et al.), só o resumo serviu de fonte, e isso está no texto.
 - Fonte a considerar no capítulo da documentação: a página de boas práticas do Claude Code desaconselha descrever a arquitetura no `CLAUDE.md`. O capítulo dos artefatos registra a diferença em relação à skill `arquitetura`.
+- Segunda revisão independente em 16/12/2026, antes da 0.7.2, com o capítulo-piloto e o glossário: 5 achados médios e 10 leves, todos tratados. O principal: no capítulo-piloto, continuava a omissão das recusas dos comandos `tools/ah` no Codex e no OpenCode.
 - Falta o teste de leitura com duas pessoas do público.

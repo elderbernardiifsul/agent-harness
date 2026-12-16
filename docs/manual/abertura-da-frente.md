@@ -6,16 +6,16 @@ Depois da abertura:
 
 - o trabalho tem um worktree e um ramo que nenhuma outra frente usa;
 - a frente aparece no quadro desta máquina (`tools/ah board`), com a sessão dona;
-- cada ticket passado em `--tickets` está reservado no GitHub, atribuído ao login do `gh` desta máquina.
+- cada ticket aberto passado em `--tickets` está reservado no GitHub, atribuído ao login do `gh` desta máquina.
 
-Outros termos do capítulo:
+Os termos do método estão no [glossário](glossario.md). Outros termos deste capítulo:
 
 | Termo | Significado |
 |---|---|
 | Sessão | Uma conversa de um agente de código |
 | Checkout principal | A pasta original do repositório, comum a todas as sessões da máquina |
 | Ramo de integração | O ramo em que as frentes entram por merge, `develop` no padrão |
-| Gancho | O programa que o agente chama antes de cada comando e de cada edição |
+| Gancho | O programa que o agente chama antes de cada comando e de cada edição, e no começo e no fim da sessão |
 | Trava | Uma regra do gancho que recusa uma ação. As travas vão de T0 a T6 |
 
 Versão conferida: 0.7.1.
@@ -40,7 +40,7 @@ Num time com agentes, uma pessoa pode manter várias sessões abertas na mesma m
 | Saída | Ramo, worktree e registro da frente na máquina. Com `--tickets`, também a reserva |
 | Etapa seguinte | O primeiro passo da trilha: causa do defeito, teste que falha, plano ou levantamento de requisitos |
 
-A abertura é a mesma em todas as trilhas. A spec e o plano também são arquivos do projeto, e por isso a frente é aberta antes deles. A execução de um plano numa sessão nova é uma retomada da frente, com `tools/ah open <nome> --plano <arquivo>`.
+O comando é o mesmo em todas as trilhas. Na Investigação longa, o mapa e os tickets ficam no GitHub e dispensam a frente. A spec e o plano também são arquivos do projeto, e por isso a frente é aberta antes deles. A execução de um plano numa sessão nova é uma retomada da frente, com `tools/ah open <nome> --plano <arquivo>`.
 
 ## Funcionamento
 
@@ -126,13 +126,14 @@ Não foi encontrado estudo que meça o efeito da reserva de ticket no retrabalho
 
 ## Limites
 
-- **O worktree não evita o conflito de merge.** Duas frentes que mudam a mesma linha entram em conflito na integração. O aviso de `--caminhos` sai só na abertura. Depois dela, o `tools/ah board` lista as frentes da máquina que já mudaram um arquivo em comum, na coluna `SOBREPÕE`, e os arquivos abaixo da tabela.
-- **Código que passa sozinho pode falhar junto.** Cada frente é testada no próprio worktree. [Xia, Wu e Park (2026)](https://arxiv.org/abs/2609.25396) construíram tarefas em que isso ocorreu em 97% das execuções. Em pares de mudanças reais do Django, o problema apareceu em uma de 834 execuções. Os autores avisam que as taxas não estimam a frequência na prática. Só o resumo do artigo foi lido. Com `ci.comandoDeTeste` configurado, a CI instalada pelo harness roda os testes a cada push no ramo de integração. Sem esse comando, a conferência depois do merge depende do time.
+- **O worktree não evita o conflito de merge.** Duas frentes que mudam a mesma linha entram em conflito na integração. O aviso de `--caminhos` sai só no `tools/ah open`, na abertura e na retomada. Durante o trabalho, o `tools/ah board` lista as frentes da máquina que já mudaram um arquivo em comum, na coluna `SOBREPÕE`. Os arquivos estão abaixo da tabela.
+- **Código que passa sozinho pode falhar junto.** Cada frente é testada no próprio worktree. [Xia, Wu e Park (2026)](https://arxiv.org/abs/2609.25396) construíram tarefas em que isso ocorreu em 97% das execuções. Em pares de mudanças reais do Django, o problema apareceu em uma de 834 execuções. Os autores avisam que as taxas não estimam a frequência na prática. Só o resumo do artigo foi lido. Com `ci.comandoDeTeste` configurado, a integração contínua (CI) instalada pelo harness roda os testes a cada push no ramo de integração. Sem esse comando, a conferência depois do merge depende do time.
 - **A reserva não garante exclusão.** Em duas aberturas no mesmo segundo, as duas podem desistir. Nesse caso, os dois comandos são recusados, e quem quer o ticket abre de novo.
 - **A reserva precisa do GitHub.** Sem rede, o `open` com `--tickets` é recusado. Sem `--tickets`, a frente abre, mas as outras máquinas não têm aviso dela.
 - **As travas leem o texto do comando.** Um programa que grava arquivos por conta própria não é percebido.
 - **O worktree separa só arquivos.** Banco e porta continuam comuns às frentes da máquina, salvo com as extensões `recursos` ou `ambiente`. A memória só é disputada em ordem pelos comandos que passam pelo `tools/ah pesado`.
-- **As travas dependem do agente.** Só o Claude Code e o Antigravity têm gancho. No Codex e no OpenCode, a sessão é informada na variável `AH_SESSAO`, e nenhuma trava vale. Resta a proteção de ramo no GitHub.
+- **As travas dependem do agente.** O harness só tem adaptador de ganchos para o Claude Code e o Antigravity. No Codex e no OpenCode, a sessão é informada na variável `AH_SESSAO`, e nenhuma trava vale. Restam as recusas dos comandos `tools/ah` e a proteção de ramo no GitHub.
+- **As travas de comando não valem no Windows nativo.** A recomendação é usar o WSL2.
 - **A identidade visual é feita sem frente.** A tarefa de criar ou ligar o repositório de identidade visual do projeto ocorre no checkout principal.
 
 ## Conferência

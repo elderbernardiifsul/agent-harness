@@ -225,12 +225,17 @@ test('SIGKILL no ah: o comando órfão é morto antes de a vaga passar adiante',
 
 test('trava da fila com dono morto não derruba quem espera', async t => {
   const p = projeto(t, { maquina: { vagas: 1 } });
-  const travar = () => {
+  // Pega a trava como o harness: mkdir exclusivo, com nova tentativa enquanto outro a tem. Com `recursive`, o mkdir
+  // aceitaria a pasta do processo em espera, que a apaga antes da gravação do dono (ENOENT).
+  const travar = async () => {
     const trava = path.join(p.fila, 'travas', 'fila');
-    fs.mkdirSync(trava, { recursive: true });
-    fs.writeFileSync(path.join(trava, 'dono.json'), JSON.stringify({ pid: 999999, em: new Date().toISOString(), marca: 'x', ...identidadeDaMaquina() }));
+    fs.mkdirSync(path.dirname(trava), { recursive: true });
+    await esperar(() => {
+      try { fs.mkdirSync(trava); return true; } catch (e) { if (e.code === 'EEXIST') return false; throw e; }
+    });
+    fs.writeFileSync(path.join(trava, 'dono.json'), JSON.stringify({ pid: 999999, em: new Date().toISOString(), marca: 'x', ...identidadeDaMaquina() }), { flag: 'wx' });
   };
-  travar();
+  await travar();
   const inicio = Date.now();
   assert.equal(p.ah(['pesado', '--', NODE, '-e', 'process.exit(0)']).codigo, 0);
   assert.ok(Date.now() - inicio < 5000);
@@ -238,7 +243,7 @@ test('trava da fila com dono morto não derruba quem espera', async t => {
   await esperar(() => comecou(p, 'h'));
   const w = segura(p, 'w');
   await esperar(() => esperando(p.fila, 1));
-  travar();
+  await travar();
   soltar(p, 'h');
   await esperar(() => comecou(p, 'w'));
   soltar(p, 'w');

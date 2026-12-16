@@ -81,7 +81,7 @@ O estudo de Gloaguen et al. não favorece textos longos para o agente. No trecho
 
 - **O trabalho sem frente não é recusado.** Um commit feito por caminho no checkout principal passa pelas travas.
 - **Os princípios 3, 5 e 6 dependem de adesão.** Nada impede o agente de escolher a trilha errada, de declarar pronto sem a saída ou de dispensar a revisão. O desenvolvedor confere no ticket ou no PR.
-- **As travas dependem do agente.** Só o Claude Code e o Antigravity têm gancho. No Codex e no OpenCode, nenhuma trava vale. Restam as recusas dos comandos `tools/ah` e a proteção de ramo no GitHub.
+- **As travas dependem do agente.** O harness só tem adaptador de ganchos para o Claude Code e o Antigravity. No Codex e no OpenCode, nenhuma trava vale. Restam as recusas dos comandos `tools/ah` e a proteção de ramo no GitHub.
 - **As travas de comando não valem no Windows nativo.** A recomendação é usar o WSL2.
 - **A trilha Um commit não tem revisor do código.** Nela, a conferência é o teste escrito antes e a saída no ticket. A revisão de segurança vale em todas as trilhas, quando a mudança toca um dos itens da skill `seguranca`.
 - **Revisor agente também erra.** Pela documentação do Claude Code, um revisor a quem se pede que ache problemas sempre acha algum. Cada achado precisa de conferência antes do conserto.
