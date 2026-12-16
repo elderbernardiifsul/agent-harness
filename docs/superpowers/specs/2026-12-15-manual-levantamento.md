@@ -116,3 +116,18 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
 - Fonte a considerar no capítulo da documentação: a página de boas práticas do Claude Code desaconselha descrever a arquitetura no `CLAUDE.md`. O capítulo dos artefatos registra a diferença em relação à skill `arquitetura`.
 - Segunda revisão independente em 16/12/2026, antes da 0.7.2, com o capítulo-piloto e o glossário: 5 achados médios e 10 leves, todos tratados. O principal: no capítulo-piloto, continuava a omissão das recusas dos comandos `tools/ah` no Codex e no OpenCode.
 - Falta o teste de leitura com duas pessoas do público.
+
+## 8. Registro do primeiro lote da Parte 3 (16/12/2026)
+
+- Textos: `docs/manual/instalacao.md`, `identidade-visual.md`, `triagem.md`, `escolha-da-trilha.md`, `investigacao.md`, `decisoes-e-vocabulario.md`, `spec.md` e `plano.md`, capítulos 6 a 9 e 11 a 14 do índice, escritos com a skill `escrita`. O glossário ganhou 14 termos.
+- As saídas do harness são de um laboratório com a 0.7.2 e o `gh` falso. A identidade foi criada de uma cópia do modelo real. Conversas, planos e descrições de ticket são inventados, e isso está no texto. Os comandos que consultam tickets no GitHub real não foram executados.
+- Fontes lidas na origem em 16/12/2026. De Liu et al., Méndez Fernández et al., Menzies et al., Agarwal et al. e Hill, o texto completo foi baixado, e as passagens citadas foram conferidas nele. De Kudrjavets et al., só o resumo foi lido, e isso está no texto. Buchgeher et al. não foi obtido e não é citado.
+- Evidência contrária mantida no texto: Hill não encontrou redução de defeitos com spec, e Menzies et al. não confirmaram que corrigir tarde custa mais. O capítulo da spec apresenta o recorte do método como decisão do autor do harness.
+- Revisão independente de fatos e de escrita: 2 achados graves, 10 médios e 14 leves, todos tratados. Os graves:
+  - o texto mandava repetir o `init` sem dizer que é o da pasta de origem. O `tools/ah init` não aplica a proteção nem liga a CI;
+  - o comando de conferência da spec aceitava uma spec antiga como se fosse a nova.
+- O exemplo do `metodo instalar` em `docs/referencia/comandos.md` tinha a contagem antiga de skills (1 e 7) e foi corrigido para 6 e 8.
+- Duas lacunas do método, descritas nos capítulos e sem mudança no `metodo.md`, porque a regra é decisão do autor:
+  - em que frente é commitado o `.out-of-scope/`, gravado pela skill `triage`;
+  - o destino do relatório de pesquisa pedido por um mapa. A skill `wayfinder` usa um ramo que nunca é integrado, e o `metodo.md` usa `docs/research/` numa frente.
+- Falta o teste de leitura com duas pessoas do público.

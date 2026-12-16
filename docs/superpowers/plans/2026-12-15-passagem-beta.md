@@ -15,12 +15,12 @@ Este documento é o ponto de partida da próxima sessão. Ele substitui a [passa
 | Issue | Situação |
 |---|---|
 | #3 Adaptador do Antigravity | Falta só o ensaio do autor no IDE (2.10.0) e no App (2.40.0). O roteiro está em `docs/referencia/ensaio-antigravity.md`. |
-| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com as sete questões decididas pelo autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). O autor aprovou o formato do capítulo-piloto. A Parte 2 e o glossário estão escritos ([índice](../../manual/README.md)). A issue ainda não recebeu comentário sobre isso. |
+| #5 Manual do método | Liberada pela beta. Levantamento refeito na 0.7.0, com as sete questões decididas pelo autor: [`2026-12-15-manual-levantamento.md`](../specs/2026-12-15-manual-levantamento.md). O autor aprovou o formato do capítulo-piloto. A Parte 2, o glossário e o primeiro lote da Parte 3 (da instalação ao plano) estão escritos ([índice](../../manual/README.md)). A issue recebeu um comentário de situação em 16/12/2026, antes desse lote. |
 
 ## Próxima frente
 
 1. Usar a beta num projeto real no GitHub. O autor informou em 15/12/2026 que iniciou um projeto com ela e seguiu parte do desenvolvimento, com aprovação até esse ponto. O projeto não está nesta máquina. Falta saber se a CI exigida e a skill `seguranca` foram exercitadas: antes, elas só tinham sido conferidas em laboratório. Em 16/12/2026 o autor relatou que a CI rodou em parte localmente e que a skill foi usada em parte. O projeto e as etapas não foram conferidos. Os números do projeto da beta continuam pendentes.
-2. Na #5, escrever as etapas da Parte 3, na ordem da seção 5 do levantamento. O primeiro lote vai da instalação ao plano, com a skill `escrita` e a revisão independente.
+2. Na #5, escrever as etapas da Parte 3, na ordem da seção 5 do levantamento. O primeiro lote, da instalação ao plano, está pronto. O próximo vai da execução ao conhecimento do projeto (capítulos 15 a 22 do índice), com a skill `escrita` e a revisão independente. Duas lacunas do método esperam decisão do autor (seção 8 do levantamento).
 
 ## Pendências
 
