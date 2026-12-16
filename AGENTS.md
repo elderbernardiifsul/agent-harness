@@ -35,6 +35,7 @@ Para ver o harness em funcionamento, instale-o num projeto descartável (README,
 | `teste/` | Testes do harness; `teste/apoio/` monta repositórios descartáveis e o `gh` falso |
 | `ferramentas/` | Ferramentas deste repositório (varredura de termos) |
 | `docs/estudo/` | Guia de estudo: problemas, mecanismos, código, testes e limites; histórico da construção |
+| `docs/manual/` | Manual do método, em escrita (issue #5): um arquivo por capítulo, com o índice no `README.md` da pasta |
 | `docs/guia/` | Guia de como começar, para aprendizes e agentes |
 | `docs/referencia/` | Referência dos comandos, capacidades por agente e ensaios |
 | `docs/referencia/identidade-visual.md` | Para o agente no projeto (chega a `.harness/nucleo/docs/referencia/`): o repositório de identidade visual, criar ou referenciar, o que perguntar ao aluno; o procedimento fica no passo 6 do README |

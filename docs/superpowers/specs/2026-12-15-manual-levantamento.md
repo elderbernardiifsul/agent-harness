@@ -90,3 +90,14 @@ As questões "Etapas ausentes" e "Escopo de segurança e de implantação" da is
 4. Parte 1, com os desafios ligados às etapas já escritas.
 5. Parte 4, apêndices e remissões no README e no guia de estudo.
 6. Leitura de prova por duas pessoas do público.
+
+## 6. Registro do capítulo-piloto (15/12/2026)
+
+- Texto: `docs/manual/abertura-da-frente.md`, com o índice em `docs/manual/README.md`. Os arquivos não levam número no nome. A ordem fica só no índice. Com a Parte 1 num capítulo só, "Abertura da frente" é o capítulo 10 do índice, e não mais o 21.
+- Ordem mudada em relação à issue: a abertura vem logo depois da escolha da trilha, porque a spec e o plano são escritos dentro da frente.
+- As saídas são de um laboratório com a 0.7.1, duas pastas de estado e o `gh` falso.
+- Fontes lidas na origem em 15/12/2026: DORA, documentação do Git e do Claude Code. De Ogenrwot e Businge e de Xia, Wu e Park, só o resumo foi lido, e isso está no texto.
+- Vasilescu et al. (2015) trata do efeito da integração contínua, e não de ramo curto. A fonte passa ao capítulo de integração contínua. *Accelerate* e Shahin et al. não foram usados.
+- Revisão independente de fatos e de escrita, com 19 achados (12 de fato e 7 de escrita). Todos foram tratados. Os mais graves: o texto dizia que toda abertura reserva ticket, omitia as travas T1 e T2 e dava a entender que os testes sempre rodam depois da integração.
+- Os dois artigos lidos só no resumo estão sem link. O endereço do repositório de artigos contém um termo de três letras da lista da varredura, e ela recusa o commit. É um falso positivo, que vai se repetir nas outras fontes do mesmo repositório. A exceção na ferramenta ou na lista é decisão do autor.
+- Falta a aprovação do formato pelo autor.

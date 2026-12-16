@@ -1,0 +1,76 @@
+# Manual do método
+
+O Baia Harness é um conjunto de comandos e de ganchos de agente instalado num projeto. Com ele, várias sessões de agentes de código trabalham no mesmo repositório sem interferir uma na outra. O método é a sequência de trabalho sugerida dentro do harness, da triagem do pedido à integração.
+
+Neste manual, o método do Baia Harness é explicado de ponta a ponta, da instalação do harness à entrada de um desenvolvedor novo no time. O recorte é o projeto grande, duradouro e desenvolvido por um time com agentes de código.
+
+**Situação: em escrita.** O capítulo "Abertura da frente" é o piloto do formato. Os demais estão previstos.
+
+## Público
+
+- Desenvolvedor ou líder técnico que avalia ou adota o harness num time.
+- Estudante da disciplina de Programação Agêntica.
+- Desenvolvedor novo num projeto que já usa o harness.
+
+A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](../../nucleo/extensoes/metodo/modelos/metodo.md). O código do harness é estudado no [guia de estudo](../estudo/README.md).
+
+## Seções dos capítulos de etapa
+
+| Seção | Conteúdo |
+|---|---|
+| Desafio tratado | O problema, com o incidente ou o dado que o comprova |
+| Lugar no fluxo | Entrada, saída, quem age, etapa anterior e etapa seguinte |
+| Funcionamento | Comandos, artefatos e, quando a etapa tem, skills. Os exemplos são de uma loja fictícia |
+| Fundamentação | Fontes, com o achado e o alcance de cada uma |
+| Limites | Casos em que a etapa falha ou não se aplica |
+| Conferência | Comando e saída esperada, para o leitor verificar a etapa no próprio projeto |
+
+## Capítulos
+
+### Parte 1. Desafios
+
+1. Desafios do desenvolvimento com agentes em time
+
+### Parte 2. Visão geral
+
+2. Princípios do método
+3. Papéis
+4. Fluxo completo
+5. Artefatos e local de cada um
+
+### Parte 3. Etapas
+
+6. Instalação do harness e preparação do projeto
+7. Identidade visual
+8. Triagem de pedidos
+9. Escolha da trilha
+10. [Abertura da frente](abertura-da-frente.md)
+11. Investigação antes do código
+12. Decisões, vocabulário e registro de decisão de arquitetura
+13. Spec
+14. Plano
+15. Execução com teste antes do código
+16. Sessões em paralelo
+17. Orquestração de várias frentes
+18. Revisão do código
+19. Verificação e critério de pronto
+20. Integração e fechamento
+21. Passagem e retomada
+22. Conhecimento do projeto
+23. Documentação do projeto e da arquitetura
+24. Segurança
+25. Integração contínua e publicação
+26. Fronteira da implantação
+27. Onboarding de desenvolvedor novo
+28. Registros e números
+
+### Parte 4. Manutenção
+
+29. Atualização do harness instalado
+30. Extensão do harness e adaptação a outro agente
+31. Limites conhecidos e ensaios
+
+### Apêndices
+
+- Glossário
+- Comandos por etapa
