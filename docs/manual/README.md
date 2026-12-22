@@ -2,7 +2,7 @@
 
 O Baia Harness é um conjunto de comandos e de ganchos de agente instalado num projeto. Com ele, várias sessões de agentes de código trabalham no mesmo repositório, cada uma no próprio ramo e na própria pasta. O método é a sequência de trabalho sugerida dentro do harness, da triagem do pedido à integração.
 
-**Situação: em escrita.** Os capítulos com link no índice estão escritos. Os demais estão previstos.
+**Em revisão.** Os 31 capítulos e os dois apêndices estão disponíveis. Para uma primeira leitura, consulte os [desafios](desafios.md) e o [fluxo completo](fluxo-completo.md). Para localizar um comando, consulte o [quadro por etapa](comandos-por-etapa.md).
 
 O manual completo vai da instalação do harness à entrada de um desenvolvedor novo no time. O recorte é o projeto grande, duradouro e desenvolvido por um time com agentes de código.
 
@@ -29,7 +29,7 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 
 ### Parte 1. Desafios
 
-1. Desafios do desenvolvimento com agentes em time
+1. [Desafios do desenvolvimento com agentes em time](desafios.md)
 
 ### Parte 2. Visão geral
 
@@ -66,11 +66,11 @@ A regra de trabalho lida pelo agente está em outro documento, o [`metodo.md`](.
 
 ### Parte 4. Manutenção
 
-29. Atualização do harness instalado
-30. Extensão do harness e adaptação a outro agente
-31. Limites conhecidos e ensaios
+29. [Atualização do harness instalado](atualizacao.md)
+30. [Extensão do harness e adaptação a outro agente](extensao-e-adaptacao.md)
+31. [Limites conhecidos e ensaios](limites-e-ensaios.md)
 
 ### Apêndices
 
 - [Glossário](glossario.md)
-- Comandos por etapa
+- [Comandos por etapa](comandos-por-etapa.md)

@@ -78,7 +78,7 @@ Para reparar uma instalação que já existe, rode `tools/ah doctor` na pasta do
 |---|---|
 | Experimentar sem usar a rede | Acompanhe duas sessões num projeto descartável no [laboratório](#laboratório). |
 | Usar o harness já instalado | Siga o [guia de início](docs/guia/comecar.md) ou consulte os [comandos de uso diário](#usar-o-harness-depois-da-instalação). |
-| Organizar o trabalho da equipe | Consulte os papéis e as etapas no [manual do método](docs/manual/README.md), em escrita. |
+| Organizar o trabalho da equipe | Consulte os papéis e as etapas no [manual do método](docs/manual/README.md), em revisão. |
 | Estudar o código | Compare as soluções, os testes e os limites no [guia de estudo](docs/estudo/README.md). |
 
 As regras do harness valem nos projetos que o instalam. O desenvolvimento deste repositório não passa por elas: aqui não há frentes, travas nem PR obrigatório ([`AGENTS.md`](AGENTS.md)).
@@ -165,7 +165,7 @@ Uma lista de experimentos para o laboratório está no guia de estudo.
 
 ## Referência
 
-- [`docs/manual/`](docs/manual/README.md): manual do método, em escrita: os princípios, os papéis, o fluxo completo, os artefatos, a abertura da frente e o glossário.
+- [Manual do método](docs/manual/README.md), dos [desafios do trabalho em equipe](docs/manual/desafios.md) à manutenção, com [comandos por etapa](docs/manual/comandos-por-etapa.md).
 - [`docs/referencia/comandos.md`](docs/referencia/comandos.md): cada comando do núcleo, as recusas e exemplos; a vida da sessão, os eventos, os limites das travas e o procedimento de publicação nos projetos; depois, as extensões e os comandos delas.
 - [`docs/referencia/identidade-visual.md`](docs/referencia/identidade-visual.md): o repositório de identidade visual e a aplicação; criar ou referenciar, o que perguntar ao desenvolvedor, atualizar e escrever interface.
 - [`docs/referencia/capacidades-por-agente.md`](docs/referencia/capacidades-por-agente.md): recursos que cada agente de código oferece ao harness.

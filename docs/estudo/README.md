@@ -2,6 +2,8 @@
 
 Este guia é para quem quer entender o harness por dentro: que problemas ele ataca, com que mecanismo, onde cada mecanismo está no código, que teste o prova e onde ele deixa de valer. O guia também descreve como o harness foi construído.
 
+Para acompanhar a aplicação do método em uma equipe, consulte o [manual do método](../manual/README.md). Para localizar um comando, consulte o [quadro por etapa](../manual/comandos-por-etapa.md).
+
 O guia não substitui o material da aula. Ele organiza a leitura e aponta para os documentos que já existem:
 
 - [desenho do núcleo](../superpowers/specs/2026-11-12-nucleo-design.md): decisões, objetivos e o que seria fracasso;
