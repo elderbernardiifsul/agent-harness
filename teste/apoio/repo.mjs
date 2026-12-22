@@ -129,9 +129,12 @@ export function criarRepo({ ramos = ['main', 'develop', 'stage'], remoto = true,
     GH_FALSO_LOG: join(base, 'gh.log'),
     GH_FALSO_TICKETS: join(base, 'gh-tickets.json'),
   };
-  delete env.CLAUDE_CODE_SESSION_ID;
-  // Isola a suíte do agente que a roda (por exemplo, dentro do agy).
-  for (const v of ['ANTIGRAVITY_AGENT', 'ANTIGRAVITY_CONVERSATION_ID', 'ANTIGRAVITY_SOURCE_METADATA', 'ANTIGRAVITY_LS_VERSION', 'AH_AGENTE']) delete env[v];
+  // Só o agente escolhido pelo teste deve ser reconhecido no repositório descartável.
+  for (const v of [
+    'AH_AGENTE', 'CLAUDECODE', 'CLAUDE_CODE_SESSION_ID',
+    'OPENCODE', 'OPENCODE_SESSION_ID', 'CODEX_THREAD_ID', 'CODEX_SESSION_ID', 'CODEX_CI',
+    'ANTIGRAVITY_AGENT', 'ANTIGRAVITY_CONVERSATION_ID', 'ANTIGRAVITY_SOURCE_METADATA', 'ANTIGRAVITY_LS_VERSION',
+  ]) delete env[v];
   delete env.AH_PID_AGENTE;
   delete env.AH_BAIA;
   delete env.GH_FALSO_FORA;

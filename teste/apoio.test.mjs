@@ -7,6 +7,21 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { processoExiste } from '../nucleo/lib/vida.mjs';
+import { agenteEmUso } from '../nucleo/adaptadores/registro.mjs';
+
+test('criarRepo isola o agente da sessão que executa a suíte', t => {
+  for (const nome of ['CODEX_THREAD_ID', 'CODEX_SESSION_ID', 'CODEX_CI', 'OPENCODE', 'OPENCODE_SESSION_ID', 'CLAUDECODE']) {
+    const anterior = process.env[nome];
+    t.after(() => {
+      if (anterior === undefined) delete process.env[nome];
+      else process.env[nome] = anterior;
+    });
+    process.env[nome] = '1';
+  }
+  const p = criarRepo();
+  t.after(() => p.limpar());
+  assert.equal(agenteEmUso(p.env), null);
+});
 
 test('criarRepo entrega ramos e remoto', () => {
   const r = criarRepo();
