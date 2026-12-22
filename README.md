@@ -1,16 +1,40 @@
-# Baia Harness
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/logotipo-negativo.svg">
+    <img src="docs/marca/logotipo.svg" alt="Baia Harness" width="420">
+  </picture>
+</h1>
 
-**agent-harness**: um agent harness para equipes de agentes de código.
+<p align="center">
+  <a href="docs/guia/comecar.md">Guia</a> ·
+  <a href="docs/manual/README.md">Manual</a> ·
+  <a href="#laboratório">Laboratório</a> ·
+  <a href="docs/referencia/comandos.md">Comandos</a>
+</p>
 
-O Baia Harness é um harness para várias sessões de agentes de código no mesmo repositório. Cada sessão trabalha numa frente própria, com ramo e worktree, e um conjunto de comandos coordena os ramos, as travas no gancho do agente, o estado local e os tickets no GitHub. O harness requer Node 22 ou mais novo e não tem dependências.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/marca/mascote-bancada-negativo.svg">
+  <img src="docs/marca/mascote-bancada.svg" alt="Baia, a puma programadora, diante do notebook" width="128" align="right">
+</picture>
 
-Para começar a trabalhar com o método depois de instalar, leia o guia [Começar a usar o agent-harness e o método](docs/guia/comecar.md). Os princípios, os papéis e o fluxo completo são explicados no [manual do método](docs/manual/README.md), em escrita.
+Com o **Baia Harness**, agentes de código trabalham em paralelo no mesmo repositório. Cada sessão abre uma **frente** com seu próprio ramo e sua própria pasta de trabalho.
 
-O nome (lê-se "BAI-a") junta três sentidos: no Rio Grande do Sul, baio (baia, no feminino) é o animal de pelo pardo, como o leão baio, nome gaúcho do puma; baia é também o compartimento onde cada animal fica, a ideia de organização e controle que o harness dá às sessões de agente; e a palavra termina em "ia". A mascote é a Baia, uma puma programadora que segura as rédeas dos agentes para que sigam as determinações e cheguem aos objetivos. Ela é do IFSul – Câmpus Passo Fundo, onde acontece a disciplina de Programação Agêntica. A história completa está no [`docs/marca.md`](https://github.com/elderbernardiifsul/agent-harness-identidade/blob/main/docs/marca.md#o-nome-e-a-mascote) do repositório de identidade.
+Na loja de Ana Souza, um agente corrige o cálculo do frete enquanto outro testa o carrinho. Ana pode acompanhar os tickets no GitHub e passar uma frente para outra sessão.
+
+Para instalar o Baia Harness a partir deste repositório (**agent-harness**), use Git e Node.js 22 ou mais novo. Não há dependências externas de npm.
 
 ## Instalar num projeto (instruções para o agente)
 
-Esta seção é para o agente de código que recebeu o endereço deste repositório (https://github.com/elderbernardiifsul/agent-harness), ou um clone dele, com um pedido como "instale o harness daqui" ou "prepare meu projeto". Ela é o único lugar do procedimento. A skill `preparar-projeto`, instalada no projeto, aponta para cá. O desenvolvedor não digita comando: o agente executa cada passo, mostra o resultado e pede licença antes de instalar algo na máquina do desenvolvedor, criar algo no GitHub ou executar código baixado.
+Abra o agente na pasta do projeto e envie o pedido abaixo.
+
+> Prepare meu projeto com o harness de https://github.com/elderbernardiifsul/agent-harness
+
+Se já houver um clone, informe o caminho dele no lugar do endereço. O agente executa cada passo e apresenta o resultado. Antes de instalar algo na máquina, criar algo no GitHub ou executar código baixado, ele pede autorização.
+
+<details>
+<summary><strong>Ver os oito passos de instalação para o agente</strong></summary>
+
+O procedimento completo está só nesta seção. No projeto, o agente chega a ela pela skill `preparar-projeto`.
 
 1. **Confirmar o alvo.** Confirme com o desenvolvedor a pasta do projeto e se ele já existe. Projeto existente: precisa ser um repositório git com pelo menos um commit. Com alteração solta, peça a ele que a commite ou guarde antes. Projeto novo: `git init -b main` na pasta e um primeiro commit (`git commit --allow-empty -m "começo"`), depois de conferir a identidade do git (passo 2). Com o `gh` autenticado (passo 2) e o "sim" do desenvolvedor, `gh repo create <dono>/<nome> --private --source . --push` (privado, salvo pedido dele). Sem o `gh` autenticado, o projeto fica local, e o repositório no GitHub pode vir depois.
 2. **Conferir os requisitos.** `node --version` (22 ou mais novo) e `git --version`. Antes do primeiro commit, confira `git config user.name` e `git config user.email`. Se estiverem vazios, pergunte ao desenvolvedor o nome e o e-mail dele. Grave-os no projeto, com `git config`, ou na máquina, com `--global`, como ele preferir. O `gh` autenticado (`gh auth status`) é opcional: sem ele, o `init` pede `--sigla`, e o projeto fica sem repositório no GitHub, sem proteção de ramo e sem os rótulos de triagem. Faltando Node ou git, diga ao desenvolvedor o que falta e como instalar no sistema dele, e espere o "sim" antes de instalar.
@@ -46,17 +70,25 @@ Esta seção é para o agente de código que recebeu o endereço deste repositó
 
 Para reparar uma instalação que já existe, rode `tools/ah doctor` na pasta do projeto e siga o "Faça" de cada item que não estiver ok.
 
+</details>
+
 ## Usos deste repositório
 
-1. **Base para iniciar projetos.** O `ah init` instala o harness num repositório novo ou existente, e o método (as skills e o trecho do método no `AGENTS.md`) vem em seguida. A partir daí, as sessões do agente trabalham no projeto sob as regras do harness. Veja "Instalar num projeto (instruções para o agente)" e "Usar o harness depois da instalação".
-2. **Laboratório.** Instalado num projeto descartável, o harness permite observar várias sessões em paralelo, as recusas das travas, a passagem de bastão e a fila de trabalho pesado, sem rede e sem tocar em projeto real. Veja "Laboratório".
-3. **Objeto de estudo.** O repositório guarda o desenho, os planos de cada etapa, os registros de execução e de revisão e os ensaios com agente real. Com esse material, é possível estudar que problemas o harness trata, com que mecanismo e quais são os limites dele. Veja [`docs/estudo/`](docs/estudo/README.md).
+| Objetivo | Por onde começar |
+|---|---|
+| Experimentar sem usar a rede | Acompanhe duas sessões num projeto descartável no [laboratório](#laboratório). |
+| Usar o harness já instalado | Siga o [guia de início](docs/guia/comecar.md) ou consulte os [comandos de uso diário](#usar-o-harness-depois-da-instalação). |
+| Organizar o trabalho da equipe | Consulte os papéis e as etapas no [manual do método](docs/manual/README.md), em escrita. |
+| Estudar o código | Compare as soluções, os testes e os limites no [guia de estudo](docs/estudo/README.md). |
 
 As regras do harness valem nos projetos que o instalam. O desenvolvimento deste repositório não passa por elas: aqui não há frentes, travas nem PR obrigatório ([`AGENTS.md`](AGENTS.md)).
 
 ## Situação do harness
 
 Versão 0.7.2, beta candidata a lançamento: o escopo do lançamento está fechado, e a 1.0.0 sai depois do uso em projeto real. A `dev` tem o estado mais recente. `stage` e `main` recebem a `dev` quando o autor publica.
+
+<details>
+<summary><strong>Histórico das entregas até a versão 0.7.2</strong></summary>
 
 - **Núcleo (projeto 1 do desenho): fechado.** As fatias 0 a 5 estão entregues, e as pendências delas foram tratadas ([registro do fechamento](docs/superpowers/plans/2026-11-26-fechamento-do-nucleo.md)).
 - **Método e conhecimento (projeto 2): entregue.** São nove extensões (`recursos`, `metodo`, `registros`, `modelo`, `wiki`, `ambiente`, `migracao`, `prova` e `orquestracao`, descritas na seção "Extensões" de [`docs/referencia/comandos.md`](docs/referencia/comandos.md)) e doze skills do harness (`preparar-projeto`, `arquitetura`, `documentar`, `escrita`, `onboarding`, `seguranca`, `orquestrar`, `wiki-ingerir`, `wiki-consultar`, `wiki-conferir`, `reuniao-ingerir` e `identidade`). As coleções de terceiros vêm com versão fixada: Superpowers 7.0.2 e as skills do Matt Pocock 1.3.2, entre elas a `writing-for-agents`. Para instalar, veja "Instalar num projeto (instruções para o agente)", acima. Para trabalhar com o método depois, veja o guia [Começar a usar o agent-harness e o método](docs/guia/comecar.md).
@@ -69,7 +101,9 @@ Versão 0.7.2, beta candidata a lançamento: o escopo do lançamento está fecha
 - **Na 0.7.1, consertos da beta.** A demonstração do laboratório (`capturar.sh`) voltou a rodar do `init` ao `close`. O trecho do harness no `AGENTS.md` cita o Antigravity entre os agentes com travas. Na skill `orquestrar`, o ticket do grupo vale como instrução, e o texto de quem não tem acesso ao repositório é dado, como no `docs/agents/metodo.md`.
 - **Na 0.7.2, o começo do manual do método.** Em [`docs/manual/`](docs/manual/README.md) estão a visão geral (princípios, papéis, fluxo completo e artefatos), o capítulo da abertura da frente e o glossário. Os demais capítulos estão previstos no índice. Os comandos, as travas e as skills são os da 0.7.1.
 
-Limites conhecidos:
+</details>
+
+### Limites conhecidos
 
 - OpenCode: ensaiado em 01/12/2026 (2.4.3, modelo gratuito do provedor OpenCode) na instalação pelo README, nas skills e no roteiro de adaptação. O OpenCode ainda não tem adaptador de ganchos (abaixo).
 - Codex: ensaiado em 01/12/2026 (0.172.0, sem sandbox) na instalação pelo README e nas skills. No sandbox padrão (`workspace-write`), o `tools/ah` falha com `EPERM` ao iniciar o git, e `.git`, `.agents` e `.codex` ficam somente leitura. O que fazer está no passo 5 de "Instalar num projeto". O Codex ainda não tem adaptador de ganchos (abaixo).
@@ -80,8 +114,6 @@ Limites conhecidos:
 - O repositório não tem CI. A verificação é local (`npm run verifica`, seção "Desenvolvimento") e só foi executada no Linux, nunca no Windows ou no macOS.
 
 ## Usar o harness depois da instalação
-
-O procedimento de instalação, num projeto novo ou existente (requisitos, `init`, método e `doctor`), está em "Instalar num projeto (instruções para o agente)", acima. Abra o agente na pasta do projeto e peça: "prepare meu projeto com o harness daqui: https://github.com/elderbernardiifsul/agent-harness" (ou "a partir do clone em `<clone>`"). O que segue vale depois da instalação.
 
 Projeto com interface: logo depois de instalar, vem a tarefa de criar o repositório de identidade visual do grupo ou referenciar um que já existe. A tarefa precede o primeiro trabalho em tela. O desenvolvedor diz "quero uma identidade visual para este projeto" ou "a identidade do projeto está em <URL>", e o agente segue o passo 6 de "Instalar num projeto". O porquê e como decidir estão em [`docs/referencia/identidade-visual.md`](docs/referencia/identidade-visual.md).
 
@@ -144,6 +176,14 @@ Uma lista de experimentos para o laboratório está no guia de estudo.
 - [`docs/extensoes/`](docs/extensoes/como-estender.md): guia de criação e referência da interface de extensão.
 - [`docs/aula/`](docs/aula/): levantamento, material de apoio e apresentação da aula.
 - [agent-harness-identidade](https://github.com/elderbernardiifsul/agent-harness-identidade): o modelo do repositório de identidade visual que a extensão `identidade` leva ao projeto; as regras dele, no `AGENTS.md` de lá.
+
+## O nome e a mascote
+
+Baia se lê "BAI-a". No Rio Grande do Sul, baio é o animal de pelo pardo, como o leão baio, nome gaúcho do puma. Uma baia também é o espaço de cada animal, assim como cada sessão tem sua pasta de trabalho. As duas últimas letras do nome formam a sigla IA.
+
+A Baia é a puma programadora que segura as rédeas dos agentes. Ela é do IFSul – Câmpus Passo Fundo, onde acontece a disciplina de Programação Agêntica.
+
+A [história da marca](https://github.com/elderbernardiifsul/agent-harness-identidade/blob/main/docs/marca.md#o-nome-e-a-mascote) está no repositório de identidade visual. O logotipo e a mascote deste README são da [versão v0.3.0](https://github.com/elderbernardiifsul/agent-harness-identidade/tree/v0.3.0/dist/marca).
 
 ## Desenvolvimento
 

@@ -26,7 +26,9 @@ test('README passo 5 liga a baia e diz como desligá-la; o trecho do método tra
 // de docs/superpowers/.
 test('a marca: README com o título Baia Harness, o nome do repositório e a história apontada; nada de "Agent Harness"', () => {
   const readme = fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8');
-  assert.match(readme, /^# Baia Harness\n\n\*\*agent-harness\*\*: /);
+  const abertura = readme.slice(0, readme.indexOf('\n## '));
+  assert.match(abertura, /^<h1\b[^>]*>[^]*?<img\b[^>]*alt="Baia Harness"[^]*?<\/h1>/);
+  assert.ok(abertura.includes('**agent-harness**'));
   assert.match(readme, /"BAI-a"/);
   assert.match(readme, /IFSul – Câmpus Passo Fundo/);
   assert.match(readme, /agent-harness-identidade\/blob\/main\/docs\/marca\.md#o-nome-e-a-mascote/);
@@ -40,4 +42,19 @@ test('a marca: README com o título Baia Harness, o nome do repositório e a his
   };
   percorrer('');
   assert.deepEqual(pendentes.filter(f => f !== 'teste/baia-textos.test.mjs'), []);
+});
+
+test('o README usa o logotipo e a Baia locais nos temas claro e escuro', () => {
+  const readme = fs.readFileSync(path.join(RAIZ, 'README.md'), 'utf8');
+  const imagens = readme.match(/<picture>[^]*?<\/picture>/g) ?? [];
+  for (const nome of ['logotipo', 'mascote-bancada']) {
+    const base = `docs/marca/${nome}`;
+    const imagem = imagens.find(i => i.includes(`src="${base}.svg"`));
+    assert.ok(imagem, nome);
+    assert.match(imagem, /<img\b[^>]*alt="[^"]+"/);
+    assert.ok(imagem.includes(`media="(prefers-color-scheme: dark)" srcset="${base}-negativo.svg"`));
+    for (const sufixo of ['.svg', '-negativo.svg']) {
+      assert.ok(fs.existsSync(path.join(RAIZ, base + sufixo)), base + sufixo);
+    }
+  }
 });
